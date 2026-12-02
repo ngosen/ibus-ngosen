@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include <cstdint>
+#include <functional>
 #include <string>
 
 namespace ngosen {
@@ -22,6 +24,13 @@ namespace ngosen {
 
     // The app GNOME Shell relays, named as the core knows it; empty when the Shell has not told.
     const std::string& shellFocusedApp();
+
+    // Asks the forward-keys extension to tell of mouse presses for the next 30 s, at most once per 5 s,
+    // on Wayland while it runs: a Wayland app tells no one of a click in it.
+    void askShellForClicks();
+
+    // Called in the main loop with the time of the extension's last reading that saw the buttons up.
+    void setShellPressHandler(std::function<void(uint64_t upAtUs)> handler);
 
     // XDG_SESSION_TYPE alone misses a daemon started by hand, which keeps only WAYLAND_DISPLAY.
     bool isWaylandSession();

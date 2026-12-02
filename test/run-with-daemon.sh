@@ -19,7 +19,8 @@ export XDG_DATA_DIRS="$tmp/data/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/loca
 # NGOSEN_TEST_NO_X runs with none, where the engine cannot watch clicks.
 unset WAYLAND_DISPLAY DISPLAY
 # With no X server the engine sees no clicks, as on Wayland.
-if [ -n "$NGOSEN_TEST_NO_X" ]; then
+# NGOSEN_TEST_WAYLAND_X runs as a GNOME Wayland session with Xwayland, which has both.
+if [ -n "$NGOSEN_TEST_NO_X" ] || [ -n "$NGOSEN_TEST_WAYLAND_X" ]; then
     export XDG_SESSION_TYPE=wayland
 else
     export XDG_SESSION_TYPE=x11
