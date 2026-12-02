@@ -26,5 +26,5 @@ add_subdirectory(settings)
 add_subdirectory(po)
 add_subdirectory(test)
 
-# GNOME 50.0-50.3 drop keys an engine forwards; the engine enables this extension there.
+# Tells the engine of clicks on GNOME 46-51 and delivers the keys GNOME 50.0-50.3 drop; the engine enables it once.
 install(DIRECTORY ngosen/gnome-shell/forward-keys@ngosen.github.io DESTINATION ${CMAKE_INSTALL_DATADIR}/gnome-shell/extensions)
