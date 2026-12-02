@@ -28,6 +28,7 @@ namespace ngosen {
         constexpr int         ReplyTimeoutMs      = 2000;
         constexpr const char* PropertiesInterface = "org.freedesktop.DBus.Properties";
         constexpr const char* PortalService       = "org.freedesktop.impl.portal.desktop.gnome";
+        constexpr const char* ShellSchema         = "org.gnome.shell";
         constexpr const char* AppNamePath         = "/io/github/ngosen/AppName";
         constexpr const char* AppNameInterface    = "io.github.ngosen.AppName";
         // The extension watches for 30 s after each request.
@@ -94,17 +95,47 @@ namespace ngosen {
                 markEnabled();
         }
 
+        // Null when GNOME's own settings are not installed, as in tests.
+        GSettings* gnomeShellSettings() {
+            GSettingsSchemaSource* schemas = g_settings_schema_source_get_default();
+            GSettingsSchema*       schema  = schemas != nullptr ? g_settings_schema_source_lookup(schemas, ShellSchema, TRUE) : nullptr;
+            if (schema == nullptr)
+                return nullptr;
+            const bool complete = g_settings_schema_has_key(schema, "disabled-extensions") && g_settings_schema_has_key(schema, "disable-user-extensions");
+            g_settings_schema_unref(schema);
+            return complete ? g_settings_new(ShellSchema) : nullptr;
+        }
+
+        ExtensionFacts extensionFacts() {
+            const ShellState& s = shell();
+            ExtensionFacts    facts;
+            facts.mode    = realMode;
+            facts.marked  = g_file_test(s.enabledMark.c_str(), G_FILE_TEST_EXISTS);
+            facts.read    = s.extensionRead;
+            facts.known   = s.extensionKnown;
+            facts.active  = s.extensionActive;
+            facts.version = s.version;
+            facts.wayland = isWaylandSession();
+            if (GSettings* settings = gnomeShellSettings()) {
+                facts.allUserOff = g_settings_get_boolean(settings, "disable-user-extensions");
+                gchar** off      = g_settings_get_strv(settings, "disabled-extensions");
+                facts.listedOff  = g_strv_contains(off, ExtensionUuid);
+                g_strfreev(off);
+                g_object_unref(settings);
+            }
+            return facts;
+        }
+
         void enableExtensionOnce() {
             ShellState& s = shell();
-            if (realMode != Mode::Sen || s.bus == nullptr || s.enabling || !s.extensionRead || !dropsForwardedKeys(s.version))
+            if (s.bus == nullptr || s.enabling)
                 return;
-            if (s.extensionActive) {
+            const ExtensionStep step = extensionStep(extensionFacts());
+            if (step == ExtensionStep::Mark)
                 markEnabled();
+            if (step != ExtensionStep::Enable)
                 return;
-            }
-            // The Shell finds a newly installed extension only at the next login.
-            if (!s.extensionKnown || g_file_test(s.enabledMark.c_str(), G_FILE_TEST_EXISTS))
-                return;
+            NGOSEN_INFO("Enabling the forward-keys extension, once");
             s.enabling = true;
             // Not cancellable: the state change this causes refreshes the other calls.
             g_dbus_connection_call(s.bus, ShellService, ShellPath, ExtensionsInterface, "EnableExtension", g_variant_new("(s)", ExtensionUuid), G_VARIANT_TYPE("(b)"),
@@ -465,6 +496,26 @@ namespace ngosen {
             setOwners("", s.portalOwner);
         }
     } // namespace
+
+    ExtensionStep extensionStep(const ExtensionFacts& facts) {
+        if (facts.mode == Mode::Off || !facts.read)
+            return ExtensionStep::None;
+        if (facts.active)
+            return facts.marked ? ExtensionStep::None : ExtensionStep::Mark;
+        if (facts.marked || facts.allUserOff)
+            return ExtensionStep::None;
+        // The extension declares GNOME 46 to 51; on X11 only 50.0-50.3 need it, for the keys.
+        const int major = std::atoi(facts.version.c_str());
+        if (major < 46 || major > 51 || (!facts.wayland && !dropsForwardedKeys(facts.version)))
+            return ExtensionStep::None;
+        if (facts.listedOff.value_or(false))
+            return ExtensionStep::Mark;
+        // Without GNOME's settings the user's choice cannot be read; only lost keys justify going ahead.
+        if (!facts.listedOff && !dropsForwardedKeys(facts.version))
+            return ExtensionStep::None;
+        // GNOME Shell finds a newly installed extension only at the next login.
+        return facts.known ? ExtensionStep::Enable : ExtensionStep::None;
+    }
 
     void watchShell(const std::string& enabledMark) {
         ShellState& s = shell();

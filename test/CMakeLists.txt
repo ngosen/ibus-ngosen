@@ -29,6 +29,11 @@ if (WaylandServer_FOUND)
     set_tests_properties(ibus_wayland_primary PROPERTIES LABELS "unit;ibus" TIMEOUT 60)
 endif()
 
+add_executable(ibus-extension-step-test ibus-extension-step.cpp)
+target_link_libraries(ibus-extension-step-test PRIVATE ngosen_ibus)
+add_test(NAME ibus_extension_step COMMAND ibus-extension-step-test)
+set_tests_properties(ibus_extension_step PROPERTIES LABELS "unit;ibus")
+
 add_executable(ibus-program-name-test ibus-program-name.cpp)
 target_link_libraries(ibus-program-name-test PRIVATE ngosen_ibus)
 add_test(NAME ibus_program_name COMMAND ibus-program-name-test)

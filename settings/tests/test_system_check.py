@@ -351,6 +351,42 @@ class ShellStepsTest(unittest.TestCase):
         (step,) = self.forward_keys("50.2", "INACTIVE", direct_typing=False, sen_apps=1)
         self.assertEqual(step.action, sc.ENABLE_FORWARD_KEYS)
 
+    def click_notice(self, version, state, env=GNOME_WAYLAND, **kwargs):
+        f = facts(env, gnome_shell_version=version, forward_keys_state=state, **kwargs)
+        return [x for x in sc.steps(f) if x.action == sc.ENABLE_CLICK_NOTICE]
+
+    def test_click_notice_step_where_the_extension_runs(self):
+        for version in ("46.0", "49.2", "50.4", "51.0"):
+            (step,) = self.click_notice(version, "INACTIVE")
+            self.assertEqual(step.level, sc.INFO, version)
+            self.assertEqual(step.command, "gnome-extensions enable " + sc.FORWARD_KEYS)
+        # Preedit on 50.0-50.3 loses no keys, so only the clicks are left to tell.
+        self.assertEqual(len(self.click_notice("50.1", "INACTIVE")), 1)
+
+    def test_no_click_notice_step(self):
+        self.assertEqual(self.click_notice("50.1", "INACTIVE", direct_typing=True), [])
+        self.assertEqual(self.click_notice("51.0", "ACTIVE"), [])
+        # GNOME Shell finds a newly installed extension only at the next login.
+        self.assertEqual(self.click_notice("51.0", ""), [])
+        self.assertEqual(self.click_notice("45.3", "INACTIVE"), [])
+        self.assertEqual(self.click_notice("52.0", "INACTIVE"), [])
+        self.assertEqual(self.click_notice("51.0", "INACTIVE", env=READY), [])
+        self.assertEqual(self.click_notice("51.0", "INACTIVE", forward_keys_turned_off=True), [])
+
+    def test_click_notice_is_never_fixed_with_the_rest(self):
+        found = sc.steps(
+            facts(GNOME_WAYLAND, gnome_shell_version="51.0", forward_keys_state="INACTIVE")
+        )
+        self.assertIn(sc.ENABLE_CLICK_NOTICE, [f.action for f in found])
+        self.assertNotIn(sc.ENABLE_CLICK_NOTICE, sc.Fixes(FakeSources()).fixable(found))
+        self.assertEqual(sc.steps_left(found), [])
+
+    def test_turned_off(self):
+        listed = "['other@example.com', 'forward-keys@ngosen.github.io']"
+        self.assertTrue(sc.turned_off(listed))
+        self.assertFalse(sc.turned_off("@as []"))
+        self.assertFalse(sc.turned_off(""))
+
     def test_missing_portal_warns_on_gnome_wayland(self):
         title = "Ngó Sen cannot tell which app is in use"
         missing = facts(GNOME_WAYLAND, has_gnome_portal=False)

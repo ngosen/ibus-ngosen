@@ -1263,11 +1263,12 @@ check(shell.enable_calls == 0, "GNOME 51: the extension is left alone", shell.en
 set_setting("DirectTyping", "False")
 App("gnome-shell").close()
 shell.start("50.1", EXTENSION_INACTIVE)
-check(shell.enable_calls == 0, "Gõ Sen off: the extension is left alone", shell.enable_calls)
+# The extension also tells of clicks, which the underline needs too.
+check(shell.enable_calls == 1, "underline: the extension is enabled", shell.enable_calls)
 set_setting("DirectTyping", "True")
 App("gnome-shell").close()
 pump(300)
-check(shell.enable_calls == 1, "Gõ Sen on again: the extension is enabled", shell.enable_calls)
+check(shell.enable_calls == 1, "Gõ Sen on again: enabled only once", shell.enable_calls)
 deletes_with_keys("GNOME 50.1 with the extension")
 
 for version in ("46.2", "50.4", "51.0"):

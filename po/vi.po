@@ -533,6 +533,18 @@ msgstr "Bật"
 msgid "Turned on the GNOME extension."
 msgstr "Đã bật extension Ngó Sen GNOME fixes."
 
+msgid "Turn on the GNOME extension so Ngó Sen notices mouse clicks"
+msgstr "Bật extension GNOME để Ngó Sen biết khi bấm chuột"
+
+msgid ""
+"Wayland apps tell no input method of a click, so a tone key right after one "
+"can change the word typed before it. The extension tells Ngó Sen that a mouse "
+"button went down, never where."
+msgstr ""
+"App trên Wayland không báo cú bấm chuột cho bộ gõ, nên phím dấu gõ ngay sau "
+"cú bấm có thể sửa nhầm chữ gõ trước đó. Extension chỉ báo cho Ngó Sen là có "
+"nút chuột được bấm, không bao giờ báo bấm ở đâu."
+
 msgid "Ngó Sen cannot tell which app is in use"
 msgstr "Ngó Sen không biết đang gõ trong app nào"
 

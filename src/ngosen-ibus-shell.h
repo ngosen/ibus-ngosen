@@ -6,10 +6,36 @@
 #pragma once
 
 #include <cstdint>
+#include "ngosen-mode.h"
+
 #include <functional>
+#include <optional>
 #include <string>
 
 namespace ngosen {
+
+    // What the engine knows when it decides about the forward-keys extension.
+    struct ExtensionFacts {
+        Mode        mode   = Mode::Off;
+        bool        marked = false; // enabled once before, by the engine or the user
+        bool        read   = false; // GNOME Shell answered about the extension
+        bool        known  = false; // GNOME Shell found it, which a new install waits for until login
+        bool        active = false;
+        std::string version;
+        bool        wayland    = false;
+        bool        allUserOff = false; // org.gnome.shell disable-user-extensions
+        // Listed in org.gnome.shell disabled-extensions; empty without that schema.
+        std::optional<bool> listedOff;
+    };
+
+    enum class ExtensionStep {
+        None,
+        Mark,   // remember the extension as handled, so it is never enabled again
+        Enable, // enable it, then mark
+    };
+
+    // Enables the extension once where it runs; one the user turned off stays off.
+    ExtensionStep extensionStep(const ExtensionFacts& facts);
 
     // Starts following GNOME Shell on the session bus, once. Enables the forward-keys extension at
     // most once for this user, where it is needed: enabledMark records that, so an extension the user
