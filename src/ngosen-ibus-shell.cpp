@@ -28,6 +28,10 @@ namespace ngosen {
         constexpr int         ReplyTimeoutMs      = 2000;
         constexpr const char* PropertiesInterface = "org.freedesktop.DBus.Properties";
         constexpr const char* PortalService       = "org.freedesktop.impl.portal.desktop.gnome";
+        constexpr const char* AppNamePath         = "/io/github/ngosen/AppName";
+        constexpr const char* AppNameInterface    = "io.github.ngosen.AppName";
+        // The extension watches for 30 s after each request.
+        constexpr gint64 ClickRenewUs = 5000000;
 
         // mutter#4853: these drop forwarded keys unless the extension delivers them.
         bool dropsForwardedKeys(const std::string& version) {
@@ -36,17 +40,20 @@ namespace ngosen {
         }
 
         struct ShellState {
-            std::string      enabledMark;
-            GDBusConnection* bus         = nullptr;
-            GCancellable*    calls       = nullptr;
-            guint            stateSignal = 0;
-            std::string      version;
-            bool             extensionRead   = false;
-            bool             extensionKnown  = false;
-            bool             extensionActive = false;
-            bool             enabling        = false;
-            bool             delivers        = false;
-            guint            overviewSignal  = 0;
+            std::string                   enabledMark;
+            GDBusConnection*              bus         = nullptr;
+            GCancellable*                 calls       = nullptr;
+            guint                         stateSignal = 0;
+            std::string                   version;
+            bool                          extensionRead   = false;
+            bool                          extensionKnown  = false;
+            bool                          extensionActive = false;
+            bool                          enabling        = false;
+            bool                          delivers        = false;
+            guint                         overviewSignal  = 0;
+            guint                         pressSignal     = 0;
+            gint64                        clicksAskedUs   = 0;
+            std::function<void(uint64_t)> onPress;
             // The portal's GetRunningApplications traffic, seen from a monitor connection. Only on
             // Wayland, where the window with the focus is the one typed into.
             bool                   watchPortal = false;
@@ -158,6 +165,8 @@ namespace ngosen {
             s.extensionRead   = true;
             s.extensionKnown  = g_variant_lookup(info, "state", "d", &state);
             s.extensionActive = s.extensionKnown && state == ExtensionActive;
+            // A reloaded extension has forgotten the watch.
+            s.clicksAskedUs = 0;
             g_variant_unref(info);
             g_variant_unref(reply);
             update();
@@ -404,6 +413,28 @@ namespace ngosen {
                 refresh();
         }
 
+        void onPointerPressed(GDBusConnection* /*bus*/, const gchar* /*sender*/, const gchar* /*path*/, const gchar* /*interface*/, const gchar* /*signal*/, GVariant* parameters,
+                              gpointer /*data*/) {
+            ShellState& s = shell();
+            if (!g_variant_is_of_type(parameters, G_VARIANT_TYPE("(x)")) || !s.onPress)
+                return;
+            gint64 upAt = 0;
+            g_variant_get(parameters, "(x)", &upAt);
+            s.onPress(upAt > 0 ? static_cast<uint64_t>(upAt) : 0);
+        }
+
+        void onClicksAsked(GObject* source, GAsyncResult* result, gpointer /*data*/) {
+            GError*   error = nullptr;
+            GVariant* reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
+            if (reply != nullptr) {
+                g_variant_unref(reply);
+                return;
+            }
+            // The extension loaded since login may predate WatchClicks until the next login.
+            NGOSEN_DEBUG(std::string("The GNOME Shell extension does not watch clicks: ") + error->message);
+            g_error_free(error);
+        }
+
         void onShellAppeared(GDBusConnection* bus, const gchar* /*name*/, const gchar* owner, gpointer /*data*/) {
             ShellState& s    = shell();
             s.bus            = G_DBUS_CONNECTION(g_object_ref(bus));
@@ -411,6 +442,9 @@ namespace ngosen {
                                                                   onStateChanged, nullptr, nullptr);
             s.overviewSignal = g_dbus_connection_signal_subscribe(bus, ShellService, PropertiesInterface, "PropertiesChanged", ShellPath, ShellService, G_DBUS_SIGNAL_FLAGS_NONE,
                                                                   onPropertiesChanged, nullptr, nullptr);
+            s.pressSignal    = g_dbus_connection_signal_subscribe(bus, ShellService, AppNameInterface, "PointerPressed", AppNamePath, nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
+                                                                  onPointerPressed, nullptr, nullptr);
+            s.clicksAskedUs  = 0;
             setOwners(owner, s.portalOwner);
             refresh();
         }
@@ -421,6 +455,7 @@ namespace ngosen {
             if (s.bus != nullptr) {
                 g_dbus_connection_signal_unsubscribe(s.bus, s.stateSignal);
                 g_dbus_connection_signal_unsubscribe(s.bus, s.overviewSignal);
+                g_dbus_connection_signal_unsubscribe(s.bus, s.pressSignal);
                 g_clear_object(&s.bus);
             }
             s.version.clear();
@@ -445,6 +480,20 @@ namespace ngosen {
         g_bus_watch_name(G_BUS_TYPE_SESSION, ShellService, G_BUS_NAME_WATCHER_FLAGS_NONE, onShellAppeared, onShellVanished, nullptr, nullptr);
         if (s.watchPortal)
             g_bus_watch_name(G_BUS_TYPE_SESSION, PortalService, G_BUS_NAME_WATCHER_FLAGS_NONE, onPortalAppeared, onPortalVanished, nullptr, nullptr);
+    }
+
+    void askShellForClicks() {
+        ShellState&  s   = shell();
+        const gint64 now = g_get_monotonic_time();
+        if (s.bus == nullptr || !s.extensionActive || !s.watchPortal || (s.clicksAskedUs != 0 && now - s.clicksAskedUs < ClickRenewUs))
+            return;
+        s.clicksAskedUs = now;
+        g_dbus_connection_call(s.bus, ShellService, AppNamePath, AppNameInterface, "WatchClicks", nullptr, nullptr, G_DBUS_CALL_FLAGS_NONE, ReplyTimeoutMs, nullptr, onClicksAsked,
+                               nullptr);
+    }
+
+    void setShellPressHandler(std::function<void(uint64_t upAtUs)> handler) {
+        shell().onPress = std::move(handler);
     }
 
     const std::string& shellFocusedApp() {

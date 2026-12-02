@@ -7,6 +7,7 @@
 #include "ngosen-ibus-i18n.h"
 
 #include "ngosen-globals.h"
+#include "ngosen-gnome-apps.h"
 #include "ngosen-ibus-announce.h"
 #include "ngosen-ibus-app-modes.h"
 #include "ngosen-ibus-host.h"
@@ -155,8 +156,11 @@ namespace {
     // Longer than this is a hold, such as Ctrl+Shift with a click. As long as in fcitx5, so a slow tap still counts.
     constexpr gint64 TapMicroseconds = 1000000;
 
-    // Counted by the X11 click watcher, so a click between the keys of a tap cancels it.
+    // Counted by every click source, so a click between the keys of a tap cancels it.
     std::atomic<unsigned> clicksSeen{0};
+    // Set by the X11 click thread; the GNOME Shell extension may tell of the same press later.
+    std::atomic<uint64_t> lastX11ClickUs{0};
+    uint64_t              lastKeyPressUs = 0;
 
     void                  applyTypingMode(ngosen::IBusHost& host) {
         realMode = typingMode(host);
@@ -731,6 +735,8 @@ namespace {
     }
 
     gboolean processKeyEvent(IBusEngine* engine, guint keyval, guint keycode, guint state) {
+        if ((state & IBUS_RELEASE_MASK) == 0)
+            lastKeyPressUs = static_cast<uint64_t>(g_get_monotonic_time());
         Session* session = sessionOf(engine);
         if (session == nullptr)
             return FALSE;
@@ -752,6 +758,9 @@ namespace {
         notePressWhileMenuOpen(engine, *session, state);
         if (handleToggleKey(engine, *session, keyval, state))
             return TRUE;
+        // A typed key leaves a word that a click, which a Wayland app tells no one, would strand.
+        if ((state & IBUS_RELEASE_MASK) == 0 && !ngosen::IBusKeyPress(keyval, keycode, state).isModifier())
+            ngosen::askShellForClicks();
         // A terminal password prompt gets the keys as typed, and they stay out of the typing log.
         if (session->state->passesHiddenInput()) {
             closeModeMenu(engine, *session);
@@ -1191,23 +1200,45 @@ namespace ngosen {
         g_signal_connect(factory, "create-engine", G_CALLBACK(createEngine), nullptr);
     }
 
+    namespace {
+        unsigned countClick() {
+            needEngineReset.store(true, std::memory_order_release);
+            g_mouse_clicked.store(true, std::memory_order_release);
+            return clicksSeen.fetch_add(1, std::memory_order_acq_rel) + 1;
+        }
+
+        // Runs in the main loop; a click counted before the menu opened leaves it open.
+        void clickReachedMainLoop(unsigned click) {
+            Session* session = focusedEngine != nullptr ? sessionOf(focusedEngine) : nullptr;
+            if (session != nullptr && click > session->menuClicks)
+                pointerClicked(focusedEngine, *session);
+        }
+
+        void shellPointerPressed(uint64_t upAtUs) {
+            switch (shellPressAction(upAtUs, lastKeyPressUs, lastX11ClickUs.load(std::memory_order_acquire))) {
+                case ShellPress::LeftToApp: NGOSEN_INFO("Pointer pressed, told by the GNOME Shell extension after a later key; left to the app's report"); return;
+                case ShellPress::Duplicate: NGOSEN_DEBUG("Pointer pressed, told by the GNOME Shell extension after the X server did"); return;
+                case ShellPress::Handle: break;
+            }
+            NGOSEN_INFO("Pointer pressed, told by the GNOME Shell extension");
+            clickReachedMainLoop(countClick());
+        }
+    } // namespace
+
     std::thread watchClicks(const std::atomic<bool>& stop) {
+        setShellPressHandler(shellPointerPressed);
         // On Wayland Xwayland still reports clicks on X11 windows, where XIM clients send no reset on a
         // click, so the watcher runs there too, as in the fcitx5 edition.
         return std::thread([&stop] {
             clicksWatched.store(true, std::memory_order_release);
             watchX11PointerClicks(stop, [] {
-                needEngineReset.store(true, std::memory_order_release);
-                g_mouse_clicked.store(true, std::memory_order_release);
-                const unsigned click = clicksSeen.fetch_add(1, std::memory_order_acq_rel) + 1;
+                lastX11ClickUs.store(static_cast<uint64_t>(g_get_monotonic_time()), std::memory_order_release);
                 g_idle_add(
                     [](gpointer data) -> gboolean {
-                        Session* session = focusedEngine != nullptr ? sessionOf(focusedEngine) : nullptr;
-                        if (session != nullptr && GPOINTER_TO_UINT(data) > session->menuClicks)
-                            pointerClicked(focusedEngine, *session);
+                        clickReachedMainLoop(GPOINTER_TO_UINT(data));
                         return G_SOURCE_REMOVE;
                     },
-                    GUINT_TO_POINTER(click));
+                    GUINT_TO_POINTER(countClick()));
             });
             clicksWatched.store(false, std::memory_order_release);
         });
