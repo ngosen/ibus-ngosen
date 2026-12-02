@@ -28,11 +28,6 @@ namespace ngosen {
         constexpr int         ReplyTimeoutMs      = 2000;
         constexpr const char* PropertiesInterface = "org.freedesktop.DBus.Properties";
         constexpr const char* PortalService       = "org.freedesktop.impl.portal.desktop.gnome";
-        constexpr const char* ShellSchema         = "org.gnome.shell";
-        constexpr const char* AppNamePath         = "/io/github/ngosen/AppName";
-        constexpr const char* AppNameInterface    = "io.github.ngosen.AppName";
-        // The extension watches for 30 s after each request.
-        constexpr gint64 ClickRenewUs = 5000000;
 
         // mutter#4853: these drop forwarded keys unless the extension delivers them.
         bool dropsForwardedKeys(const std::string& version) {
@@ -41,20 +36,17 @@ namespace ngosen {
         }
 
         struct ShellState {
-            std::string                   enabledMark;
-            GDBusConnection*              bus         = nullptr;
-            GCancellable*                 calls       = nullptr;
-            guint                         stateSignal = 0;
-            std::string                   version;
-            bool                          extensionRead   = false;
-            bool                          extensionKnown  = false;
-            bool                          extensionActive = false;
-            bool                          enabling        = false;
-            bool                          delivers        = false;
-            guint                         overviewSignal  = 0;
-            guint                         pressSignal     = 0;
-            gint64                        clicksAskedUs   = 0;
-            std::function<void(uint64_t)> onPress;
+            std::string      enabledMark;
+            GDBusConnection* bus         = nullptr;
+            GCancellable*    calls       = nullptr;
+            guint            stateSignal = 0;
+            std::string      version;
+            bool             extensionRead   = false;
+            bool             extensionKnown  = false;
+            bool             extensionActive = false;
+            bool             enabling        = false;
+            bool             delivers        = false;
+            guint            overviewSignal  = 0;
             // The portal's GetRunningApplications traffic, seen from a monitor connection. Only on
             // Wayland, where the window with the focus is the one typed into.
             bool                   watchPortal = false;
@@ -95,47 +87,17 @@ namespace ngosen {
                 markEnabled();
         }
 
-        // Null when GNOME's own settings are not installed, as in tests.
-        GSettings* gnomeShellSettings() {
-            GSettingsSchemaSource* schemas = g_settings_schema_source_get_default();
-            GSettingsSchema*       schema  = schemas != nullptr ? g_settings_schema_source_lookup(schemas, ShellSchema, TRUE) : nullptr;
-            if (schema == nullptr)
-                return nullptr;
-            const bool complete = g_settings_schema_has_key(schema, "disabled-extensions") && g_settings_schema_has_key(schema, "disable-user-extensions");
-            g_settings_schema_unref(schema);
-            return complete ? g_settings_new(ShellSchema) : nullptr;
-        }
-
-        ExtensionFacts extensionFacts() {
-            const ShellState& s = shell();
-            ExtensionFacts    facts;
-            facts.mode    = realMode;
-            facts.marked  = g_file_test(s.enabledMark.c_str(), G_FILE_TEST_EXISTS);
-            facts.read    = s.extensionRead;
-            facts.known   = s.extensionKnown;
-            facts.active  = s.extensionActive;
-            facts.version = s.version;
-            facts.wayland = isWaylandSession();
-            if (GSettings* settings = gnomeShellSettings()) {
-                facts.allUserOff = g_settings_get_boolean(settings, "disable-user-extensions");
-                gchar** off      = g_settings_get_strv(settings, "disabled-extensions");
-                facts.listedOff  = g_strv_contains(off, ExtensionUuid);
-                g_strfreev(off);
-                g_object_unref(settings);
-            }
-            return facts;
-        }
-
         void enableExtensionOnce() {
             ShellState& s = shell();
-            if (s.bus == nullptr || s.enabling)
+            if (realMode != Mode::Sen || s.bus == nullptr || s.enabling || !s.extensionRead || !dropsForwardedKeys(s.version))
                 return;
-            const ExtensionStep step = extensionStep(extensionFacts());
-            if (step == ExtensionStep::Mark)
+            if (s.extensionActive) {
                 markEnabled();
-            if (step != ExtensionStep::Enable)
                 return;
-            NGOSEN_INFO("Enabling the forward-keys extension, once");
+            }
+            // The Shell finds a newly installed extension only at the next login.
+            if (!s.extensionKnown || g_file_test(s.enabledMark.c_str(), G_FILE_TEST_EXISTS))
+                return;
             s.enabling = true;
             // Not cancellable: the state change this causes refreshes the other calls.
             g_dbus_connection_call(s.bus, ShellService, ShellPath, ExtensionsInterface, "EnableExtension", g_variant_new("(s)", ExtensionUuid), G_VARIANT_TYPE("(b)"),
@@ -196,8 +158,6 @@ namespace ngosen {
             s.extensionRead   = true;
             s.extensionKnown  = g_variant_lookup(info, "state", "d", &state);
             s.extensionActive = s.extensionKnown && state == ExtensionActive;
-            // A reloaded extension has forgotten the watch.
-            s.clicksAskedUs = 0;
             g_variant_unref(info);
             g_variant_unref(reply);
             update();
@@ -444,28 +404,6 @@ namespace ngosen {
                 refresh();
         }
 
-        void onPointerPressed(GDBusConnection* /*bus*/, const gchar* /*sender*/, const gchar* /*path*/, const gchar* /*interface*/, const gchar* /*signal*/, GVariant* parameters,
-                              gpointer /*data*/) {
-            ShellState& s = shell();
-            if (!g_variant_is_of_type(parameters, G_VARIANT_TYPE("(x)")) || !s.onPress)
-                return;
-            gint64 upAt = 0;
-            g_variant_get(parameters, "(x)", &upAt);
-            s.onPress(upAt > 0 ? static_cast<uint64_t>(upAt) : 0);
-        }
-
-        void onClicksAsked(GObject* source, GAsyncResult* result, gpointer /*data*/) {
-            GError*   error = nullptr;
-            GVariant* reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
-            if (reply != nullptr) {
-                g_variant_unref(reply);
-                return;
-            }
-            // The extension loaded since login may predate WatchClicks until the next login.
-            NGOSEN_DEBUG(std::string("The GNOME Shell extension does not watch clicks: ") + error->message);
-            g_error_free(error);
-        }
-
         void onShellAppeared(GDBusConnection* bus, const gchar* /*name*/, const gchar* owner, gpointer /*data*/) {
             ShellState& s    = shell();
             s.bus            = G_DBUS_CONNECTION(g_object_ref(bus));
@@ -473,9 +411,6 @@ namespace ngosen {
                                                                   onStateChanged, nullptr, nullptr);
             s.overviewSignal = g_dbus_connection_signal_subscribe(bus, ShellService, PropertiesInterface, "PropertiesChanged", ShellPath, ShellService, G_DBUS_SIGNAL_FLAGS_NONE,
                                                                   onPropertiesChanged, nullptr, nullptr);
-            s.pressSignal    = g_dbus_connection_signal_subscribe(bus, ShellService, AppNameInterface, "PointerPressed", AppNamePath, nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
-                                                                  onPointerPressed, nullptr, nullptr);
-            s.clicksAskedUs  = 0;
             setOwners(owner, s.portalOwner);
             refresh();
         }
@@ -486,7 +421,6 @@ namespace ngosen {
             if (s.bus != nullptr) {
                 g_dbus_connection_signal_unsubscribe(s.bus, s.stateSignal);
                 g_dbus_connection_signal_unsubscribe(s.bus, s.overviewSignal);
-                g_dbus_connection_signal_unsubscribe(s.bus, s.pressSignal);
                 g_clear_object(&s.bus);
             }
             s.version.clear();
@@ -496,26 +430,6 @@ namespace ngosen {
             setOwners("", s.portalOwner);
         }
     } // namespace
-
-    ExtensionStep extensionStep(const ExtensionFacts& facts) {
-        if (facts.mode == Mode::Off || !facts.read)
-            return ExtensionStep::None;
-        if (facts.active)
-            return facts.marked ? ExtensionStep::None : ExtensionStep::Mark;
-        if (facts.marked || facts.allUserOff)
-            return ExtensionStep::None;
-        // The extension declares GNOME 46 to 51; on X11 only 50.0-50.3 need it, for the keys.
-        const int major = std::atoi(facts.version.c_str());
-        if (major < 46 || major > 51 || (!facts.wayland && !dropsForwardedKeys(facts.version)))
-            return ExtensionStep::None;
-        if (facts.listedOff.value_or(false))
-            return ExtensionStep::Mark;
-        // Without GNOME's settings the user's choice cannot be read; only lost keys justify going ahead.
-        if (!facts.listedOff && !dropsForwardedKeys(facts.version))
-            return ExtensionStep::None;
-        // GNOME Shell finds a newly installed extension only at the next login.
-        return facts.known ? ExtensionStep::Enable : ExtensionStep::None;
-    }
 
     void watchShell(const std::string& enabledMark) {
         ShellState& s = shell();
@@ -531,20 +445,6 @@ namespace ngosen {
         g_bus_watch_name(G_BUS_TYPE_SESSION, ShellService, G_BUS_NAME_WATCHER_FLAGS_NONE, onShellAppeared, onShellVanished, nullptr, nullptr);
         if (s.watchPortal)
             g_bus_watch_name(G_BUS_TYPE_SESSION, PortalService, G_BUS_NAME_WATCHER_FLAGS_NONE, onPortalAppeared, onPortalVanished, nullptr, nullptr);
-    }
-
-    void askShellForClicks() {
-        ShellState&  s   = shell();
-        const gint64 now = g_get_monotonic_time();
-        if (s.bus == nullptr || !s.extensionActive || !s.watchPortal || (s.clicksAskedUs != 0 && now - s.clicksAskedUs < ClickRenewUs))
-            return;
-        s.clicksAskedUs = now;
-        g_dbus_connection_call(s.bus, ShellService, AppNamePath, AppNameInterface, "WatchClicks", nullptr, nullptr, G_DBUS_CALL_FLAGS_NONE, ReplyTimeoutMs, nullptr, onClicksAsked,
-                               nullptr);
-    }
-
-    void setShellPressHandler(std::function<void(uint64_t upAtUs)> handler) {
-        shell().onPress = std::move(handler);
     }
 
     const std::string& shellFocusedApp() {

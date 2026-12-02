@@ -29,11 +29,6 @@ if (WaylandServer_FOUND)
     set_tests_properties(ibus_wayland_primary PROPERTIES LABELS "unit;ibus" TIMEOUT 60)
 endif()
 
-add_executable(ibus-extension-step-test ibus-extension-step.cpp)
-target_link_libraries(ibus-extension-step-test PRIVATE ngosen_ibus)
-add_test(NAME ibus_extension_step COMMAND ibus-extension-step-test)
-set_tests_properties(ibus_extension_step PROPERTIES LABELS "unit;ibus")
-
 add_executable(ibus-program-name-test ibus-program-name.cpp)
 target_link_libraries(ibus-program-name-test PRIVATE ngosen_ibus)
 add_test(NAME ibus_program_name COMMAND ibus-program-name-test)
@@ -89,9 +84,3 @@ add_test(NAME ibus_daemon_typing_no_clicks
                  ${PROJECT_SOURCE_DIR}/ngosen/data/dictionaries/vietnamese.cm.dict ${CMAKE_CURRENT_SOURCE_DIR}/ibus-daemon-typing.py)
 set_tests_properties(ibus_daemon_typing_no_clicks PROPERTIES LABELS "integration;ibus" TIMEOUT 120
                      ENVIRONMENT "NGOSEN_IBUS_LOCALEDIR=${PROJECT_BINARY_DIR}/po/locale;NGOSEN_IBUS_ENGLISH_WORDS=${PROJECT_SOURCE_DIR}/ngosen/data/english-common.txt;NGOSEN_IBUS_KEEP_WORDS=${PROJECT_SOURCE_DIR}/ngosen/data/keep-words.txt;LC_ALL=en_US.UTF-8;NGOSEN_TEST_NO_X=1")
-
-add_test(NAME ibus_daemon_typing_wayland_x
-         COMMAND ${DBUS_RUN_SESSION} -- sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-daemon.sh ${Python3_EXECUTABLE} ${component_dir}
-                 ${PROJECT_SOURCE_DIR}/ngosen/data/dictionaries/vietnamese.cm.dict ${CMAKE_CURRENT_SOURCE_DIR}/ibus-daemon-typing.py)
-set_tests_properties(ibus_daemon_typing_wayland_x PROPERTIES LABELS "integration;ibus" TIMEOUT 120
-                     ENVIRONMENT "NGOSEN_IBUS_LOCALEDIR=${PROJECT_BINARY_DIR}/po/locale;NGOSEN_IBUS_ENGLISH_WORDS=${PROJECT_SOURCE_DIR}/ngosen/data/english-common.txt;NGOSEN_IBUS_KEEP_WORDS=${PROJECT_SOURCE_DIR}/ngosen/data/keep-words.txt;LC_ALL=en_US.UTF-8;NGOSEN_TEST_WAYLAND_X=1")
