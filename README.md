@@ -38,6 +38,7 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 - [🏗️ Dựng từ mã nguồn](#dung-tu-ma-nguon)
 - [🏛️ Nguồn gốc & ghi công](#nguon-goc)
 - [English](#english)
+- [⭐ Lượt sao](#luot-sao)
 
 <a id="tinh-nang"></a>
 
@@ -240,3 +241,14 @@ Key features include:
 To install, run `curl -fsSL https://raw.githubusercontent.com/ngosen/ngosen/main/install.sh | bash -s -- --ibus`. It installs this edition's package, adds the Ngó Sen APT repository on Debian and Ubuntu, and adds the input source on GNOME; `--uninstall` removes what it added. Or download the package for your distribution from the [latest release](https://github.com/ngosen/ibus-ngosen/releases/latest) and install it using your package manager (`apt`, `dnf`, `pacman`, or `zypper`), or install from software repositories (COPR for Fedora, AUR for Arch via `yay -S ibus-ngosen`). Either way, log out and log back in. If the input source was not added for you, add "Tiếng Việt (Ngó Sen)": on GNOME under Settings → Keyboard → Input Sources; on Cinnamon, Xfce and KDE Plasma see [the setup section](#thiet-lap).
 
 The rest of this page is in Vietnamese.
+
+<a id="luot-sao"></a>
+
+## ⭐ Lượt sao
+
+<a href="https://www.star-history.com/#ngosen/ibus-ngosen&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ngosen/ibus-ngosen&amp;type=Date&amp;theme=dark">
+    <img alt="Biểu đồ lượt sao GitHub của bản IBus theo thời gian" src="https://api.star-history.com/svg?repos=ngosen/ibus-ngosen&amp;type=Date" width="600">
+  </picture>
+</a>
