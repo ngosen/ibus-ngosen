@@ -71,8 +71,8 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 
 %changelog
 * Thu Dec 03 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.4-1
-- In Firefox and Chromium pages on GNOME a corrected word shows sooner and seldom
-  waits long. Typing fast right after a BackSpace inside a word in a Chromium page no
+- In Firefox and Chromium pages on GNOME a corrected word seldom waits long.
+  Typing fast right after a BackSpace inside a word in a Chromium page no
   longer drops a mark now and then, and a mention picked in Lark is no longer deleted
   when typing goes on.
 - Core ngosen-1.14.6-1.
