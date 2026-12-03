@@ -1,5 +1,5 @@
 Name:           ibus-ngosen
-Version:        1.6.3
+Version:        1.6.4
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later
@@ -70,6 +70,13 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Thu Dec 03 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.4-1
+- In Firefox and Chromium pages on GNOME a corrected word shows sooner and seldom
+  waits long. Typing fast right after a BackSpace inside a word in a Chromium page no
+  longer drops a mark now and then, and a mention picked in Lark is no longer deleted
+  when typing goes on.
+- Core ngosen-1.14.6-1.
+
 * Thu Nov 26 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.3-1
 - In Chrome's rich text editors on GNOME, such as a forum reply box, a corrected word
   is no longer lost now and then when the editor comes back to focus only briefly. In

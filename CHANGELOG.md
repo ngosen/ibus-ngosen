@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.6.4-1] — 03/12/2026
+
+Trên GNOME, chữ sửa dấu trong Firefox và các trang Chromium hiện sớm hơn và ít khi phải chờ lâu; tag người
+khác trong Lark không còn bị xoá khi gõ tiếp. Dùng lõi Ngó Sen `ngosen-1.14.6-1`. Tải gói ở
+[release ibus-ngosen-1.6.4-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.6.4-1).
+
 ### Thêm
 
 - Nhận lõi `ngosen-1.14.6-1` (thay cho `ngosen-1.14.3-1`): trên GNOME, chữ sửa dấu trong Firefox hiện sớm hơn và

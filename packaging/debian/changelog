@@ -1,3 +1,13 @@
+ibus-ngosen (1.6.4-1) unstable; urgency=medium
+
+  * In Firefox and Chromium pages on GNOME a corrected word shows sooner and
+    seldom waits long. Typing fast right after a BackSpace inside a word in a
+    Chromium page no longer drops a mark now and then, and a mention picked
+    in Lark is no longer deleted when typing goes on.
+  * Core ngosen-1.14.6-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Thu, 03 Dec 2026 18:00:00 +0700
+
 ibus-ngosen (1.6.3-1) unstable; urgency=medium
 
   * In Chrome's rich text editors on GNOME, such as a forum reply box, a
