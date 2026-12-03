@@ -32,13 +32,11 @@ FORWARD_KEYS = "forward-keys@ngosen.github.io"
 
 START_IBUS, RESTART_IBUS, ADD_SOURCE = "start-ibus", "restart-ibus", "add-source"
 ENABLE_FORWARD_KEYS = "enable-forward-keys"
-ENABLE_CLICK_NOTICE = "enable-click-notice"
 CLEAN_FCITX5 = "clean-fcitx5"
 ONLY_NGOSEN = "only-ngosen"
 ADD_ENGINE = "add-engine"
-# Fixes that delete the user's files or settings, or that nothing is broken without, run only from
-# their own button, never from "Fix all".
-MANUAL_ONLY = {CLEAN_FCITX5, ONLY_NGOSEN, ENABLE_CLICK_NOTICE}
+# Fixes that delete the user's files or settings run only from their own button, never from "Fix all".
+MANUAL_ONLY = {CLEAN_FCITX5, ONLY_NGOSEN}
 
 SEN, PREEDIT = "sen", "preedit"
 # As the engine reads ngosen-app-rules.conf (src/ngosen-ibus-app-modes.cpp).
@@ -78,8 +76,6 @@ class Facts:
     output_charset: str = "Unicode"
     # What gnome-extensions info says; empty when GNOME Shell does not know the extension.
     forward_keys_state: str = ""
-    # In org.gnome.shell disabled-extensions: the user turned the extension off.
-    forward_keys_turned_off: bool = False
     has_gnome_portal: bool = False
     # What the fcitx5 edition's installer left on this account (fcitx5_leftovers.Leftovers).
     leftovers: object = None
@@ -376,20 +372,6 @@ def _shell_findings(facts):
     version = facts.gnome_shell_version
     if (facts.direct_typing or facts.sen_apps) and drops_forwarded_keys(version):
         found.append(_forward_keys_finding(facts.forward_keys_state, version))
-    elif facts.session == "wayland" and _click_notice_off(facts):
-        found.append(
-            Finding(
-                INFO,
-                _("Turn on the GNOME extension so Ngó Sen notices mouse clicks"),
-                _(
-                    "Wayland apps tell no input method of a click, so a tone key right after one can change "
-                    "the word typed before it. The extension tells Ngó Sen that a mouse button went down, "
-                    "never where."
-                ),
-                ENABLE_CLICK_NOTICE,
-                f"gnome-extensions enable {FORWARD_KEYS}",
-            )
-        )
     # On Wayland only the portal tells which app has the focus.
     if facts.session == "wayland" and not facts.has_gnome_portal:
         found.append(
@@ -402,15 +384,6 @@ def _shell_findings(facts):
             )
         )
     return found
-
-
-def _click_notice_off(facts):
-    """GNOME 46 to 51 can run the extension; one the user turned off stays off."""
-    match = re.match(r"(\d+)\.", facts.gnome_shell_version)
-    supported = match is not None and 46 <= int(match.group(1)) <= 51
-    # An empty state is an extension GNOME Shell finds only at the next login.
-    known_off = facts.forward_keys_state not in ("", "ACTIVE")
-    return supported and known_off and not facts.forward_keys_turned_off
 
 
 def _forward_keys_finding(state, version):
@@ -433,7 +406,6 @@ def fix_label(action):
         ADD_SOURCE: _("Add Ngó Sen"),
         ADD_ENGINE: _("Add Ngó Sen"),
         ENABLE_FORWARD_KEYS: _("Turn on"),
-        ENABLE_CLICK_NOTICE: _("Turn on"),
         CLEAN_FCITX5: _("Remove"),
         ONLY_NGOSEN: _("Use only Ngó Sen"),
     }[action]
@@ -460,17 +432,11 @@ def fixed_message(action, removed=()):
         ),
         ONLY_NGOSEN: _("Removed English (US) from the input sources."),
         ENABLE_FORWARD_KEYS: _("Turned on the GNOME extension."),
-        ENABLE_CLICK_NOTICE: _("Turned on the GNOME extension."),
     }[action]
 
 
 # IBus takes a moment to come back on the bus after starting.
-SETTLE_MS = {
-    START_IBUS: 1500,
-    RESTART_IBUS: 1500,
-    ENABLE_FORWARD_KEYS: 500,
-    ENABLE_CLICK_NOTICE: 500,
-}
+SETTLE_MS = {START_IBUS: 1500, RESTART_IBUS: 1500, ENABLE_FORWARD_KEYS: 500}
 # A slow machine may need longer; check again this often before calling the fix failed.
 RETRY_MS, RETRIES = 500, 8
 # Restarting last, so it also picks up the input source just added.
@@ -562,7 +528,7 @@ def run_fix(action, sources, config_dir=None):
         return _succeeds(["ibus", "restart"]), None
     if action == START_IBUS:
         return _succeeds(["ibus", "start"]), None
-    if action in (ENABLE_FORWARD_KEYS, ENABLE_CLICK_NOTICE):
+    if action == ENABLE_FORWARD_KEYS:
         if not _succeeds(["gnome-extensions", "enable", FORWARD_KEYS]):
             return False, None
         return True, lambda: _succeeds(["gnome-extensions", "disable", FORWARD_KEYS])
@@ -764,9 +730,6 @@ def collect(
         facts.forward_keys_state = extension_state(
             _output(["gnome-extensions", "info", FORWARD_KEYS])
         )
-        facts.forward_keys_turned_off = turned_off(
-            _output(["gsettings", "get", "org.gnome.shell", "disabled-extensions"])
-        )
         facts.has_gnome_portal = has_gnome_portal(env)
         current = sources.get()
         facts.in_gnome_sources = None if current is None else ("ibus", ENGINE) in current
@@ -842,11 +805,6 @@ def switch_key_names(accelerators, xkb_options):
         if name and name not in names:
             names.append(name)
     return names
-
-
-def turned_off(text):
-    """Whether gsettings lists the extension among those the user turned off."""
-    return f"'{FORWARD_KEYS}'" in text
 
 
 def extension_state(text):

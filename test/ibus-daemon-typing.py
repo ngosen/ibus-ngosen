@@ -344,13 +344,6 @@ SHELL_INTERFACES = """<node>
     <signal name="ExtensionStateChanged"><arg type="s"/><arg type="a{sv}"/></signal>
   </interface>
 </node>"""
-# What the forward-keys extension adds: a press is told only to callers of WatchClicks.
-APP_NAME_INTERFACE = """<node>
-  <interface name="io.github.ngosen.AppName">
-    <method name="WatchClicks"/>
-    <signal name="PointerPressed"><arg type="x"/></signal>
-  </interface>
-</node>"""
 EXTENSION_ACTIVE = 1.0
 EXTENSION_INACTIVE = 2.0
 
@@ -362,10 +355,6 @@ class FakeShell:
         self.enable_calls = 0
         self.version_reads = 0
         self.info_fails = False
-        self.watch_calls = 0
-        self.watchers = set()
-        # As the extension loaded before an upgrade, which has no WatchClicks yet.
-        self.watch_unknown = False
         self.owner = 0
         self.overview = False
         # The app ids GetRunningApplications lists, the focused one first.
@@ -379,10 +368,6 @@ class FakeShell:
                 if interface.name == "org.gnome.Shell.Introspect":
                     path += "/Introspect"
                 self.bus.register_object(path, interface, self.on_method, self.on_property, None)
-            for interface in Gio.DBusNodeInfo.new_for_xml(APP_NAME_INTERFACE).interfaces:
-                self.bus.register_object(
-                    "/io/github/ngosen/AppName", interface, self.on_method, None, None
-                )
 
     def on_property(self, _bus, _sender, _path, _interface, name):
         if name == "OverviewActive":
@@ -410,16 +395,8 @@ class FakeShell:
     def info(self):
         return {} if self.state is None else {"state": GLib.Variant("d", self.state)}
 
-    def on_method(self, _bus, sender, _path, _interface, method, _args, invocation):
-        if method == "WatchClicks" and self.watch_unknown:
-            invocation.return_dbus_error(
-                "org.freedesktop.DBus.Error.UnknownMethod", "no such method"
-            )
-        elif method == "WatchClicks":
-            self.watch_calls += 1
-            self.watchers.add(sender)
-            invocation.return_value(None)
-        elif method == "GetRunningApplications":
+    def on_method(self, _bus, _sender, _path, _interface, method, _args, invocation):
+        if method == "GetRunningApplications":
             invocation.return_value(GLib.Variant("(a{sa{sv}})", (self.running_apps(),)))
         elif method == "GetExtensionInfo" and self.info_fails:
             invocation.return_dbus_error("org.freedesktop.DBus.Error.Failed", "busy")
@@ -444,18 +421,6 @@ class FakeShell:
             Gio.bus_unown_name(self.owner)
             self.owner = 0
             pump(300)
-
-    # up_at: the time of the extension's last reading that saw the buttons up.
-    def press(self, up_at):
-        for watcher in self.watchers:
-            self.bus.emit_signal(
-                watcher,
-                "/io/github/ngosen/AppName",
-                "io.github.ngosen.AppName",
-                "PointerPressed",
-                GLib.Variant("(x)", (up_at,)),
-            )
-        pump(200)
 
     def set_extension(self, state):
         self.state = state
@@ -712,31 +677,6 @@ for app_commits, who in ((False, "daemon commits"), (True, "app commits")):
 
 log_path = os.environ["NGOSEN_IBUS_LOG_FILE"]
 
-# GNOME on Wayland with Xwayland: the X server and the extension can both tell of one press.
-if os.environ.get("NGOSEN_TEST_WAYLAND_X"):
-    set_setting("DirectTyping", "True")
-    shell.start("50.1", EXTENSION_ACTIVE)
-    app = App("gnome-shell")
-    app.type("xin")
-    check(shell.watch_calls == 1, "Wayland with X: typing asks for clicks", shell.watch_calls)
-    up_at = GLib.get_monotonic_time()
-    pump(50)
-    click()
-    check(
-        logs_after(lambda: shell.press(up_at), "extension after the X server did"),
-        "Wayland with X: a press the X server told is not handled again",
-        log_path,
-    )
-    pump(50)
-    up_at = GLib.get_monotonic_time()
-    check(
-        logs_after(lambda: shell.press(up_at), "told by the GNOME Shell extension\n"),
-        "Wayland with X: a later press is handled",
-        log_path,
-    )
-    app.close()
-    finish()
-
 
 def typed_log(hints):
     open(log_path, "w").close()
@@ -829,52 +769,6 @@ if no_x:
     shell.start("50.1", EXTENSION_ACTIVE)
     portal = FakePortal()
     portal.start()
-
-    # The extension tells of a press in a Wayland app, which tells no one of a click, so a tone key
-    # after it does not change the word typed before.
-    app = App("gnome-shell", surrounding=False)
-    app.type("xinh")
-    check(shell.watch_calls == 1, "click notice: a key asks for clicks", shell.watch_calls)
-    app.type(" ")
-    check(shell.watch_calls == 1, "click notice: not asked again within 5 s", shell.watch_calls)
-    app.type("xinh")
-    shell.press(GLib.get_monotonic_time())
-    app.type("f")
-    app.close()
-    check(app.text == "xinh xinhf", "click notice: the tone key after a press", app.text)
-    shell.set_extension(EXTENSION_ACTIVE)
-    app = App("gnome-shell", surrounding=False)
-    app.type("xin")
-    check(
-        shell.watch_calls == 2,
-        "click notice: a reloaded extension is asked again",
-        shell.watch_calls,
-    )
-    up_at = GLib.get_monotonic_time()
-    pump(20)
-    app.type("h")
-    shell.press(up_at)
-    app.type("f")
-    app.close()
-    check(
-        app.text == "xình", "click notice: a press before the last key is left to the app", app.text
-    )
-    set_setting("DirectTyping", "False")
-    app = App("gnome-shell", surrounding=False)
-    app.type("xinh")
-    shell.press(GLib.get_monotonic_time())
-    app.type("f ")
-    check(app.text == "xinhf ", "click notice, underline: the word ends at the press", app.text)
-    app.close()
-    set_setting("DirectTyping", "True")
-    # The extension loaded before an upgrade has no WatchClicks until the next login.
-    shell.watch_unknown = True
-    shell.set_extension(EXTENSION_ACTIVE)
-    app = App("gnome-shell")
-    app.type("xin vieetj ")
-    check(app.text == "xin việt ", "click notice, older extension: typing works", app.text)
-    app.close()
-    shell.watch_unknown = False
 
     # Whether the action logs that whole line, so a line logged before it cannot pass a check.
     def names_after(action, line):
@@ -1263,12 +1157,11 @@ check(shell.enable_calls == 0, "GNOME 51: the extension is left alone", shell.en
 set_setting("DirectTyping", "False")
 App("gnome-shell").close()
 shell.start("50.1", EXTENSION_INACTIVE)
-# The extension also tells of clicks, which the underline needs too.
-check(shell.enable_calls == 1, "underline: the extension is enabled", shell.enable_calls)
+check(shell.enable_calls == 0, "Gõ Sen off: the extension is left alone", shell.enable_calls)
 set_setting("DirectTyping", "True")
 App("gnome-shell").close()
 pump(300)
-check(shell.enable_calls == 1, "Gõ Sen on again: enabled only once", shell.enable_calls)
+check(shell.enable_calls == 1, "Gõ Sen on again: the extension is enabled", shell.enable_calls)
 deletes_with_keys("GNOME 50.1 with the extension")
 
 for version in ("46.2", "50.4", "51.0"):
@@ -1281,8 +1174,6 @@ app.type("xin vieetj ")
 check(app.text == "xin việt ", "direct, empty field: the words", app.text)
 check(app.preedits == [], "direct, empty field: no underline", app.preedits)
 app.close()
-if not no_x:
-    check(shell.watch_calls == 0, "X11: no clicks asked of the extension", shell.watch_calls)
 
 # Terminals erase with DEL, so even with keys delivered none is forwarded to them.
 app = field_with_text(purpose=IBus.InputPurpose.TERMINAL)

@@ -8,20 +8,6 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
-### Sửa
-
-- Trên GNOME (Wayland), khi extension của Ngó Sen đang bật, bấm chuột rồi gõ phím dấu không còn sửa nhầm chữ vừa gõ
-  trước cú bấm ("xinh" rồi bấm chỗ khác, gõ "f" không còn ra "xình"): extension báo có nút chuột được bấm để bộ gõ bắt
-  đầu chữ mới. Thông báo chỉ nói có nút được bấm, không kèm vị trí. Cần đăng nhập lại một lần sau khi cập nhật để
-  GNOME nạp extension mới (ngosen/ngosen#1107) (#221).
-
-### Thay đổi
-
-- Ngó Sen nay tự bật extension của mình một lần trên GNOME 46 đến 51 (Wayland), ở cả chế độ gạch chân, để nhận được
-  thông báo bấm chuột; trước đây chỉ bật trên GNOME 50.0–50.3 ở chế độ Gõ Sen. Ai đã tự tắt extension, hoặc tắt mọi
-  extension, thì Ngó Sen để nguyên, kể cả trên GNOME 50.0–50.3. Trang Kiểm tra hệ thống có thêm dòng gợi ý bật
-  extension; "Sửa tất cả" không bật nó (#222).
-
 ## [1.6.3-1] — 26/11/2026
 
 Trong ô soạn thảo của Chrome trên GNOME (như ô viết bài voz), chữ vừa sửa dấu không còn thỉnh thoảng mất; trong WPS

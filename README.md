@@ -154,7 +154,7 @@ Mở cửa sổ cài đặt bằng cách tìm "Ngó Sen" trong danh sách app, h
 
 ### GNOME 50.0–50.3 làm mất phím
 
-Gói kèm extension GNOME "Ngó Sen GNOME fixes". Trên GNOME 46 đến 51 (Wayland), extension báo cho Ngó Sen khi có nút chuột được bấm (không báo bấm ở đâu), để phím dấu gõ sau cú bấm không sửa nhầm chữ cũ. GNOME 50.0–50.3 (như Ubuntu 26.04) còn làm mất phím Ngó Sen gửi tới app, và extension sửa luôn lỗi này; ở đó chưa có extension thì chữ vẫn gạch chân. Sau khi cài, đăng nhập lại một lần là Ngó Sen tự bật extension, chỉ một lần: ai đã tắt nó thì Ngó Sen để nguyên.
+GNOME 50.0–50.3 (như Ubuntu 26.04) làm mất phím Ngó Sen gửi tới app, nên gói kèm một extension sửa lỗi này: đăng nhập lại một lần là Ngó Sen tự bật extension, chưa chạy thì chữ vẫn gạch chân.
 
 ### Không gõ được tiếng Việt
 
