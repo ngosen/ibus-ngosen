@@ -8,6 +8,13 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thay đổi
+
+- Ba lệnh của bản IBus đổi tên thành `ibus-ngosen-toggle`, `ibus-ngosen-check` và `ibus-ngosen-save-log`, để các bản
+  phân phối cài được bản IBus cạnh bản fcitx5. Gói tải từ GitHub vẫn có tên cũ `ngosen-toggle`, `ngosen-check`,
+  `ngosen-save-log`, nên phím tắt đã gán vẫn chạy. Khi tự dựng, tắt tên cũ bằng
+  `-DNGOSEN_IBUS_LEGACY_COMMANDS=OFF`.
+
 ## [1.6.3-1] — 26/11/2026
 
 Trong ô soạn thảo của Chrome trên GNOME (như ô viết bài voz), chữ vừa sửa dấu không còn thỉnh thoảng mất; trong WPS

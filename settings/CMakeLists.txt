@@ -7,15 +7,21 @@ foreach(path NGOSEN_IBUS_EXEC NGOSEN_SETUP_EXEC NGOSEN_IBUS_DATADIR)
 endforeach()
 configure_file(ibus-setup-ngosen.in ${CMAKE_CURRENT_BINARY_DIR}/ibus-setup-ngosen @ONLY)
 configure_file(ibus-setup-ngosen.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/ibus-setup-ngosen.desktop @ONLY)
-configure_file(ngosen-toggle.in ${CMAKE_CURRENT_BINARY_DIR}/ngosen-toggle @ONLY)
-configure_file(ngosen-check.in ${CMAKE_CURRENT_BINARY_DIR}/ngosen-check @ONLY)
-configure_file(ngosen-save-log.in ${CMAKE_CURRENT_BINARY_DIR}/ngosen-save-log @ONLY)
 
 install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/ibus-setup-ngosen DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
-# Named as in the fcitx5 edition, which the package conflicts with, so a shortcut set for one runs either.
-install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/ngosen-toggle DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/ngosen-check DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/ngosen-save-log DESTINATION ${CMAKE_INSTALL_BINDIR})
+# Named apart from the fcitx5 edition's ngosen-toggle, ngosen-check and ngosen-save-log, so distributions
+# can ship both editions side by side.
+option(NGOSEN_IBUS_LEGACY_COMMANDS
+    "Also install the commands under the fcitx5 edition's names, so a shortcut set for one edition runs either" ON)
+foreach(command toggle check save-log)
+    configure_file(ibus-ngosen-${command}.in ${CMAKE_CURRENT_BINARY_DIR}/ibus-ngosen-${command} @ONLY)
+    install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/ibus-ngosen-${command} DESTINATION ${CMAKE_INSTALL_BINDIR})
+    if (NGOSEN_IBUS_LEGACY_COMMANDS)
+        install(CODE "file(CREATE_LINK ibus-ngosen-${command}
+            \"\$ENV{DESTDIR}${CMAKE_INSTALL_FULL_BINDIR}/ngosen-${command}\" SYMBOLIC)
+            message(STATUS \"Installing: \$ENV{DESTDIR}${CMAKE_INSTALL_FULL_BINDIR}/ngosen-${command}\")")
+    endif()
+endforeach()
 install(DIRECTORY ngosen_settings DESTINATION ${NGOSEN_SETTINGS_DIR} FILES_MATCHING PATTERN "*.py")
 # GNOME Settings opens an IBus engine's settings through ibus-setup-<engine>.desktop.
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ibus-setup-ngosen.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

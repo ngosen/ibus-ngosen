@@ -51,6 +51,9 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %license LICENSE
 %{_libexecdir}/ibus-engine-ngosen
 %{_libexecdir}/ibus-setup-ngosen
+%{_bindir}/ibus-ngosen-check
+%{_bindir}/ibus-ngosen-save-log
+%{_bindir}/ibus-ngosen-toggle
 %{_bindir}/ngosen-check
 %{_bindir}/ngosen-save-log
 %{_bindir}/ngosen-toggle
