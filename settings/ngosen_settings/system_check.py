@@ -737,10 +737,9 @@ def collect(
     if facts.gnome:
         facts.gnome_shell_version = _output(["gnome-shell", "--version"]).strip()
         facts.gnome_shell_version = facts.gnome_shell_version.removeprefix("GNOME Shell ")
-        facts.forward_keys_state = extension_state(
-            _output(["gnome-extensions", "info", FORWARD_KEYS])
-        )
-        facts.forward_keys_installed = extension_installed(env)
+        info = _output(["gnome-extensions", "info", FORWARD_KEYS])
+        facts.forward_keys_state = extension_state(info)
+        facts.forward_keys_installed = extension_installed(env, info)
         facts.has_gnome_portal = has_gnome_portal(env)
         current = sources.get()
         facts.in_gnome_sources = None if current is None else ("ibus", ENGINE) in current
@@ -841,8 +840,12 @@ def has_gnome_portal(env):
     return any(os.path.exists(os.path.join(d, name)) for d in _data_dirs(env))
 
 
-def extension_installed(env):
+def extension_installed(env, info=""):
     """Whether the forward-keys extension is on disk, for the system or the user."""
+    # GNOME Shell's own path wins: this process may not share the Shell's data dirs.
+    match = re.search(r"^\s*Path:\s*(.+?)\s*$", info, re.M)
+    if match:
+        return os.path.exists(os.path.join(match.group(1), "metadata.json"))
     name = os.path.join("gnome-shell", "extensions", FORWARD_KEYS, "metadata.json")
     return any(os.path.exists(os.path.join(d, name)) for d in _data_dirs(env))
 

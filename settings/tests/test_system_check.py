@@ -367,6 +367,19 @@ class ShellStepsTest(unittest.TestCase):
                 open(os.path.join(folder, "metadata.json"), "w").close()
                 self.assertTrue(sc.extension_installed(env))
 
+    def test_extension_installed_trusts_the_path_gnome_reports(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, "elsewhere", sc.FORWARD_KEYS)
+            os.makedirs(folder)
+            info = f"{sc.FORWARD_KEYS}\n  Path: {folder}\n  State: INACTIVE\n"
+            env = {"XDG_DATA_HOME": os.path.join(root, "home"), "XDG_DATA_DIRS": root}
+            exists = os.path.exists
+            with mock.patch("os.path.exists", lambda p: p.startswith(root) and exists(p)):
+                # Listed by GNOME, files gone: not installed.
+                self.assertFalse(sc.extension_installed(env, info))
+                open(os.path.join(folder, "metadata.json"), "w").close()
+                self.assertTrue(sc.extension_installed(env, info))
+
     def test_no_forward_keys_step_elsewhere(self):
         for version in ("50.4", "49.2", "46.0", "51.0"):
             self.assertEqual(self.forward_keys(version, "INACTIVE"), [], version)
