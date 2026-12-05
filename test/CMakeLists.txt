@@ -41,7 +41,7 @@ add_test(NAME ibus_component COMMAND ibus-component-test)
 set_tests_properties(ibus_component PROPERTIES LABELS "unit;ibus")
 
 add_test(NAME install_environment COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/install-environment.sh ${PROJECT_BINARY_DIR}
-    ${CMAKE_INSTALL_BINDIR} $<BOOL:${NGOSEN_IBUS_LEGACY_COMMANDS}>)
+    ${CMAKE_INSTALL_BINDIR} $<BOOL:${NGOSEN_IBUS_LEGACY_COMMANDS}> $<BOOL:${NGOSEN_IBUS_SHELL_EXTENSION}>)
 set_tests_properties(install_environment PROPERTIES LABELS "unit")
 
 # The engine runs in its own process under ibus-daemon, so it is tested through a real daemon.

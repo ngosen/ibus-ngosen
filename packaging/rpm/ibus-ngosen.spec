@@ -1,8 +1,10 @@
 # The fcitx5 edition's command names as links; build --without legacy_commands to leave them out.
 %bcond_without legacy_commands
+# The GNOME Shell extension; build --without shell_extension to leave it out.
+%bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.6.4
+Version:        1.6.5
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later
@@ -19,8 +21,10 @@ BuildRequires:  python3
 BuildRequires:  gettext
 
 Requires:       ibus >= 1.5.27
-# Both install the forward-keys extension of the same name.
+# The extension and the old command names are also in fcitx5-ngosen.
+%if %{with shell_extension} || %{with legacy_commands}
 Conflicts:      fcitx5-ngosen
+%endif
 # Loaded with dlopen on X11 to watch clicks and press keys, which the automatic requires miss.
 Requires:       libxcb
 # Loaded with dlopen on Wayland to read the primary selection.
@@ -41,7 +45,8 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %build
 # The daemon tests need a session bus and ibus-daemon; CI runs them on every pull request.
 %cmake -DNGOSEN_IBUS_DAEMON_TESTS:BOOL=OFF \
-       -DNGOSEN_IBUS_LEGACY_COMMANDS:BOOL=%{?with_legacy_commands:ON}%{!?with_legacy_commands:OFF}
+       -DNGOSEN_IBUS_LEGACY_COMMANDS:BOOL=%{?with_legacy_commands:ON}%{!?with_legacy_commands:OFF} \
+       -DNGOSEN_IBUS_SHELL_EXTENSION:BOOL=%{?with_shell_extension:ON}%{!?with_shell_extension:OFF}
 %cmake_build
 
 %install
@@ -65,7 +70,9 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %endif
 %{_datadir}/ibus/component/ngosen.xml
 %{_datadir}/ibus-ngosen/
+%if %{with shell_extension}
 %{_datadir}/gnome-shell/extensions/forward-keys@ngosen.github.io/
+%endif
 %{_datadir}/applications/ibus-setup-ngosen.desktop
 %{_datadir}/metainfo/io.github.ngosen.IBusNgoSen.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/ibus-ngosen.svg
@@ -74,6 +81,12 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Sat Dec 05 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.5-1
+- The commands are renamed to ibus-ngosen-toggle, ibus-ngosen-check and
+  ibus-ngosen-save-log, so they no longer share names with the fcitx5
+  edition. The old names stay as links, so shortcuts keep working.
+- Core ngosen-1.14.6-1.
+
 * Thu Dec 03 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.4-1
 - In Firefox and Chromium pages on GNOME a corrected word seldom waits long.
   Typing fast right after a BackSpace inside a word in a Chromium page no
