@@ -521,6 +521,9 @@ msgstr "Extension Ngó Sen GNOME fixes cho GNOME {} đang bật"
 msgid "Sen keeps the underline: GNOME {} drops the keys Ngó Sen sends"
 msgstr "Gõ Sen phải gạch chân vì GNOME {} làm rơi phím Ngó Sen gửi"
 
+msgid "Sen keeps the underline because this package lacks the GNOME extension that fixes dropped keys. Update to GNOME 50.4 or later, or install Ngó Sen's IBus package from GitHub Releases."
+msgstr "Gõ Sen phải gạch chân vì gói này thiếu extension GNOME sửa lỗi mất phím. Cập nhật lên GNOME 50.4 trở lên hoặc cài gói IBus của Ngó Sen từ trang phát hành trên GitHub."
+
 msgid "Log out and back in. If this stays, update Ngó Sen or update to GNOME 50.4."
 msgstr "Đăng xuất rồi đăng nhập lại. Nếu vẫn thấy dòng này, cập nhật Ngó Sen hoặc cập nhật lên GNOME 50.4."
 

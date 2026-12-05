@@ -16,6 +16,8 @@ enable_testing()
 add_subdirectory(ngosen)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+# Read by the install test in test/, so declared before it.
+option(NGOSEN_IBUS_SHELL_EXTENSION "Install the GNOME Shell extension that delivers forwarded keys on GNOME 50.0-50.3" ON)
 
 set(NGOSEN_IBUS_DATADIR "${CMAKE_INSTALL_FULL_DATADIR}/ibus-ngosen")
 set(NGOSEN_IBUS_EXEC "${CMAKE_INSTALL_FULL_LIBEXECDIR}/ibus-engine-ngosen")
@@ -26,5 +28,8 @@ add_subdirectory(settings)
 add_subdirectory(po)
 add_subdirectory(test)
 
-# GNOME 50.0-50.3 drop keys an engine forwards; the engine enables this extension there.
-install(DIRECTORY ngosen/gnome-shell/forward-keys@ngosen.github.io DESTINATION ${CMAKE_INSTALL_DATADIR}/gnome-shell/extensions)
+# GNOME 50.0-50.3 drop keys an engine forwards; the engine enables this extension there. The fcitx5
+# edition installs the same extension, so distributions that ship both editions leave it out here.
+if (NGOSEN_IBUS_SHELL_EXTENSION)
+    install(DIRECTORY ngosen/gnome-shell/forward-keys@ngosen.github.io DESTINATION ${CMAKE_INSTALL_DATADIR}/gnome-shell/extensions)
+endif()
