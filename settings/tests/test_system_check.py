@@ -349,6 +349,9 @@ class ShellStepsTest(unittest.TestCase):
         self.assertIn("50.4", step.fix)
         (step,) = self.forward_keys("50.1", "")
         self.assertIn("Log out", step.fix)
+        # GNOME Shell can still list an extension its upgrade removed until the next login.
+        (step,) = self.forward_keys("50.1", "INACTIVE", forward_keys_installed=False)
+        self.assertEqual((step.level, step.action), (sc.WARN, ""))
 
     def test_extension_installed_looks_in_the_data_dirs(self):
         with tempfile.TemporaryDirectory() as root:

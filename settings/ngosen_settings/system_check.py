@@ -394,7 +394,8 @@ def _forward_keys_finding(state, version, installed=True):
     if state == "ACTIVE":
         return Finding(OK, _("The fix for GNOME {} is on").format(version))
     title = _("Sen keeps the underline: GNOME {} drops the keys Ngó Sen sends").format(version)
-    if not state and not installed:
+    # Checked before the Shell's state, which can still list an extension an upgrade removed.
+    if not installed:
         fix = _(
             "Sen keeps the underline because this package lacks the GNOME extension that fixes dropped keys. Update to GNOME 50.4 or later, or install Ngó Sen's IBus package from GitHub Releases."
         )

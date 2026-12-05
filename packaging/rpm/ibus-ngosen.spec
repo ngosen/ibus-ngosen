@@ -21,8 +21,10 @@ BuildRequires:  python3
 BuildRequires:  gettext
 
 Requires:       ibus >= 1.5.27
-# Both install the forward-keys extension of the same name.
+# The extension and the old command names are also in fcitx5-ngosen.
+%if %{with shell_extension} || %{with legacy_commands}
 Conflicts:      fcitx5-ngosen
+%endif
 # Loaded with dlopen on X11 to watch clicks and press keys, which the automatic requires miss.
 Requires:       libxcb
 # Loaded with dlopen on Wayland to read the primary selection.
