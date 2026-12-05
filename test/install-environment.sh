@@ -1,6 +1,6 @@
 #!/bin/sh
-# install-environment.sh <build dir> <bin dir> <legacy commands 0|1>: the install sets the session variables
-# kitty needs on X11 and puts the commands in place.
+# install-environment.sh <build dir> <bin dir> <legacy commands 0|1> <shell extension 0|1>: the install sets
+# the session variables kitty needs on X11 and puts the commands and the GNOME extension in place.
 set -eu
 dest=$(mktemp -d)
 trap 'rm -rf "$dest"' EXIT
@@ -31,3 +31,9 @@ for command in toggle check save-log; do
         [ ! -e "$link" ] && [ ! -L "$link" ] || fail "ngosen-$command is installed with NGOSEN_IBUS_LEGACY_COMMANDS off"
     fi
 done
+extension=$(find "$dest" -type d -name 'forward-keys@ngosen.github.io' -path '*/gnome-shell/extensions/*')
+if [ "$4" = 1 ]; then
+    [ -f "$extension/metadata.json" ] || fail "the GNOME extension is not installed"
+else
+    [ -z "$extension" ] || fail "the GNOME extension is installed with NGOSEN_IBUS_SHELL_EXTENSION off"
+fi

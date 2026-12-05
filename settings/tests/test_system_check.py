@@ -341,6 +341,29 @@ class ShellStepsTest(unittest.TestCase):
         (step,) = self.forward_keys("50.0", "ACTIVE")
         self.assertEqual(step.level, sc.OK)
 
+    def test_forward_keys_step_when_the_package_has_no_extension(self):
+        # A distribution build without the extension: logging in again cannot help.
+        (step,) = self.forward_keys("50.1", "", forward_keys_installed=False)
+        self.assertEqual((step.level, step.action), (sc.WARN, ""))
+        self.assertNotIn("Log out", step.fix)
+        self.assertIn("50.4", step.fix)
+        (step,) = self.forward_keys("50.1", "")
+        self.assertIn("Log out", step.fix)
+
+    def test_extension_installed_looks_in_the_data_dirs(self):
+        with tempfile.TemporaryDirectory() as root:
+            home = os.path.join(root, "home")
+            system = os.path.join(root, "system")
+            env = {"XDG_DATA_HOME": home, "XDG_DATA_DIRS": system}
+            # /usr/share is always read; keep the machine running the test out of it.
+            exists = os.path.exists
+            with mock.patch("os.path.exists", lambda p: p.startswith(root) and exists(p)):
+                self.assertFalse(sc.extension_installed(env))
+                folder = os.path.join(system, "gnome-shell", "extensions", sc.FORWARD_KEYS)
+                os.makedirs(folder)
+                open(os.path.join(folder, "metadata.json"), "w").close()
+                self.assertTrue(sc.extension_installed(env))
+
     def test_no_forward_keys_step_elsewhere(self):
         for version in ("50.4", "49.2", "46.0", "51.0"):
             self.assertEqual(self.forward_keys(version, "INACTIVE"), [], version)

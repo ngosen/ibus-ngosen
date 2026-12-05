@@ -8,6 +8,15 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thay đổi
+
+- Thêm tùy chọn build `NGOSEN_IBUS_SHELL_EXTENSION`, mặc định bật. Bản phân phối đóng gói bản IBus cùng
+  `fcitx5-ngosen` có thể dùng `-DNGOSEN_IBUS_SHELL_EXTENSION=OFF` để bỏ tiện ích `forward-keys@ngosen.github.io`
+  khỏi gói IBus vì bản fcitx5 đã cài tiện ích này. Gói tải từ GitHub vẫn kèm tiện ích. Tiện ích chỉ cần trên
+  GNOME 50.0 đến 50.3 để chuyển tiếp các phím GNOME bỏ sót. Trên các phiên bản này, nếu gói thiếu tiện ích,
+  trang Kiểm tra đổi lời nhắc đăng xuất lại thành thông báo gói thiếu tiện ích và hướng dẫn cập nhật lên
+  GNOME 50.4 hoặc cài gói từ GitHub (#PR)
+
 ## [1.6.5-1] — 05/12/2026
 
 Ba lệnh của bản IBus đổi tên thành `ibus-ngosen-toggle`, `ibus-ngosen-check` và `ibus-ngosen-save-log`; tên cũ vẫn

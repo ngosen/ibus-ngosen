@@ -76,6 +76,8 @@ class Facts:
     output_charset: str = "Unicode"
     # What gnome-extensions info says; empty when GNOME Shell does not know the extension.
     forward_keys_state: str = ""
+    # Distribution builds may leave the extension out (NGOSEN_IBUS_SHELL_EXTENSION=OFF).
+    forward_keys_installed: bool = True
     has_gnome_portal: bool = False
     # What the fcitx5 edition's installer left on this account (fcitx5_leftovers.Leftovers).
     leftovers: object = None
@@ -371,7 +373,9 @@ def _shell_findings(facts):
     found = []
     version = facts.gnome_shell_version
     if (facts.direct_typing or facts.sen_apps) and drops_forwarded_keys(version):
-        found.append(_forward_keys_finding(facts.forward_keys_state, version))
+        found.append(
+            _forward_keys_finding(facts.forward_keys_state, version, facts.forward_keys_installed)
+        )
     # On Wayland only the portal tells which app has the focus.
     if facts.session == "wayland" and not facts.has_gnome_portal:
         found.append(
@@ -386,10 +390,15 @@ def _shell_findings(facts):
     return found
 
 
-def _forward_keys_finding(state, version):
+def _forward_keys_finding(state, version, installed=True):
     if state == "ACTIVE":
         return Finding(OK, _("The fix for GNOME {} is on").format(version))
     title = _("Sen keeps the underline: GNOME {} drops the keys Ngó Sen sends").format(version)
+    if not state and not installed:
+        fix = _(
+            "Sen keeps the underline because this package lacks the GNOME extension that fixes dropped keys. Update to GNOME 50.4 or later, or install Ngó Sen's IBus package from GitHub Releases."
+        )
+        return Finding(WARN, title, fix)
     # GNOME reads a newly installed extension only at login.
     if not state:
         fix = _("Log out and back in. If this stays, update Ngó Sen or update to GNOME 50.4.")
@@ -730,6 +739,7 @@ def collect(
         facts.forward_keys_state = extension_state(
             _output(["gnome-extensions", "info", FORWARD_KEYS])
         )
+        facts.forward_keys_installed = extension_installed(env)
         facts.has_gnome_portal = has_gnome_portal(env)
         current = sources.get()
         facts.in_gnome_sources = None if current is None else ("ibus", ENGINE) in current
@@ -813,12 +823,27 @@ def extension_state(text):
     return match.group(1) if match else ""
 
 
+def _data_dirs(env):
+    home = env.get("XDG_DATA_HOME") or os.path.join(env.get("HOME", ""), ".local", "share")
+    return [
+        d
+        for d in [home]
+        + (env.get("XDG_DATA_DIRS") or "/usr/local/share").split(":")
+        + ["/usr/share"]
+        if d
+    ]
+
+
 def has_gnome_portal(env):
     """Whether xdg-desktop-portal-gnome is installed, which D-Bus starts when asked."""
-    home = env.get("XDG_DATA_HOME") or os.path.join(env.get("HOME", ""), ".local", "share")
-    dirs = [home] + (env.get("XDG_DATA_DIRS") or "/usr/local/share").split(":") + ["/usr/share"]
     name = "dbus-1/services/org.freedesktop.impl.portal.desktop.gnome.service"
-    return any(os.path.exists(os.path.join(d, name)) for d in dirs if d)
+    return any(os.path.exists(os.path.join(d, name)) for d in _data_dirs(env))
+
+
+def extension_installed(env):
+    """Whether the forward-keys extension is on disk, for the system or the user."""
+    name = os.path.join("gnome-shell", "extensions", FORWARD_KEYS, "metadata.json")
+    return any(os.path.exists(os.path.join(d, name)) for d in _data_dirs(env))
 
 
 def engine_listed(text):
