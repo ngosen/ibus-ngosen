@@ -40,9 +40,9 @@ FEATURES = [
         "version": "1.6",
         "title": N_("Help from an AI assistant"),
         "how": N_(
-            "When typing goes wrong, the ngosen-check command prints Check my machine in a "
-            "terminal and ngosen-save-log saves the typing log, so an AI assistant can read them "
-            "with you. Neither changes your settings."
+            "When typing goes wrong, the ibus-ngosen-check command prints Check my machine in a "
+            "terminal and ibus-ngosen-save-log saves the typing log, so an AI assistant can read "
+            "them with you. Neither changes your settings."
         ),
         "example": "",
         "target": ("page", "check"),
@@ -106,8 +106,8 @@ FEATURES = [
         "version": "1.5",
         "title": N_("A command for your own shortcut"),
         "how": N_(
-            "Bind the ngosen-toggle command to a desktop shortcut to switch between English and "
-            "Vietnamese, even when no text field has focus."
+            "Bind the ibus-ngosen-toggle command to a desktop shortcut to switch between English "
+            "and Vietnamese, even when no text field has focus."
         ),
         "example": "",
         "target": None,
