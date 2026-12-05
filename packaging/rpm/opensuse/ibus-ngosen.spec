@@ -2,7 +2,6 @@
 %bcond_without legacy_commands
 
 Name:           ibus-ngosen
-Name:           ibus-ngosen
 Version:        1.6.3
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
