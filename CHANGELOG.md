@@ -15,7 +15,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   khỏi gói IBus vì bản fcitx5 đã cài tiện ích này. Gói tải từ GitHub vẫn kèm tiện ích. Tiện ích chỉ cần trên
   GNOME 50.0 đến 50.3 để chuyển tiếp các phím GNOME bỏ sót. Trên các phiên bản này, nếu gói thiếu tiện ích,
   trang Kiểm tra đổi lời nhắc đăng xuất lại thành thông báo gói thiếu tiện ích và hướng dẫn cập nhật lên
-  GNOME 50.4 hoặc cài gói từ GitHub (#PR)
+  GNOME 50.4 hoặc cài gói từ GitHub (#231).
 
 ## [1.6.5-1] — 05/12/2026
 
