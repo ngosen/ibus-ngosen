@@ -1,5 +1,8 @@
+# The fcitx5 edition's command names as links; build --without legacy_commands to leave them out.
+%bcond_without legacy_commands
+
 Name:           ibus-ngosen
-Version:        1.6.4
+Version:        1.6.5
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later
@@ -42,7 +45,8 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 
 %build
 # The daemon tests need a session bus and ibus-daemon; CI runs them on every pull request.
-%cmake -DNGOSEN_IBUS_DAEMON_TESTS:BOOL=OFF
+%cmake -DNGOSEN_IBUS_DAEMON_TESTS:BOOL=OFF \
+       -DNGOSEN_IBUS_LEGACY_COMMANDS:BOOL=%{?with_legacy_commands:ON}%{!?with_legacy_commands:OFF}
 %cmake_build
 
 %install
@@ -56,9 +60,14 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %license LICENSE
 %{_libexecdir}/ibus-engine-ngosen
 %{_libexecdir}/ibus-setup-ngosen
+%{_bindir}/ibus-ngosen-check
+%{_bindir}/ibus-ngosen-save-log
+%{_bindir}/ibus-ngosen-toggle
+%if %{with legacy_commands}
 %{_bindir}/ngosen-check
 %{_bindir}/ngosen-save-log
 %{_bindir}/ngosen-toggle
+%endif
 %{_datadir}/ibus/component/ngosen.xml
 %{_datadir}/ibus-ngosen/
 %{_datadir}/gnome-shell/extensions/forward-keys@ngosen.github.io/
@@ -70,6 +79,12 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Sat Dec 05 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.5-1
+- The commands are renamed to ibus-ngosen-toggle, ibus-ngosen-check and
+  ibus-ngosen-save-log, so they no longer share names with the fcitx5
+  edition. The old names stay as links, so shortcuts keep working.
+- Core ngosen-1.14.6-1.
+
 * Thu Dec 03 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.4-1
 - In Firefox and Chromium pages on GNOME a corrected word seldom waits long.
   Typing fast right after a BackSpace inside a word in a Chromium page no
