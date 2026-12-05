@@ -17,9 +17,9 @@ foreach(command toggle check save-log)
     configure_file(ibus-ngosen-${command}.in ${CMAKE_CURRENT_BINARY_DIR}/ibus-ngosen-${command} @ONLY)
     install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/ibus-ngosen-${command} DESTINATION ${CMAKE_INSTALL_BINDIR})
     if (NGOSEN_IBUS_LEGACY_COMMANDS)
-        install(CODE "file(CREATE_LINK ibus-ngosen-${command}
-            \"\$ENV{DESTDIR}${CMAKE_INSTALL_FULL_BINDIR}/ngosen-${command}\" SYMBOLIC)
-            message(STATUS \"Installing: \$ENV{DESTDIR}${CMAKE_INSTALL_FULL_BINDIR}/ngosen-${command}\")")
+        # A relative link made here and installed as a link follows --prefix and DESTDIR.
+        file(CREATE_LINK ibus-ngosen-${command} ${CMAKE_CURRENT_BINARY_DIR}/ngosen-${command} SYMBOLIC)
+        install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/ngosen-${command} DESTINATION ${CMAKE_INSTALL_BINDIR})
     endif()
 endforeach()
 install(DIRECTORY ngosen_settings DESTINATION ${NGOSEN_SETTINGS_DIR} FILES_MATCHING PATTERN "*.py")

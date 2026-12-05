@@ -16,3 +16,14 @@ profile=$(find "$dest" -path '*/etc/profile.d/ibus-ngosen.sh')
 [ -n "$profile" ] || fail "profile.d/ibus-ngosen.sh is not installed"
 [ "$(env -i sh -c ". '$profile'; sh -c 'echo \$GLFW_IM_MODULE'")" = ibus ] || fail "$profile does not export GLFW_IM_MODULE=ibus"
 [ "$(env -i GLFW_IM_MODULE=other sh -c ". '$profile'; echo \$GLFW_IM_MODULE")" = other ] || fail "$profile overrides a value the user set"
+# The commands keep the edition's prefix; the fcitx5 edition's names are only links to them.
+legacy=$(sed -n 's/^NGOSEN_IBUS_LEGACY_COMMANDS:BOOL=//p' "$1/CMakeCache.txt")
+for command in toggle check save-log; do
+    [ -x "$dest/usr/bin/ibus-ngosen-$command" ] || fail "ibus-ngosen-$command is not installed"
+    link="$dest/usr/bin/ngosen-$command"
+    if [ "$legacy" = ON ]; then
+        [ "$(readlink "$link")" = "ibus-ngosen-$command" ] || fail "ngosen-$command does not link to ibus-ngosen-$command"
+    else
+        [ ! -e "$link" ] && [ ! -L "$link" ] || fail "ngosen-$command is installed with NGOSEN_IBUS_LEGACY_COMMANDS off"
+    fi
+done
