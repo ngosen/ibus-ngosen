@@ -1,3 +1,7 @@
+# The fcitx5 edition's command names as links; build --without legacy_commands to leave them out.
+%bcond_without legacy_commands
+
+Name:           ibus-ngosen
 Name:           ibus-ngosen
 Version:        1.6.3
 Release:        1%{?dist}
@@ -37,7 +41,8 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 
 %build
 # The daemon tests need a session bus and ibus-daemon; CI runs them on every pull request.
-%cmake -DNGOSEN_IBUS_DAEMON_TESTS:BOOL=OFF
+%cmake -DNGOSEN_IBUS_DAEMON_TESTS:BOOL=OFF \
+       -DNGOSEN_IBUS_LEGACY_COMMANDS:BOOL=%{?with_legacy_commands:ON}%{!?with_legacy_commands:OFF}
 %cmake_build
 
 %install
@@ -54,9 +59,11 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %{_bindir}/ibus-ngosen-check
 %{_bindir}/ibus-ngosen-save-log
 %{_bindir}/ibus-ngosen-toggle
+%if %{with legacy_commands}
 %{_bindir}/ngosen-check
 %{_bindir}/ngosen-save-log
 %{_bindir}/ngosen-toggle
+%endif
 %{_datadir}/ibus/component/ngosen.xml
 %{_datadir}/ibus-ngosen/
 %{_datadir}/gnome-shell/extensions/forward-keys@ngosen.github.io/
