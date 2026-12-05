@@ -13,7 +13,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Ba lệnh của bản IBus đổi tên thành `ibus-ngosen-toggle`, `ibus-ngosen-check` và `ibus-ngosen-save-log`, để không
   trùng tên lệnh của bản fcitx5. Gói tải từ GitHub vẫn có tên cũ `ngosen-toggle`, `ngosen-check`, `ngosen-save-log`,
   nên phím tắt đã gán vẫn chạy. Bản phân phối muốn cài cạnh bản fcitx5 thì tắt tên cũ bằng
-  `-DNGOSEN_IBUS_LEGACY_COMMANDS=OFF` và để tiện ích GNOME `forward-keys@ngosen.github.io` cho một gói riêng.
+  `-DNGOSEN_IBUS_LEGACY_COMMANDS=OFF` và để tiện ích GNOME `forward-keys@ngosen.github.io` cho một gói riêng (#227).
 
 ## [1.6.3-1] — 26/11/2026
 
