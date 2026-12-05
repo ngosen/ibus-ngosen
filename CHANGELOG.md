@@ -12,6 +12,21 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - README có thêm biểu đồ lượt sao ở cuối trang (#226).
 
+## [1.6.4-1] — 03/12/2026
+
+Trên GNOME, chữ sửa dấu trong Firefox và các trang Chromium ít khi phải chờ lâu; tag người
+khác trong Lark không còn bị xoá khi gõ tiếp. Dùng lõi Ngó Sen `ngosen-1.14.6-1`. Tải gói ở
+[release ibus-ngosen-1.6.4-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.6.4-1).
+
+### Thêm
+
+- Nhận lõi `ngosen-1.14.6-1` (thay cho `ngosen-1.14.3-1`): trên GNOME, chữ sửa dấu trong Firefox ít khi phải
+  chờ lâu. Đo trên GNOME 50.1 khi gõ nhanh, chữ sửa dở hiện lâu nhất khoảng 50 ms thay vì 108 ms;
+  trong Chrome lâu nhất khoảng 7 ms thay vì 54 ms. Trên các trang Chromium, gõ nhanh ngay sau khi bấm
+  Backspace giữa chữ không còn thỉnh thoảng mất dấu, và ô chat Messenger, ô bình luận Facebook hiện chữ đã sửa ngay
+  khi trang xoá xong. Tag người khác trong Lark không còn bị xoá khi chọn tên rồi gõ tiếp (ngosen/ngosen#1075,
+  ngosen/ngosen#1083, ngosen/ngosen#1084, ngosen/ngosen#1091, ngosen/ngosen#1093, ngosen/ngosen#1114).
+
 ## [1.6.3-1] — 26/11/2026
 
 Trong ô soạn thảo của Chrome trên GNOME (như ô viết bài voz), chữ vừa sửa dấu không còn thỉnh thoảng mất; trong WPS
