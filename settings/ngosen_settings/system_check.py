@@ -842,10 +842,11 @@ def has_gnome_portal(env):
 
 def extension_installed(env, info=""):
     """Whether the forward-keys extension is on disk, for the system or the user."""
-    # GNOME Shell's own path wins: this process may not share the Shell's data dirs.
+    # The Shell's path first: this process may not share the Shell's data dirs. A stale path
+    # falls back to the scan, which can still find a system copy.
     match = re.search(r"^\s*Path:\s*(.+?)\s*$", info, re.M)
-    if match:
-        return os.path.exists(os.path.join(match.group(1), "metadata.json"))
+    if match and os.path.exists(os.path.join(match.group(1), "metadata.json")):
+        return True
     name = os.path.join("gnome-shell", "extensions", FORWARD_KEYS, "metadata.json")
     return any(os.path.exists(os.path.join(d, name)) for d in _data_dirs(env))
 

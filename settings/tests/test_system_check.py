@@ -379,6 +379,12 @@ class ShellStepsTest(unittest.TestCase):
                 self.assertFalse(sc.extension_installed(env, info))
                 open(os.path.join(folder, "metadata.json"), "w").close()
                 self.assertTrue(sc.extension_installed(env, info))
+                # A stale listed path does not hide a copy still in the data dirs.
+                os.remove(os.path.join(folder, "metadata.json"))
+                system = os.path.join(root, "gnome-shell", "extensions", sc.FORWARD_KEYS)
+                os.makedirs(system)
+                open(os.path.join(system, "metadata.json"), "w").close()
+                self.assertTrue(sc.extension_installed(env, info))
 
     def test_no_forward_keys_step_elsewhere(self):
         for version in ("50.4", "49.2", "46.0", "51.0"):
