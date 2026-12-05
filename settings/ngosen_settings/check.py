@@ -55,7 +55,7 @@ def check(engine_path, version, sources=None, folder=None):
 
 def main(engine_path, localedir, version, argv=None):
     i18n.setup(localedir)
-    parser = argparse.ArgumentParser(prog="ngosen-check", description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args(argv)
     report, code = check(os.environ.get("NGOSEN_IBUS_ENGINE", engine_path), version)
     print(report)

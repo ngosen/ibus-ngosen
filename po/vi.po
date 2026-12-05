@@ -1597,8 +1597,8 @@ msgid "A command for your own shortcut"
 msgstr "Lệnh chuyển Anh/Việt cho phím tắt riêng"
 
 #: settings/ngosen_settings/whats_new.py
-msgid "Bind the ngosen-toggle command to a desktop shortcut to switch between English and Vietnamese, even when no text field has focus."
-msgstr "Gán lệnh ngosen-toggle cho một phím tắt của desktop để chuyển Anh/Việt, kể cả khi không có ô nhập nào đang focus."
+msgid "Bind the ibus-ngosen-toggle command to a desktop shortcut to switch between English and Vietnamese, even when no text field has focus."
+msgstr "Gán lệnh ibus-ngosen-toggle cho một phím tắt của desktop để chuyển Anh/Việt, kể cả khi không có ô nhập nào đang focus."
 
 #: settings/ngosen_settings/system_check.py
 msgid "Most apps expect Unicode. With another charset, terminals and web pages can show stray tone marks or lose letters. Keep it only for an old document or app that needs it; otherwise choose Unicode under Typing › Output Charset."
@@ -1793,5 +1793,5 @@ msgid "Help from an AI assistant"
 msgstr "Nhờ AI giúp"
 
 #: settings/ngosen_settings/whats_new.py
-msgid "When typing goes wrong, the ngosen-check command prints Check my machine in a terminal and ngosen-save-log saves the typing log, so an AI assistant can read them with you. Neither changes your settings."
-msgstr "Khi gõ sai, lệnh ngosen-check in kết quả Kiểm tra máy ra terminal, còn ngosen-save-log lưu nhật ký gõ, để AI đọc cùng bạn. Hai lệnh không đổi cài đặt của bạn."
+msgid "When typing goes wrong, the ibus-ngosen-check command prints Check my machine in a terminal and ibus-ngosen-save-log saves the typing log, so an AI assistant can read them with you. Neither changes your settings."
+msgstr "Khi gõ sai, lệnh ibus-ngosen-check in kết quả Kiểm tra máy ra terminal, còn ibus-ngosen-save-log lưu nhật ký gõ, để AI đọc cùng bạn. Hai lệnh không đổi cài đặt của bạn."

@@ -60,12 +60,12 @@ namespace ngosen {
             return named;
         }
 
-        // One file per run of ngosen-toggle, so two quick presses are two requests.
+        // One file per run of ibus-ngosen-toggle, so two quick presses are two requests.
         bool isToggleName(const char* name) {
             return g_strcmp0(name, "toggle") == 0 || g_str_has_prefix(name, "toggle-");
         }
 
-        // One file per run of ngosen-save-log; the engine answers in a saved-log- file with the same suffix.
+        // One file per run of ibus-ngosen-save-log; the engine answers in a saved-log- file with the same suffix.
         bool isSaveLogName(const char* name) {
             return g_str_has_prefix(name, "save-log-");
         }
