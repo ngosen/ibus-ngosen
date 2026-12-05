@@ -2,7 +2,7 @@
 %bcond_without legacy_commands
 
 Name:           ibus-ngosen
-Version:        1.6.4
+Version:        1.6.5
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later
@@ -74,6 +74,12 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Sat Dec 05 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.5-1
+- The commands are renamed to ibus-ngosen-toggle, ibus-ngosen-check and
+  ibus-ngosen-save-log, so they no longer share names with the fcitx5
+  edition. The old names stay as links, so shortcuts keep working.
+- Core ngosen-1.14.6-1.
+
 * Thu Dec 03 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.4-1
 - In Firefox and Chromium pages on GNOME a corrected word seldom waits long.
   Typing fast right after a BackSpace inside a word in a Chromium page no

@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.6.5-1] — 05/12/2026
+
+Ba lệnh của bản IBus đổi tên thành `ibus-ngosen-toggle`, `ibus-ngosen-check` và `ibus-ngosen-save-log`; tên cũ vẫn
+chạy. Dùng lõi Ngó Sen `ngosen-1.14.6-1`. Tải gói ở
+[release ibus-ngosen-1.6.5-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.6.5-1).
+
 ### Thêm
 
 - README có thêm biểu đồ lượt sao ở cuối trang (#226).
