@@ -894,6 +894,9 @@ msgstr "VNI bàn phím tiếng Pháp"
 msgid "Tab or Esc: put back the key"
 msgstr "Cứu dấu: Tab hoặc Esc để trả lại phím vừa gõ"
 
+msgid "← →: change, Enter: keep, Tab or Esc: put back the key"
+msgstr "Cứu dấu: ← hoặc → để đổi, Enter để giữ, Tab hoặc Esc để trả lại phím vừa gõ"
+
 msgid "The tone key again: put back the key"
 msgstr "Cứu dấu: gõ lại phím dấu để trả lại phím vừa gõ"
 
@@ -1251,6 +1254,36 @@ msgstr "Gợi ý emoji: bật"
 #: src/ngosen-ibus-mode-menu.cpp src/ngosen-ibus-engine.cpp
 msgid "Emoji suggestions: off"
 msgstr "Gợi ý emoji: tắt"
+
+#: src/ngosen-ibus-mode-menu.cpp src/ngosen-ibus-engine.cpp
+msgid "Word suggestions: on"
+msgstr "Gợi ý chữ: bật"
+
+#: src/ngosen-ibus-mode-menu.cpp src/ngosen-ibus-engine.cpp
+msgid "Word suggestions: off"
+msgstr "Gợi ý chữ: tắt"
+
+#: src/ngosen-ibus-engine.cpp
+msgid "Đoán dấu adds marks as you type"
+msgstr "Đoán dấu thêm dấu khi bạn gõ"
+
+#: src/ngosen-ibus-engine.cpp
+msgid ""
+"Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after "
+"the space gives back what you typed. To guess better, it keeps the words you type with marks on "
+"this computer. See what it learned, forget it or turn it off on the Word guessing page."
+msgstr ""
+"Chữ gõ không dấu được thêm dấu, chữ gõ trượt phím được sửa. Ở hầu hết app, bấm Backspace ngay sau "
+"dấu cách là lấy lại đúng chữ đã gõ. Để đoán đúng hơn, Đoán dấu lưu những chữ có dấu bạn gõ, ngay "
+"trên máy này. Xem những gì đã học, quên hết hoặc tắt ở trang Đoán chữ."
+
+#: src/ngosen-ibus-engine.cpp
+msgid ""
+"Ngó Sen expanded a chat abbreviation. Press Backspace right after the space to get back what you "
+"typed. See the list or turn this off on the Macros page."
+msgstr ""
+"Ngó Sen vừa bung một chữ viết tắt khi chat. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ. "
+"Xem danh sách hoặc tắt ở trang Gõ tắt."
 
 #: settings/ngosen_settings/options.py
 msgid "Type a word that starts with / as is"
@@ -1798,3 +1831,269 @@ msgstr "Nhờ AI giúp"
 #: settings/ngosen_settings/whats_new.py
 msgid "When typing goes wrong, the ibus-ngosen-check command prints Check my machine in a terminal and ibus-ngosen-save-log saves the typing log, so an AI assistant can read them with you. Neither changes your settings."
 msgstr "Khi gõ sai, lệnh ibus-ngosen-check in kết quả Kiểm tra máy ra terminal, còn ibus-ngosen-save-log lưu nhật ký gõ, để AI đọc cùng bạn. Hai lệnh không đổi cài đặt của bạn."
+
+msgid "Set a mode menu key and a word suggestions key on the Keys page to turn word suggestions on."
+msgstr "Đặt phím mở menu chế độ và phím Gợi ý chữ ở trang Phím để bật Gợi ý chữ."
+
+msgid "With Đoán dấu on, a small list under the cursor shows words the word being typed may become. The ; key takes the first, Tab the second. In the app you are typing in, press {menu} then {key} to turn it on or off for that app."
+msgstr "Khi bật Đoán dấu, khung nhỏ dưới con trỏ hiện các chữ mà chữ đang gõ có thể thành. Phím ; lấy chữ đầu, Tab lấy chữ thứ hai. Ở app đang gõ, bấm {menu} rồi {key} để bật hay tắt Gợi ý chữ cho riêng app đó."
+
+msgid "Hide"
+msgstr "Ẩn"
+
+msgid "View"
+msgstr "Xem"
+
+msgid "Forget all"
+msgstr "Quên hết"
+
+msgid "Chat abbreviations"
+msgstr "Chữ viết tắt khi chat"
+
+msgid "Word guessing"
+msgstr "Đoán chữ"
+
+msgid "The guessing table is not installed, so Đoán dấu cannot add marks yet."
+msgstr "Chưa cài bảng đoán dấu, nên Đoán dấu chưa thêm dấu được."
+
+msgid "Learned"
+msgstr "Đã học"
+
+msgid "Forget all…"
+msgstr "Quên hết…"
+
+msgid "What Đoán dấu learned"
+msgstr "Những gì Đoán dấu đã học"
+
+msgid "Words it changes"
+msgstr "Chữ được thay"
+
+msgid "How it learns and where it is kept"
+msgstr "Học thế nào, lưu ở đâu"
+
+msgid "Stop changing"
+msgstr "Thôi thay"
+
+msgid "Forget what Đoán dấu learned?"
+msgstr "Quên những gì Đoán dấu đã học?"
+
+msgid "Đoán dấu will guess from its table alone, as on a new machine. This cannot be undone."
+msgstr "Đoán dấu sẽ chỉ đoán theo bảng, như trên máy mới cài. Việc này không hoàn tác được."
+
+msgid "The list"
+msgstr "Danh sách"
+
+msgid "Expand again"
+msgstr "Bung lại"
+
+msgid "Stop changing {}"
+msgstr "Thôi thay {}"
+
+msgid "Turn word suggestions off in {}"
+msgstr "Tắt Gợi ý chữ trong {}"
+
+msgid "Expand {} again"
+msgstr "Bung lại {}"
+
+msgid "Ngó Sen is not running. Type something with it, then try again."
+msgstr "Ngó Sen chưa chạy. Gõ thử vài chữ bằng Ngó Sen rồi thử lại."
+
+msgid "The running Ngó Sen is older than this window. Log out and back in, then try again."
+msgstr "Ngó Sen đang chạy cũ hơn cửa sổ này. Đăng xuất rồi đăng nhập lại, sau đó thử lại."
+
+msgid "Ngó Sen did not answer. Try again."
+msgstr "Ngó Sen không trả lời. Thử lại nhé."
+
+msgid "It learns words with marks that Ngó Sen put into a field: words you typed with marks. Not words it guessed itself, and not text from macros."
+msgstr "Học những chữ có dấu mà Ngó Sen đã đưa vào ô gõ: chữ bạn gõ có dấu. Không học chữ nó tự đoán, cũng không học chữ do gõ tắt bung ra."
+
+msgid "Words the guessing table lacks, such as the name gemini, fade, with marks or without. Once their counts add up to more than 260, they are halved, more than once if needed, as are the runs of two or three words holding one; a word whose count reaches zero is forgotten, so Đoán dấu may fix it again. A word you keep typing is learned again, so it lasts longer than a slip left alone. Words in the table, and runs of only such words, never fade."
+msgstr "Chữ không có trong bảng đoán dấu, như tên riêng gemini, có dấu hay không, sẽ phai dần. Khi tổng số đếm hiện có của các chữ này vượt 260, số đếm của chúng, và của các cụm 2 hoặc 3 chữ có chứa chúng, giảm một nửa, nhiều lần nếu cần; chữ về 0 thì bị quên, và Đoán dấu có thể sửa nó trở lại. Chữ bạn vẫn hay gõ thì được học lại nên còn lâu hơn chữ gõ nhầm rồi bỏ đó. Chữ có trong bảng và cụm chỉ gồm chữ trong bảng không bao giờ phai."
+
+msgid "It keeps runs of one, two and three words with how often each came, and where a run of typing started and ended. Put together, they can show short sentences you typed."
+msgstr "Lưu các cụm 1, 2 và 3 chữ liền nhau kèm số lần gặp, cả chỗ bắt đầu và kết thúc một đoạn gõ. Ghép các cụm lại có thể đọc ra những câu ngắn bạn đã gõ."
+
+msgid "It learns when a run of typing ends: you leave the field, click, press Enter, or type 200 syllables. Text typed and then deleted with Backspace may still have been learned."
+msgstr "Học khi một đoạn gõ kết thúc: bạn rời ô, bấm chuột, nhấn Enter, hoặc gõ đủ 200 âm tiết. Chữ gõ rồi xoá bằng Backspace vẫn có thể đã được học."
+
+msgid "Words are kept in lower case with marks placed the new way, so View can look different from what you typed."
+msgstr "Chữ được lưu ở dạng chữ thường và đặt dấu kiểu mới, nên khi Xem có thể khác chữ bạn gõ."
+
+msgid "Never in password or private fields, nor in a terminal when Ngó Sen can tell it hides what you type, which it judges from signs and can miss. Nothing in Off mode, or with Đoán dấu or learning off; turning learning off stops it at once."
+msgstr "Không học trong ô mật khẩu hay ô báo là riêng tư, và trong terminal khi Ngó Sen nhận ra terminal đang giấu chữ (đoán theo dấu hiệu nên có thể sót). Không học ở chế độ Off, hay khi tắt Đoán dấu hoặc tắt học; tắt học có hiệu lực ngay."
+
+msgid "The typing log is separate: it is written only when you choose Save typing log."
+msgstr "Nhật ký gõ là chuyện khác: chỉ được ghi ra khi bạn chọn Lưu nhật ký gõ."
+
+msgid "(start)"
+msgstr "(đầu đoạn)"
+
+msgid "(end)"
+msgstr "(cuối đoạn)"
+
+msgid "It changes no word you typed over yet."
+msgstr "Chưa thay chữ nào bạn gõ lại."
+
+msgid "None is kept as typed."
+msgstr "Chưa có chữ nào được giữ nguyên như gõ."
+
+msgid "Ngó Sen did not answer, so this may not show all it learned. Try again."
+msgstr "Ngó Sen không trả lời, nên có thể chưa hiện đủ chữ đã học. Thử lại nhé."
+
+msgid "Could not read what was learned: {}. Forget all starts it over."
+msgstr "Không đọc được chữ đã học: {}. Bấm Quên hết để bắt đầu lại."
+
+msgid "the file is not one Ngó Sen wrote"
+msgstr "tệp này không do Ngó Sen ghi"
+
+msgid "Words it changes: {}."
+msgstr "Số chữ được thay: {}."
+
+msgid "Kept as typed: {}."
+msgstr "Giữ nguyên như gõ: {}."
+
+msgid "Kept in {} as plain text only you can read, saved every 5 minutes when there is something new and when you log out. Nothing is sent anywhere. The fcitx5 edition of Ngó Sen uses the same file."
+msgstr "Lưu ở {} dạng văn bản thường, chỉ bạn đọc được; ghi ra mỗi 5 phút khi có gì mới và khi bạn đăng xuất. Không gửi đi đâu. Bản Ngó Sen cho fcitx5 dùng chung tệp này."
+
+msgid "A chat abbreviation you take back with Backspace twice in a row stays as typed. Which ones is kept in {}, counted while learning is on, with Đoán dấu on or off; the Macro page lists them and can make one expand again."
+msgstr "Chữ viết tắt khi chat mà bạn lấy lại bằng Backspace hai lần liền sẽ được giữ nguyên như gõ. Danh sách lưu ở {}, chỉ đếm khi đang bật học, dù Đoán dấu bật hay tắt; trang Gõ tắt liệt kê chúng và có nút bung lại."
+
+msgid "Nothing learned yet."
+msgstr "Chưa học gì."
+
+msgid "Forgot everything Đoán dấu learned."
+msgstr "Đã quên hết những gì Đoán dấu đã học."
+
+msgid "Ngó Sen did not answer, so it may not have forgotten. Try again."
+msgstr "Ngó Sen không trả lời, nên có thể chưa quên. Thử lại nhé."
+
+msgid "{} stays as typed from now on."
+msgstr "Từ giờ {} giữ nguyên như gõ."
+
+msgid "Could not save what was learned: {}"
+msgstr "Không lưu được chữ đã học: {}"
+
+msgid "Phrases learned: {}."
+msgstr "Đã học {} cụm chữ."
+
+msgid "Could not forget: {}"
+msgstr "Không quên được: {}"
+
+msgid "{} expands again."
+msgstr "{} đã bung lại như trước."
+
+msgid "Could not stop changing it: {}"
+msgstr "Không thôi thay được: {}"
+
+msgid "Could not expand it again: {}"
+msgstr "Không bung lại được: {}"
+
+msgid "Could not read what was learned: {}"
+msgstr "Không đọc được chữ đã học: {}"
+
+msgid "Could not read the words it changes: {}"
+msgstr "Không đọc được danh sách chữ thay: {}"
+
+msgid "Learning"
+msgstr "Học"
+
+msgid "Word suggestions"
+msgstr "Gợi ý chữ"
+
+msgid "Show word suggestions"
+msgstr "Hiển thị Gợi ý chữ"
+
+msgid "Shortcut for word suggestions"
+msgstr "Phím tắt cho Gợi ý chữ"
+
+msgid "Expand chat abbreviations"
+msgstr "Bung chữ viết tắt khi chat"
+
+msgid "Also in terminals, with slip fixes"
+msgstr "Cả trong terminal, kèm sửa phím gõ nhầm"
+
+msgid "Add marks to words typed without them"
+msgstr "Thêm dấu cho chữ gõ không dấu (Đoán dấu)"
+
+msgid "How boldly to fix"
+msgstr "Sửa mạnh tay đến đâu"
+
+msgid "Guess in terminals too"
+msgstr "Đoán cả trong terminal"
+
+msgid "Know sayings and old verse"
+msgstr "Biết ca dao, tục ngữ và thơ xưa"
+
+msgid "Learn from what you type"
+msgstr "Học từ chữ bạn gõ"
+
+msgid "Keep a word as typed once put back"
+msgstr "Giữ chữ như đã gõ khi trả về"
+
+msgid "Phrase suggestions"
+msgstr "Gợi ý cụm chữ"
+
+msgid "ko gives không, dc gives được. Backspace right after the space gives back what you typed."
+msgstr "ko thành không, dc thành được. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
+
+msgid "For chatting in a terminal app, in Gõ Sen. Commands get them too: cd ko becomes cd không. Two keys swapped or one too many are fixed when sure: xin hcaof becomes xin chào."
+msgstr "Cho ai chat trong app terminal, ở kiểu Gõ Sen. Lệnh gõ ra cũng bị bung: cd ko thành cd không. Gõ đảo hai phím hay thừa một phím thì sửa khi chắc: xin hcaof thành xin chào."
+
+msgid "Adds marks to words typed without them and fixes mistypes: toi di hoc becomes toi đi học, tôi khong biet becomes tôi không biết, bàn phmi becomes bàn phím. Once a sentence has a word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday typing; do not expect much from whole sentences typed without marks. Never in password fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and type it again."
+msgstr "Thêm dấu cho chữ gõ không dấu và sửa chữ gõ nhầm: toi di hoc thành toi đi học, tôi khong biet thành tôi không biết, bàn phmi thành bàn phím. Khi câu đã có chữ bạn gõ có dấu, chữ không dấu vốn đã là một chữ đúng thì giữ nguyên: tôi thay pin vẫn là thay. Chữ đầu câu giữ dấu như bạn gõ. Làm cho việc gõ hằng ngày; đừng trông nhiều vào cả câu gõ không dấu. Không đoán trong ô mật khẩu. Trên IBus, chữ đã đoán không trả lại được bằng Backspace hay Ctrl: xoá chữ đó rồi gõ lại."
+
+msgid "Stronger fixes more typos, and now and then changes a word that was right. A new level applies from the next thing you type."
+msgstr "Mức mạnh hơn sửa được nhiều lỗi gõ hơn, nhưng thỉnh thoảng đổi cả chữ vốn đã đúng. Mức mới có hiệu lực từ chữ gõ tiếp theo."
+
+msgid "A terminal does not let Ngó Sen read back what you typed, so guesses there are wrong more often."
+msgstr "Terminal không cho Ngó Sen đọc lại chữ đã gõ, nên ở đó đoán sai nhiều hơn."
+
+msgid "Ca dao, tục ngữ and verse typed without marks get the marks of a list of about 43,000 lines once four words in a row match. Uses about 8 MB more memory, which stays taken until Ngó Sen restarts even after you turn this off."
+msgstr "Ca dao, tục ngữ và thơ gõ không dấu được đặt dấu theo một danh sách khoảng 43.000 câu, khi khớp từ bốn chữ liền nhau. Tốn thêm khoảng 8 MB bộ nhớ; tắt đi thì phần này vẫn bị giữ cho tới khi Ngó Sen khởi động lại."
+
+msgid "Words you type with marks are kept on this computer so guesses fit how you write. Never in password fields, and never sent anywhere."
+msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán hợp cách bạn viết. Không học ô mật khẩu, không gửi đi đâu."
+
+msgid "Also offers the word being typed with the words that often follow it, such as công ty for cong. With 3 words, a third word comes only when it is likely."
+msgstr "Đưa thêm chữ đang gõ kèm những chữ hay đi sau nó, như công ty khi gõ cong. Chọn 3 chữ thì chữ thứ ba chỉ hiện khi khá chắc."
+
+msgid "Cautious"
+msgstr "Thận trọng"
+
+msgid "Medium"
+msgstr "Vừa"
+
+msgid "Strong"
+msgstr "Mạnh"
+
+msgid "Once"
+msgstr "Một lần"
+
+msgid "Three times"
+msgstr "Ba lần"
+
+msgid "Five times"
+msgstr "Năm lần"
+
+msgid "Never"
+msgstr "Không bao giờ"
+
+msgid "Off"
+msgstr "Tắt"
+
+msgid "2 words"
+msgstr "2 chữ"
+
+msgid "3 words (experimental)"
+msgstr "3 chữ (thử nghiệm)"
+
+msgid "Adding marks"
+msgstr "Thêm dấu"
+
+msgid "Word suggestions are off in {}."
+msgstr "Đã tắt Gợi ý chữ trong {}."
+
+msgid ""
+"Ngó Sen for fcitx5 is running and keeps what it learned. Quit fcitx5, then try again."
+msgstr ""
+"Ngó Sen bản fcitx5 đang chạy và còn giữ những gì đã học. Thoát fcitx5 rồi thử lại nhé."

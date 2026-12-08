@@ -92,6 +92,7 @@ namespace ngosen {
             {"ShowModeVim", &IBusSettings::showModeVim},
             {"ShowModeEmoji", &IBusSettings::showModeEmoji},
             {"ShowModeTeencode", &IBusSettings::showModeTeencode},
+            {"ShowModeSuggest", &IBusSettings::showModeSuggest},
             {"ShowMenuInputMethod", &IBusSettings::showMenuInputMethod},
             {"ShowMenuCharset", &IBusSettings::showMenuCharset},
             {"ShowMenuMacro", &IBusSettings::showMenuMacro},
@@ -164,6 +165,10 @@ namespace ngosen {
         const char* const EmojiPlacementNames[] = {"After the word", "Instead of the word"};
         const char* const EmojiOfferAtNames[]   = {"After each word", "At the end of a sentence"};
         const char* const ToggleScopeNames[]    = {"All apps", "Each app"};
+        const char* const FixStrengthNames[]    = {"Cautious", "Medium", "Strong"};
+        const char* const KeepAfterNames[]      = {"Once", "Three times", "Five times", "Never"};
+        // The most words of a phrase in the suggestion box is 0, 2 or 3.
+        const char* const WordPhrasesNames[] = {"Off", "2 words", "3 words (experimental)"};
         // In the order of ConvertText's letter case, named as fcitx5 stores them.
         const char* const ConvertCaseNames[] = {"Keep", "UPPER CASE", "lower case", "Sentence case", "Title Case"};
 
@@ -351,6 +356,17 @@ namespace ngosen {
         int offerAt = o.emojiAtSentenceEnd ? 1 : 0;
         read.index("EmojiOfferAt", offerAt, EmojiOfferAtNames);
         o.emojiAtSentenceEnd = offerAt == 1;
+        read.boolean("ChatShorthand", o.chatShorthand);
+        read.boolean("ChatShorthandInTerminals", o.chatShorthandInTerminals);
+        read.boolean("GuessDiacritics", o.guessDiacritics);
+        read.index("GuessFixStrength", o.guessFixStrength, FixStrengthNames);
+        read.boolean("GuessInTerminals", o.guessInTerminals);
+        read.boolean("GuessSayings", o.guessSayings);
+        read.boolean("LearnDiacritics", o.learnDiacritics);
+        read.index("KeepAfter", o.keepAfter, KeepAfterNames);
+        int phrases = o.phraseWords >= 3 ? 2 : (o.phraseWords >= 2 ? 1 : 0);
+        read.index("WordPhrases", phrases, WordPhrasesNames);
+        o.phraseWords = phrases == 0 ? 0 : phrases + 1;
         read.boolean("EnableDictionary", settings.enableDictionary);
         read.boolean("EnableCustomKeymap", settings.enableCustomKeymap);
         read.boolean("DirectTyping", settings.directTyping);
@@ -365,6 +381,7 @@ namespace ngosen {
         read.shortcut("ShortcutVim", settings.shortcutVim);
         read.shortcut("ShortcutEmoji", settings.shortcutEmoji);
         read.shortcut("ShortcutTeencode", settings.shortcutTeencode);
+        read.shortcut("ShortcutSuggest", settings.shortcutSuggest);
         for (const auto& [key, shown] : ShownItems)
             read.boolean(key, settings.*shown);
         read.text("ModeOrder", settings.modeOrder);
@@ -410,6 +427,15 @@ namespace ngosen {
         line("EmojiPlacement", EmojiPlacementNames[o.emojiReplacesWord ? 1 : 0]);
         line("EnglishEmojiKeywords", boolText(o.englishEmojiKeywords));
         line("EmojiOfferAt", EmojiOfferAtNames[o.emojiAtSentenceEnd ? 1 : 0]);
+        line("ChatShorthand", boolText(o.chatShorthand));
+        line("ChatShorthandInTerminals", boolText(o.chatShorthandInTerminals));
+        line("GuessDiacritics", boolText(o.guessDiacritics));
+        line("GuessFixStrength", FixStrengthNames[std::clamp(o.guessFixStrength, 0, 2)]);
+        line("GuessInTerminals", boolText(o.guessInTerminals));
+        line("GuessSayings", boolText(o.guessSayings));
+        line("LearnDiacritics", boolText(o.learnDiacritics));
+        line("KeepAfter", KeepAfterNames[std::clamp(o.keepAfter, 0, 3)]);
+        line("WordPhrases", WordPhrasesNames[o.phraseWords >= 3 ? 2 : (o.phraseWords >= 2 ? 1 : 0)]);
         line("EnableDictionary", boolText(settings.enableDictionary));
         line("EnableCustomKeymap", boolText(settings.enableCustomKeymap));
         line("DirectTyping", boolText(settings.directTyping));
@@ -422,6 +448,7 @@ namespace ngosen {
         line("ShortcutVim", settings.shortcutVim);
         line("ShortcutEmoji", settings.shortcutEmoji);
         line("ShortcutTeencode", settings.shortcutTeencode);
+        line("ShortcutSuggest", settings.shortcutSuggest);
         for (const auto& [key, shown] : ShownItems)
             line(key, boolText(settings.*shown));
         line("ModeOrder", settings.modeOrder);
@@ -501,6 +528,9 @@ namespace ngosen {
     std::string SettingsPaths::teencodeAppsFile() const {
         return configDir + "/ngosen-teencode-apps.conf";
     }
+    std::string SettingsPaths::suggestAppsFile() const {
+        return configDir + "/ngosen-suggest-apps.conf";
+    }
     std::string SettingsPaths::webTerminalAppsFile() const {
         return configDir + "/ngosen-web-terminal-apps.conf";
     }
@@ -547,6 +577,14 @@ namespace ngosen {
         return configDir + "/.us-source-removed";
     }
 
+    std::string SettingsPaths::learningAnnouncedMark() const {
+        return configDir + "/.learning-announced";
+    }
+
+    std::string SettingsPaths::shorthandAnnouncedMark() const {
+        return configDir + "/.chat-shorthand-announced";
+    }
+
     bool readFile(const std::string& path, std::string& content) {
         std::ifstream file(path, std::ios::binary);
         if (!file)
@@ -589,10 +627,38 @@ namespace ngosen {
         // Options this edition began to read after the first import, where fcitx5's choice still applies; a
         // file without one never chose it here. Keys this edition sets its own way, such as ToggleKey, are not.
         bool addLaterSettings(const SettingsPaths& paths, const FileWriter& write) {
-            std::vector<const char*> later = {
-                "RetypeAfterSwitch", "DoubleSpaceToPeriod",    "DoubleHyphenToEmDash", "EnableMacroInOffMode", "ModeOrder",        "UiLanguage",   CycleModeKeyName, "ShortcutVim",
-                "RawWordAfterSlash", "EmojiSuggestions",       "YahooEmoticons",       "EmojiPlacement",       "ShortcutEmoji",    ConvertKeyName, "ConvertFrom",    "ConvertTo",
-                "ConvertCase",       "ConvertStripDiacritics", "EnglishEmojiKeywords", "EmojiOfferAt",         "ShortcutTeencode", "ToggleScope"};
+            std::vector<const char*> later = {"RetypeAfterSwitch",
+                                              "DoubleSpaceToPeriod",
+                                              "DoubleHyphenToEmDash",
+                                              "EnableMacroInOffMode",
+                                              "ModeOrder",
+                                              "UiLanguage",
+                                              CycleModeKeyName,
+                                              "ShortcutVim",
+                                              "RawWordAfterSlash",
+                                              "EmojiSuggestions",
+                                              "YahooEmoticons",
+                                              "EmojiPlacement",
+                                              "ShortcutEmoji",
+                                              ConvertKeyName,
+                                              "ConvertFrom",
+                                              "ConvertTo",
+                                              "ConvertCase",
+                                              "ConvertStripDiacritics",
+                                              "EnglishEmojiKeywords",
+                                              "EmojiOfferAt",
+                                              "ShortcutTeencode",
+                                              "ToggleScope",
+                                              "ChatShorthand",
+                                              "ChatShorthandInTerminals",
+                                              "GuessDiacritics",
+                                              "GuessFixStrength",
+                                              "GuessInTerminals",
+                                              "GuessSayings",
+                                              "LearnDiacritics",
+                                              "KeepAfter",
+                                              "WordPhrases",
+                                              "ShortcutSuggest"};
             for (const auto& item : ShownItems)
                 later.push_back(item.first);
             std::string text;
@@ -655,6 +721,7 @@ namespace ngosen {
                 {paths.fcitxConfigDir + "/ngosen-emoji-words.conf", paths.emojiWordsFile()},
                 {paths.fcitxConfigDir + "/ngosen-emoji-apps.conf", paths.emojiAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-teencode-apps.conf", paths.teencodeAppsFile()},
+                {paths.fcitxConfigDir + "/ngosen-suggest-apps.conf", paths.suggestAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-web-terminal-apps.conf", paths.webTerminalAppsFile()},
             };
             for (const auto& [from, to] : copies) {

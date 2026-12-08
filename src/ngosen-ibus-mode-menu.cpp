@@ -57,6 +57,10 @@ namespace ngosen {
                 {"Emoji",
                  {MenuMode::Emoji, on.emoji ? _("Emoji suggestions: on") : _("Emoji suggestions: off"), key(settings.shortcutEmoji)},
                  settings.showModeEmoji && settings.options.emojiSuggestions},
+                // The words come from Đoán dấu, so the item goes while it is off.
+                {"Suggest",
+                 {MenuMode::Suggest, on.suggest ? _("Word suggestions: on") : _("Word suggestions: off"), key(settings.shortcutSuggest)},
+                 settings.showModeSuggest && settings.options.guessDiacritics},
                 // Teencode only changes which words go back to their keys, so it needs that setting on.
                 {"Teencode",
                  {MenuMode::Teencode, on.teencode ? _("Teencode: on") : _("Teencode: off"), key(settings.shortcutTeencode)},
@@ -102,7 +106,7 @@ namespace ngosen {
     std::vector<MenuMode> cycleMenuModes(const IBusSettings& settings) {
         std::vector<MenuMode> modes;
         for (const auto& item : shownModes(settings, false, {})) {
-            if (item.mode != MenuMode::Vim && item.mode != MenuMode::Emoji && item.mode != MenuMode::Teencode)
+            if (item.mode != MenuMode::Vim && item.mode != MenuMode::Emoji && item.mode != MenuMode::Suggest && item.mode != MenuMode::Teencode)
                 modes.push_back(item.mode);
         }
         return modes;

@@ -104,6 +104,7 @@ class UserFiles:
             paths.emoji_words,
             paths.emoji_apps,
             paths.teencode_apps,
+            paths.suggest_apps,
             paths.english,
         )
         return {path: backup.read_bytes(path) for path in names}
@@ -526,6 +527,24 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertTrue(text.startswith(emoji_words.TEENCODE_APPS_HEADER))
         self.assertEqual(emoji_words.parse_apps(text), ["zalo"])
 
+    def test_suggest_apps_round_trip(self):
+        write_text(self.paths.suggest_apps, emoji_words.apps_text(["zalo"]))
+        target = os.path.join(self.home, "out.json")
+        backup.export(self.engine, self.paths, target)
+        exported = backup.load(target)
+        self.assertEqual(exported["suggest_apps"], [{"App": "zalo"}])
+        exported["suggest_apps"] = [{"App": "discord"}, {"App": "# not an app"}]
+        self.restore(exported)
+        text = read_text(self.paths.suggest_apps)
+        self.assertTrue(text.startswith(emoji_words.SUGGEST_APPS_HEADER))
+        self.assertEqual(emoji_words.parse_apps(text), ["discord"])
+
+    def test_damaged_suggest_apps_are_refused(self):
+        path = os.path.join(self.home, "bad.json")
+        write_text(path, json.dumps({"config": {}, "suggest_apps": [{"App": 1}]}))
+        with self.assertRaises(ValueError):
+            backup.load(path)
+
     def test_damaged_emoji_lists_are_refused(self):
         for name, items in (
             ("emoji_words", [{"Keyword": 1, "Emoji": "😂"}]),
@@ -558,6 +577,7 @@ class BackupTest(UserFiles, unittest.TestCase):
                 "emoji_words",
                 "emoji_apps",
                 "teencode_apps",
+                "suggest_apps",
                 "dictionary",
             ],
         )

@@ -138,7 +138,37 @@ namespace {
         check(readSettings(parseIni(text)).options.emojiReplacesWord && !readSettings(parseIni(text)).options.emojiSuggestions, "emoji options round trip");
         check(!readSettings(parseIni(text)).options.englishEmojiKeywords, "EnglishEmojiKeywords round trip");
         check(parseIni(text).top.at("EmojiOfferAt") == "After each word" && !readSettings(parseIni(text)).options.emojiAtSentenceEnd, "EmojiOfferAt round trip by fcitx5's label");
-        check(parseIni(text).top.size() == 60, "the file has every key");
+        check(parseIni(text).top.size() == 71, "the file has every key");
+        {
+            IBusSettings guessing                     = defaultSettings();
+            guessing.options.guessDiacritics          = false;
+            guessing.options.guessFixStrength         = 2;
+            guessing.options.guessInTerminals         = true;
+            guessing.options.guessSayings             = true;
+            guessing.options.learnDiacritics          = false;
+            guessing.options.keepAfter                = 3;
+            guessing.options.phraseWords              = 3;
+            guessing.options.chatShorthand            = false;
+            guessing.options.chatShorthandInTerminals = true;
+            guessing.shortcutSuggest                  = "h";
+            guessing.showModeSuggest                  = false;
+            const std::string  written                = settingsText(guessing);
+            const IniFile      ini                    = parseIni(written);
+            const IBusSettings read                   = readSettings(ini);
+            check(ini.top.at("GuessFixStrength") == "Strong" && ini.top.at("KeepAfter") == "Never" && ini.top.at("WordPhrases") == "3 words (experimental)",
+                  "Đoán dấu's choices are written by fcitx5's labels");
+            check(!read.options.guessDiacritics && read.options.guessFixStrength == 2 && read.options.guessInTerminals && read.options.guessSayings &&
+                      !read.options.learnDiacritics && read.options.keepAfter == 3 && read.options.phraseWords == 3,
+                  "Đoán dấu's settings round trip");
+            check(!read.options.chatShorthand && read.options.chatShorthandInTerminals, "chat abbreviation settings round trip");
+            check(read.shortcutSuggest == "h" && !read.showModeSuggest, "the suggestions item's settings round trip");
+            IniFile off            = ini;
+            off.top["WordPhrases"] = "Off";
+            check(readSettings(off).options.phraseWords == 0, "Off offers no phrases");
+            const IBusSettings fresh = defaultSettings();
+            check(fresh.options.guessDiacritics && fresh.options.learnDiacritics && fresh.options.chatShorthand && fresh.options.phraseWords == 2,
+                  "Đoán dấu, learning and chat abbreviations are on by default, as in the fcitx5 edition");
+        }
         check(parseIni(text).top.count("SpellCheck") == 0 && parseIni(text).top.count("ShowMenuSpellCheck") == 0, "Spell Check is not a setting");
         // fcitx5 reads SettingsVersion as the version of its own upgrades.
         check(parseIni(text).top.count("SettingsVersion") == 0, "no SettingsVersion");
@@ -220,14 +250,15 @@ namespace {
 
     void testModeMenuOrder() {
         IBusSettings settings = defaultSettings();
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
+        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
               "the menu lists the modes in fcitx5's order");
         settings.modeOrder = "Off,Default,Sen,Emoji,Nope";
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen, MenuMode::Emoji, MenuMode::Preedit, MenuMode::Teencode, MenuMode::Vim},
+        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen, MenuMode::Emoji, MenuMode::Preedit, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Vim},
               "ModeOrder sorts the menu, the modes it leaves out come last");
         settings.modeOrder       = "Sen,Preedit,Emoji,Off";
         settings.showModePreedit = false;
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Emoji, MenuMode::Off, MenuMode::Teencode, MenuMode::Vim}, "a hidden mode is left out");
+        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Emoji, MenuMode::Off, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Vim},
+              "a hidden mode is left out");
         check(menuKey(settings, IBUS_KEY_q, 0).kind == MenuKey::Pass, "the key of a hidden mode closes the menu and types");
         check(menuKey(settings, IBUS_KEY_d, 0).kind == MenuKey::Pass, "a key no item takes closes the menu and types");
         settings.modeOrder = "Off,Sen";
@@ -244,12 +275,20 @@ namespace {
         settings.options.autoNonVnRestore = false;
         check(menuModes(settings).front() == MenuMode::Off, "teencode needs words to go back to their keys, so it leaves the menu without it");
         settings.options.autoNonVnRestore = true;
-        settings.modeOrder                = "Emoji,Off,Sen";
+        settings.modeOrder                = "Suggest,Off,Sen";
+        check(cycleMenuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen}, "nor word suggestions");
+        check(modeMenuItems(settings, {false, false, false, true}).front().label == "Word suggestions: on" && modeMenuItems(settings, {}).front().label == "Word suggestions: off",
+              "the suggestions item says whether the app has word suggestions");
+        check(menuKey(settings, IBUS_KEY_g, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_g, 0).mode == MenuMode::Suggest, "g picks the suggestions item, as in fcitx5");
+        settings.options.guessDiacritics = false;
+        check(menuModes(settings).front() == MenuMode::Off, "the words come from Đoán dấu, so the item leaves the menu without it");
+        settings.options.guessDiacritics = true;
+        settings.modeOrder               = "Emoji,Off,Sen";
         check(modeMenuItems(settings, {false, true}).front().label == "Emoji suggestions: on" && modeMenuItems(settings, {false, false}).front().label == "Emoji suggestions: off",
               "the emoji item says whether the app has emoji suggestions");
         check(menuKey(settings, IBUS_KEY_w, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_w, 0).mode == MenuMode::Emoji, "w picks the emoji item, as in fcitx5");
         settings.options.emojiSuggestions = false;
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen, MenuMode::Teencode, MenuMode::Vim},
+        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Vim},
               "with emoji suggestions off in the settings, the menu has no emoji item");
         settings.options.emojiSuggestions = true;
         settings.modeOrder                = "Vim,Off,Sen";
@@ -261,7 +300,7 @@ namespace {
         check(std::string(ibus_text_get_text(ibus_lookup_table_get_label(table, 2))).empty(), "an item whose key an earlier one took shows no key");
         g_object_unref(g_object_ref_sink(table));
         settings.shortcutOff = defaultSettings().shortcutOff;
-        settings.showModeSen = settings.showModeOff = settings.showModeVim = settings.showModeEmoji = settings.showModeTeencode = false;
+        settings.showModeSen = settings.showModeOff = settings.showModeVim = settings.showModeEmoji = settings.showModeTeencode = settings.showModeSuggest = false;
         check(modeMenuItems(settings).empty(), "every mode can be hidden");
 
         const IBusSettings read = readSettings(parseIni("ShowModeOff=False\nModeOrder=Default,Off\nCycleModeKey=Control+grave Shift_L\n"));
