@@ -15,18 +15,19 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   (`khoongg`) ra `không`; gõ tắt tự đặt trùng cách gõ một chữ teencode nay bung khi bấm dấu cách; trình soạn thảo
   Froala trên Chrome chuyển sang gõ gạch chân khi thấy ô rời focus mỗi lần xoá chữ; terminal của Xfce được nhận ra
   là terminal (ngosen/ngosen#1034, ngosen/ngosen#1128, ngosen/ngosen#1132, ngosen/ngosen#1134, ngosen/ngosen#1138,
-  ngosen/ngosen#1141).
+  ngosen/ngosen#1141, #236).
 - Đoán dấu: gõ không dấu `toi di hoc` ra `toi đi học`, sửa chữ gõ nhầm, và học chữ có dấu bạn gõ. Mặc định bật,
   như bản fcitx5. Chữ đã học lưu ở `~/.local/share/ngosen`, dùng chung với bản fcitx5. Trên IBus, chữ đã đoán
   không trả lại được bằng Backspace hay Ctrl, và chữ phía trước không được sửa lại khi gõ tiếp, vì IBus báo chữ
-  quanh con trỏ chậm hơn lõi cần.
+  quanh con trỏ chậm hơn lõi cần (#236).
 - Bung chữ viết tắt khi chat: `ko` ra `không`, `dc` ra `được`. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã
-  gõ. Mặc định bật.
+  gõ. Mặc định bật (#236).
 - Gợi ý chữ: bật riêng cho từng app bằng phím `g` trong menu chế độ; khung nhỏ dưới con trỏ hiện các chữ mà chữ
-  đang gõ có thể thành, phím `;` lấy chữ đầu, Tab lấy chữ thứ hai.
+  đang gõ có thể thành, phím `;` lấy chữ đầu, Tab lấy chữ thứ hai (#236).
 - Cửa sổ cài đặt có trang Đoán chữ: bật tắt Đoán dấu, mức sửa, đoán trong terminal, ca dao tục ngữ, học, gợi ý
   cụm chữ; xem và quên những gì đã học; thôi thay một chữ; danh sách app đang bật Gợi ý chữ. Trang Gõ tắt có danh
-  sách chữ viết tắt khi chat và nút bung lại chữ đã giữ nguyên. Bản sao lưu mang theo danh sách app bật Gợi ý chữ.
+  sách chữ viết tắt khi chat và nút bung lại chữ đã giữ nguyên. Bản sao lưu mang theo danh sách app bật Gợi ý chữ
+  (#236).
 
 ## [1.6.5-1] — 05/12/2026
 
