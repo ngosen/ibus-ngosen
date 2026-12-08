@@ -36,8 +36,9 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - LibreOffice giao diện X11 (`SAL_USE_VCLPLUGIN=gen`) trên GNOME Wayland: gõ `chungs` nay ra `chúng`, không còn ra
   `Chunúng`. LibreOffice chỉ nhận một trong mấy phím Backspace bộ gõ gửi qua XIM; nay extension GNOME Shell của
-  Ngó Sen bấm chúng giúp, như bản fcitx5. Còn lỗi: ở chế độ Sen, chữ chỉ tiếng Việt mới có (`ư`, `ơ`, `đ`, `ạ`,
-  `ệ`…) vẫn mất khi sửa giữa chừng, như trước đây; dùng chế độ gạch chân cho LibreOffice X11 thì gõ đúng hết (#238).
+  Ngó Sen bấm chúng giúp, như bản fcitx5 (#238). Còn lỗi ở IBus 1.5.32 đến 1.5.34 (như Ubuntu 26.04): ibus-x11
+  làm rơi chữ chỉ tiếng Việt mới có (`ư`, `ơ`, `ạ`, `ệ`…) trước khi tới app dùng XIM, ở cả chế độ Sen lẫn gạch
+  chân (`người` ra `ngi`). IBus 1.5.35 đã sửa (ibus/ibus#2896); bộ gõ không vá được từ phía mình (#239).
 
 ## [1.6.5-1] — 05/12/2026
 
