@@ -845,10 +845,10 @@ namespace {
 
     // The panel shows this engine's menu, which a change from the settings window updates at once.
     IBusEngine* focusedEngine = nullptr;
-    // A request from ngosen-toggle is dropped when no context has Ngó Sen as its input method.
+    // A request from ibus-ngosen-toggle is dropped when no context has Ngó Sen as its input method.
     int enabledEngines = 0;
 
-    // ngosen-toggle, run by a desktop shortcut, switches as the toggle key does, also with no field.
+    // ibus-ngosen-toggle, run by a desktop shortcut, switches as the toggle key does, also with no field.
     void toggleFromCommand(const std::string& path) {
         std::error_code error;
         // Each request is a file; later events for the same one find it gone.
@@ -884,7 +884,7 @@ namespace {
         GError*                     write  = nullptr;
         // Empty when the log could not be written; the command then says so.
         if (!g_file_set_contents_full(reply.c_str(), saved.data(), static_cast<gssize>(saved.size()), G_FILE_SET_CONTENTS_CONSISTENT, 0600, &write)) {
-            NGOSEN_WARN(std::string("Cannot answer ngosen-save-log: ") + write->message);
+            NGOSEN_WARN(std::string("Cannot answer ibus-ngosen-save-log: ") + write->message);
             g_error_free(write);
         }
     }
