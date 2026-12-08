@@ -162,6 +162,7 @@ class WindowTest(unittest.TestCase):
             return self.answers.get(command)
 
         ask.ran = True
+        ask.fcitx5_runs = lambda: False
         self.window = window.Window(None, self.store, names, "1.0.0", FakeSources(), ask=ask)
 
     def settings(self):

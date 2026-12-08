@@ -2092,3 +2092,8 @@ msgstr "Thêm dấu"
 
 msgid "Word suggestions are off in {}."
 msgstr "Đã tắt Gợi ý chữ trong {}."
+
+msgid ""
+"Ngó Sen for fcitx5 is running and keeps what it learned. Quit fcitx5, then try again."
+msgstr ""
+"Ngó Sen bản fcitx5 đang chạy và còn giữ những gì đã học. Thoát fcitx5 rồi thử lại nhé."

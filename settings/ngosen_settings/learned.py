@@ -18,6 +18,7 @@ from .toggle import state_dir
 
 REQUEST_PREFIX = "ask-"
 REPLY_PREFIX = "answer-"
+SILENT_SECONDS = 5
 WAIT_SECONDS = 2
 # The kernel cuts a process name to 15 bytes.
 ENGINE_NAME = "ibus-engine-ngosen"[:15]
@@ -42,43 +43,65 @@ def too_old_line():
     return _("The running Ngó Sen is older than this window. Log out and back in, then try again.")
 
 
+def fcitx5_line():
+    return _(
+        "Ngó Sen for fcitx5 is running and keeps what it learned. Quit fcitx5, then try again."
+    )
+
+
 def no_reply_line():
     return _("Ngó Sen did not answer. Try again.")
 
 
-def engine_running(proc="/proc"):
-    """Whether this user runs the engine; True when that cannot be told, so it is asked."""
+def _runs(name, proc):
+    """Whether this user runs a program called `name`; True when that cannot be told."""
     try:
         names = os.listdir(proc)
     except OSError:
         return True
     uid = os.getuid()
-    for name in names:
-        if not name.isdigit():
+    for each in names:
+        if not each.isdigit():
             continue
-        folder = os.path.join(proc, name)
+        folder = os.path.join(proc, each)
         try:
             with open(os.path.join(folder, "comm"), encoding="utf-8", errors="replace") as f:
-                if f.read().strip() == ENGINE_NAME and os.stat(folder).st_uid == uid:
+                if f.read().strip() == name and os.stat(folder).st_uid == uid:
                     return True
         except OSError:
             continue
     return False
 
 
+def engine_running(proc="/proc"):
+    """Whether this user runs the engine; True when that cannot be told, so it is asked."""
+    return _runs(ENGINE_NAME, proc)
+
+
+def fcitx5_running(proc="/proc"):
+    """Whether fcitx5 runs, which may hold the same learning and save it back over the files."""
+    return _runs("fcitx5", proc)
+
+
 class Asker:
     """Asks the running engine. Calling it gives (status, text), or None when no engine answered;
     ran is then False when no engine runs, so the files are all there is."""
 
-    def __init__(self, folder=None, running=engine_running, wait=WAIT_SECONDS):
+    def __init__(
+        self, folder=None, running=engine_running, wait=WAIT_SECONDS, fcitx5=fcitx5_running
+    ):
         self.folder = folder
         self.running = running
+        self.fcitx5_runs = fcitx5
         self.wait = wait
         self.ran = True
+        # An engine that missed one request misses the next ones too, so a page asking a few
+        # in a row does not wait for each.
+        self.silent_until = 0.0
 
     def __call__(self, command, argument=""):
         self.ran = self.running()
-        if not self.ran:
+        if not self.ran or time.monotonic() < self.silent_until:
             return None
         folder = self.folder or state_dir()
         suffix = f"{time.monotonic_ns()}-{os.getpid()}"
@@ -108,6 +131,7 @@ class Asker:
             status, _sep, rest = text.partition("\n")
             return status, rest
         # The engine runs but has not started in this session, or it hangs.
+        self.silent_until = time.monotonic() + SILENT_SECONDS
         try:
             os.remove(request)
         except OSError:
@@ -184,7 +208,12 @@ def phrases(text):
     # The first line names the format.
     for line in text.splitlines()[1:]:
         fields = line.split("\t")
-        if len(fields) < 3 or fields[0] not in ("1", "2", "3") or not fields[1].isdigit():
+        if (
+            len(fields) < 3
+            or fields[0] not in ("1", "2", "3")
+            or not fields[1].isascii()
+            or not fields[1].isdigit()
+        ):
             continue
         words = fields[2:]
         # A start or end alone counts runs, not anything typed.
@@ -309,6 +338,8 @@ class Learned:
 
     def forget(self):
         """(whether it was forgotten, a line saying so or why not)."""
+        if self.ask.fcitx5_runs():
+            return False, fcitx5_line()
         answer = self.ask("ForgetLearned")
         if answer is None and not self.ask.ran:
             # Nothing runs that holds what was learned, so the files are all of it.
@@ -418,6 +449,8 @@ class Corrections:
             return True, done
         if status == "failed":
             return False, _("Could not stop changing it: {}").format(answer[1])
+        if self.ask.fcitx5_runs():
+            return False, fcitx5_line()
         try:
             drop_from_file(self.file, typed)
         except OSError as e:

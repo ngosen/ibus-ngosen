@@ -13,10 +13,14 @@ from ngosen_settings import learned
 class FakeAsk:
     """Answers as the engine would, and records what was asked."""
 
-    def __init__(self, answers=None, ran=True):
+    def __init__(self, answers=None, ran=True, fcitx5=False):
         self.answers = answers or {}
         self.ran = ran
+        self.fcitx5 = fcitx5
         self.asked = []
+
+    def fcitx5_runs(self):
+        return self.fcitx5
 
     def __call__(self, command, argument=""):
         self.asked.append((command, argument))
@@ -76,6 +80,18 @@ class AskerTest(unittest.TestCase):
         self.assertTrue(ask.ran)
         self.assertEqual(os.listdir(self.folder), [])
 
+    def test_after_no_answer_the_next_asks_do_not_wait(self):
+        # An engine from before the update runs until the user logs in again and never answers;
+        # the page asks it several times in a row and must not freeze for each.
+        ask = learned.Asker(self.folder, running=lambda: True, wait=0.5)
+        self.assertIsNone(ask("DiacriticsStatus"))
+        started = time.monotonic()
+        self.assertIsNone(ask("SaveLearned"))
+        self.assertIsNone(ask("LearnedCorrections"))
+        self.assertLess(time.monotonic() - started, 0.2)
+        self.assertTrue(ask.ran)
+        self.assertEqual(os.listdir(self.folder), [])
+
     def test_engine_running_finds_only_the_engine(self):
         proc = tempfile.mkdtemp()
         for pid, name in (("12", "bash"), ("34", "ibus-engine-ngo"), ("self", "x")):
@@ -83,6 +99,11 @@ class AskerTest(unittest.TestCase):
             with open(os.path.join(proc, pid, "comm"), "w", encoding="utf-8") as f:
                 f.write(name + "\n")
         self.assertTrue(learned.engine_running(proc))
+        self.assertFalse(learned.fcitx5_running(proc))
+        os.makedirs(os.path.join(proc, "56"))
+        with open(os.path.join(proc, "56", "comm"), "w", encoding="utf-8") as f:
+            f.write("fcitx5\n")
+        self.assertTrue(learned.fcitx5_running(proc))
         os.remove(os.path.join(proc, "34", "comm"))
         self.assertFalse(learned.engine_running(proc))
 
@@ -95,6 +116,11 @@ class LearnedTest(unittest.TestCase):
     def write(self, name, text):
         with open(os.path.join(self.folder, name), "w", encoding="utf-8") as f:
             f.write(text)
+
+    def test_phrases_skip_a_damaged_count(self):
+        # "²" passes str.isdigit but int() refuses it.
+        found = learned.phrases("timsen 1\n1\t²\tviệt\n1\t4\ttôi\n")
+        self.assertEqual(found, [(4, ["tôi"])])
 
     def test_phrases_leave_out_the_run_marks_alone(self):
         found = learned.phrases(LEARNED)
@@ -158,6 +184,17 @@ class LearnedTest(unittest.TestCase):
         # The engine removes the files; a running engine would save its copy over them anyway.
         self.assertTrue(os.path.exists(self.file))
 
+    def test_forget_while_fcitx5_runs_keeps_the_files(self):
+        # The fcitx5 edition holds the same learning and would save it back.
+        self.write("learned-diacritics", LEARNED)
+        for ran in (False, True):
+            ask = FakeAsk({"ForgetLearned": ("true", "")}, ran=ran, fcitx5=True)
+            forgot, line = learned.Learned(ask, self.file).forget()
+            self.assertFalse(forgot)
+            self.assertIn("fcitx5", line)
+            self.assertEqual(ask.asked, [])
+        self.assertTrue(os.path.exists(self.file))
+
     def test_forget_failing_says_why(self):
         ask = FakeAsk({"ForgetLearned": ("false", "disk full")})
         self.assertEqual(
@@ -190,6 +227,14 @@ class CorrectionsTest(unittest.TestCase):
         with open(self.file, encoding="utf-8") as f:
             self.assertEqual(f.read(), learned.CORRECTIONS_HEADER + "\nkhogn\tkhông\n")
         self.assertEqual(len(ask.asked), 2)
+
+    def test_drop_while_fcitx5_runs_keeps_the_file(self):
+        ask = FakeAsk({"DropCorrection": ("closed", "")}, fcitx5=True)
+        done, line = learned.Corrections(ask, self.file).drop("cvais")
+        self.assertFalse(done)
+        self.assertIn("fcitx5", line)
+        with open(self.file, encoding="utf-8") as f:
+            self.assertIn("cvais", f.read())
 
     def test_drop_by_the_engine_leaves_the_file(self):
         ask = FakeAsk({"DropCorrection": ("dropped", "")})
