@@ -18,8 +18,8 @@ namespace ngosen {
         const char* const Interface = "org.freedesktop.Notifications";
 
         // Names the release, so it changes with each feature release.
-        const char* const NoticeText = "Version 1.6: change a tone in Preedit by selecting the word, convert selected text on "
-                                       "KDE, and commands for asking an AI for help. See What's new for more.";
+        const char* const NoticeText = "Version 1.7: marks added to words typed without them, chat abbreviations, word "
+                                       "suggestions and a Per app page. See What's new for more.";
 
         struct Notice {
             GDBusConnection*          bus     = nullptr;

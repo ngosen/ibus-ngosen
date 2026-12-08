@@ -1236,8 +1236,8 @@ msgid "What's new in Ngó Sen?"
 msgstr "Ngó Sen có gì mới?"
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.6: change a tone in Preedit by selecting the word, convert selected text on KDE, and commands for asking an AI for help. See What's new for more."
-msgstr "Version 1.6: bôi đen chữ để đổi dấu ở chế độ Gạch chân, chuyển mã chữ bôi đen trên KDE, và lệnh để nhờ AI giúp. Xem thêm ở trang Có gì mới."
+msgid "Version 1.7: marks added to words typed without them, chat abbreviations, word suggestions and a Per app page. See What's new for more."
+msgstr "Version 1.7: tự thêm dấu cho chữ gõ không dấu, bung chữ viết tắt khi chat, gợi ý chữ và trang Theo từng app. Xem thêm ở trang Có gì mới."
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Vim mode: on"
@@ -2160,3 +2160,21 @@ msgstr "Không đọc được những gì mỗi app có riêng: {}"
 
 msgid "Not put back in {}: it was set again from the keyboard."
 msgstr "Không trả lại cho {}: bàn phím đã đặt lại."
+
+msgid "Marks for words typed without them"
+msgstr "Thêm dấu cho chữ gõ không dấu"
+
+msgid "Type without marks and Ngó Sen adds them when you press Space. It also fixes slipped keys and learns the words you type, sharing what it learned with the fcitx5 edition. On by default; turn it off on the Word guessing page."
+msgstr "Gõ không dấu, bấm dấu cách là Ngó Sen tự thêm dấu. Đoán dấu còn sửa chữ gõ trượt phím và học chữ bạn gõ, dùng chung với bản fcitx5. Mặc định bật; tắt ở trang Đoán chữ."
+
+msgid "Common chat abbreviations become full words when you press Space. Press Backspace right after the Space to get back what you typed."
+msgstr "Chữ viết tắt hay gặp khi chat thành chữ đầy đủ khi bấm dấu cách. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
+
+msgid "Turn them on for an app with g in the mode menu: a small list under the cursor shows the words that usually come next."
+msgstr "Bật cho một app bằng phím g trong menu chế độ: khung nhỏ dưới con trỏ hiện những chữ hay đi tiếp."
+
+msgid "See what each app has of its own"
+msgstr "Xem mỗi app có gì riêng"
+
+msgid "The Per app page lists the mode picked for each app and its other settings, with a button to take each one off."
+msgstr "Trang Theo từng app liệt kê chế độ đã chọn cho từng app và các thiết lập riêng khác, có nút gỡ từng thứ."
