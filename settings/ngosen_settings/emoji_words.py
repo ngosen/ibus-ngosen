@@ -109,7 +109,8 @@ def edits_text(edits):
 
 def app_name(name):
     """An app as the engine names it, so names fcitx5 saved for the same app count as one."""
-    name = name.strip()
+    # As the engine trims: other spaces, such as U+00A0, are part of the name.
+    name = name.strip(" \t\r\f\v")
     if len(name) > len(".desktop") and name.endswith(".desktop"):
         name = name[: -len(".desktop")]
     head, colon, rest = name.partition(":")

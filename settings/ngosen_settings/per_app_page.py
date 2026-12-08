@@ -23,6 +23,11 @@ def _titles():
     }
 
 
+def shown_name(name):
+    """The name as text GTK can show: bytes that are not UTF-8 were kept as surrogates."""
+    return name.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+
+
 def value_text(table, value):
     if table == MODE:
         return {"Sen": _("Sen"), "Preedit": _("Preedit")}.get(value, _("OFF"))
@@ -128,7 +133,8 @@ class PerAppPage:
         each_app = self._each_app()
         listed = [(app, shown_tables(app, each_app)) for app in apps or []]
         listed = [(app, tables) for app, tables in listed if tables]
-        shown = (failed, each_app, [(a.name, [(t, a.values[t]) for t in ts]) for a, ts in listed])
+        apps = [(a.name, [(t, a.values[t]) for t in ts]) for a, ts in listed]
+        shown = (failed, each_app, empty_text(self.store.values), apps)
         if shown == self._shown:
             return
         self._shown = shown
@@ -161,7 +167,7 @@ class PerAppPage:
 
     def _app_row(self, app, tables, expanded):
         titles = _titles()
-        row = Adw.ExpanderRow(title=app.name, use_markup=False, expanded=expanded)
+        row = Adw.ExpanderRow(title=shown_name(app.name), use_markup=False, expanded=expanded)
         row.app = app.name
         row.set_subtitle(" · ".join(titles[t] for t in tables))
         for table in tables:
@@ -170,7 +176,7 @@ class PerAppPage:
             )
             button = Gtk.Button(label=button_text(table), valign=Gtk.Align.CENTER)
             button.update_property(
-                [Gtk.AccessibleProperty.LABEL], [accessible_name(table, app.name)]
+                [Gtk.AccessibleProperty.LABEL], [accessible_name(table, shown_name(app.name))]
             )
             button.connect("clicked", lambda _b, t=table, a=app.name: self.remove(t, a))
             line.add_suffix(button)
@@ -185,6 +191,10 @@ class PerAppPage:
         for place, button in self.buttons.items():
             if button is widget:
                 return place, order.index(place)
+        # On an app's own row: its header, which a redraw replaces.
+        for row in self._app_rows():
+            if widget is not None and (widget is row or widget.is_ancestor(row)):
+                return (row.app, None), None
         return None
 
     def _refocus(self, focus):
@@ -192,6 +202,14 @@ class PerAppPage:
         if focus is None:
             return
         place, index = focus
+        if index is None:
+            row = next((r for r in self._app_rows() if r.app == place[0]), None)
+            if row is not None:
+                # grab_focus() on an expander row does nothing on libadwaita 1.5.
+                row.child_focus(Gtk.DirectionType.TAB_FORWARD)
+            else:
+                self.rows.grab_focus()
+            return
         order = list(self.buttons)
         if place not in self.buttons and order:
             place = order[min(index, len(order) - 1)]
@@ -214,7 +232,7 @@ class PerAppPage:
         if undo is None:
             # Taken off from the keyboard since the page drew.
             return
-        self.show_message(done_text(table, app), self._undo(undo, app))
+        self.show_message(done_text(table, shown_name(app)), self._undo(undo, shown_name(app)))
 
     def _undo(self, undo, app):
         def take_back():

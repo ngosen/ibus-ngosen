@@ -420,6 +420,18 @@ class WindowTest(unittest.TestCase):
 
     def test_per_app_empty_says_how_to_add(self):
         self.assertIn("press ` (key above Tab)", self.per_app_rows()[0].get_title())
+        # The hint follows the menu key set on the Typing page.
+        self.window.store.values["ModeMenuKey"] = ""
+        self.window.refresh()
+        self.assertIn("Set a mode menu key", self.per_app_rows()[0].get_title())
+
+    def test_per_app_shows_a_name_that_is_not_utf8(self):
+        with open(os.path.join(self.folder, "ngosen-app-rules.conf"), "wb") as f:
+            f.write(b"caf\xe9=2\n")
+        self.window.per_app.refresh()
+        self.assertEqual(self.per_app_rows()[0].get_title(), "caf\ufffd")
+        self.window.per_app.buttons[("caf\udce9", "mode")].emit("clicked")
+        self.assertNotIn("caf", read_text(os.path.join(self.folder, "ngosen-app-rules.conf")))
 
     def test_chat_shorthand_kept_as_typed_expands_again(self):
         group = self.window.chat_shorthand

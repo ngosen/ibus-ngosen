@@ -45,6 +45,16 @@ class PerAppTest(unittest.TestCase):
             [a.name for a in per_app.read(self.folder)], ["code", "firefox", "gedit", "kate"]
         )
 
+    def test_lines_split_only_where_the_engine_splits(self):
+        # std::getline splits on "\n" alone; U+2028 is part of the name for the engine.
+        self.write("ngosen-app-rules.conf", "foo\u2028bar=2\nkeep=5\n")
+        self.assertEqual(
+            per_app.modes(self.read("ngosen-app-rules.conf")),
+            {"foo\u2028bar": "Sen", "keep": "Preedit"},
+        )
+        per_app.remove(self.folder, per_app.MODE, "foo\u2028bar")
+        self.assertEqual(self.read("ngosen-app-rules.conf"), "keep=5\n")
+
     def test_no_files_is_no_apps(self):
         self.assertEqual(per_app.read(tempfile.mkdtemp()), [])
 
@@ -72,6 +82,14 @@ class PerAppTest(unittest.TestCase):
         )
         self.assertIs(undo(), True)
         self.assertFalse(self.apps()["gedit"][per_app.LANGUAGE])
+
+    def test_undoing_a_language_leaves_a_mode_picked_since(self):
+        # Picking a mode from the menu forgets the app's language; Undo must not bring it back
+        # over that choice.
+        undo = per_app.remove(self.folder, per_app.LANGUAGE, "gedit")
+        self.write("ngosen-app-rules.conf", MODES + "gedit=5\n")
+        self.assertEqual(undo(), "kept")
+        self.assertNotIn("gedit", self.read("ngosen-app-switch.conf"))
 
     def test_turning_off_vim_and_lists(self):
         per_app.remove(self.folder, per_app.VIM, "kate")

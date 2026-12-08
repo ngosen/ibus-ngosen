@@ -64,7 +64,7 @@ def _app_of_line(line):
 
 def modes(text):
     found = {}
-    for line in (text or "").splitlines():
+    for line in ini.lines(text or ""):
         app = _app_of_line(line)
         mode = mode_of(line.partition("=")[2].strip())
         if app and mode:
@@ -126,9 +126,9 @@ def remove(folder, table, name):
     if name not in values:
         return None
     if table == MODE:
-        lines = (text or "").splitlines(keepends=True)
-        gone = [line for line in lines if _app_of_line(line.rstrip("\n")) == name]
-        kept = "".join(line for line in lines if line not in gone)
+        lines = ini.lines(text or "")
+        gone = [line + "\n" for line in lines if _app_of_line(line) == name]
+        kept = "".join(line + "\n" for line in lines if _app_of_line(line) != name)
         store.write_text(path, kept or MODES_HEADER)
     elif table == LANGUAGE:
         store.write_text(path, switches_text({a: v for a, v in values.items() if a != name}))
@@ -136,10 +136,15 @@ def remove(folder, table, name):
         apps = [app for app in values if app != name]
         store.write_text(path, emoji_words.apps_text(apps, LIST_HEADERS[table]))
     value = values[name]
+    mode_path = _path(folder, MODE)
+    mode = modes(store.read_text(mode_path)).get(name)
 
     def undo():
         now = store.read_text(path)
         if name in _values(table, now):
+            return "kept"
+        # A mode picked from the menu since also forgot the language; it wins over Undo.
+        if table == LANGUAGE and modes(store.read_text(mode_path)).get(name) != mode:
             return "kept"
         if table == MODE:
             now = now or MODES_HEADER
