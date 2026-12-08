@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <functional>
 #include <string>
 
 namespace ngosen {
@@ -19,6 +20,16 @@ namespace ngosen {
     bool shellDeliversKeys();
 
     void setShellDeliversKeysForTest(bool delivers);
+
+    // Whether the extension presses BackSpace for this engine, which X11 apps under Xwayland take
+    // like typed keys.
+    bool shellPressesKeys();
+
+    // False when the Shell refused or did not answer; it is then not asked again until it reloads.
+    bool shellPressBackSpace(int count);
+
+    // An empty presser stands for a Shell without the extension.
+    void setShellKeyPresserForTest(std::function<bool(int)> press);
 
     // The app GNOME Shell relays, named as the core knows it; empty when the Shell has not told.
     const std::string& shellFocusedApp();
