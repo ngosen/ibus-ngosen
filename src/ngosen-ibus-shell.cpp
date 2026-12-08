@@ -56,6 +56,7 @@ namespace ngosen {
             bool                     enabling        = false;
             bool                     delivers        = false;
             bool                     pressesKeys     = false;
+            bool                     ownsPressName   = false;
             std::function<bool(int)> presserForTest;
             guint                    overviewSignal = 0;
             // The portal's GetRunningApplications traffic, seen from a monitor connection. Only on
@@ -146,29 +147,43 @@ namespace ngosen {
             NGOSEN_INFO(presses ? "The GNOME Shell extension presses backspaces for X11 apps" : "The GNOME Shell extension does not press keys");
         }
 
-        void onIntrospected(GObject* source, GAsyncResult* result, gpointer /*data*/) {
-            bool      cancelled = false;
-            GVariant* reply     = finishCall(source, result, cancelled);
-            if (cancelled)
+        void onPressProbed(GObject* source, GAsyncResult* result, gpointer /*data*/) {
+            GError*   error = nullptr;
+            GVariant* reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
+            if (reply == nullptr) {
+                const bool cancelled = g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+                if (!cancelled) {
+                    NGOSEN_INFO(std::string("The GNOME Shell extension does not press keys for IBus: ") + error->message);
+                    setPressesKeys(false);
+                }
+                g_error_free(error);
                 return;
-            const gchar* xml = nullptr;
-            if (reply != nullptr)
-                g_variant_get(reply, "(&s)", &xml);
-            setPressesKeys(xml != nullptr && std::strstr(xml, "<method name=\"PressBackSpace\">") != nullptr);
-            if (reply != nullptr)
-                g_variant_unref(reply);
+            }
+            g_variant_unref(reply);
+            setPressesKeys(true);
         }
 
-        // An extension from before PressBackSpace keeps running until the next login. Only X11 apps
-        // under Xwayland need it.
+        // Pressing no key asks the extension itself: one from before PressBackSpace, or one that takes
+        // it only from fcitx5, keeps running until the next login. Only X11 apps under Xwayland need it.
         void askKeyPresses() {
             ShellState& s = shell();
-            if (!s.extensionActive || !s.watchPortal) {
+            if (!s.extensionActive || !s.ownsPressName || s.bus == nullptr) {
                 setPressesKeys(false);
                 return;
             }
-            g_dbus_connection_call(s.bus, ShellService, AppNamePath, "org.freedesktop.DBus.Introspectable", "Introspect", nullptr, G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NONE,
-                                   ReplyTimeoutMs, s.calls, onIntrospected, nullptr);
+            g_dbus_connection_call(s.bus, ShellService, AppNamePath, AppNameInterface, "PressBackSpace", g_variant_new("(u)", 0U), nullptr, G_DBUS_CALL_FLAGS_NONE, ReplyTimeoutMs,
+                                   s.calls, onPressProbed, nullptr);
+        }
+
+        // The extension accepts the name's owner only once it has seen it change hands.
+        void onPressNameAcquired(GDBusConnection* /*bus*/, const gchar* /*name*/, gpointer /*data*/) {
+            shell().ownsPressName = true;
+            askKeyPresses();
+        }
+
+        void onPressNameLost(GDBusConnection* /*bus*/, const gchar* /*name*/, gpointer /*data*/) {
+            shell().ownsPressName = false;
+            setPressesKeys(false);
         }
 
         void onVersion(GObject* source, GAsyncResult* result, gpointer /*data*/) {
@@ -492,7 +507,7 @@ namespace ngosen {
         g_bus_watch_name(G_BUS_TYPE_SESSION, ShellService, G_BUS_NAME_WATCHER_FLAGS_NONE, onShellAppeared, onShellVanished, nullptr, nullptr);
         if (s.watchPortal) {
             g_bus_watch_name(G_BUS_TYPE_SESSION, PortalService, G_BUS_NAME_WATCHER_FLAGS_NONE, onPortalAppeared, onPortalVanished, nullptr, nullptr);
-            g_bus_own_name(G_BUS_TYPE_SESSION, PressCallerName, G_BUS_NAME_OWNER_FLAGS_NONE, nullptr, nullptr, nullptr, nullptr, nullptr);
+            g_bus_own_name(G_BUS_TYPE_SESSION, PressCallerName, G_BUS_NAME_OWNER_FLAGS_NONE, nullptr, onPressNameAcquired, onPressNameLost, nullptr, nullptr);
         }
     }
 
@@ -535,8 +550,10 @@ namespace ngosen {
                                                       nullptr, G_DBUS_CALL_FLAGS_NONE, PressReplyTimeoutMs, nullptr, &error);
         if (reply == nullptr) {
             NGOSEN_WARN(std::string("The GNOME Shell extension did not press backspaces: ") + error->message);
+            // A busy Shell answers late; only a refusal means it will not press keys at all.
+            if (!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_TIMED_OUT))
+                setPressesKeys(false);
             g_error_free(error);
-            setPressesKeys(false);
             return false;
         }
         g_variant_unref(reply);
