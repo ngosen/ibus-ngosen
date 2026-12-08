@@ -81,7 +81,7 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
-* Tue Dec 08 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.7.0-1
+* Wed Dec 09 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.7.0-1
 - Words typed without marks get them (Đoán dấu), slipped keys are
   fixed, and the words learned are shared with the fcitx5 edition.
   On by default.
