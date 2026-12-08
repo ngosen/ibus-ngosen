@@ -8,6 +8,15 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Nhận lõi `ngosen-1.15.0-1` (thay cho `ngosen-1.14.6-1`): khi Caps Lock hay Num Lock đang bật, bấm Shift,
+  Caps Lock, Num Lock hay AltGr giữa chừng không còn chốt chữ đang gạch chân; gõ đúp chữ cái cuối rồi Space
+  (`khoongg`) ra `không`; gõ tắt tự đặt trùng cách gõ một chữ teencode nay bung khi bấm dấu cách; trình soạn thảo
+  Froala trên Chrome chuyển sang gõ gạch chân khi thấy ô rời focus mỗi lần xoá chữ; terminal của Xfce được nhận ra
+  là terminal (ngosen/ngosen#1034, ngosen/ngosen#1128, ngosen/ngosen#1132, ngosen/ngosen#1134, ngosen/ngosen#1138,
+  ngosen/ngosen#1141).
+
 ## [1.6.5-1] — 05/12/2026
 
 Ba lệnh của bản IBus đổi tên thành `ibus-ngosen-toggle`, `ibus-ngosen-check` và `ibus-ngosen-save-log`; tên cũ vẫn
