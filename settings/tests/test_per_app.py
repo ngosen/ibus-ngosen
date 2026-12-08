@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2026 Ngó Sen contributors
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+import os
+import tempfile
+import unittest
+
+from ngosen_settings import emoji_words, per_app, store
+
+MODES = "# The typing mode picked for each app: 0 = Off, 2 = Sen, 5 = Preedit\ncode=2\nfirefox.desktop=5\nodd=7\ngtk3-im:kate=0\ncode=0\n"
+SWITCHES = "[Switches]\n[Switches/0]\nApp=gedit\nVietnamese=False\n\n[Switches/1]\nApp=code\nVietnamese=True\n\n"
+
+
+class PerAppTest(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.write("ngosen-app-rules.conf", MODES)
+        self.write("ngosen-app-switch.conf", SWITCHES)
+        self.write("ngosen-emoji-apps.conf", emoji_words.ON_APPS_HEADER + "\nfirefox\n")
+        self.write("ngosen-suggest-apps.conf", emoji_words.SUGGEST_APPS_HEADER + "\ncode\n")
+        self.write("ngosen-vim-apps.conf", per_app.VIM_APPS_HEADER + "\nkate.desktop\n")
+
+    def write(self, name, text):
+        with open(os.path.join(self.folder, name), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def read(self, name):
+        return store.read_text(os.path.join(self.folder, name))
+
+    def apps(self):
+        return {app.name: app.values for app in per_app.read(self.folder)}
+
+    def test_reads_every_file_as_the_engine_names_apps(self):
+        self.assertEqual(
+            self.apps(),
+            {
+                # The last line for an app wins, as in the engine.
+                "code": {per_app.MODE: "Off", per_app.LANGUAGE: True, per_app.SUGGEST: True},
+                "firefox": {per_app.MODE: "Preedit", per_app.EMOJI: True},
+                "gedit": {per_app.LANGUAGE: False},
+                "kate": {per_app.MODE: "Off", per_app.VIM: True},
+            },
+        )
+        self.assertEqual(
+            [a.name for a in per_app.read(self.folder)], ["code", "firefox", "gedit", "kate"]
+        )
+
+    def test_no_files_is_no_apps(self):
+        self.assertEqual(per_app.read(tempfile.mkdtemp()), [])
+
+    def test_removing_a_mode_keeps_the_other_lines(self):
+        undo = per_app.remove(self.folder, per_app.MODE, "code")
+        text = self.read("ngosen-app-rules.conf")
+        self.assertNotIn("code=", text)
+        self.assertIn("odd=7\n", text)
+        self.assertTrue(text.startswith("# The typing mode"))
+        self.assertNotIn(per_app.MODE, self.apps()["code"])
+        self.assertIs(undo(), True)
+        self.assertEqual(self.apps()["code"][per_app.MODE], "Off")
+
+    def test_undo_leaves_an_app_set_again(self):
+        undo = per_app.remove(self.folder, per_app.MODE, "firefox")
+        self.write("ngosen-app-rules.conf", "firefox=2\n")
+        self.assertEqual(undo(), "kept")
+        self.assertEqual(self.read("ngosen-app-rules.conf"), "firefox=2\n")
+
+    def test_forgetting_a_language_keeps_the_others(self):
+        undo = per_app.remove(self.folder, per_app.LANGUAGE, "gedit")
+        self.assertEqual(
+            self.read("ngosen-app-switch.conf"),
+            "[Switches]\n[Switches/0]\nApp=code\nVietnamese=True\n\n",
+        )
+        self.assertIs(undo(), True)
+        self.assertFalse(self.apps()["gedit"][per_app.LANGUAGE])
+
+    def test_turning_off_vim_and_lists(self):
+        per_app.remove(self.folder, per_app.VIM, "kate")
+        self.assertEqual(self.read("ngosen-vim-apps.conf"), per_app.VIM_APPS_HEADER + "\n")
+        undo = per_app.remove(self.folder, per_app.SUGGEST, "code")
+        self.assertNotIn(per_app.SUGGEST, self.apps()["code"])
+        self.assertIs(undo(), True)
+        self.assertTrue(self.apps()["code"][per_app.SUGGEST])
+
+    def test_removing_what_is_gone_writes_nothing(self):
+        before = self.read("ngosen-emoji-apps.conf")
+        self.assertIsNone(per_app.remove(self.folder, per_app.EMOJI, "code"))
+        self.assertEqual(self.read("ngosen-emoji-apps.conf"), before)
+
+    def test_an_unreadable_file_is_never_written(self):
+        # A folder in place of the file cannot be read; it must not be taken for an empty list.
+        path = os.path.join(self.folder, "ngosen-teencode-apps.conf")
+        os.mkdir(path)
+        with self.assertRaises(OSError):
+            per_app.read(self.folder)
+        with self.assertRaises(OSError):
+            per_app.remove(self.folder, per_app.TEENCODE, "code")
+        self.assertTrue(os.path.isdir(path))
+
+
+class StoreListTest(unittest.TestCase):
+    def test_turning_an_app_off_never_writes_an_unreadable_list(self):
+        folder = tempfile.mkdtemp()
+        engine = type(
+            "E", (), {"settings": lambda s: {}, "dictionary_paths": lambda s: ("/none", "/none")}
+        )()
+        data = store.Store(engine, folder)
+        os.mkdir(data.suggest_apps_file)
+        with self.assertRaises(OSError):
+            data.suggest_off_in("code")
+        self.assertTrue(os.path.isdir(data.suggest_apps_file))

@@ -370,6 +370,57 @@ class WindowTest(unittest.TestCase):
         self.assertIn("zalo", read_text(path))
         self.assertEqual(page.apps.get_row_at_index(0).get_title(), "zalo")
 
+    def per_app_rows(self):
+        rows, child = [], self.window.per_app.rows.get_first_child()
+        while child is not None:
+            rows.append(child)
+            child = child.get_next_sibling()
+        return rows
+
+    def test_per_app_lists_and_takes_off_with_undo(self):
+        rules = os.path.join(self.folder, "ngosen-app-rules.conf")
+        write_text(rules, "firefox=5\n")
+        write_text(
+            os.path.join(self.folder, "ngosen-app-switch.conf"),
+            "[Switches]\n[Switches/0]\nApp=gedit\nVietnamese=False\n\n",
+        )
+        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
+        page = self.window.per_app
+        page.refresh()
+        # The language is left out while the switch applies to all apps.
+        self.assertEqual([row.get_title() for row in self.per_app_rows()], ["firefox", "zalo"])
+        self.assertEqual(self.per_app_rows()[0].get_subtitle(), "Mode")
+        self.window.store.values["ToggleScope"] = "Each app"
+        page.refresh()
+        self.assertEqual(
+            [row.get_title() for row in self.per_app_rows()], ["firefox", "gedit", "zalo"]
+        )
+        page.buttons[("firefox", "mode")].emit("clicked")
+        self.assertNotIn("firefox", read_text(rules))
+        self.assertEqual(self.window.toast.get_title(), "firefox has no mode of its own now.")
+        self.assertNotIn(("firefox", "mode"), page.buttons)
+        self.window.toast.emit("button-clicked")
+        self.assertIn("firefox=5", read_text(rules))
+        self.assertIn(("firefox", "mode"), page.buttons)
+
+    def test_per_app_turning_off_emoji_updates_the_emoji_page(self):
+        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
+        self.window._refresh_apps()
+        self.assertEqual(self.window.store.emoji_apps, ["zalo"])
+        self.window.per_app.buttons[("zalo", "emoji")].emit("clicked")
+        self.assertEqual(self.window.store.emoji_apps, [])
+
+    def test_per_app_shows_an_unreadable_file_and_no_buttons(self):
+        os.mkdir(os.path.join(self.folder, "ngosen-vim-apps.conf"))
+        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
+        page = self.window.per_app
+        page.refresh()
+        self.assertEqual(page.buttons, {})
+        self.assertIn("Could not read", self.per_app_rows()[0].get_title())
+
+    def test_per_app_empty_says_how_to_add(self):
+        self.assertIn("press ` (key above Tab)", self.per_app_rows()[0].get_title())
+
     def test_chat_shorthand_kept_as_typed_expands_again(self):
         group = self.window.chat_shorthand
         group.show()

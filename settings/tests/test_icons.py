@@ -22,6 +22,7 @@ ADWAITA_EVERYWHERE = {
     "preferences-desktop-keyboard-symbolic",
     "preferences-system-symbolic",
     "user-trash-symbolic",
+    "view-list-symbolic",
 }
 
 # Shipped inside libadwaita, not the icon theme.

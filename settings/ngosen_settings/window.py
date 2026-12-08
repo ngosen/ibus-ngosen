@@ -27,6 +27,7 @@ from . import (  # noqa: E402
     keys,
     options,
     pages,
+    per_app_page,
     search,
     whats_new,
 )
@@ -63,6 +64,7 @@ class Window(Adw.ApplicationWindow):
         self.macros.page.connect("map", lambda _page: self.chat_shorthand.show())
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
+        self.per_app = per_app_page.PerAppPage(store, self.notify, self._refresh_apps)
         self.check = check_page.CheckPage(
             sources,
             version,
@@ -108,6 +110,7 @@ class Window(Adw.ApplicationWindow):
             "macros": self.macros.page,
             "dictionary": self.dictionary.page,
             "keymap": self.keymap.page,
+            "per-app": self.per_app.page,
             "whats-new": self.whats_new.page,
             "check": self.check.page,
         }
@@ -276,6 +279,7 @@ class Window(Adw.ApplicationWindow):
         self.emoji.reload()
         self.teencode.refresh()
         self.guessing.refresh()
+        self.per_app.refresh()
         self.convert.refresh()
         # An undo or a restore may change the charset the Check page notes.
         facts = getattr(self.check, "facts", None)
@@ -286,6 +290,7 @@ class Window(Adw.ApplicationWindow):
         self.emoji.refresh_apps()
         self.teencode.refresh()
         self.guessing.refresh()
+        self.per_app.refresh()
 
     def save(self, key, value):
         self._write(lambda: self.store.set(key, value), _(options.LABELS[key]))
