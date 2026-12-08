@@ -36,7 +36,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - LibreOffice giao diện X11 (`SAL_USE_VCLPLUGIN=gen`) trên GNOME Wayland: gõ `chungs` nay ra `chúng`, không còn ra
   `Chunúng`. LibreOffice chỉ nhận một trong mấy phím Backspace bộ gõ gửi qua XIM; nay extension GNOME Shell của
-  Ngó Sen bấm chúng giúp, như bản fcitx5. Cần lõi có ngosen/ngosen#1229 (#238).
+  Ngó Sen bấm chúng giúp, như bản fcitx5. Còn lỗi: ở chế độ Sen, chữ chỉ tiếng Việt mới có (`ư`, `ơ`, `đ`, `ạ`,
+  `ệ`…) vẫn mất khi sửa giữa chừng, như trước đây; dùng chế độ gạch chân cho LibreOffice X11 thì gõ đúng hết (#238).
 
 ## [1.6.5-1] — 05/12/2026
 
