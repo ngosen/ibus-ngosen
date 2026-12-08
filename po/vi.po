@@ -2097,3 +2097,66 @@ msgid ""
 "Ngó Sen for fcitx5 is running and keeps what it learned. Quit fcitx5, then try again."
 msgstr ""
 "Ngó Sen bản fcitx5 đang chạy và còn giữ những gì đã học. Thoát fcitx5 rồi thử lại nhé."
+
+msgid "On"
+msgstr "Bật"
+
+msgid "What each app has of its own, set from the mode menu in that app. To add an app, do it there."
+msgstr "Những gì mỗi app có riêng, đặt từ menu chế độ trong chính app đó. Muốn thêm app thì làm ở đó."
+
+msgid "Language by the switch key"
+msgstr "Ngôn ngữ phím chuyển nhớ"
+
+msgid "Emoji suggestions"
+msgstr "Gợi ý emoji"
+
+msgid "Remove own mode of {}"
+msgstr "Bỏ chế độ riêng của {}"
+
+msgid "Forget the language of {}"
+msgstr "Quên ngôn ngữ đã nhớ cho {}"
+
+msgid "Turn off emoji in {}"
+msgstr "Tắt emoji trong {}"
+
+msgid "Turn off teencode in {}"
+msgstr "Tắt teencode trong {}"
+
+msgid "Turn off word suggestions in {}"
+msgstr "Tắt Gợi ý chữ trong {}"
+
+msgid "Turn off Vim mode in {}"
+msgstr "Tắt chế độ Vim trong {}"
+
+msgid "{} has no mode of its own now."
+msgstr "{} không còn chế độ riêng."
+
+msgid "The switch key forgot the language of {}."
+msgstr "Phím chuyển đã quên ngôn ngữ của {}."
+
+msgid "Vim mode is off in {}."
+msgstr "Đã tắt chế độ Vim trong {}."
+
+msgid "No app has anything of its own yet. Set a mode menu key on the Typing page, then press it in an app while typing Vietnamese to give that app its own mode or turn Emoji, Teencode or word suggestions on there."
+msgstr "Chưa app nào có gì riêng. Đặt phím mở menu chế độ ở trang Gõ chữ, rồi bấm phím đó trong một app khi đang gõ tiếng Việt để chọn chế độ riêng cho app, hoặc bật Emoji, Teencode hay Gợi ý chữ ở đó."
+
+msgid "An app without its own mode still gets the language the switch key remembered for it."
+msgstr "App không có chế độ riêng vẫn dùng ngôn ngữ phím chuyển đã nhớ cho nó."
+
+msgid "No app has anything of its own yet. In the app you are typing in, press {} while typing Vietnamese to give it its own mode or turn Emoji, Teencode or word suggestions on there."
+msgstr "Chưa app nào có gì riêng. Trong app đang gõ, bấm {} khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Emoji, Teencode hay Gợi ý chữ ở đó."
+
+msgid "Remove own mode"
+msgstr "Bỏ chế độ riêng"
+
+msgid "Forget"
+msgstr "Quên"
+
+msgid "Per app"
+msgstr "Theo từng app"
+
+msgid "Could not read what each app has of its own: {}"
+msgstr "Không đọc được những gì mỗi app có riêng: {}"
+
+msgid "Not put back in {}: it was set again from the keyboard."
+msgstr "Không trả lại cho {}: bàn phím đã đặt lại."

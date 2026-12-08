@@ -28,6 +28,9 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   cụm chữ; xem và quên những gì đã học; thôi thay một chữ; danh sách app đang bật Gợi ý chữ. Trang Gõ tắt có danh
   sách chữ viết tắt khi chat và nút bung lại chữ đã giữ nguyên. Bản sao lưu mang theo danh sách app bật Gợi ý chữ
   (#236).
+- Cửa sổ cài đặt có trang Theo từng app: xem app nào có chế độ riêng, ngôn ngữ phím chuyển đã nhớ, Emoji, Teencode,
+  Gợi ý chữ hay chế độ Vim, và gỡ từng thứ (có Hoàn tác). Trước đây chế độ riêng chọn cho một app không xem hay gỡ
+  được trong cửa sổ (#237).
 
 ## [1.6.5-1] — 05/12/2026
 
