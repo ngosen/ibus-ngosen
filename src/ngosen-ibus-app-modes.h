@@ -87,6 +87,7 @@ namespace ngosen {
     constexpr const char* VimAppsHeader      = "# Apps where Ngó Sen follows Vim's normal-mode keys, one per line";
     constexpr const char* EmojiAppsHeader    = "# Apps where Ngó Sen offers emoji, one per line";
     constexpr const char* TeencodeAppsHeader = "# Apps where Ngó Sen keeps teencode, one per line";
+    constexpr const char* SuggestAppsHeader  = "# Apps where Ngó Sen suggests words, one per line";
     AppNameSet            parseAppList(const std::string& text);
     std::string           appListText(const std::string& header, const AppNameSet& apps);
 

@@ -22,11 +22,14 @@ namespace ngosen {
                                        "KDE, and commands for asking an AI for help. See What's new for more.";
 
         struct Notice {
-            GDBusConnection*      bus     = nullptr;
-            guint32               id      = 0;
-            guint                 actions = 0;
-            guint                 closed  = 0;
-            std::function<void()> open;
+            GDBusConnection*          bus     = nullptr;
+            guint32                   id      = 0;
+            guint                     actions = 0;
+            guint                     closed  = 0;
+            std::string               title;
+            std::string               body;
+            std::function<void()>     open;
+            std::function<void(bool)> sent;
         };
 
         void forget(Notice* notice) {
@@ -54,33 +57,34 @@ namespace ngosen {
             GError*   error  = nullptr;
             GVariant* reply  = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
             if (reply == nullptr) {
-                NGOSEN_WARN(std::string("Cannot show what is new: ") + error->message);
+                NGOSEN_WARN(std::string("Cannot show a notice: ") + error->message);
                 g_error_free(error);
+                if (notice->sent)
+                    notice->sent(false);
                 forget(notice);
                 return;
             }
             g_variant_get(reply, "(u)", &notice->id);
             g_variant_unref(reply);
+            if (notice->sent)
+                notice->sent(true);
         }
 
         gboolean send(gpointer data) {
-            auto*       notice = static_cast<Notice*>(data);
-            const char* show   = _("Show");
-            const char* title  = _("What's new in Ngó Sen?");
-            const char* body   = _(NoticeText);
-
+            auto*       notice    = static_cast<Notice*>(data);
+            const char* show      = _("Show");
             const char* actions[] = {"default", show, "show", show, nullptr};
             // It is shown once, so it stays until the user closes it.
             const gint32 neverExpire = 0;
             g_dbus_connection_call(notice->bus, Service, Path, Interface, "Notify",
-                                   g_variant_new("(susss^asa{sv}i)", "Ngó Sen", 0U, "ibus-ngosen", title, body, actions, nullptr, neverExpire), G_VARIANT_TYPE("(u)"),
-                                   G_DBUS_CALL_FLAGS_NONE, -1, nullptr, onSent, notice);
+                                   g_variant_new("(susss^asa{sv}i)", "Ngó Sen", 0U, "ibus-ngosen", notice->title.c_str(), notice->body.c_str(), actions, nullptr, neverExpire),
+                                   G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, -1, nullptr, onSent, notice);
             return G_SOURCE_REMOVE;
         }
     } // namespace
 
-    void openWhatsNew() {
-        gchar*  argv[] = {const_cast<gchar*>(NGOSEN_SETUP_EXEC), const_cast<gchar*>("--page"), const_cast<gchar*>("whats-new"), nullptr}; //NOLINT
+    void openSettingsPage(const std::string& page) {
+        gchar*  argv[] = {const_cast<gchar*>(NGOSEN_SETUP_EXEC), const_cast<gchar*>("--page"), const_cast<gchar*>(page.c_str()), nullptr}; //NOLINT
         GError* error  = nullptr;
         if (!g_spawn_async(nullptr, argv, nullptr, G_SPAWN_DEFAULT, nullptr, nullptr, nullptr, &error)) {
             NGOSEN_WARN(std::string("Cannot open the settings window: ") + error->message);
@@ -88,23 +92,36 @@ namespace ngosen {
         }
     }
 
-    void announceRelease(const std::string& release, unsigned delaySeconds, std::function<void()> open) {
-        if (release.empty())
-            return;
+    void openWhatsNew() {
+        openSettingsPage("whats-new");
+    }
+
+    void announce(const std::string& title, const std::string& body, unsigned delaySeconds, std::function<void()> open, std::function<void(bool)> sent) {
         GError*          error = nullptr;
         GDBusConnection* bus   = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &error);
         if (bus == nullptr) {
-            NGOSEN_WARN(std::string("Cannot show what is new: ") + error->message);
+            NGOSEN_WARN(std::string("Cannot show a notice: ") + error->message);
             g_error_free(error);
+            if (sent)
+                sent(false);
             return;
         }
-        NGOSEN_INFO("Announcing release " + release);
         auto* notice    = new Notice;
         notice->bus     = bus;
+        notice->title   = title;
+        notice->body    = body;
         notice->open    = std::move(open);
+        notice->sent    = std::move(sent);
         notice->actions = g_dbus_connection_signal_subscribe(bus, Service, Interface, "ActionInvoked", Path, nullptr, G_DBUS_SIGNAL_FLAGS_NONE, onSignal, notice, nullptr);
         notice->closed  = g_dbus_connection_signal_subscribe(bus, Service, Interface, "NotificationClosed", Path, nullptr, G_DBUS_SIGNAL_FLAGS_NONE, onSignal, notice, nullptr);
         g_timeout_add_seconds(delaySeconds, send, notice);
+    }
+
+    void announceRelease(const std::string& release, unsigned delaySeconds, std::function<void()> open) {
+        if (release.empty())
+            return;
+        NGOSEN_INFO("Announcing release " + release);
+        announce(_("What's new in Ngó Sen?"), _(NoticeText), delaySeconds, std::move(open));
     }
 
 } // namespace ngosen

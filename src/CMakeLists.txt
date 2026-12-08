@@ -25,6 +25,8 @@ target_compile_definitions(ngosen_ibus PUBLIC GETTEXT_PACKAGE="ibus-ngosen" NGOS
 target_compile_definitions(ngosen_ibus PRIVATE NGOSEN_IBUS_DICTIONARY="${NGOSEN_IBUS_DATADIR}/vietnamese.cm.dict"
                                                NGOSEN_IBUS_ENGLISH_WORDS="${NGOSEN_IBUS_DATADIR}/english-common.txt"
                                                NGOSEN_IBUS_KEEP_WORDS="${NGOSEN_IBUS_DATADIR}/keep-words.txt"
+                                               NGOSEN_IBUS_DIACRITICS="${NGOSEN_IBUS_DATADIR}/diacritics.timsen"
+                                               NGOSEN_IBUS_CHAT_SHORTHAND="${NGOSEN_IBUS_DATADIR}/chat-shorthand.tsv"
                                                NGOSEN_SETUP_EXEC="${NGOSEN_SETUP_EXEC}")
 # The core calls the shell's log (ngosen-log.h), so the log comes after the core on the link line.
 add_library(ngosen_ibus_log STATIC ngosen-ibus-log.cpp)

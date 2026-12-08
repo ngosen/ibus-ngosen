@@ -579,6 +579,73 @@ with open(settings_path) as f:
     )
 with open(settings_path) as f:
     check("DirectTyping=True" in f.read(), "settings: Sen is the default", settings_path)
+
+
+def ask_engine(command, argument=""):
+    """Asks as the settings window does; (status, text), or None when no answer came."""
+    folder = os.path.join(os.environ["XDG_STATE_HOME"], "ngosen")
+    suffix = f"{time.monotonic_ns()}"
+    answer = os.path.join(folder, "answer-" + suffix)
+    write_file(os.path.join(folder, "ask-" + suffix), f"{command}\n{argument}")
+    pump_until(lambda: os.path.exists(answer), 5000)
+    if not os.path.exists(answer):
+        return None
+    with open(answer) as f:
+        status, _, text = f.read().partition("\n")
+    os.remove(answer)
+    return status, text
+
+
+# Đoán dấu and the chat abbreviations need their tables, which only this run of the test loads.
+if os.environ.get("NGOSEN_TEST_GUESS"):
+    app = App("gedit")
+    app.type("toi di hoc ")
+    check(app.text == "toi đi học ", "guess: marks after the first word", app.text)
+    # The core counts IBus's text reports as late, so it takes nothing back that it cannot check.
+    app.key(IBus.KEY_BackSpace)
+    pump(200)
+    check(
+        app.text == "toi đi học", "guess: Backspace after the space takes only the space", app.text
+    )
+    app.close()
+
+    app = App("gedit")
+    app.type("ko ")
+    check(app.text == "không ", "chat abbreviations: ko expands", app.text)
+    app.close()
+
+    status = ask_engine("DiacriticsStatus")
+    check(
+        status is not None and status[0] == "loaded",
+        "guess: the settings window learns the table is loaded",
+        status,
+    )
+    saved = ask_engine("SaveLearned")
+    check(
+        saved is not None and saved[0] in ("saved", "unchanged"),
+        "guess: the settings window can save what was learned",
+        saved,
+    )
+    listed = ask_engine("ChatShorthandList")
+    check(
+        listed is not None and "ko\tkhông" in listed[1],
+        "chat abbreviations: the settings window gets the list",
+        listed,
+    )
+    check(
+        ask_engine("Nope") == ("unknown", ""),
+        "an unknown question gets an answer, not silence",
+        None,
+    )
+
+    set_setting("GuessDiacritics", "False")
+    set_setting("ChatShorthand", "False")
+    pump(500)
+    app = App("gedit")
+    app.type("toi di hoc ko ")
+    check(app.text == "toi di hoc ko ", "guess: off in the settings types as typed", app.text)
+    app.close()
+    finish()
 check(
     os.path.exists(os.path.join(config_dir, ".sen-default")),
     "settings: a new user is not switched to Sen again",
@@ -2005,7 +2072,15 @@ check(app.text == "việt", "menu: its key ends the word", app.text)
 items = app.menu or []
 check(
     items
-    == ["Gõ Sen  ✓", "Gạch chân", "Gợi ý emoji: tắt", "Teencode: tắt", "Tắt", "Vim mode: tắt"],
+    == [
+        "Gõ Sen  ✓",
+        "Gạch chân",
+        "Gợi ý emoji: tắt",
+        "Gợi ý chữ: tắt",
+        "Teencode: tắt",
+        "Tắt",
+        "Vim mode: tắt",
+    ],
     "menu: ` shows the three modes and the switches, with a mark on the mode in use",
     items,
 )
@@ -2046,7 +2121,15 @@ app.key(IBus.KEY_grave)
 pump(200)
 check(
     app.menu
-    == ["Gõ Sen", "Gạch chân  ✓", "Gợi ý emoji: tắt", "Teencode: tắt", "Tắt", "Vim mode: tắt"],
+    == [
+        "Gõ Sen",
+        "Gạch chân  ✓",
+        "Gợi ý emoji: tắt",
+        "Gợi ý chữ: tắt",
+        "Teencode: tắt",
+        "Tắt",
+        "Vim mode: tắt",
+    ],
     "menu: the mark follows the mode kept for the app",
     app.menu,
 )
@@ -2259,8 +2342,9 @@ check(
 )
 app.key(IBus.KEY_grave)
 pump(200)
-# Past the emoji and teencode items, which sit between the underline and Off as in fcitx5.
-for _ in range(3):
+# Past the emoji, word suggestion and teencode items, which sit between the underline and Off as in
+# fcitx5.
+for _ in range(4):
     panel.cursor_down()
     pump(200)
 app.key(IBus.KEY_Return)
@@ -2280,7 +2364,8 @@ app = menu_app("menu-order")
 app.key(IBus.KEY_grave)
 pump(200)
 check(
-    app.menu == ["Tắt", "Gõ Sen  ✓", "Gợi ý emoji: tắt", "Teencode: tắt", "Vim mode: tắt"],
+    app.menu
+    == ["Tắt", "Gõ Sen  ✓", "Gợi ý emoji: tắt", "Gợi ý chữ: tắt", "Teencode: tắt", "Vim mode: tắt"],
     "menu: ModeOrder sorts it and ShowModePreedit hides the underline",
     app.menu,
 )
@@ -2293,7 +2378,14 @@ check(
 )
 # Settings apply between words, so the word q ends first.
 app.type(" ")
-for name in ("ShowModeSen", "ShowModeOff", "ShowModeVim", "ShowModeEmoji", "ShowModeTeencode"):
+for name in (
+    "ShowModeSen",
+    "ShowModeOff",
+    "ShowModeVim",
+    "ShowModeEmoji",
+    "ShowModeSuggest",
+    "ShowModeTeencode",
+):
     set_setting(name, "False")
 app.key(IBus.KEY_grave)
 pump(200)
@@ -2307,10 +2399,11 @@ for name in (
     "ShowModeOff",
     "ShowModeVim",
     "ShowModeEmoji",
+    "ShowModeSuggest",
     "ShowModeTeencode",
 ):
     set_setting(name, "True")
-set_setting("ModeOrder", "Sen,Preedit,Emoji,Teencode,Off,Vim")
+set_setting("ModeOrder", "Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim")
 
 # Vim mode is switched for the app in use and kept in the file the fcitx5 edition uses.
 vim_apps_path = os.path.join(config_dir, "ngosen-vim-apps.conf")
@@ -2460,6 +2553,35 @@ check(teencode_apps() == [], "menu: t again switches teencode off", teencode_app
 app.type(" zaajy ")
 pump(300)
 check(app.text == "zậy  zaajy ", "teencode: off again, the word goes back to its keys", app.text)
+app.close()
+
+# Word suggestions are switched for the app in use and kept in the file the fcitx5 edition uses.
+suggest_apps_path = os.path.join(config_dir, "ngosen-suggest-apps.conf")
+
+
+def suggest_apps():
+    if not os.path.exists(suggest_apps_path):
+        return []
+    with open(suggest_apps_path) as f:
+        return [line for line in f.read().splitlines() if line and not line.startswith("#")]
+
+
+app = menu_app("suggest")
+app.key(IBus.KEY_grave)
+pump(200)
+app.key(IBus.KEY_g)
+pump(300)
+check(
+    app.menu is None and suggest_apps() == ["suggest"],
+    "menu: g switches word suggestions on for this app",
+    (app.menu, suggest_apps()),
+)
+app.key(IBus.KEY_grave)
+pump(200)
+check("Gợi ý chữ: bật" in (app.menu or []), "menu: the suggestion item says it is on", app.menu)
+app.key(IBus.KEY_g)
+pump(300)
+check(suggest_apps() == [], "menu: g again switches word suggestions off", suggest_apps())
 app.close()
 
 # Emoji suggestions show in the lookup table and are switched on for the app in use, as Vim mode is.

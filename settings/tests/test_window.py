@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest import mock
 
-from ngosen_settings import ini, keymap
+from ngosen_settings import ini, keymap, options
 from ngosen_settings.store import Store, read_text, write_text
 
 try:
@@ -67,6 +67,8 @@ class FakeEngine:
             "ConvertStripDiacritics": "False",
             "EnglishEmojiKeywords": "True",
             "EmojiOfferAt": "At the end of a sentence",
+            "GuessDiacritics": "True",
+            "ChatShorthand": "True",
         }
 
 
@@ -144,7 +146,23 @@ class WindowTest(unittest.TestCase):
             "InputMethod": ["Telex", "VNI", "Telex + VNI"],
             "OutputCharset": ["Unicode", "TCVN3 (ABC)"],
         }
-        self.window = window.Window(None, self.store, names, "1.0.0", FakeSources())
+        # The engine as the settings window asks it, so no test reads what the user's one learned.
+        self.asked = []
+        self.answers = {
+            "DiacriticsStatus": ("loaded", ""),
+            "SaveLearned": ("unchanged", ""),
+            "LearnedCorrections": ("true", "cvais\tcái\n"),
+            "DropCorrection": ("dropped", ""),
+            "ChatShorthandList": ("true", "ko\tkhông\ndc\tđược\tkept\n"),
+            "ExpandShorthandAgain": ("true", ""),
+        }
+
+        def ask(command, argument=""):
+            self.asked.append((command, argument))
+            return self.answers.get(command)
+
+        ask.ran = True
+        self.window = window.Window(None, self.store, names, "1.0.0", FakeSources(), ask=ask)
 
     def settings(self):
         return ini.parse(read_text(self.store.settings_file))[0]
@@ -279,6 +297,92 @@ class WindowTest(unittest.TestCase):
         self.window.undo()
         self.assertIn("discord", read_text(path))
         self.assertEqual(group.apps.get_row_at_index(0).get_title(), "discord")
+
+    def test_guessing_page_shows_its_settings(self):
+        page = self.window.guessing.page
+        for title, names in options.GUESSING_GROUPS:
+            for key in names:
+                self.assertIs(self.window.rows.rows[key].get_ancestor(Adw.PreferencesPage), page)
+        # A word is put back only with Backspace or Ctrl right after a guess, which IBus cannot do.
+        self.assertNotIn("KeepAfter", self.window.rows.rows)
+        self.window.show_page("guessing")
+        self.assertIs(self.window.stack.get_visible_child(), page)
+
+    def test_settings_that_need_guessing_grey_out(self):
+        rows = self.window.rows.rows
+        rows["GuessDiacritics"].set_active(True)
+        self.assertTrue(rows["GuessFixStrength"].get_sensitive())
+        self.assertTrue(rows["WordPhrases"].get_sensitive())
+        rows["GuessDiacritics"].set_active(False)
+        self.assertEqual(self.settings()["GuessDiacritics"], "False")
+        for key in ("GuessFixStrength", "GuessInTerminals", "GuessSayings", "LearnDiacritics"):
+            self.assertFalse(rows[key].get_sensitive(), key)
+        # Undo puts the switch back, and what needs it with it.
+        self.window.undo()
+        self.assertTrue(rows["GuessSayings"].get_sensitive())
+        rows["ChatShorthand"].set_active(False)
+        self.assertFalse(rows["ChatShorthandInTerminals"].get_sensitive())
+
+    def test_fix_strength_is_saved_by_its_name(self):
+        row = self.window.rows.rows["GuessFixStrength"]
+        names = [value for value, _label in self.window.rows.pairs["GuessFixStrength"]]
+        row.set_selected(names.index("Strong"))
+        self.assertEqual(self.settings()["GuessFixStrength"], "Strong")
+
+    def test_learned_and_corrections_come_from_the_engine(self):
+        page = self.window.guessing
+        page.show_learned()
+        self.assertEqual(page.learned_row.get_subtitle(), "Nothing learned yet.")
+        self.assertFalse(page.table_note.get_visible())
+        self.assertEqual(page.corrections_list.get_subtitle(), "Words it changes: 1.")
+        self.assertEqual(page.correction_rows[0].get_title(), "cvais")
+        self.answers["DiacriticsStatus"] = ("missing", "")
+        self.answers["LearnedCorrections"] = ("true", "")
+        page.drop_correction("cvais")
+        self.assertIn(("DropCorrection", "cvais"), self.asked)
+        self.assertEqual(self.window.toast.get_title(), "cvais stays as typed from now on.")
+        self.assertEqual(page.correction_rows, [])
+        page.show_learned()
+        self.assertTrue(page.table_note.get_visible())
+
+    def test_forget_asks_first(self):
+        page = self.window.guessing
+        dialog = page.confirm_forget()
+        self.assertNotIn(("ForgetLearned", ""), self.asked)
+        self.answers["ForgetLearned"] = ("true", "")
+        dialog.emit("response", "forget")
+        self.assertIn(("ForgetLearned", ""), self.asked)
+        self.assertEqual(self.window.toast.get_title(), "Forgot everything Đoán dấu learned.")
+
+    def test_suggest_off_in_an_app_and_undo(self):
+        path = os.path.join(self.folder, "ngosen-suggest-apps.conf")
+        write_text(path, "# Apps where Ngó Sen suggests words, one per line\nzalo\n")
+        page = self.window.guessing
+        self.window._refresh_apps()
+        self.assertEqual(page.apps.get_row_at_index(0).get_title(), "zalo")
+        self.window.rows.rows["ShortcutSuggest"].set_text("g")
+        self.assertIn("` then g", page.suggest_hint.get_title())
+        page.on_suggest_off("zalo")
+        self.assertNotIn("zalo", read_text(path))
+        self.assertEqual(page.apps.get_row_at_index(0).get_title(), "Not on in any app.")
+        self.window.undo()
+        self.assertIn("zalo", read_text(path))
+        self.assertEqual(page.apps.get_row_at_index(0).get_title(), "zalo")
+
+    def test_chat_shorthand_kept_as_typed_expands_again(self):
+        group = self.window.chat_shorthand
+        group.show()
+        self.assertEqual(group.list.get_subtitle(), "Kept as typed: dc.")
+        self.assertEqual([row.get_title() for row in group.entry_rows], ["dc", "ko"])
+        self.answers["ChatShorthandList"] = ("true", "ko\tkhông\ndc\tđược\n")
+        group.expand_again("dc")
+        self.assertIn(("ExpandShorthandAgain", "dc"), self.asked)
+        self.assertEqual(group.list.get_subtitle(), "None is kept as typed.")
+        for key in options.CHAT_SHORTHAND_SWITCHES:
+            self.assertIs(
+                self.window.rows.rows[key].get_ancestor(Adw.PreferencesPage),
+                self.window.macros.page,
+            )
 
     def test_languages_are_named_in_their_own_language(self):
         model = self.window.rows.rows["UiLanguage"].get_model()

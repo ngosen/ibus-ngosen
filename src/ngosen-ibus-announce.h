@@ -18,4 +18,11 @@ namespace ngosen {
     // up is lost, so it waits a few seconds.
     void announceRelease(const std::string& release, unsigned delaySeconds = 5, std::function<void()> open = openWhatsNew);
 
+    // Opens the settings window on page, such as "guessing" or "macros".
+    void openSettingsPage(const std::string& page);
+
+    // A notice with a Show button that runs open; sent is told whether the desktop took it, so a notice
+    // that never showed can be tried again in a later session.
+    void announce(const std::string& title, const std::string& body, unsigned delaySeconds, std::function<void()> open, std::function<void(bool)> sent = {});
+
 } // namespace ngosen

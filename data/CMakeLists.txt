@@ -14,6 +14,15 @@ install(FILES ${PROJECT_SOURCE_DIR}/ngosen/data/dictionaries/vietnamese.cm.dict
               ${PROJECT_SOURCE_DIR}/ngosen/data/english-common.txt.license
               ${PROJECT_SOURCE_DIR}/ngosen/data/keep-words.txt
               ${PROJECT_SOURCE_DIR}/ngosen/data/keep-words.txt.license
+              ${PROJECT_SOURCE_DIR}/ngosen/data/chat-shorthand.tsv
+              ${PROJECT_SOURCE_DIR}/ngosen/data/chat-shorthand.tsv.license
+              # Đoán dấu reads the names and sayings beside its table.
+              ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.timsen
+              ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.timsen.license
+              ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.names
+              ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.names.license
+              ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.sayings
+              ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.sayings.license
         DESTINATION ${CMAKE_INSTALL_DATADIR}/ibus-ngosen)
 # systemd reads environment.d from /usr/lib on every distro, whatever the libdir.
 install(FILES 60-ibus-ngosen.conf DESTINATION lib/environment.d)
