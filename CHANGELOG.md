@@ -32,6 +32,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   Gợi ý chữ hay chế độ Vim, và gỡ từng thứ (có Hoàn tác). Trước đây chế độ riêng chọn cho một app không xem hay gỡ
   được trong cửa sổ (#237).
 
+### Sửa
+
+- LibreOffice giao diện X11 (`SAL_USE_VCLPLUGIN=gen`) trên GNOME Wayland: gõ `chungs` nay ra `chúng`, không còn ra
+  `Chunúng`. LibreOffice chỉ nhận một trong mấy phím Backspace bộ gõ gửi qua XIM; nay extension GNOME Shell của
+  Ngó Sen bấm chúng giúp, như bản fcitx5. Cần lõi có ngosen/ngosen#1229 (#238).
+
 ## [1.6.5-1] — 05/12/2026
 
 Ba lệnh của bản IBus đổi tên thành `ibus-ngosen-toggle`, `ibus-ngosen-check` và `ibus-ngosen-save-log`; tên cũ vẫn
