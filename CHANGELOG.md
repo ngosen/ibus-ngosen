@@ -8,6 +8,44 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.6.5-1] — 05/12/2026
+
+Ba lệnh của bản IBus đổi tên thành `ibus-ngosen-toggle`, `ibus-ngosen-check` và `ibus-ngosen-save-log`; tên cũ vẫn
+chạy. Bản phân phối có thể dựng gói không kèm tiện ích GNOME. Dùng lõi Ngó Sen `ngosen-1.14.6-1`. Tải gói ở
+[release ibus-ngosen-1.6.5-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.6.5-1).
+
+### Thêm
+
+- README có thêm biểu đồ lượt sao ở cuối trang (#226).
+
+### Thay đổi
+
+- Ba lệnh của bản IBus đổi tên thành `ibus-ngosen-toggle`, `ibus-ngosen-check` và `ibus-ngosen-save-log`, để không
+  trùng tên lệnh của bản fcitx5. Gói tải từ GitHub vẫn có tên cũ `ngosen-toggle`, `ngosen-check`, `ngosen-save-log`,
+  nên phím tắt đã gán vẫn chạy. Bản phân phối muốn cài cạnh bản fcitx5 thì tắt tên cũ bằng
+  `-DNGOSEN_IBUS_LEGACY_COMMANDS=OFF` (#229).
+- Thêm tùy chọn build `NGOSEN_IBUS_SHELL_EXTENSION`, mặc định bật. Bản phân phối đóng gói bản IBus cùng
+  `fcitx5-ngosen` có thể dùng `-DNGOSEN_IBUS_SHELL_EXTENSION=OFF` để bỏ tiện ích `forward-keys@ngosen.github.io`
+  khỏi gói IBus vì bản fcitx5 đã cài tiện ích này. Gói tải từ GitHub vẫn kèm tiện ích. Tiện ích chỉ cần trên
+  GNOME 50.0 đến 50.3 để chuyển tiếp các phím GNOME bỏ sót. Trên các phiên bản này, nếu gói thiếu tiện ích,
+  trang Kiểm tra đổi lời nhắc đăng xuất lại thành thông báo gói thiếu tiện ích và hướng dẫn cập nhật lên
+  GNOME 50.4 hoặc cài gói từ GitHub (#231).
+
+## [1.6.4-1] — 03/12/2026
+
+Trên GNOME, chữ sửa dấu trong Firefox và các trang Chromium ít khi phải chờ lâu; tag người
+khác trong Lark không còn bị xoá khi gõ tiếp. Dùng lõi Ngó Sen `ngosen-1.14.6-1`. Tải gói ở
+[release ibus-ngosen-1.6.4-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.6.4-1).
+
+### Thêm
+
+- Nhận lõi `ngosen-1.14.6-1` (thay cho `ngosen-1.14.3-1`): trên GNOME, chữ sửa dấu trong Firefox ít khi phải
+  chờ lâu. Đo trên GNOME 50.1 khi gõ nhanh, chữ sửa dở hiện lâu nhất khoảng 50 ms thay vì 108 ms;
+  trong Chrome lâu nhất khoảng 7 ms thay vì 54 ms. Trên các trang Chromium, gõ nhanh ngay sau khi bấm
+  Backspace giữa chữ không còn thỉnh thoảng mất dấu, và ô chat Messenger, ô bình luận Facebook hiện chữ đã sửa ngay
+  khi trang xoá xong. Tag người khác trong Lark không còn bị xoá khi chọn tên rồi gõ tiếp (ngosen/ngosen#1075,
+  ngosen/ngosen#1083, ngosen/ngosen#1084, ngosen/ngosen#1091, ngosen/ngosen#1093, ngosen/ngosen#1114).
+
 ## [1.6.3-1] — 26/11/2026
 
 Trong ô soạn thảo của Chrome trên GNOME (như ô viết bài voz), chữ vừa sửa dấu không còn thỉnh thoảng mất; trong WPS

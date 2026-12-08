@@ -3173,7 +3173,7 @@ check(symbols[-1:] == ["E"], "menu: a new scope applied after the word shows Eng
 os.remove(english_mark)
 write_file(app_switches_path, "[Switches]\n")
 pump(1000)
-# ngosen-toggle, run by a desktop shortcut, leaves a request the engine takes as the toggle key.
+# ibus-ngosen-toggle, run by a desktop shortcut, leaves a request the engine takes as the toggle key.
 toggle_request = os.path.join(os.path.dirname(english_mark), "toggle")
 write_file(toggle_request, "")
 pump(500)
@@ -3184,7 +3184,7 @@ check(
 )
 app.ic.focus_out()
 pump(300)
-# As ngosen-toggle writes it, in place rather than renamed into place.
+# As ibus-ngosen-toggle writes it, in place rather than renamed into place.
 open(toggle_request, "w").close()
 pump(1000)
 check(
@@ -3200,7 +3200,7 @@ check(
     "toggle command: the next field types Vietnamese",
     app.commits[-1:],
 )
-# ngosen-save-log leaves a request; the engine saves the log and names the file in its answer.
+# ibus-ngosen-save-log leaves a request; the engine saves the log and names the file in its answer.
 save_request = os.path.join(os.path.dirname(english_mark), "save-log-1")
 save_reply = os.path.join(os.path.dirname(english_mark), "saved-log-1")
 open(save_request, "w").close()
