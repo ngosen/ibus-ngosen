@@ -102,7 +102,7 @@ def read_words(path):
 
 
 class Store:
-    """The settings, the macro list, the keymap, the dictionary and the emoji lists, with one step
+    """The settings, the macro list, the keymap, the dictionary and the app lists, with one step
     of undo."""
 
     def __init__(self, engine, folder=None):
@@ -122,6 +122,8 @@ class Store:
         self.emoji_apps = emoji_words.parse_apps(read_text(self.emoji_apps_file))
         self.teencode_apps_file = os.path.join(self.folder, "ngosen-teencode-apps.conf")
         self.teencode_apps = emoji_words.parse_apps(read_text(self.teencode_apps_file))
+        self.suggest_apps_file = os.path.join(self.folder, "ngosen-suggest-apps.conf")
+        self.suggest_apps = emoji_words.parse_apps(read_text(self.suggest_apps_file))
         self._undo = None
 
     def set(self, key, value):
@@ -194,6 +196,10 @@ class Store:
         """Restores the keys of teencode words in app again."""
         return self._drop_app("teencode_apps", emoji_words.TEENCODE_APPS_HEADER, app)
 
+    def suggest_off_in(self, app):
+        """Stops suggesting words in app."""
+        return self._drop_app("suggest_apps", emoji_words.SUGGEST_APPS_HEADER, app)
+
     def _drop_app(self, field, header, app):
         path = getattr(self, field + "_file")
         app = emoji_words.app_name(app)
@@ -221,6 +227,7 @@ class Store:
         """The apps the engine switched from its menu while the window was open."""
         self.emoji_apps = emoji_words.parse_apps(read_text(self.emoji_apps_file))
         self.teencode_apps = emoji_words.parse_apps(read_text(self.teencode_apps_file))
+        self.suggest_apps = emoji_words.parse_apps(read_text(self.suggest_apps_file))
 
     def can_undo(self):
         return self._undo is not None

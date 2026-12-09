@@ -17,6 +17,7 @@ WORDS = "Words"
 # The engine writes the same line when it switches an app from its menu.
 ON_APPS_HEADER = "# Apps where Ngó Sen offers emoji, one per line"
 TEENCODE_APPS_HEADER = "# Apps where Ngó Sen keeps teencode, one per line"
+SUGGEST_APPS_HEADER = "# Apps where Ngó Sen suggests words, one per line"
 _BY_EMOJI = {row[0]: row for row in EMOJI}
 # The fcitx5 edition's file of shared words, so either edition imports the other's.
 SHARE_KIND = "ngosen-emoji-words"
@@ -108,7 +109,8 @@ def edits_text(edits):
 
 def app_name(name):
     """An app as the engine names it, so names fcitx5 saved for the same app count as one."""
-    name = name.strip()
+    # As the engine trims: other spaces, such as U+00A0, are part of the name.
+    name = name.strip(" \t\r\f\v")
     if len(name) > len(".desktop") and name.endswith(".desktop"):
         name = name[: -len(".desktop")]
     head, colon, rest = name.partition(":")

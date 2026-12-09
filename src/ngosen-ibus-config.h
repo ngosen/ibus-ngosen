@@ -55,6 +55,7 @@ namespace ngosen {
         std::string shortcutVim      = "v";
         std::string shortcutEmoji    = "w";
         std::string shortcutTeencode = "t";
+        std::string shortcutSuggest  = "g";
         // Which modes the menu shows, and in what order; fcitx5's names.
         bool        showModeSen      = true;
         bool        showModePreedit  = true;
@@ -62,7 +63,8 @@ namespace ngosen {
         bool        showModeVim      = true;
         bool        showModeEmoji    = true;
         bool        showModeTeencode = true;
-        std::string modeOrder        = "Sen,Preedit,Emoji,Teencode,Off,Vim";
+        bool        showModeSuggest  = true;
+        std::string modeOrder        = "Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim";
         // Which items the top bar menu shows, as fcitx5 hides items of its tray menu.
         bool showMenuInputMethod     = true;
         bool showMenuCharset         = true;
@@ -106,6 +108,7 @@ namespace ngosen {
         std::string          emojiWordsFile() const;
         std::string          emojiAppsFile() const;
         std::string          teencodeAppsFile() const;
+        std::string          suggestAppsFile() const;
         std::string          webTerminalAppsFile() const;
         // Marks the import as done, so deleting ngosen.conf brings back the defaults.
         std::string importedMark() const;
@@ -117,6 +120,9 @@ namespace ngosen {
         std::string extensionEnabledMark() const;
         // Marks the duplicate English (US) source as handled once, so a source added back stays.
         std::string duplicateLayoutMark() const;
+        // Mark the notices told once: that Đoán dấu learns, and the first chat abbreviation expanded.
+        std::string learningAnnouncedMark() const;
+        std::string shorthandAnnouncedMark() const;
     };
 
     bool readFile(const std::string& path, std::string& content);

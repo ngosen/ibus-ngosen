@@ -16,7 +16,9 @@
 #include <cstring>
 #include <string>
 #include <glib/gi18n-lib.h>
+#include <glib-unix.h>
 #include <ibus.h>
+#include <csignal>
 #include <syslog.h>
 #include <thread>
 
@@ -100,6 +102,14 @@ int main(int argc, char** argv) {
         return 1;
     }
     g_signal_connect(bus, "disconnected", G_CALLBACK(+[](IBusBus*, gpointer) { ibus_quit(); }), nullptr);
+    // A logout ends the engine with SIGTERM; returning from main lets it save what Đoán dấu learned.
+    g_unix_signal_add(
+        SIGTERM,
+        +[](gpointer) -> gboolean {
+            ibus_quit();
+            return G_SOURCE_REMOVE;
+        },
+        nullptr);
 
     IBusFactory* factory = ibus_factory_new(ibus_bus_get_connection(bus));
     ngosen::addEngine(factory);

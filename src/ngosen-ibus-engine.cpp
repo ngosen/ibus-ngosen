@@ -61,6 +61,75 @@ namespace {
         return apps;
     }
 
+    ngosen::AppList& suggestApps() {
+        static ngosen::AppList apps(resources().paths().suggestAppsFile(), ngosen::SuggestAppsHeader);
+        return apps;
+    }
+
+    bool markExists(const std::string& path) {
+        return g_file_test(path.c_str(), G_FILE_TEST_EXISTS);
+    }
+
+    void writeMark(const std::string& path) {
+        if (!ngosen::writeFileAtomically(path, ""))
+            NGOSEN_WARN("Cannot write " + path);
+    }
+
+    // Marked only once sent, so a session without notifications tries again next time.
+    void announceLearning() {
+        static bool pending = false;
+        const auto& o       = resources().settings().options;
+        const auto  mark    = resources().paths().learningAnnouncedMark();
+        if (pending || !o.guessDiacritics || !o.learnDiacritics || resources().diacriticsStatus().first != "loaded" || markExists(mark))
+            return;
+        pending = true;
+        ngosen::announce(
+            _("Đoán dấu adds marks as you type"),
+            _("Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after the space gives "
+              "back what you typed. To guess better, it keeps the words you type with marks on this computer. See what it learned, "
+              "forget it or turn it off on the Word guessing page."),
+            5, [] { ngosen::openSettingsPage("guessing"); },
+            [mark](bool sent) {
+                pending = false;
+                if (sent)
+                    writeMark(mark);
+            });
+    }
+
+    // The core tells the first abbreviation it expanded once asked to watch for it.
+    void announceShorthandIfUsed() {
+        static bool awaiting = false;
+        static bool told     = false;
+        const auto  mark     = resources().paths().shorthandAnnouncedMark();
+        if (told || !resources().settings().options.chatShorthand)
+            return;
+        // Looked up once, not at every key.
+        if (!awaiting && markExists(mark)) {
+            told = true;
+            return;
+        }
+        if (!awaiting) {
+            resources().awaitShorthandUse();
+            awaiting = true;
+        }
+        std::string first = resources().takeFirstShorthandUse();
+        if (first.empty())
+            return;
+        awaiting = false;
+        told     = true;
+        if (const auto tab = first.find('\t'); tab != std::string::npos)
+            first.replace(tab, 1, " → ");
+        ngosen::announce(
+            first,
+            _("Ngó Sen expanded a chat abbreviation. Press Backspace right after the space to get back what you typed. See the list or turn "
+              "this off on the Macros page."),
+            0, [] { ngosen::openSettingsPage("macros"); },
+            [mark](bool sent) {
+                if (sent)
+                    writeMark(mark);
+            });
+    }
+
     ngosen::AppList& emojiApps() {
         static ngosen::AppList apps(resources().paths().emojiAppsFile(), ngosen::EmojiAppsHeader);
         return apps;
@@ -180,6 +249,7 @@ namespace {
         bool vimHere      = false;
         bool emojiOnHere  = false;
         bool teencodeHere = false;
+        bool suggestHere  = false;
         // Where this field's choices are kept when it loses focus.
         std::string context;
         guint       menuCursor = 0;
@@ -423,8 +493,13 @@ namespace {
         return app.empty() ? session.teencodeHere : teencodeApps().has(app);
     }
 
+    bool suggestHere(const Session& session) {
+        const std::string app = currentApp(*session.host);
+        return app.empty() ? session.suggestHere : suggestApps().has(app);
+    }
+
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
-        auto       items   = ngosen::modeMenuItems(resources().settings(), ngosen::MenuSwitches{vimModeHere(session), emojiHere(session), teencodeHere(session)});
+        auto items = ngosen::modeMenuItems(resources().settings(), ngosen::MenuSwitches{vimModeHere(session), emojiHere(session), teencodeHere(session), suggestHere(session)});
         const auto current = menuModeOf(realMode);
         for (auto& item : items)
             item.current = item.mode == current;
@@ -600,6 +675,21 @@ namespace {
         session.showsNotice = true;
     }
 
+    void switchSuggest(IBusEngine* engine, Session& session) {
+        closeModeMenu(engine, session);
+        const bool        on  = !suggestHere(session);
+        const std::string app = currentApp(*session.host);
+        if (app.empty())
+            session.suggestHere = on;
+        else if (!suggestApps().set(app, on))
+            NGOSEN_WARN("Cannot save word suggestions for " + app);
+        session.state->setSuggestOn(on);
+        const char* label = on ? _("Word suggestions: on") : _("Word suggestions: off");
+        NGOSEN_INFO(std::string("Mode menu: ") + label);
+        session.host->showNotice(label);
+        session.showsNotice = true;
+    }
+
     void pickMode(IBusEngine* engine, Session& session, const ngosen::MenuItem& item) {
         if (item.mode == ngosen::MenuMode::Vim) {
             switchVimMode(engine, session);
@@ -611,6 +701,10 @@ namespace {
         }
         if (item.mode == ngosen::MenuMode::Teencode) {
             switchTeencode(engine, session);
+            return;
+        }
+        if (item.mode == ngosen::MenuMode::Suggest) {
+            switchSuggest(engine, session);
             return;
         }
         closeModeMenu(engine, session);
@@ -771,8 +865,10 @@ namespace {
         session->state->setVimKeys(vimModeHere(*session));
         session->state->setEmojiOn(emojiHere(*session));
         session->state->setTeencodeOn(teencodeHere(*session));
+        session->state->setSuggestOn(suggestHere(*session));
         ngosen::IBusKeyPress key(keyval, keycode, state);
         session->state->keyEvent(key);
+        announceShorthandIfUsed();
         if (key.accepted())
             return TRUE;
         // IBus cannot change a key it lets through, so the changed key goes out on its own.
@@ -899,6 +995,7 @@ namespace {
         const ngosen::IBusSettings saved = resources().savedSettings();
         useUiLanguage(saved);
         showMenu(focusedEngine, saved);
+        announceLearning();
     }
 
     void focusIn(IBusEngine* engine) {
@@ -910,6 +1007,7 @@ namespace {
             useUiLanguage(resources().savedSettings());
             // After the language, which the notice is written in.
             ngosen::announceRelease(ngosen::releaseToAnnounce(resources().paths(), NGOSEN_IBUS_VERSION));
+            announceLearning();
             watching = true;
         }
         focusedEngine = engine;
@@ -962,7 +1060,7 @@ namespace {
     constexpr size_t KeptContexts = 64;
 
     struct KeptSwitches {
-        std::array<bool, 3> here{};
+        std::array<bool, 4> here{};
         uint64_t            lastUse = 0;
     };
 
@@ -970,7 +1068,7 @@ namespace {
     std::map<std::string, KeptSwitches> keptHere;
     uint64_t                            keptUses = 0;
 
-    void                                keepFor(const std::string& context, const std::array<bool, 3>& here) {
+    void                                keepFor(const std::string& context, const std::array<bool, 4>& here) {
         if (keptHere.count(context) == 0 && keptHere.size() >= KeptContexts) {
             const auto oldest = std::min_element(keptHere.begin(), keptHere.end(), [](const auto& a, const auto& b) { return a.second.lastUse < b.second.lastUse; });
             keptHere.erase(oldest);
@@ -980,9 +1078,9 @@ namespace {
 
     // GNOME Shell uses one input context for every app it relays, so there a choice ends with the focus.
     void keepFieldSwitches(Session& session) {
-        const std::array<bool, 3> here = {session.vimHere, session.emojiOnHere, session.teencodeHere};
+        const std::array<bool, 4> here = {session.vimHere, session.emojiOnHere, session.teencodeHere, session.suggestHere};
         if (!session.context.empty() && session.host->client() != "gnome-shell") {
-            if (here == std::array<bool, 3>{})
+            if (here == std::array<bool, 4>{})
                 keptHere.erase(session.context);
             else
                 keepFor(session.context, here);
@@ -991,6 +1089,7 @@ namespace {
         session.vimHere      = false;
         session.emojiOnHere  = false;
         session.teencodeHere = false;
+        session.suggestHere  = false;
     }
 
     void restoreFieldSwitches(Session& session, const std::string& context) {
@@ -1001,6 +1100,7 @@ namespace {
         session.vimHere      = kept->second.here[0];
         session.emojiOnHere  = kept->second.here[1];
         session.teencodeHere = kept->second.here[2];
+        session.suggestHere  = kept->second.here[3];
     }
 
     void focusOut(IBusEngine* engine) {

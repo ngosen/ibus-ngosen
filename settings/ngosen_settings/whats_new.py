@@ -16,6 +16,47 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.7",
+        "title": N_("Marks for words typed without them"),
+        "how": N_(
+            "Type without marks and Ngó Sen adds them when you press Space. It also fixes slipped "
+            "keys and learns the words you type, sharing what it learned with the fcitx5 edition. "
+            "On by default; turn it off on the Word guessing page."
+        ),
+        "example": "di hoc → đi học",
+        "target": ("setting", "GuessDiacritics"),
+    },
+    {
+        "version": "1.7",
+        "title": N_("Chat abbreviations"),
+        "how": N_(
+            "Common chat abbreviations become full words when you press Space. Press Backspace "
+            "right after the Space to get back what you typed."
+        ),
+        "example": "ko → không",
+        "target": ("setting", "ChatShorthand"),
+    },
+    {
+        "version": "1.7",
+        "title": N_("Word suggestions"),
+        "how": N_(
+            "Turn them on for an app with g in the mode menu: a small list under the cursor shows "
+            "the words that usually come next."
+        ),
+        "example": "",
+        "target": ("page", "guessing"),
+    },
+    {
+        "version": "1.7",
+        "title": N_("See what each app has of its own"),
+        "how": N_(
+            "The Per app page lists the mode picked for each app and its other settings, with a "
+            "button to take each one off."
+        ),
+        "example": "",
+        "target": ("page", "per-app"),
+    },
+    {
         "version": "1.6",
         "title": N_("Change a tone in Preedit"),
         "how": N_(
