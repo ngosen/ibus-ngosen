@@ -154,6 +154,28 @@ namespace {
         check(host.field().frontend == "ibus" && host.field().program == "gtk3-im:gedit", "other clients stay IBus clients");
     }
 
+    // LibreOffice's X11 interface keeps one of several forwarded backspaces, but takes keys GNOME Shell presses.
+    void testShellPressesKeys() {
+        IBusEngine engine{};
+        IBusHost   host(&engine);
+        host.setDirectTyping(true);
+        std::vector<int> pressed;
+        setShellKeyPresserForTest([&pressed](int count) {
+            pressed.push_back(count);
+            return true;
+        });
+        host.setClient("xim");
+        check(host.field().shellPressesKeys && !forwardsBackspaces(host.field()), "an XIM client gets the backspaces GNOME Shell presses");
+        check(host.pressSystemKeys(3) && pressed == std::vector<int>{3}, "GNOME Shell presses them");
+        host.setClient("gtk3-im:gedit");
+        check(!host.field().shellPressesKeys, "an IBus client keeps forwarding");
+        setShellKeyPresserForTest([](int) { return false; });
+        host.setClient("xim");
+        check(!host.pressSystemKeys(3) && !host.field().shellPressesKeys, "after a refused press the backspaces are forwarded again");
+        setShellKeyPresserForTest({});
+        check(!host.field().shellPressesKeys && !host.pressSystemKeys(3), "without the extension nothing is pressed");
+    }
+
     bool samePage(const std::optional<CandidatePage>& page, int pageNumber, int cursor, bool hasPrev, bool hasNext) {
         return page && page->total == 10 && page->pageSize == 4 && page->page == pageNumber && page->cursor == cursor && page->hasPrev == hasPrev && page->hasNext == hasNext;
     }
@@ -251,6 +273,7 @@ int main() {
     testAppNameAfterFocus();
     testCursorMoves();
     testXimField();
+    testShellPressesKeys();
     testCandidates();
     testCandidateNumbers();
     testWaylandSession();

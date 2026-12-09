@@ -21,15 +21,18 @@ from . import (  # noqa: E402
     convert,
     emoji,
     emoji_words,
+    guessing,
     i18n,
     ini,
     keys,
     options,
     pages,
+    per_app_page,
     search,
     whats_new,
 )
 from .i18n import _  # noqa: E402
+from .learned import Asker  # noqa: E402
 from .store import Engine, Store, read_text  # noqa: E402
 
 APP_ID = "io.github.ngosen.IBusNgoSen"
@@ -42,7 +45,7 @@ CLOSED_DIALOG = [
 
 
 class Window(Adw.ApplicationWindow):
-    def __init__(self, app, store, names, version, sources=None, engine=None):
+    def __init__(self, app, store, names, version, sources=None, engine=None, ask=None):
         super().__init__(application=app, title="Ngó Sen", default_width=800, default_height=720)
         self.store = store
         self.engine = engine
@@ -54,8 +57,14 @@ class Window(Adw.ApplicationWindow):
             store, names, self.save, lambda: keys.gnome_chords(*sources.gnome_keys())
         )
         self.macros = pages.MacroPage(store, self.rows, self.save_macros)
+        # Asks the running engine what it learned; the tests pass their own.
+        ask = ask or Asker()
+        self.chat_shorthand = guessing.ChatShorthandGroup(self.rows, ask, self.say)
+        self.macros.page.add(self.chat_shorthand.group)
+        self.macros.page.connect("map", lambda _page: self.chat_shorthand.show())
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
+        self.per_app = per_app_page.PerAppPage(store, self.notify, self._refresh_apps)
         self.check = check_page.CheckPage(
             sources,
             version,
@@ -81,23 +90,28 @@ class Window(Adw.ApplicationWindow):
             (self.choose_emoji_export, self.choose_emoji_import),
         )
         self.convert = convert.ConvertPage(self.rows, self.convert_text, self.swap_charsets)
+        self.guessing = guessing.GuessingPage(store, self.rows, ask, self.say, self.suggest_off)
         self.whats_new = whats_new.WhatsNewPage(
             self.open_setting,
             self.show_page,
             {
                 "emoji": self.emoji.page.get_title(),
+                "guessing": self.guessing.page.get_title(),
                 "convert": self.convert.page.get_title(),
                 "macros": self.macros.page.get_title(),
+                "per-app": self.per_app.page.get_title(),
                 "check": self.check.page.get_title(),
             },
         )
         self.named_pages = {
             "typing": typing,
+            "guessing": self.guessing.page,
             "emoji": self.emoji.page,
             "convert": self.convert.page,
             "macros": self.macros.page,
             "dictionary": self.dictionary.page,
             "keymap": self.keymap.page,
+            "per-app": self.per_app.page,
             "whats-new": self.whats_new.page,
             "check": self.check.page,
         }
@@ -108,6 +122,7 @@ class Window(Adw.ApplicationWindow):
         # The check page lists findings, not settings.
         self.search_pages = [
             typing,
+            self.guessing.page,
             self.emoji.page,
             self.convert.page,
             self.macros.page,
@@ -264,6 +279,8 @@ class Window(Adw.ApplicationWindow):
         self.keymap.refresh()
         self.emoji.reload()
         self.teencode.refresh()
+        self.guessing.refresh()
+        self.per_app.refresh()
         self.convert.refresh()
         # An undo or a restore may change the charset the Check page notes.
         facts = getattr(self.check, "facts", None)
@@ -273,6 +290,8 @@ class Window(Adw.ApplicationWindow):
     def _refresh_apps(self):
         self.emoji.refresh_apps()
         self.teencode.refresh()
+        self.guessing.refresh()
+        self.per_app.refresh()
 
     def save(self, key, value):
         self._write(lambda: self.store.set(key, value), _(options.LABELS[key]))
@@ -284,6 +303,8 @@ class Window(Adw.ApplicationWindow):
             self.emoji.refresh()
         if key in ("ModeMenuKey", "ShortcutTeencode"):
             self.teencode.refresh()
+        if key in ("ModeMenuKey", "ShortcutSuggest"):
+            self.guessing.refresh()
         if key in ("DirectTyping", "OutputCharset"):
             self.check.run()
         if key in convert.SETTING_KEYS:
@@ -385,6 +406,24 @@ class Window(Adw.ApplicationWindow):
         toast = Adw.Toast(title=_("Teencode is off in {}.").format(app), button_label=_("_Undo"))
         toast.connect("button-clicked", lambda _t: self.undo())
         self._show(toast)
+
+    def suggest_off(self, app):
+        try:
+            changed = self.store.suggest_off_in(app)
+        except OSError as error:
+            self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
+            changed = False
+        self.guessing.refresh()
+        if not changed:
+            return
+        toast = Adw.Toast(
+            title=_("Word suggestions are off in {}.").format(app), button_label=_("_Undo")
+        )
+        toast.connect("button-clicked", lambda _t: self.undo())
+        self._show(toast)
+
+    def say(self, text):
+        self._show(Adw.Toast(title=text))
 
     def disable_emoji(self, app):
         try:

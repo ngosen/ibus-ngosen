@@ -120,7 +120,10 @@ namespace ngosen {
     bool IBusHost::pressSystemKeys(int count) {
         if (xtestAvailable())
             return xtestSendKeys(count);
-        return takesSentKeyEvents(field()) && xsendKeys(count);
+        const Field f = field();
+        if (takesSentKeyEvents(f))
+            return xsendKeys(count);
+        return f.shellPressesKeys && shellPressBackSpace(count);
     }
 
     Surrounding IBusHost::surrounding() const {
@@ -217,7 +220,9 @@ namespace ngosen {
         // terminal or an address bar's selected completion would go wrong.
         if (!direct_ && keysDropped && (f.terminal || f.url || !reported_.isValid()))
             f.surroundingText = false;
-        f.password = purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
+        // As in fcitx5, only XIM clients drop forwarded backspaces.
+        f.shellPressesKeys = client_ == "xim" && shellPressesKeys();
+        f.password         = purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
         // Chrome marks every field of an incognito window; that keeps the text out of logs, not out of typing.
         f.sensitive = (hints_ & IBUS_INPUT_HINT_PRIVATE) != 0;
         // Every IBus panel draws the lookup table next to the cursor; the fake context has no cursor to draw at.

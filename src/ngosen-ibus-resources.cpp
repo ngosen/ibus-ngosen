@@ -10,7 +10,9 @@
 #include "bamboo-core.h"
 #include "ngosen-log.h"
 
+#include <algorithm>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fcntl.h>
 
@@ -74,6 +76,17 @@ namespace ngosen {
             return g_str_has_prefix(name, "saved-log-");
         }
 
+        // The settings window asks about Đoán dấu and the chat abbreviations; the engine answers in an
+        // answer- file with the same suffix.
+        // A name with a dot is a writer's copy still being written, such as ask-1.tmp before its rename.
+        bool isAskName(const char* name) {
+            return g_str_has_prefix(name, "ask-") && std::strchr(name, '.') == nullptr;
+        }
+
+        bool isAnswerName(const char* name) {
+            return g_str_has_prefix(name, "answer-");
+        }
+
         void onDirChanged(GFileMonitor* /*monitor*/, GFile* file, GFile* other, GFileMonitorEvent /*event*/, gpointer resources) {
             if (isSettingsFile(file) || isSettingsFile(other))
                 static_cast<IBusResources*>(resources)->noticeChange();
@@ -93,6 +106,8 @@ namespace ngosen {
                     self->noticeToggleRequest(path);
                 else if (isSaveLogName(name))
                     self->noticeSaveLogRequest(path);
+                else if (isAskName(name))
+                    self->noticeAsk(path);
                 g_free(path);
                 g_free(name);
             }
@@ -116,6 +131,24 @@ namespace ngosen {
             return list;
         }
 
+        uintptr_t openShorthand(const std::string& path) {
+            const int       fd    = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+            const uintptr_t table = fd != -1 ? NewShorthand(static_cast<uintptr_t>(fd)) : 0;
+            if (table == 0)
+                NGOSEN_WARN("No chat abbreviations at " + path);
+            return table;
+        }
+
+        // Owns a string the core allocated.
+        std::string takeText(char* text) {
+            std::string result = text != nullptr ? text : "";
+            free(text); //NOLINT
+            return result;
+        }
+
+        // Saving after every word would wear out the disk for little.
+        constexpr guint SaveEverySeconds = 5 * 60;
+
     } // namespace
 
     IBusResources::IBusResources(SettingsPaths paths) : paths_(std::move(paths)) {
@@ -123,20 +156,25 @@ namespace ngosen {
         prepareSettings(paths_);
         load();
         // The lists change only with the package, so a settings reload keeps them.
-        englishWords_ = openWordList(bundledEnglishWordsFile());
-        keepWords_    = openWordList(bundledKeepWordsFile());
+        englishWords_  = openWordList(bundledEnglishWordsFile());
+        keepWords_     = openWordList(bundledKeepWordsFile());
+        chatShorthand_ = openShorthand(bundledChatShorthandFile());
+        // Read once: a count the file could not take is still held here.
+        if (chatShorthand_ != 0)
+            ShorthandKeepIn(chatShorthand_, (paths_.dataDir + "/kept-chat-shorthand").c_str());
         dropDuplicateLayoutOnce(paths_, !settings().toggleKeys.empty(), gnomeInputSources());
         monitor_ = watchDirectory(paths_.configDir, G_CALLBACK(onDirChanged), this);
         // GLib notices a folder created later only seconds after, missing a file written at once.
         g_mkdir_with_parents(paths_.dataDir.c_str(), 0700);
         dataMonitor_ = watchDirectory(paths_.dataDir, G_CALLBACK(onDirChanged), this);
+        applyDiacriticsOptions();
         // The settings window restores the language by writing the marker.
         g_mkdir_with_parents(paths_.stateDir.c_str(), 0700);
         // Requests and answers left while the engine was not running are stale.
         std::error_code error;
         for (const auto& entry : std::filesystem::directory_iterator(paths_.stateDir, error)) {
             const std::string name = entry.path().filename().string();
-            if (isToggleName(name.c_str()) || isSaveLogName(name.c_str()) || isSaveLogReply(name.c_str()))
+            if (isToggleName(name.c_str()) || isSaveLogName(name.c_str()) || isSaveLogReply(name.c_str()) || isAskName(name.c_str()) || isAnswerName(name.c_str()))
                 std::filesystem::remove(entry.path(), error);
         }
         stateMonitor_ = watchDirectory(paths_.stateDir, G_CALLBACK(onStateChanged), this);
@@ -147,6 +185,11 @@ namespace ngosen {
             if (monitor != nullptr)
                 g_object_unref(monitor);
         }
+        if (saveTimer_ != 0)
+            g_source_remove(saveTimer_);
+        saveLearnedNow();
+        DeleteObject(diacritics_);
+        DeleteObject(chatShorthand_);
         DeleteObject(macroTable_);
         DeleteObject(dictionary_);
         DeleteObject(englishWords_);
@@ -186,6 +229,7 @@ namespace ngosen {
             return;
         changed_ = false;
         load();
+        applyDiacriticsOptions();
         ++generation_;
         NGOSEN_INFO("Settings reloaded");
     }
@@ -227,6 +271,195 @@ namespace ngosen {
             NGOSEN_WARN("Could not save the apps with an xterm.js terminal");
     }
 
+    // The fcitx5 edition keeps its table there too, so a table the user put there serves both.
+    void IBusResources::openDiacritics(bool evenIfOff) {
+        if (diacritics_ != 0 || (!settings_.options.guessDiacritics && !evenIfOff))
+            return;
+        // What the user typed is learned there; keep it from other users.
+        g_mkdir_with_parents(paths_.dataDir.c_str(), 0700);
+        std::string     table = paths_.dataDir + "/diacritics.timsen";
+        std::error_code error;
+        if (!std::filesystem::exists(table, error))
+            table = bundledDiacriticsFile();
+        diacriticsTable_          = table;
+        const std::string extras  = extrasBesideTable(settings_.options.guessSayings);
+        const std::string learned = paths_.dataDir + "/learned-diacritics";
+        diacritics_               = DiacriticsOpen(table.c_str(), extras.c_str(), learned.c_str());
+        if (diacritics_ == 0) {
+            NGOSEN_WARN("Đoán dấu has no table: put one at " + paths_.dataDir + "/diacritics.timsen");
+            return;
+        }
+        if (const std::string problem = takeText(DiacriticsProblem(diacritics_)); !problem.empty())
+            NGOSEN_WARN("Đoán dấu could not read what it learned, so it learns nothing new: " + problem);
+        saveTimer_ = g_timeout_add_seconds(
+            SaveEverySeconds,
+            +[](gpointer data) -> gboolean {
+                DiacriticsSave(static_cast<IBusResources*>(data)->diacritics_, 0);
+                return G_SOURCE_CONTINUE;
+            },
+            this);
+    }
+
+    // Opened once and kept when turned off: the table is read whole, and a field may still hold it.
+    void IBusResources::applyDiacriticsOptions() {
+        const Options& o = settings_.options;
+        openDiacritics(false);
+        if (diacritics_ != 0) {
+            // Kept open while Đoán dấu is off, so it learns nothing then either.
+            DiacriticsSetLearning(diacritics_, o.guessDiacritics && o.learnDiacritics ? 1 : 0);
+            static constexpr uint8_t keptAfter[] = {1, 3, 5, 0};
+            DiacriticsSetKeptAfter(diacritics_, keptAfter[std::clamp(o.keepAfter, 0, 3)]);
+            const std::string extras = extrasBesideTable(o.guessSayings);
+            if (DiacriticsSetExtras(diacritics_, extras.c_str()) == 0) {
+                NGOSEN_WARN("Đoán dấu could not load " + extras);
+                DiacriticsSetExtras(diacritics_, extrasBesideTable(false).c_str());
+            }
+        }
+        if (chatShorthand_ != 0)
+            ShorthandSetLearning(chatShorthand_, o.learnDiacritics ? 1 : 0);
+    }
+
+    std::string IBusResources::extrasBesideTable(bool sayings) const {
+        if (diacriticsTable_.empty())
+            return "";
+        // Only lists beside the table: a list made for another table can give marks it never had.
+        // The sayings file holds the names too.
+        return std::filesystem::path(diacriticsTable_).replace_filename(sayings ? "diacritics.sayings" : "diacritics.names").string();
+    }
+
+    uintptr_t IBusResources::selectionDiacritics() {
+        // Tried once, so a missing table is not read again at every selection.
+        if (diacritics_ == 0 && !selectionTableTried_) {
+            selectionTableTried_ = true;
+            openDiacritics(true);
+            // Opened for a selection while Đoán dấu is off: it learns nothing until it is on.
+            if (diacritics_ != 0)
+                DiacriticsSetLearning(diacritics_, settings_.options.guessDiacritics && settings_.options.learnDiacritics ? 1 : 0);
+        }
+        return diacritics_;
+    }
+
+    // The request holds a command and, after a newline, its argument. The answer holds a status, a
+    // newline, then the text: the settings window reads what the fcitx5 edition returns over D-Bus.
+    void IBusResources::noticeAsk(const std::string& path) {
+        std::string request;
+        // Each request is a file; later events for the same one find it gone.
+        std::error_code error;
+        if (!readFile(path, request) || !std::filesystem::remove(path, error))
+            return;
+        const size_t                        split    = request.find('\n');
+        const std::string                   command  = request.substr(0, split);
+        const std::string                   argument = split == std::string::npos ? "" : request.substr(split + 1);
+        std::pair<std::string, std::string> answer{"unknown", ""};
+        const auto                          boolText = [](bool ok) { return std::string(ok ? "true" : "false"); };
+        if (command == "DiacriticsStatus") {
+            answer = diacriticsStatus();
+        } else if (command == "SaveLearned") {
+            answer = saveLearned();
+        } else if (command == "ForgetLearned") {
+            const auto [ok, why] = forgetLearned();
+            answer               = {boolText(ok), why};
+        } else if (command == "LearnedCorrections") {
+            const auto [ok, list] = learnedCorrections();
+            answer                = {boolText(ok), list};
+        } else if (command == "DropCorrection") {
+            answer = dropCorrection(argument);
+        } else if (command == "ChatShorthandList") {
+            answer = {"true", chatShorthandList()};
+        } else if (command == "ExpandShorthandAgain") {
+            const auto [ok, why] = expandShorthandAgain(argument);
+            answer               = {boolText(ok), why};
+        } else {
+            NGOSEN_WARN("Unknown request from the settings window: " + command);
+        }
+        const std::filesystem::path asked(path);
+        const std::filesystem::path reply = asked.parent_path() / ("answer-" + asked.filename().string().substr(sizeof("ask-") - 1));
+        const std::string           text  = answer.first + '\n' + answer.second;
+        GError*                     write = nullptr;
+        if (!g_file_set_contents_full(reply.c_str(), text.data(), static_cast<gssize>(text.size()), G_FILE_SET_CONTENTS_CONSISTENT, 0600, &write)) {
+            NGOSEN_WARN(std::string("Cannot answer the settings window: ") + write->message);
+            g_error_free(write);
+        }
+    }
+
+    void IBusResources::saveLearnedNow() {
+        if (diacritics_ != 0)
+            DiacriticsSave(diacritics_, 1);
+    }
+
+    std::pair<std::string, std::string> IBusResources::diacriticsStatus() const {
+        if (diacritics_ == 0)
+            return {settings_.options.guessDiacritics ? "missing" : "off", ""};
+        return {"loaded", takeText(DiacriticsProblem(diacritics_))};
+    }
+
+    std::pair<std::string, std::string> IBusResources::saveLearned() {
+        uint8_t           written = 0;
+        const std::string error   = takeText(DiacriticsSaveNow(diacritics_, &written));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not save what Đoán dấu learned: " + error);
+            return {"failed", error};
+        }
+        return {written != 0 ? "saved" : "unchanged", ""};
+    }
+
+    std::pair<bool, std::string> IBusResources::forgetLearned() {
+        // Kept while Đoán dấu is off, and saved at exit, so it must forget too.
+        const std::string learned = paths_.dataDir + "/learned-diacritics";
+        const std::string error   = takeText(diacritics_ != 0 ? DiacriticsForget(diacritics_) : DiacriticsRemoveFiles(learned.c_str()));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not forget what Đoán dấu learned: " + error);
+            return {false, error};
+        }
+        const std::string kept      = paths_.dataDir + "/kept-chat-shorthand";
+        const std::string keptError = takeText(chatShorthand_ != 0 ? ShorthandForget(chatShorthand_) : ShorthandRemoveFile(kept.c_str()));
+        if (!keptError.empty()) {
+            NGOSEN_WARN("Could not forget the chat abbreviations kept as typed: " + keptError);
+            return {false, keptError};
+        }
+        NGOSEN_INFO("Đoán dấu forgot what it learned.");
+        return {true, ""};
+    }
+
+    std::pair<bool, std::string> IBusResources::learnedCorrections() const {
+        if (diacritics_ == 0)
+            return {false, ""};
+        return {true, takeText(DiacriticsCorrections(diacritics_))};
+    }
+
+    std::pair<std::string, std::string> IBusResources::dropCorrection(const std::string& typed) {
+        if (diacritics_ == 0)
+            return {"closed", ""};
+        const std::string error = takeText(DiacriticsDropCorrection(diacritics_, typed.c_str()));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not drop a learned correction: " + error);
+            return {"failed", error};
+        }
+        return {"dropped", ""};
+    }
+
+    std::string IBusResources::chatShorthandList() const {
+        return chatShorthand_ != 0 ? takeText(ShorthandList(chatShorthand_)) : "";
+    }
+
+    std::pair<bool, std::string> IBusResources::expandShorthandAgain(const std::string& key) {
+        const std::string error = takeText(ShorthandExpandAgain(chatShorthand_, key.c_str()));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not expand a chat abbreviation again: " + error);
+            return {false, error};
+        }
+        return {true, ""};
+    }
+
+    void IBusResources::awaitShorthandUse() {
+        if (chatShorthand_ != 0)
+            ShorthandAwaitUse(chatShorthand_);
+    }
+
+    std::string IBusResources::takeFirstShorthandUse() {
+        return chatShorthand_ != 0 ? takeText(ShorthandTakeFirstUse(chatShorthand_)) : "";
+    }
+
     std::string bundledDictionaryFile() {
         // Lets the tests run the engine from the build tree.
         const char* override = std::getenv("NGOSEN_IBUS_DICTIONARY");
@@ -241,6 +474,16 @@ namespace ngosen {
     std::string bundledKeepWordsFile() {
         const char* override = std::getenv("NGOSEN_IBUS_KEEP_WORDS");
         return override != nullptr ? override : NGOSEN_IBUS_KEEP_WORDS;
+    }
+
+    std::string bundledDiacriticsFile() {
+        const char* override = std::getenv("NGOSEN_IBUS_DIACRITICS");
+        return override != nullptr ? override : NGOSEN_IBUS_DIACRITICS;
+    }
+
+    std::string bundledChatShorthandFile() {
+        const char* override = std::getenv("NGOSEN_IBUS_CHAT_SHORTHAND");
+        return override != nullptr ? override : NGOSEN_IBUS_CHAT_SHORTHAND;
     }
 
     // The user's dictionary only with the custom dictionary on, as the fcitx5 edition does. The

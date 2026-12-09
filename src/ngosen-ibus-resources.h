@@ -18,6 +18,8 @@ namespace ngosen {
     std::string bundledDictionaryFile();
     std::string bundledEnglishWordsFile();
     std::string bundledKeepWordsFile();
+    std::string bundledDiacriticsFile();
+    std::string bundledChatShorthandFile();
 
     // Settings and tables every field shares.
     class IBusResources final : public EngineResources {
@@ -45,6 +47,13 @@ namespace ngosen {
         uintptr_t keepWords() const override {
             return keepWords_;
         }
+        uintptr_t chatShorthand() const override {
+            return chatShorthand_;
+        }
+        uintptr_t diacritics() const override {
+            return settings_.options.guessDiacritics ? diacritics_ : 0;
+        }
+        uintptr_t selectionDiacritics() override;
         Recorder& recorder() override {
             return recorder_;
         }
@@ -85,24 +94,55 @@ namespace ngosen {
             onSaveLogRequest_ = std::move(callback);
         }
 
+        // The settings window left a question about Đoán dấu or the chat abbreviations; answers it.
+        void noticeAsk(const std::string& path);
+
+        // Writes what Đoán dấu learned and waits for the disk, for the engine about to exit.
+        void saveLearnedNow();
+        // For the settings window. Đoán dấu's table is "off" (never opened), "loaded" or "missing", with
+        // why the file of what it learned did not load, if it did not.
+        std::pair<std::string, std::string> diacriticsStatus() const;
+        // Saves what Đoán dấu learned: "saved", "unchanged" or "failed", with why it failed.
+        std::pair<std::string, std::string> saveLearned();
+        // Forgets what Đoán dấu learned and the abbreviations kept as typed, in memory and on disk.
+        std::pair<bool, std::string> forgetLearned();
+        // The corrections learned from words typed over, one per line: typed, a tab, the word it becomes.
+        // False when Đoán dấu is not open.
+        std::pair<bool, std::string>        learnedCorrections() const;
+        std::pair<std::string, std::string> dropCorrection(const std::string& typed);
+        // The chat abbreviations, one per line: key, text and "kept" when kept as typed, tab separated.
+        std::string                  chatShorthandList() const;
+        std::pair<bool, std::string> expandShorthandAgain(const std::string& key);
+        // The first abbreviation expanded since awaitShorthandUse(), as "key<tab>text"; empty while none was.
+        void        awaitShorthandUse();
+        std::string takeFirstShorthandUse();
+
       private:
         void                                    webTerminalAppsChanged() override;
         void                                    load();
         uintptr_t                               openDictionary() const;
+        void                                    openDiacritics(bool evenIfOff);
+        void                                    applyDiacriticsOptions();
+        std::string                             extrasBesideTable(bool sayings) const;
 
         SettingsPaths                           paths_;
         IBusSettings                            settings_;
         std::vector<KeymapEntry>                keymap_;
-        uintptr_t                               dictionary_     = 0;
-        uintptr_t                               macroTable_     = 0;
-        uintptr_t                               englishWords_   = 0;
-        uintptr_t                               keepWords_      = 0;
-        unsigned                                generation_     = 0;
-        bool                                    changed_        = false;
-        bool                                    englishChanged_ = false;
-        GFileMonitor*                           monitor_        = nullptr;
-        GFileMonitor*                           dataMonitor_    = nullptr;
-        GFileMonitor*                           stateMonitor_   = nullptr;
+        uintptr_t                               dictionary_    = 0;
+        uintptr_t                               macroTable_    = 0;
+        uintptr_t                               englishWords_  = 0;
+        uintptr_t                               keepWords_     = 0;
+        uintptr_t                               chatShorthand_ = 0;
+        uintptr_t                               diacritics_    = 0;
+        std::string                             diacriticsTable_;
+        bool                                    selectionTableTried_ = false;
+        guint                                   saveTimer_           = 0;
+        unsigned                                generation_          = 0;
+        bool                                    changed_             = false;
+        bool                                    englishChanged_      = false;
+        GFileMonitor*                           monitor_             = nullptr;
+        GFileMonitor*                           dataMonitor_         = nullptr;
+        GFileMonitor*                           stateMonitor_        = nullptr;
         Recorder                                recorder_;
         std::function<void()>                   onChange_;
         std::function<void(const std::string&)> onToggleRequest_;

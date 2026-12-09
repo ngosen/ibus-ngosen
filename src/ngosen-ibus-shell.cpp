@@ -15,6 +15,7 @@
 #include <cstring>
 #include <gio/gio.h>
 #include <regex>
+#include <utility>
 #include <vector>
 
 namespace ngosen {
@@ -28,6 +29,14 @@ namespace ngosen {
         constexpr int         ReplyTimeoutMs      = 2000;
         constexpr const char* PropertiesInterface = "org.freedesktop.DBus.Properties";
         constexpr const char* PortalService       = "org.freedesktop.impl.portal.desktop.gnome";
+        constexpr const char* AppNamePath         = "/io/github/ngosen/AppName";
+        constexpr const char* AppNameInterface    = "io.github.ngosen.AppName";
+        // The extension takes PressBackSpace only from the owner of this name.
+        constexpr const char* PressCallerName = "io.github.ngosen.IBusEngine";
+        // The extension answers at once; a failed press must be known before the replacement waits for keys.
+        constexpr int PressReplyTimeoutMs = 200;
+        // The extension refuses more, as no word needs them.
+        constexpr int MaxBackSpaces = 256;
 
         // mutter#4853: these drop forwarded keys unless the extension delivers them.
         bool dropsForwardedKeys(const std::string& version) {
@@ -36,17 +45,20 @@ namespace ngosen {
         }
 
         struct ShellState {
-            std::string      enabledMark;
-            GDBusConnection* bus         = nullptr;
-            GCancellable*    calls       = nullptr;
-            guint            stateSignal = 0;
-            std::string      version;
-            bool             extensionRead   = false;
-            bool             extensionKnown  = false;
-            bool             extensionActive = false;
-            bool             enabling        = false;
-            bool             delivers        = false;
-            guint            overviewSignal  = 0;
+            std::string              enabledMark;
+            GDBusConnection*         bus         = nullptr;
+            GCancellable*            calls       = nullptr;
+            guint                    stateSignal = 0;
+            std::string              version;
+            bool                     extensionRead   = false;
+            bool                     extensionKnown  = false;
+            bool                     extensionActive = false;
+            bool                     enabling        = false;
+            bool                     delivers        = false;
+            bool                     pressesKeys     = false;
+            bool                     ownsPressName   = false;
+            std::function<bool(int)> presserForTest;
+            guint                    overviewSignal = 0;
             // The portal's GetRunningApplications traffic, seen from a monitor connection. Only on
             // Wayland, where the window with the focus is the one typed into.
             bool                   watchPortal = false;
@@ -127,6 +139,53 @@ namespace ngosen {
             return nullptr;
         }
 
+        void setPressesKeys(bool presses) {
+            ShellState& s = shell();
+            if (presses == s.pressesKeys)
+                return;
+            s.pressesKeys = presses;
+            NGOSEN_INFO(presses ? "The GNOME Shell extension presses backspaces for X11 apps" : "The GNOME Shell extension does not press keys");
+        }
+
+        void onPressProbed(GObject* source, GAsyncResult* result, gpointer /*data*/) {
+            GError*   error = nullptr;
+            GVariant* reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
+            if (reply == nullptr) {
+                const bool cancelled = g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+                if (!cancelled) {
+                    NGOSEN_INFO(std::string("The GNOME Shell extension does not press keys for IBus: ") + error->message);
+                    setPressesKeys(false);
+                }
+                g_error_free(error);
+                return;
+            }
+            g_variant_unref(reply);
+            setPressesKeys(true);
+        }
+
+        // Pressing no key asks the extension itself: one from before PressBackSpace, or one that takes
+        // it only from fcitx5, keeps running until the next login. Only X11 apps under Xwayland need it.
+        void askKeyPresses() {
+            ShellState& s = shell();
+            if (!s.extensionActive || !s.ownsPressName || s.bus == nullptr) {
+                setPressesKeys(false);
+                return;
+            }
+            g_dbus_connection_call(s.bus, ShellService, AppNamePath, AppNameInterface, "PressBackSpace", g_variant_new("(u)", 0U), nullptr, G_DBUS_CALL_FLAGS_NONE, ReplyTimeoutMs,
+                                   s.calls, onPressProbed, nullptr);
+        }
+
+        // The extension accepts the name's owner only once it has seen it change hands.
+        void onPressNameAcquired(GDBusConnection* /*bus*/, const gchar* /*name*/, gpointer /*data*/) {
+            shell().ownsPressName = true;
+            askKeyPresses();
+        }
+
+        void onPressNameLost(GDBusConnection* /*bus*/, const gchar* /*name*/, gpointer /*data*/) {
+            shell().ownsPressName = false;
+            setPressesKeys(false);
+        }
+
         void onVersion(GObject* source, GAsyncResult* result, gpointer /*data*/) {
             bool      cancelled = false;
             GVariant* reply     = finishCall(source, result, cancelled);
@@ -150,6 +209,7 @@ namespace ngosen {
                 if (!cancelled) {
                     s.extensionRead = s.extensionKnown = s.extensionActive = false;
                     update();
+                    setPressesKeys(false);
                 }
                 return;
             }
@@ -161,6 +221,7 @@ namespace ngosen {
             g_variant_unref(info);
             g_variant_unref(reply);
             update();
+            askKeyPresses();
         }
 
         void publish() {
@@ -426,6 +487,7 @@ namespace ngosen {
             s.version.clear();
             s.extensionRead = s.extensionKnown = s.extensionActive = false;
             update();
+            setPressesKeys(false);
             s.names.setOverviewActive(false);
             setOwners("", s.portalOwner);
         }
@@ -443,8 +505,10 @@ namespace ngosen {
         // portal would name the window behind them.
         s.watchPortal = isWaylandSession();
         g_bus_watch_name(G_BUS_TYPE_SESSION, ShellService, G_BUS_NAME_WATCHER_FLAGS_NONE, onShellAppeared, onShellVanished, nullptr, nullptr);
-        if (s.watchPortal)
+        if (s.watchPortal) {
             g_bus_watch_name(G_BUS_TYPE_SESSION, PortalService, G_BUS_NAME_WATCHER_FLAGS_NONE, onPortalAppeared, onPortalVanished, nullptr, nullptr);
+            g_bus_own_name(G_BUS_TYPE_SESSION, PressCallerName, G_BUS_NAME_OWNER_FLAGS_NONE, nullptr, onPressNameAcquired, onPressNameLost, nullptr, nullptr);
+        }
     }
 
     const std::string& shellFocusedApp() {
@@ -466,6 +530,40 @@ namespace ngosen {
 
     void setShellDeliversKeysForTest(bool delivers) {
         shell().delivers = delivers;
+    }
+
+    bool shellPressesKeys() {
+        return shell().pressesKeys;
+    }
+
+    bool shellPressBackSpace(int count) {
+        ShellState& s = shell();
+        if (!s.pressesKeys || count <= 0 || count > MaxBackSpaces)
+            return false;
+        if (s.presserForTest) {
+            if (!s.presserForTest(count))
+                setPressesKeys(false);
+            return s.pressesKeys;
+        }
+        GError*   error = nullptr;
+        GVariant* reply = g_dbus_connection_call_sync(s.bus, ShellService, AppNamePath, AppNameInterface, "PressBackSpace", g_variant_new("(u)", static_cast<guint32>(count)),
+                                                      nullptr, G_DBUS_CALL_FLAGS_NONE, PressReplyTimeoutMs, nullptr, &error);
+        if (reply == nullptr) {
+            NGOSEN_WARN(std::string("The GNOME Shell extension did not press backspaces: ") + error->message);
+            // A busy Shell answers late; only a refusal means it will not press keys at all.
+            if (!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_TIMED_OUT))
+                setPressesKeys(false);
+            g_error_free(error);
+            return false;
+        }
+        g_variant_unref(reply);
+        return true;
+    }
+
+    void setShellKeyPresserForTest(std::function<bool(int)> press) {
+        ShellState& s    = shell();
+        s.pressesKeys    = static_cast<bool>(press);
+        s.presserForTest = std::move(press);
     }
 
 } // namespace ngosen

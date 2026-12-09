@@ -1,3 +1,17 @@
+ibus-ngosen (1.7.0-1) unstable; urgency=medium
+
+  * Words typed without marks get them (Đoán dấu), slipped keys are
+    fixed, and the words learned are shared with the fcitx5 edition.
+    On by default.
+  * Chat abbreviations are expanded (ko becomes không). On by default.
+  * Word suggestions, turned on per app from the mode menu.
+  * The settings window has a Per app page.
+  * LibreOffice's X11 interface on GNOME Wayland no longer leaves old
+    letters behind: GNOME Shell presses the backspaces.
+  * Core ngosen-1.15.1-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Wed, 09 Dec 2026 12:00:00 +0700
+
 ibus-ngosen (1.6.5-1) unstable; urgency=medium
 
   * The commands are renamed to ibus-ngosen-toggle, ibus-ngosen-check and

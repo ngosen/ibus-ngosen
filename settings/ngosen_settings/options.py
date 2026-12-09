@@ -44,9 +44,9 @@ CONVERT_CASES = [
 CHARSET_KEYS = ("OutputCharset", "ConvertFrom", "ConvertTo")
 # fcitx5 drags the modes into any order; these are the common ones, and a saved order stays offered.
 MODE_ORDERS = [
-    ("Sen,Preedit,Emoji,Teencode,Off,Vim", N_("Sen, Preedit, OFF")),
-    ("Preedit,Sen,Emoji,Teencode,Off,Vim", N_("Preedit, Sen, OFF")),
-    ("Off,Sen,Preedit,Emoji,Teencode,Vim", N_("OFF, Sen, Preedit")),
+    ("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim", N_("Sen, Preedit, OFF")),
+    ("Preedit,Sen,Emoji,Suggest,Teencode,Off,Vim", N_("Preedit, Sen, OFF")),
+    ("Off,Sen,Preedit,Emoji,Suggest,Teencode,Vim", N_("OFF, Sen, Preedit")),
 ]
 # The labels above name only these, the order of the switches around them aside.
 ORDERED_MODES = ("Sen", "Preedit", "Off")
@@ -56,6 +56,7 @@ SHOW_MODES = [
     "ShowModeSen",
     "ShowModePreedit",
     "ShowModeEmoji",
+    "ShowModeSuggest",
     "ShowModeTeencode",
     "ShowModeOff",
     "ShowModeVim",
@@ -74,6 +75,7 @@ SHORTCUTS = [
     "ShortcutSen",
     "ShortcutPreedit",
     "ShortcutEmoji",
+    "ShortcutSuggest",
     "ShortcutTeencode",
     "ShortcutOff",
     "ShortcutVim",
@@ -96,6 +98,19 @@ TIME_FORMATS = [
     ("%I:%M:%S %p", "03:04:05 PM"),
     ("", N_("None")),
 ]
+# Stored by their English labels, as fcitx5 stores the enums.
+FIX_STRENGTHS = [("Cautious", N_("Cautious")), ("Medium", N_("Medium")), ("Strong", N_("Strong"))]
+KEEP_AFTER = [
+    ("Once", N_("Once")),
+    ("Three times", N_("Three times")),
+    ("Five times", N_("Five times")),
+    ("Never", N_("Never")),
+]
+WORD_PHRASES = [
+    ("Off", N_("Off")),
+    ("2 words", N_("2 words")),
+    ("3 words (experimental)", N_("3 words (experimental)")),
+]
 DATE_FORMATS = [
     ("%d/%m/%Y", "dd/MM/yyyy"),
     ("%d/%m/%y", "dd/MM/yy"),
@@ -117,6 +132,7 @@ LABELS = {
     "ShowModeOff": N_("Show OFF"),
     "ShowModeVim": N_("Show Vim mode"),
     "ShowModeEmoji": N_("Show emoji suggestions"),
+    "ShowModeSuggest": N_("Show word suggestions"),
     "ShowModeTeencode": N_("Show teencode"),
     "UiLanguage": N_("Interface Language"),
     # Under a group title that says where they show, so each is named as in the menu.
@@ -132,6 +148,7 @@ LABELS = {
     "ShortcutOff": N_("Shortcut for OFF"),
     "ShortcutVim": N_("Shortcut for Vim mode"),
     "ShortcutEmoji": N_("Shortcut for emoji suggestions"),
+    "ShortcutSuggest": N_("Shortcut for word suggestions"),
     "ShortcutTeencode": N_("Shortcut for teencode"),
     "EmojiSuggestions": N_("Suggest emoji while typing"),
     "EmojiPlacement": N_("Put a picked emoji"),
@@ -169,6 +186,15 @@ LABELS = {
     "EnableMacroInOffMode": N_("Macros while typing English"),
     "TimeFormat": N_("Time Format ($TIME in macro)"),
     "DateFormat": N_("Date Format ($DATE in macro)"),
+    "ChatShorthand": N_("Expand chat abbreviations"),
+    "ChatShorthandInTerminals": N_("Also in terminals, with slip fixes"),
+    "GuessDiacritics": N_("Add marks to words typed without them"),
+    "GuessFixStrength": N_("How boldly to fix"),
+    "GuessInTerminals": N_("Guess in terminals too"),
+    "GuessSayings": N_("Know sayings and old verse"),
+    "LearnDiacritics": N_("Learn from what you type"),
+    "KeepAfter": N_("Keep a word as typed once put back"),
+    "WordPhrases": N_("Phrase suggestions"),
 }
 
 HINTS = {
@@ -236,6 +262,45 @@ HINTS = {
         "With Enable Macro on, a macro such as ko → không expands even in English."
     ),
     "TimeFormat": N_("Macros support dynamic placeholders: $TIME and $DATE."),
+    "ChatShorthand": N_(
+        "ko gives không, dc gives được. Backspace right after the space gives back what you typed."
+    ),
+    "ChatShorthandInTerminals": N_(
+        "For chatting in a terminal app, in Gõ Sen. Commands get them too: cd ko becomes cd không. "
+        "Two keys swapped or one too many are fixed when sure: xin hcaof becomes xin chào."
+    ),
+    # Unlike fcitx5, IBus reports the text around the cursor too late for the core to undo a
+    # guess, so Backspace and Ctrl do not put a guessed word back here.
+    "GuessDiacritics": N_(
+        "Adds marks to words typed without them and fixes mistypes: toi di hoc becomes toi đi học,"
+        " tôi khong biet becomes tôi không biết, bàn phmi becomes bàn phím. Once a sentence has a"
+        " word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin"
+        " keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday"
+        " typing; do not expect much from whole sentences typed without marks. Never in password"
+        " fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and"
+        " type it again."
+    ),
+    "GuessFixStrength": N_(
+        "Stronger fixes more typos, and now and then changes a word that was right. A new level"
+        " applies from the next thing you type."
+    ),
+    "GuessInTerminals": N_(
+        "A terminal does not let Ngó Sen read back what you typed, so guesses there are wrong more"
+        " often."
+    ),
+    "GuessSayings": N_(
+        "Ca dao, tục ngữ and verse typed without marks get the marks of a list of about 43,000"
+        " lines once four words in a row match. Uses about 8 MB more memory, which stays taken"
+        " until Ngó Sen restarts even after you turn this off."
+    ),
+    "LearnDiacritics": N_(
+        "Words you type with marks are kept on this computer so guesses fit how you write. Never"
+        " in password fields, and never sent anywhere."
+    ),
+    "WordPhrases": N_(
+        "Also offers the word being typed with the words that often follow it, such as công ty"
+        " for cong. With 3 words, a third word comes only when it is likely."
+    ),
     "EmojiSuggestions": N_(
         "cười shows Tab: 😂 … next to the cursor. Tab numbers them: 1–5 picks one, Tab, Space or Enter the first, Esc keeps the word. haha and :) are replaced. Only where the hint is known to show."
     ),
@@ -325,6 +390,30 @@ EMOJI_SETTINGS = [
     "EnglishEmojiKeywords",
 ]
 MACRO_SWITCHES = ["EnableMacro", "CapitalizeMacro", "EnableMacroInOffMode"]
+CHAT_SHORTHAND_SWITCHES = ["ChatShorthand", "ChatShorthandInTerminals"]
+# The Word guessing page, as in fcitx5.
+LEARNING_GROUP = N_("Learning")
+SUGGESTIONS_GROUP = N_("Word suggestions")
+GUESSING_GROUPS = [
+    (
+        N_("Adding marks"),
+        ["GuessDiacritics", "GuessFixStrength", "GuessInTerminals", "GuessSayings"],
+    ),
+    (LEARNING_GROUP, ["LearnDiacritics"]),
+    (SUGGESTIONS_GROUP, ["WordPhrases"]),
+]
+# Kept in the file the fcitx5 edition shares, but not shown: the core counts a word as put back
+# only through Backspace or Ctrl right after a guess, which IBus reports too late for.
+NOT_SHOWN = ("KeepAfter",)
+# Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
+DEPENDS = {
+    "GuessFixStrength": "GuessDiacritics",
+    "GuessInTerminals": "GuessDiacritics",
+    "GuessSayings": "GuessDiacritics",
+    "LearnDiacritics": "GuessDiacritics",
+    "WordPhrases": "GuessDiacritics",
+    "ChatShorthandInTerminals": "ChatShorthand",
+}
 # The mode of apps not set on their own, shown as the fcitx5 edition shows its Mode: (saved value, label, hint).
 TYPING_MODES = [
     ("True", N_("Sen"), N_("Text goes straight into the app as you type.")),
@@ -353,6 +442,9 @@ CHOICES = {
     "EmojiOfferAt": EMOJI_OFFER_AT,
     "ConvertKey": CONVERT_KEYS,
     "ConvertCase": CONVERT_CASES,
+    "GuessFixStrength": FIX_STRENGTHS,
+    "KeepAfter": KEEP_AFTER,
+    "WordPhrases": WORD_PHRASES,
 }
 
 

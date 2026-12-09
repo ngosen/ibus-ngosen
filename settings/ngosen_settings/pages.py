@@ -128,6 +128,18 @@ class SettingRows:
             self.capture.present(self.rows[key].get_root())
             return
         self.on_change(key, value)
+        self._apply_depends()
+
+    def _apply_depends(self):
+        """Greys a setting that does nothing while the one it depends on, or that one's own, is off."""
+
+        def on(key):
+            needed = options.DEPENDS.get(key)
+            return needed is None or (self.store.values.get(needed) == "True" and on(needed))
+
+        for key, row in self.rows.items():
+            if key in options.DEPENDS:
+                row.set_sensitive(on(key))
 
     def _shortcut_changed(self, key, row):
         value = row.get_text()
@@ -169,6 +181,7 @@ class SettingRows:
                 row.set_model(Gtk.StringList.new([label for _value, label in pairs]))
                 row.set_selected([v for v, _label in pairs].index(value))
             self._show_example()
+            self._apply_depends()
         finally:
             self.loading = False
 
