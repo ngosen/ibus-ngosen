@@ -16,6 +16,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <filesystem>
 #include <fstream>
 #include <glib.h>
@@ -595,16 +596,35 @@ namespace ngosen {
         return true;
     }
 
+    namespace {
+        // The file a link (as a dotfile manager makes) ends at, existing or not; renaming over the link
+        // would turn it into a file of its own.
+        std::filesystem::path linkedFile(std::filesystem::path path) {
+            std::error_code error;
+            for (int hops = 0; hops < 40 && std::filesystem::is_symlink(path, error); ++hops) {
+                const std::filesystem::path link = std::filesystem::read_symlink(path, error);
+                if (error)
+                    break;
+                path = link.is_absolute() ? link : path.parent_path() / link;
+            }
+            return path;
+        }
+    } // namespace
+
     bool writeFileAtomically(const std::string& path, const std::string& content) {
-        const std::filesystem::path target(path);
+        const std::filesystem::path target = linkedFile(path);
         std::error_code             error;
         std::filesystem::create_directories(target.parent_path(), error);
-        std::string temp = path + ".XXXXXX";
+        std::string temp = target.string() + ".XXXXXX";
         const int   fd   = ::mkostemp(temp.data(), O_CLOEXEC);
         if (fd == -1) {
             NGOSEN_WARN("Cannot write " + path + ": " + std::strerror(errno));
             return false;
         }
+        // A file of ours stays private; one the user links to keeps the mode they gave it.
+        struct stat linked{};
+        if (target != std::filesystem::path(path) && ::stat(target.c_str(), &linked) == 0)
+            ::fchmod(fd, linked.st_mode & 07777);
         size_t written = 0;
         while (written < content.size()) {
             const ssize_t n = ::write(fd, content.data() + written, content.size() - written);
@@ -615,7 +635,7 @@ namespace ngosen {
         }
         const bool ok = written == content.size() && ::fsync(fd) == 0;
         ::close(fd);
-        if (!ok || ::rename(temp.c_str(), path.c_str()) != 0) {
+        if (!ok || ::rename(temp.c_str(), target.c_str()) != 0) {
             NGOSEN_WARN("Cannot write " + path + ": " + std::strerror(errno));
             ::unlink(temp.c_str());
             return false;

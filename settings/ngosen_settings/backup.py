@@ -5,12 +5,11 @@
 
 import json
 import os
-import tempfile
 from datetime import datetime
 
 from . import emoji_words, ini, keys
 from .i18n import N_, _
-from .store import KEYMAP_LIST, MACRO_LIST, read_words
+from .store import KEYMAP_LIST, MACRO_LIST, read_words, write_bytes
 
 COMPONENTS = (
     "config",
@@ -79,26 +78,18 @@ def read_bytes(path):
 
 
 def put(path, data):
-    """Writes data through a temporary file, or removes the file when data is None."""
+    """Writes data through a temporary file, or removes the file when data is None.
+
+    Removing a link removes only the link: the file it points to is in the user's own folder.
+    """
     if data is None:
         try:
             os.unlink(path)
         except FileNotFoundError:
             pass
         return
-    folder = os.path.dirname(path)
     # The state folder also holds typing logs, which only the user may read.
-    os.makedirs(folder, mode=0o700, exist_ok=True)
-    fd, temp = tempfile.mkstemp(dir=folder, prefix=os.path.basename(path) + ".")
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(temp, path)
-    except BaseException:
-        os.unlink(temp)
-        raise
+    write_bytes(path, data, folder_mode=0o700)
 
 
 def replace(changes, write=put):

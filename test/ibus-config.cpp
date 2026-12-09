@@ -701,6 +701,37 @@ namespace {
         check(!dropDuplicateLayoutOnce(pathsIn(root / "failing"), true, store, noWrite) && stored == Sources{us, ngosen}, "an unwritable mark leaves the sources alone");
     }
 
+    fs::perms modeOf(const fs::path& path) {
+        return fs::status(path).permissions() & fs::perms::mask;
+    }
+
+    // Dotfile managers link ~/.config/ngosen files into their own folder; a save must reach that folder.
+    void testWritesThroughLinks(const fs::path& root) {
+        const fs::path config = root / "config", dotfiles = root / "dotfiles";
+        fs::create_directories(config);
+        fs::create_directories(dotfiles);
+
+        write((config / "plain.conf").string(), "a\n");
+        check(modeOf(config / "plain.conf") == (fs::perms::owner_read | fs::perms::owner_write), "a file of ours is private");
+
+        const fs::path shared = dotfiles / "ngosen.conf";
+        write(shared.string(), "old\n");
+        fs::permissions(shared, fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read | fs::perms::others_read);
+        fs::create_symlink("../dotfiles/ngosen.conf", config / "ngosen.conf");
+        write((config / "ngosen.conf").string(), "new\n");
+        check(fs::is_symlink(config / "ngosen.conf"), "a linked file stays a link");
+        check(read(shared.string()) == "new\n", "the linked file gets the text");
+        check(modeOf(shared) == (fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read | fs::perms::others_read), "the linked file keeps its mode");
+
+        fs::create_symlink("ngosen.conf", config / "again.conf");
+        write((config / "again.conf").string(), "twice\n");
+        check(fs::is_symlink(config / "again.conf") && read(shared.string()) == "twice\n", "a link to a link reaches the file");
+
+        fs::create_symlink(dotfiles / "macros.conf", config / "macros.conf");
+        write((config / "macros.conf").string(), "m\n");
+        check(fs::is_symlink(config / "macros.conf") && read((dotfiles / "macros.conf").string()) == "m\n", "a link to a missing file creates it");
+    }
+
 } // namespace
 
 int main() {
@@ -730,6 +761,7 @@ int main() {
     testLaterSettingsCarriedOver(root / "later");
     testSenDefault(root / "sen");
     testDuplicateLayout(root / "sources");
+    testWritesThroughLinks(root / "links");
     fs::remove_all(root);
     if (failures == 0)
         std::cout << "all settings checks passed\n";

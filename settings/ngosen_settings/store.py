@@ -4,6 +4,7 @@
 """Reads and writes ~/.config/ngosen; the engine sees each write and reloads."""
 
 import os
+import stat
 import subprocess
 import tempfile
 
@@ -26,20 +27,37 @@ def read_text(path):
         return None
 
 
-def write_text(path, text):
-    """Writes through a temporary file, so the engine never reads half a file."""
-    folder = os.path.dirname(path)
-    os.makedirs(folder, exist_ok=True)
-    fd, temp = tempfile.mkstemp(dir=folder, prefix=os.path.basename(path) + ".")
+def write_bytes(path, data, folder_mode=0o777):
+    """Writes through a temporary file, so the engine never reads half a file.
+
+    A file of ours is private, as the engine writes it. A link, as a dotfile manager makes, is kept
+    and the file it points to is written with the mode it has.
+    """
+    target = os.path.realpath(path) if os.path.islink(path) else path
+    folder = os.path.dirname(target)
+    os.makedirs(folder, mode=folder_mode, exist_ok=True)
+    mode = None
+    if target != path:
+        try:
+            mode = stat.S_IMODE(os.stat(target).st_mode)
+        except FileNotFoundError:
+            pass
+    fd, temp = tempfile.mkstemp(dir=folder, prefix=os.path.basename(target) + ".")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
-            f.write(text)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
             f.flush()
+            if mode is not None:
+                os.fchmod(f.fileno(), mode)
             os.fsync(f.fileno())
-        os.replace(temp, path)
+        os.replace(temp, target)
     except BaseException:
         os.unlink(temp)
         raise
+
+
+def write_text(path, text):
+    write_bytes(path, text.encode("utf-8", "surrogateescape"))
 
 
 def restore_text(path, text):

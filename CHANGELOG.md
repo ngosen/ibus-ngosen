@@ -16,6 +16,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   được giữ. Hộp hỏi lại trước khi làm, và có nút Hoàn tác ngay sau đó. Nếu một tệp không đọc được thì không tệp
   nào bị đổi.
 
+### Sửa
+
+- Tệp cài đặt trong `~/.config/ngosen` là liên kết tới thư mục khác (như các công cụ quản lý dotfiles hay làm)
+  không còn bị thay bằng tệp thường mỗi lần bộ gõ hay cửa sổ cài đặt lưu: thay đổi được ghi vào tệp ở đầu kia
+  liên kết, và tệp đó giữ nguyên quyền đọc ghi. Tệp không phải liên kết vẫn chỉ người dùng đọc được.
+
 ## [1.7.0-1] — 09/12/2026
 
 Gõ không dấu cũng ra chữ có dấu (Đoán dấu, mặc định bật), bung chữ viết tắt khi chat, gợi ý chữ bật cho từng app,
