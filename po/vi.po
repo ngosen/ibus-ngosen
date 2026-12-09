@@ -2178,3 +2178,27 @@ msgstr "Xem mỗi app có gì riêng"
 
 msgid "The Per app page lists the mode picked for each app and its other settings, with a button to take each one off."
 msgstr "Trang Theo từng app liệt kê chế độ đã chọn cho từng app và các thiết lập riêng khác, có nút gỡ từng thứ."
+
+msgid "Restore defaults…"
+msgstr "Đưa về mặc định…"
+
+msgid "Restore all settings to defaults?"
+msgstr "Bạn có chắc chắn muốn khôi phục tất cả cài đặt về giá trị mặc định?"
+
+msgid "Defaults"
+msgstr "Mặc định"
+
+msgid "Defaults restored."
+msgstr "Đã đưa về mặc định."
+
+msgid "Macros, words added to the dictionary, custom keys, emoji words and what is remembered for each app, except Vim mode, are cleared too. You can undo this right after."
+msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt, từ gợi ý emoji và những gì đã nhớ cho từng app, trừ Vim mode, cũng bị xoá. Có thể hoàn tác ngay sau đó."
+
+msgid "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Word guessing page clears it."
+msgstr "Những gì Đoán dấu đã học vẫn được giữ, cùng công tắc học; muốn xoá thì bấm Quên hết ở trang Đoán chữ."
+
+msgid "The key that switches between Vietnamese and English goes back to Ctrl+Shift."
+msgstr "Phím chuyển Anh/Việt trở về Ctrl+Shift."
+
+msgid "Undone, except files changed since: {}."
+msgstr "Đã hoàn tác, trừ các tệp đã đổi sau đó: {}."

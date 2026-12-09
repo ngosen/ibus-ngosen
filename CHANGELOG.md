@@ -8,6 +8,14 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Cửa sổ cài đặt có mục **Đưa về mặc định…** trong menu ở góc trên, như bản fcitx5 (#241): đưa mọi cài đặt
+  về mặc định, xoá gõ tắt, từ thêm vào từ điển, phím tự đặt, từ khoá emoji, chế độ đã nhớ cho từng app và danh
+  sách app bật Emoji, Teencode, Gợi ý chữ. Danh sách app dùng Vim mode, những gì Đoán dấu đã học và công tắc học
+  được giữ. Hộp hỏi lại trước khi làm, và có nút Hoàn tác ngay sau đó. Nếu một tệp không đọc được thì không tệp
+  nào bị đổi.
+
 ## [1.7.0-1] — 09/12/2026
 
 Gõ không dấu cũng ra chữ có dấu (Đoán dấu, mặc định bật), bung chữ viết tắt khi chat, gợi ý chữ bật cho từng app,
