@@ -19,6 +19,7 @@ from . import (  # noqa: E402
     brand,
     check_page,
     convert,
+    defaults,
     emoji,
     emoji_words,
     guessing,
@@ -486,6 +487,7 @@ class Window(Adw.ApplicationWindow):
         for section, label, name, run in (
             (backups, _("Back _Up…"), "backup", self.choose_backup_file),
             (backups, _("_Restore…"), "restore-backup", self.choose_restore_file),
+            (backups, _("Restore defaults…"), "restore-defaults", self.confirm_defaults),
             (about, _("_About Ngó Sen"), "about", lambda: self.show_about(version)),
         ):
             section.append(label, f"win.{name}")
@@ -580,6 +582,38 @@ class Window(Adw.ApplicationWindow):
             return
         self._reload()
         toast = Adw.Toast(title=_("Restored from {}.").format(name), button_label=_("_Undo"))
+        toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes))
+        self._show(toast)
+
+    def confirm_defaults(self):
+        try:
+            body = defaults.warning(self.engine.settings(), self.engine.default_settings())
+        except (OSError, subprocess.SubprocessError) as error:
+            self._cannot_restore(error)
+            return None
+        dialog = Adw.AlertDialog(heading=_("Restore all settings to defaults?"), body=body)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("reset", _("Defaults"))
+        dialog.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+        dialog.connect("response", lambda _d, answer: answer == "reset" and self.restore_defaults())
+        dialog.present(self)
+        return dialog
+
+    def restore_defaults(self):
+        try:
+            before, changes = defaults.restore(backup.Paths(self.store), self.engine)
+        except backup.RestoreError as error:
+            self._show(Adw.Toast(title=str(error), timeout=0))
+            self._reload()
+            return
+        except (OSError, subprocess.SubprocessError) as error:
+            self._cannot_restore(error)
+            return
+        self._reload()
+        # Undo is the only way back from clearing whole lists, so it stays until dismissed.
+        toast = Adw.Toast(title=_("Defaults restored."), button_label=_("_Undo"), timeout=0)
         toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes))
         self._show(toast)
 
