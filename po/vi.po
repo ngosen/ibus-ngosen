@@ -2199,3 +2199,6 @@ msgstr "Những gì Đoán dấu đã học vẫn được giữ, cùng công t�
 
 msgid "The key that switches between Vietnamese and English goes back to Ctrl+Shift."
 msgstr "Phím chuyển Anh/Việt trở về Ctrl+Shift."
+
+msgid "Undone, except files changed since: {}."
+msgstr "Đã hoàn tác, trừ các tệp đã đổi sau đó: {}."

@@ -614,8 +614,20 @@ class Window(Adw.ApplicationWindow):
         self._reload()
         # Undo is the only way back from clearing whole lists, so it stays until dismissed.
         toast = Adw.Toast(title=_("Defaults restored."), button_label=_("_Undo"), timeout=0)
-        toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes))
+        toast.connect("button-clicked", lambda _t: self.undo_defaults(before, changes))
         self._show(toast)
+
+    def undo_defaults(self, before, restored):
+        try:
+            skipped = defaults.undo(before, restored)
+        except OSError as error:
+            self._show(Adw.Toast(title=_("Cannot save: {}").format(reason(error)), timeout=0))
+            skipped = []
+        if skipped:
+            names = ", ".join(os.path.basename(path) for path in skipped)
+            text = _("Undone, except files changed since: {}.").format(names)
+            self._show(Adw.Toast(title=text, timeout=0))
+        self._reload()
 
     def undo_restore(self, before, restored):
         try:

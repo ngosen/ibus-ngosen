@@ -24,7 +24,7 @@ class DefaultsEngine(FileEngine):
 
 
 class UserChanges(UserFiles):
-    """A user who changed a bit of everything, the Vim apps and what Đoán dấu learned included."""
+    """A user who changed a bit of everything, the Vim and web terminal apps included."""
 
     def setUp(self):
         super().setUp()
@@ -44,7 +44,7 @@ class UserChanges(UserFiles):
             "ngosen-teencode-apps.conf": "discord\n",
             "ngosen-suggest-apps.conf": "kate\n",
             "ngosen-vim-apps.conf": "konsole\n",
-            "ngosen-diacritics-learned.tsv": "toi\ttôi\n",
+            "ngosen-web-terminal-apps.conf": "code\n",
         }
         for name, text in own.items():
             write_text(os.path.join(self.folder, name), text)
@@ -53,7 +53,7 @@ class UserChanges(UserFiles):
         self.paths = backup.Paths(self.store)
         self.kept = {
             name: backup.read_bytes(os.path.join(self.folder, name))
-            for name in ("ngosen-vim-apps.conf", "ngosen-diacritics-learned.tsv")
+            for name in ("ngosen-vim-apps.conf", "ngosen-web-terminal-apps.conf")
         }
 
     def unreadable_dictionary(self):
@@ -118,6 +118,18 @@ class DefaultsTest(UserChanges, unittest.TestCase):
         self.assertEqual(self.files(), before)
         self.assert_kept()
 
+    def test_undo_skips_only_files_changed_since(self):
+        before = self.files()
+        snapshot, changes = defaults.restore(self.paths, self.engine)
+        # The engine remembers a mode picked from its menu after the reset.
+        write_text(self.paths.app_modes, "kate=2\n")
+        skipped = defaults.undo(snapshot, changes)
+        self.assertEqual(skipped, [self.paths.app_modes])
+        self.assertEqual(backup.read_bytes(self.paths.app_modes), b"kate=2\n")
+        after = self.files()
+        del after[self.paths.app_modes], before[self.paths.app_modes]
+        self.assertEqual(after, before)
+
     def test_switch_key_named_only_when_it_changes(self):
         default = self.engine.default_settings()
         self.assertIn("Ctrl+Shift", defaults.warning({"ToggleKey": "Alt+z"}, default))
@@ -151,6 +163,14 @@ class WindowDefaultsTest(UserChanges, unittest.TestCase):
         self.assertEqual(self.files(), before)
         self.assertFalse(self.window.rows.rows["DdFreeStyle"].get_active())
         self.assertEqual(self.store.macros, [("dt", "điện thoại")])
+
+    def test_undo_after_the_engine_rewrote_a_file(self):
+        self.window.restore_defaults()
+        write_text(self.paths.app_modes, "kate=2\n")
+        self.window.toast.emit("button-clicked")
+        self.assertIn("ngosen-app-rules.conf", self.window.toast.get_title())
+        self.assertEqual(self.store.macros, [("dt", "điện thoại")])
+        self.assertFalse(self.window.rows.rows["DdFreeStyle"].get_active())
 
     def test_unreadable_file_is_said_and_nothing_changes(self):
         before = self.unreadable_dictionary()

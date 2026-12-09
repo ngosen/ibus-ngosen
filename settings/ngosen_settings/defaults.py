@@ -63,6 +63,19 @@ def warning(current, defaults):
 
 
 def restore(paths, engine):
-    """Writes the defaults and returns what the files held before, for backup.undo."""
+    """Writes the defaults and returns what the files held before, for undo."""
     changes = plan(paths, engine)
     return backup.replace(changes), changes
+
+
+def undo(before, restored):
+    """Puts back each file that still holds what the reset wrote; returns the others.
+
+    The engine rewrites some files itself, such as the mode remembered for an app. One of them
+    changing must not cost the macros and the word list, which nothing else gives back.
+    """
+    unchanged = {
+        path: data for path, data in before.items() if backup.read_bytes(path) == restored[path]
+    }
+    backup.replace(unchanged)
+    return [path for path in before if path not in unchanged]
