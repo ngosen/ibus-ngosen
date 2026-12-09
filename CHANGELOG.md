@@ -8,14 +8,22 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.7.0-1] — 09/12/2026
+
+Gõ không dấu cũng ra chữ có dấu (Đoán dấu, mặc định bật), bung chữ viết tắt khi chat, gợi ý chữ bật cho từng app,
+và cửa sổ cài đặt có trang Theo từng app. LibreOffice giao diện X11 trên GNOME Wayland không còn để lại chữ cũ khi
+đổi dấu. Dùng lõi Ngó Sen `ngosen-1.15.1-1`. Tải gói ở
+[release ibus-ngosen-1.7.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.7.0-1).
+
 ### Thêm
 
-- Nhận lõi `ngosen-1.15.0-1` (thay cho `ngosen-1.14.6-1`): khi Caps Lock hay Num Lock đang bật, bấm Shift,
+- Nhận lõi `ngosen-1.15.1-1` (thay cho `ngosen-1.14.6-1`): khi Caps Lock hay Num Lock đang bật, bấm Shift,
   Caps Lock, Num Lock hay AltGr giữa chừng không còn chốt chữ đang gạch chân; gõ đúp chữ cái cuối rồi Space
   (`khoongg`) ra `không`; gõ tắt tự đặt trùng cách gõ một chữ teencode nay bung khi bấm dấu cách; trình soạn thảo
   Froala trên Chrome chuyển sang gõ gạch chân khi thấy ô rời focus mỗi lần xoá chữ; terminal của Xfce được nhận ra
-  là terminal (ngosen/ngosen#1034, ngosen/ngosen#1128, ngosen/ngosen#1132, ngosen/ngosen#1134, ngosen/ngosen#1138,
-  ngosen/ngosen#1141, #236).
+  là terminal; máy big-endian (s390x) nhận cú bấm chuột trong app X11; trong Gõ Sen với Telex, gõ `iss`, bấm
+  Backspace rồi gõ `h` ra `ih` thay vì `ish` (ngosen/ngosen#1034, ngosen/ngosen#1128, ngosen/ngosen#1132,
+  ngosen/ngosen#1134, ngosen/ngosen#1138, ngosen/ngosen#1141, ngosen/ngosen#1225, ngosen/ngosen#1232, #236, #240).
 - Đoán dấu: gõ không dấu `toi di hoc` ra `toi đi học`, sửa chữ gõ nhầm, và học chữ có dấu bạn gõ. Mặc định bật,
   như bản fcitx5. Chữ đã học lưu ở `~/.local/share/ngosen`, dùng chung với bản fcitx5. Trên IBus, chữ đã đoán
   không trả lại được bằng Backspace hay Ctrl, và chữ phía trước không được sửa lại khi gõ tiếp, vì IBus báo chữ
@@ -36,8 +44,9 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - LibreOffice giao diện X11 (`SAL_USE_VCLPLUGIN=gen`) trên GNOME Wayland: gõ `chungs` nay ra `chúng`, không còn ra
   `Chunúng`. LibreOffice chỉ nhận một trong mấy phím Backspace bộ gõ gửi qua XIM; nay extension GNOME Shell của
-  Ngó Sen bấm chúng giúp, như bản fcitx5. Còn lỗi: ở chế độ Sen, chữ chỉ tiếng Việt mới có (`ư`, `ơ`, `đ`, `ạ`,
-  `ệ`…) vẫn mất khi sửa giữa chừng, như trước đây; dùng chế độ gạch chân cho LibreOffice X11 thì gõ đúng hết (#238).
+  Ngó Sen bấm chúng giúp, như bản fcitx5 (#238). Còn lỗi ở IBus 1.5.32 đến 1.5.34 (như Ubuntu 26.04): ibus-x11
+  làm rơi chữ chỉ tiếng Việt mới có (`ư`, `ơ`, `ạ`, `ệ`…) trước khi tới app dùng XIM, ở cả chế độ Sen lẫn gạch
+  chân (`người` ra `ngi`). IBus 1.5.35 đã sửa (ibus/ibus#2896); bộ gõ không vá được từ phía mình (#239).
 
 ## [1.6.5-1] — 05/12/2026
 

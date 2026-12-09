@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.6.5
+Version:        1.7.0
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -81,6 +81,17 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Wed Dec 09 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.7.0-1
+- Words typed without marks get them (Đoán dấu), slipped keys are
+  fixed, and the words learned are shared with the fcitx5 edition.
+  On by default.
+- Chat abbreviations are expanded (ko becomes không). On by default.
+- Word suggestions, turned on per app from the mode menu.
+- The settings window has a Per app page.
+- LibreOffice's X11 interface on GNOME Wayland no longer leaves old
+  letters behind: GNOME Shell presses the backspaces.
+- Core ngosen-1.15.1-1.
+
 * Sat Dec 05 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.6.5-1
 - The commands are renamed to ibus-ngosen-toggle, ibus-ngosen-check and
   ibus-ngosen-save-log, so they no longer share names with the fcitx5
