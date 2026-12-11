@@ -14,6 +14,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   bảng chưa có, tìm được và quên từng chữ (quên luôn mọi cụm có chữ đó); **Chữ của tôi** là chữ và cụm chữ bạn tự
   thêm, Đoán dấu và Gợi ý chữ đều biết và không bao giờ phai, dùng chung tệp `~/.local/share/ngosen/my-words` với
   bản fcitx5. Có nút lưu chữ đã học ra tệp và thêm chữ đã học từ tệp.
+- Sao lưu có ô **Kèm chữ Đoán dấu đã học**, bỏ trống sẵn vì chữ đã học có thể cho thấy câu bạn đã gõ. Khôi phục
+  một bản sao lưu có chữ đã học thì thêm chúng vào; Hoàn tác không gỡ phần này.
 
 ## [1.7.1-1] — 11/12/2026
 

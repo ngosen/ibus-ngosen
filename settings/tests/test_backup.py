@@ -3,13 +3,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
 import os
+import stat
 import tempfile
 import unittest
+from unittest import mock
 
-from ngosen_settings import backup, emoji_words, ini, keys
+from ngosen_settings import backup, emoji_words, ini, keys, learned, my_words
 from ngosen_settings.store import Engine, Store, read_text, write_text
 
+from .test_learned import FakeAsk
 from .test_window import CAN_RUN, FakeSources, Vietnamese, window
+
+SAVED = "timsen-personal 1\n1\t5\tzorvek\n"
 
 DEFAULT_TOGGLE = "Control+Shift_L Control+Shift_R Shift+Control_L Shift+Control_R"
 DEFAULTS = {
@@ -124,6 +129,15 @@ class UserFiles:
     def restore(self, data, write=backup.put):
         changes, notes = backup.plan(data, self.paths, self.engine)
         return backup.replace(changes, write), notes
+
+    def learner(self, answers=None):
+        """What Đoán dấu learned, kept in the temporary home, and an engine that answers."""
+        data = os.path.join(self.home, "data")
+        os.makedirs(data, exist_ok=True)
+        write_text(os.path.join(data, "learned-diacritics"), SAVED)
+        my_words.write(os.path.join(data, "my-words"), ["gemini"])
+        self.ask = FakeAsk({"SaveLearned": ("unchanged", ""), **(answers or {})})
+        return learned.Learned(self.ask, os.path.join(data, "learned-diacritics"))
 
     def save(self, data):
         path = os.path.join(self.home, "backup.json")
@@ -618,6 +632,35 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.restore(exported)
         self.assertFalse(os.path.exists(self.paths.dictionary))
 
+    def test_learned_words_go_in_only_when_asked(self):
+        target = os.path.join(self.home, "out.json")
+        backup.export(self.engine, self.paths, target)
+        self.assertNotIn("learned", backup.load(target))
+        backup.export(self.engine, self.paths, target, self.learner())
+        self.assertEqual(stat.S_IMODE(os.stat(target).st_mode), 0o600)
+        exported = backup.load(target)
+        self.assertIn("learned", exported["meta"]["components"])
+        self.assertEqual(exported["learned"]["dictionary"], SAVED)
+        self.assertEqual(my_words.parse(exported["learned"]["my_words"]), ["gemini"])
+
+    def test_learned_words_that_cannot_be_saved_write_no_backup(self):
+        target = os.path.join(self.home, "out.json")
+        learner = self.learner()
+        learner.ask.answers.clear()
+        with self.assertRaises(ValueError):
+            backup.export(self.engine, self.paths, target, learner)
+        self.assertFalse(os.path.exists(target))
+
+    def test_a_file_of_learned_words_is_not_a_backup(self):
+        # Its dictionary would replace the user's word list.
+        target = os.path.join(self.home, "learned.json")
+        self.assertTrue(self.learner().export(target)[0])
+        with self.assertRaisesRegex(ValueError, "learned words"):
+            backup.load(target)
+        damaged = self.save({"config": {}, "learned": {"dictionary": "not one\n"}})
+        with self.assertRaises(ValueError):
+            backup.load(damaged)
+
     def test_restored_keymap_is_what_the_keymap_page_reads(self):
         self.assertEqual(self.paths.keymaps, self.store.keymap_file)
         write_text(self.paths.keymaps, "# mine\n[CustomKeymap/0]\nKey=a\nValue=DauHoi\n\n")
@@ -686,6 +729,40 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(self.store.macros, [("dt", "điện thoại")])
         self.assertEqual(self.store.keymap, [])
         self.assertIsNone(self.window.keymap.list.get_row_at_index(0))
+
+    def test_back_up_asks_about_learned_words_first(self):
+        dialog = self.window.choose_backup_file()
+        tick = dialog.get_extra_child()
+        self.assertFalse(tick.get_active(), "left out unless ticked")
+        with mock.patch.object(self.window, "_choose_backup_path") as chosen:
+            dialog.emit("response", "cancel")
+            chosen.assert_not_called()
+            tick.set_active(True)
+            dialog.emit("response", "export")
+        chosen.assert_called_once_with(True)
+
+    def test_back_up_with_learned_words(self):
+        self.window.guessing.learned_words.learned = self.learner()
+        target = os.path.join(self.home, "out.json")
+        self.window.export_backup(target, True)
+        self.assertEqual(self.window.toast.get_title(), f"Backed up to {target}.")
+        self.assertEqual(backup.load(target)["learned"]["dictionary"], SAVED)
+
+    def test_restoring_learned_words_is_said_apart_from_undo(self):
+        self.window.guessing.learned_words.learned = self.learner(
+            {"ImportLearned": ("imported", ""), "ReloadMyWords": ("loaded", "")}
+        )
+        before = self.files()
+        data = fcitx5_backup()
+        data["learned"] = {"dictionary": SAVED, "my_words": ""}
+        self.window.restore_backup(self.save(data))
+        self.assertIn(("ImportLearned", SAVED), self.ask.asked)
+        self.assertEqual(
+            self.window.toast.get_title(),
+            "Restored from backup.json. Learned words added; Undo leaves them.",
+        )
+        self.window.toast.emit("button-clicked")
+        self.assertEqual(self.files(), before)
 
     def test_losses_are_asked_about_first(self):
         before = self.files()

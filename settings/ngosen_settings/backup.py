@@ -8,7 +8,7 @@ import os
 import tempfile
 from datetime import datetime
 
-from . import emoji_words, ini, keys
+from . import emoji_words, ini, keys, learned
 from .i18n import N_, _
 from .store import KEYMAP_LIST, MACRO_LIST, read_words
 
@@ -23,6 +23,7 @@ COMPONENTS = (
     "teencode_apps",
     "suggest_apps",
     "dictionary",
+    "learned",
 )
 # The fcitx5 edition keeps these as Mode, VietnameseOn and indexed key lists.
 # Key lists fcitx5 writes as {"0": …}; the engine keeps them as one line split at spaces.
@@ -166,8 +167,9 @@ def _entries(path, name):
     return [{"Key": key, "Value": value} for key, value in entries]
 
 
-def export(engine, paths, target):
-    """Writes the backup to target; raises OSError or ValueError."""
+def export(engine, paths, target, with_learned=None):
+    """Writes the backup to target, with what Đoán dấu learned when with_learned, a
+    learned.Learned, is given; raises OSError or ValueError."""
     values = engine.settings()
     config = {key: value for key, value in values.items() if key not in IBUS_ONLY}
     config["Mode"] = "Sen" if values.get("DirectTyping") == "True" else "Preedit"
@@ -201,6 +203,11 @@ def export(engine, paths, target):
         dictionary = read_bytes(paths.bundled_dictionary)
     if dictionary is not None:
         backup["dictionary"] = dictionary.decode("utf-8")
+    if with_learned is not None:
+        data, failed = with_learned.bundle()
+        if failed:
+            raise ValueError(failed)
+        backup["learned"] = data
     backup["meta"] = {
         "version": 1,
         "edition": "ibus",
@@ -220,6 +227,9 @@ def load(path):
     meta = backup.get("meta")
     if isinstance(meta, dict) and meta.get("kind") == emoji_words.SHARE_KIND:
         raise ValueError(_("This file holds emoji words; import it on the Emoji page."))
+    # Its dictionary is what Đoán dấu learned, not the user's word list.
+    if isinstance(meta, dict) and meta.get("kind") == learned.KIND:
+        raise ValueError(_("This file holds learned words; add it on the Word guessing page."))
     if not isinstance(backup.get("config", {}), dict):
         raise ValueError(_("The settings in the file are damaged."))
     for name in (
@@ -250,6 +260,8 @@ def load(path):
                 raise ValueError(_("The lists in the file are damaged."))
     if not isinstance(backup.get("dictionary", ""), str):
         raise ValueError(_("The dictionary in the file is damaged."))
+    if "learned" in backup:
+        backup["learned"] = learned.checked(backup["learned"])
     try:
         # JSON can hold half of a surrogate pair, which no UTF-8 file can.
         json.dumps(backup, ensure_ascii=False).encode("utf-8")
@@ -520,3 +532,12 @@ def plan(backup, paths, engine, taken=frozenset()):
     if "VietnameseOn" in config:
         changes[paths.english] = _english(config, paths, notes)
     return changes, notes
+
+
+def take_in_learned(learner, backup):
+    """A line on what became of the learned words in a backup, said apart since Undo leaves
+    them; empty when it holds none."""
+    if "learned" not in backup:
+        return ""
+    done, line = learner.take_in(backup["learned"])
+    return _("Learned words added; Undo leaves them.") if done else line

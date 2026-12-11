@@ -55,7 +55,7 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 - **Chuyển mã:** bôi đen đoạn chữ gõ bằng bảng mã cũ (TCVN3, VNI…) rồi bấm phím chuyển mã để đổi sang Unicode hoặc bảng mã khác ngay tại chỗ, hỗ trợ đổi chữ hoa/thường và bỏ dấu. Đặt phím tắt và bảng mã trên trang **Chuyển mã** trong cửa sổ cài đặt; trang này cũng có ô để dán chữ và đổi trực tiếp. Hoạt động trong các app GTK và Firefox (LibreOffice chưa hỗ trợ).
 - **Gõ tắt, từ điển riêng và bảng phím riêng:** hỗ trợ gõ tắt (macro), từ điển riêng và bảng phím tùy chỉnh. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím có hiệu lực ngay từ chữ gõ tiếp theo.
 - **Trang "Kiểm tra":** kiểm tra IBus, nguồn nhập và biến môi trường của hệ thống, giúp sửa nhanh một số bước bằng một nút bấm và chép kết quả để gửi kèm báo lỗi.
-- **Sao lưu và khôi phục:** dùng chung và trao đổi dữ liệu sao lưu với bản fcitx5 (mang theo cả thiết lập, từ điển và danh sách emoji).
+- **Sao lưu và khôi phục:** dùng chung và trao đổi dữ liệu sao lưu với bản fcitx5 (mang theo cả thiết lập, từ điển và danh sách emoji; tuỳ chọn kèm chữ Đoán dấu đã học).
 - **Nhật ký gõ:** nếu gõ ra chữ sai, chọn "Lưu nhật ký gõ" trong menu nguồn nhập ngay sau đó để lưu những gì vừa gõ vào `~/.local/state/ngosen/` (chỉ tài khoản của bạn đọc được). Đọc lại file rồi gửi kèm báo lỗi.
 - **Gõ thừa phím vẫn giữ dấu & nhận diện tiếng Anh:** gõ thừa phím sau từ tiếng Việt vẫn giữ chữ (`dduowjcd` ra `đượcd`), bấm Space bỏ phím thừa (`được`), tách `côngty` thành `công ty` hoặc đổi `nhưg` thành `nhưng`; bấm Backspace ngay sau đó khôi phục những gì đã gõ. Chữ không phải tiếng Việt như `rose`, `case` hiện đúng phím đã gõ.
 

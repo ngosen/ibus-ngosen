@@ -2448,3 +2448,19 @@ msgstr "Tệp sao lưu JSON (*.json)"
 #: settings/ngosen_settings/window.py
 msgid "Add Learned Words From a File"
 msgstr "Thêm chữ đã học từ tệp"
+
+#: settings/ngosen_settings/backup.py
+msgid "This file holds learned words; add it on the Word guessing page."
+msgstr "Tệp này chứa chữ đã học; hãy thêm nó ở trang Đoán chữ."
+
+#: settings/ngosen_settings/backup.py
+msgid "Learned words added; Undo leaves them."
+msgstr "Đã thêm chữ đã học; Hoàn tác không gỡ phần này."
+
+#: settings/ngosen_settings/window.py
+msgid "What Đoán dấu learned can show sentences you typed. Leave it out of a file you give to others."
+msgstr "Chữ Đoán dấu đã học có thể cho thấy những câu bạn đã gõ. Đừng đưa vào tệp bạn gửi cho người khác."
+
+#: settings/ngosen_settings/window.py
+msgid "Include what Đoán dấu learned"
+msgstr "Kèm chữ Đoán dấu đã học"
