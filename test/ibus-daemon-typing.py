@@ -569,6 +569,13 @@ def set_setting(key, value):
     write_file(settings_path, "\n".join(lines + [f"{key}={value}"]) + "\n")
 
 
+# The user's own words, there before the engine opens Đoán dấu's table.
+my_words_path = os.path.join(os.environ["XDG_DATA_HOME"], "ngosen", "my-words")
+if os.environ.get("NGOSEN_TEST_GUESS"):
+    os.makedirs(os.path.dirname(my_words_path), exist_ok=True)
+    with open(my_words_path, "w") as f:
+        f.write("ngosen-my-words 1\nzorvek\n")
+
 # The engine writes the settings file when it first starts.
 App("first-run").close()
 with open(settings_path) as f:
@@ -640,6 +647,32 @@ if os.environ.get("NGOSEN_TEST_GUESS"):
         saved is not None and saved[0] in ("saved", "unchanged"),
         "guess: the settings window can save what was learned",
         saved,
+    )
+
+    def new_words():
+        listed = ask_engine("LearnedNewWords")
+        if listed is None or listed[0] != "true":
+            return listed
+        return [line.split("\t")[0] for line in listed[1].splitlines()]
+
+    check("zorvek" in (new_words() or []), "own words: read when Đoán dấu opens", new_words())
+    write_file(my_words_path, "ngosen-my-words 1\nzorvek\nquazzle\n")
+    reloaded = ask_engine("ReloadMyWords")
+    check(reloaded == ("loaded", ""), "own words: the settings window reloads them", reloaded)
+    check("quazzle" in (new_words() or []), "own words: a reload adds the new ones", new_words())
+    imported = ask_engine("ImportLearned", "timsen-personal 1\n1\t5\tblorpt\n")
+    check(imported == ("imported", ""), "new words: a saved file is taken in", imported)
+    check("blorpt" in (new_words() or []), "new words: what was taken in is listed", new_words())
+    forgot = ask_engine("ForgetLearnedWord", "blorpt")
+    check(forgot == ("forgotten", ""), "new words: one word is forgotten", forgot)
+    check(
+        "blorpt" not in (new_words() or ["blorpt"]), "new words: a forgotten word goes", new_words()
+    )
+    refused = ask_engine("ImportLearned", "not a dictionary\n")
+    check(
+        refused is not None and refused[0] == "failed",
+        "new words: a file of another kind is refused",
+        refused,
     )
     listed = ask_engine("ChatShorthandList")
     check(

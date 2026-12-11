@@ -291,6 +291,9 @@ namespace ngosen {
         }
         if (const std::string problem = takeText(DiacriticsProblem(diacritics_)); !problem.empty())
             NGOSEN_WARN("Đoán dấu could not read what it learned, so it learns nothing new: " + problem);
+        // The fcitx5 edition reads the same file, beside the learned one.
+        if (const std::string error = takeText(DiacriticsLoadMine(diacritics_)); !error.empty())
+            NGOSEN_WARN("Đoán dấu could not read your own words: " + error);
         saveTimer_ = g_timeout_add_seconds(
             SaveEverySeconds,
             +[](gpointer data) -> gboolean {
@@ -364,6 +367,15 @@ namespace ngosen {
             answer                = {boolText(ok), list};
         } else if (command == "DropCorrection") {
             answer = dropCorrection(argument);
+        } else if (command == "LearnedNewWords") {
+            const auto [ok, list] = learnedNewWords();
+            answer                = {boolText(ok), list};
+        } else if (command == "ForgetLearnedWord") {
+            answer = forgetLearnedWord(argument);
+        } else if (command == "ImportLearned") {
+            answer = importLearned(argument);
+        } else if (command == "ReloadMyWords") {
+            answer = reloadMyWords();
         } else if (command == "ChatShorthandList") {
             answer = {"true", chatShorthandList()};
         } else if (command == "ExpandShorthandAgain") {
@@ -436,6 +448,45 @@ namespace ngosen {
             return {"failed", error};
         }
         return {"dropped", ""};
+    }
+
+    std::pair<bool, std::string> IBusResources::learnedNewWords() const {
+        if (diacritics_ == 0)
+            return {false, ""};
+        return {true, takeText(DiacriticsNewWords(diacritics_))};
+    }
+
+    std::pair<std::string, std::string> IBusResources::forgetLearnedWord(const std::string& word) {
+        if (diacritics_ == 0)
+            return {"closed", ""};
+        const std::string error = takeText(DiacriticsForgetWord(diacritics_, word.c_str()));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not forget a learned word: " + error);
+            return {"failed", error};
+        }
+        return {"forgotten", ""};
+    }
+
+    std::pair<std::string, std::string> IBusResources::importLearned(const std::string& text) {
+        if (diacritics_ == 0)
+            return {"closed", ""};
+        const std::string error = takeText(DiacriticsTakeIn(diacritics_, text.c_str()));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not import what Đoán dấu learned: " + error);
+            return {"failed", error};
+        }
+        return {"imported", ""};
+    }
+
+    std::pair<std::string, std::string> IBusResources::reloadMyWords() {
+        if (diacritics_ == 0)
+            return {"closed", ""};
+        const std::string error = takeText(DiacriticsLoadMine(diacritics_));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not read your own words: " + error);
+            return {"failed", error};
+        }
+        return {"loaded", ""};
     }
 
     std::string IBusResources::chatShorthandList() const {
