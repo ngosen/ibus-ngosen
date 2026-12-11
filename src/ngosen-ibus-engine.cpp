@@ -80,14 +80,18 @@ namespace {
         static bool pending = false;
         const auto& o       = resources().settings().options;
         const auto  mark    = resources().paths().learningAnnouncedMark();
-        if (pending || !o.guessDiacritics || !o.learnDiacritics || resources().diacriticsStatus().first != "loaded" || markExists(mark))
+        if (pending || !o.learnsWords() || resources().diacriticsStatus().first != "loaded" || markExists(mark))
             return;
-        pending = true;
+        pending             = true;
+        const bool guessing = o.guessDiacritics;
         ngosen::announce(
-            _("Đoán dấu adds marks as you type"),
-            _("Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after the space gives "
-              "back what you typed. To guess better, it keeps the words you type with marks on this computer. See what it learned, "
-              "forget it or turn it off on the Word guessing page."),
+            guessing ? _("Đoán dấu adds marks as you type") : _("Ngó Sen fixes slipped keys as you type"),
+            guessing ? _("Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after the space gives "
+                         "back what you typed. To guess better, it keeps the words you type with marks on this computer. See what it learned, "
+                         "forget it or turn it off on the Word guessing page.") :
+                       _("Words with a slipped key are fixed and keep the marks you typed. In most apps, Backspace right after the space "
+                         "gives back what you typed. To fix better, it keeps the words you type with marks on this computer. See what "
+                         "it learned, forget it or turn it off on the Word guessing page."),
             5, [] { ngosen::openSettingsPage("guessing"); },
             [mark](bool sent) {
                 pending = false;

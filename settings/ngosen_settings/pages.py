@@ -134,8 +134,10 @@ class SettingRows:
         """Greys a setting that does nothing while the one it depends on, or that one's own, is off."""
 
         def on(key):
-            needed = options.DEPENDS.get(key)
-            return needed is None or (self.store.values.get(needed) == "True" and on(needed))
+            needed = options.controllers(key)
+            return not needed or any(
+                self.store.values.get(other) == "True" and on(other) for other in needed
+            )
 
         for key, row in self.rows.items():
             if key in options.DEPENDS:

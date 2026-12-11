@@ -1318,12 +1318,12 @@ msgid "Yahoo Messenger emoticons"
 msgstr "Mã emoji Yahoo Messenger"
 
 #: settings/ngosen_settings/options.py
-msgid "cười shows Tab: 😂 … next to the cursor. Tab numbers them: 1–5 picks one, Tab, Space or Enter the first, Esc keeps the word. haha and :) are replaced. Only where the hint is known to show."
-msgstr "Gõ cười là hiện Tab: 😂 … cạnh con trỏ. Bấm Tab để đánh số: 1–5 chọn một emoji, Tab, Space hoặc Enter lấy cái đầu, Esc giữ nguyên chữ. haha và :) được thay bằng emoji. Chỉ hiện ở nơi chắc chắn vẽ được gợi ý."
+msgid "cười shows ; 😂 Tab 🤣 … next to the cursor; press a key to put that emoji in, and Backspace right after to take it back. Esc keeps the word. haha and :) are replaced. Only where the hint is known to show."
+msgstr "Gõ cười là hiện ; 😂 Tab 🤣 … cạnh con trỏ; bấm phím của emoji nào là chèn emoji đó, bấm Backspace ngay sau để lấy lại. Esc giữ nguyên chữ. haha và :) được thay bằng emoji. Chỉ hiện ở nơi chắc chắn vẽ được gợi ý."
 
 #: settings/ngosen_settings/options.py
-msgid "=)) and :x offer 🤣 and 😍, like on Yahoo Messenger; Tab swaps the code for the emoji."
-msgstr "Gõ =)) hay :x là gợi ý 🤣 hay 😍 như hồi Yahoo Messenger; bấm Tab để thay mã bằng emoji."
+msgid "=)) and :x offer 🤣 and 😍, like on Yahoo Messenger; picking one swaps the code for the emoji."
+msgstr "Gõ =)) hay :x là gợi ý 🤣 hay 😍 như hồi Yahoo Messenger; chọn emoji thì mã được thay bằng emoji."
 
 #: settings/ngosen_settings/options.py
 msgid "After the word: cười 😂. Instead of the word: 😂. haha and :) are always replaced."
@@ -1406,8 +1406,8 @@ msgid "Emoji and their words"
 msgstr "Emoji và từ gợi ý"
 
 #: settings/ngosen_settings/emoji.py
-msgid "Click a word to turn it off or on. Dashed words are off; type a new word in the box next to them to add it. A word on for several emoji offers all of them."
-msgstr "Bấm một từ để tắt hay bật nó. Từ gạch đứt đang tắt; gõ từ mới vào ô bên cạnh để thêm. Một từ bật ở nhiều emoji thì gợi ý cả các emoji đó."
+msgid "Click a word to turn it off or on. Dashed words are off; type a new word in the box next to them to add it. A word on for several emoji offers all of them. Turn all on or off sets every word of an emoji at once."
+msgstr "Bấm một từ để tắt hay bật nó. Từ gạch đứt đang tắt; gõ từ mới vào ô bên cạnh để thêm. Một từ bật ở nhiều emoji thì gợi ý cả các emoji đó. Nút Bật hết hay Tắt hết đổi mọi từ của một emoji cùng lúc."
 
 #: settings/ngosen_settings/emoji.py
 msgid "Find an emoji or a word, e.g. tiền"
@@ -1677,8 +1677,8 @@ msgid "cat and thumbs up also offer 🐈 and 👍, from the Unicode list of Engl
 msgstr "Gõ cat hay thumbs up cũng gợi ý 🐈 hay 👍, theo danh sách từ tiếng Anh của Unicode. Từ trùng chữ Việt như can thì bỏ qua."
 
 #: settings/ngosen_settings/options.py
-msgid "At the end of a sentence: the emoji of the sentence show while you type. After . ! ? or a short pause, press Tab, then 1–9 to pick one; it goes at the cursor. Esc hides them until the next sentence. After each word: the list shows as soon as a keyword is typed."
-msgstr "Cuối câu: emoji của câu hiện suốt lúc gõ. Sau dấu . ! ? hoặc khi dừng tay một chút, bấm Tab rồi 1–9 để chọn; emoji thêm vào chỗ con trỏ. Esc ẩn chúng tới hết câu. Sau mỗi từ: danh sách hiện ngay khi gõ xong một từ khoá."
+msgid "At the end of a sentence: the emoji of the sentence show while you type. After . ! ? or a short pause, press the key of the one you want; it goes at the cursor. Esc hides them until the next sentence. After each word: the list shows as soon as a keyword is typed."
+msgstr "Cuối câu: emoji của câu hiện suốt lúc gõ. Sau dấu . ! ? hoặc khi dừng tay một chút, bấm phím của emoji muốn chọn; emoji thêm vào chỗ con trỏ. Esc ẩn chúng tới hết câu. Sau mỗi từ: danh sách hiện ngay khi gõ xong một từ khoá."
 
 #: settings/ngosen_settings/options.py
 msgid "At the end of a sentence"
@@ -1919,8 +1919,8 @@ msgstr "Học khi một đoạn gõ kết thúc: bạn rời ô, bấm chuột, 
 msgid "Words are kept in lower case with marks placed the new way, so View can look different from what you typed."
 msgstr "Chữ được lưu ở dạng chữ thường và đặt dấu kiểu mới, nên khi Xem có thể khác chữ bạn gõ."
 
-msgid "Never in password or private fields, nor in a terminal when Ngó Sen can tell it hides what you type, which it judges from signs and can miss. Nothing in Off mode, or with Đoán dấu or learning off; turning learning off stops it at once."
-msgstr "Không học trong ô mật khẩu hay ô báo là riêng tư, và trong terminal khi Ngó Sen nhận ra terminal đang giấu chữ (đoán theo dấu hiệu nên có thể sót). Không học ở chế độ Off, hay khi tắt Đoán dấu hoặc tắt học; tắt học có hiệu lực ngay."
+msgid "Never in password or private fields, nor in a terminal when Ngó Sen can tell it hides what you type, which it judges from signs and can miss. Nothing in Off mode, with both Đoán dấu and Fix mistyped words off, or with learning off; turning learning off stops it at once."
+msgstr "Không học trong ô mật khẩu hay ô báo là riêng tư, và trong terminal khi Ngó Sen nhận ra terminal đang giấu chữ (đoán theo dấu hiệu nên có thể sót). Không học ở chế độ Off, khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai, hoặc khi tắt học; tắt học có hiệu lực ngay."
 
 msgid "The typing log is separate: it is written only when you choose Save typing log."
 msgstr "Nhật ký gõ là chuyện khác: chỉ được ghi ra khi bạn chọn Lưu nhật ký gõ."
@@ -2039,14 +2039,14 @@ msgstr "ko thành không, dc thành được. Bấm Backspace ngay sau dấu cá
 msgid "For chatting in a terminal app, in Gõ Sen. Commands get them too: cd ko becomes cd không. Two keys swapped or one too many are fixed when sure: xin hcaof becomes xin chào."
 msgstr "Cho ai chat trong app terminal, ở kiểu Gõ Sen. Lệnh gõ ra cũng bị bung: cd ko thành cd không. Gõ đảo hai phím hay thừa một phím thì sửa khi chắc: xin hcaof thành xin chào."
 
-msgid "Adds marks to words typed without them and fixes mistypes: toi di hoc becomes toi đi học, tôi khong biet becomes tôi không biết, bàn phmi becomes bàn phím. Once a sentence has a word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday typing; do not expect much from whole sentences typed without marks. Never in password fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and type it again."
-msgstr "Thêm dấu cho chữ gõ không dấu và sửa chữ gõ nhầm: toi di hoc thành toi đi học, tôi khong biet thành tôi không biết, bàn phmi thành bàn phím. Khi câu đã có chữ bạn gõ có dấu, chữ không dấu vốn đã là một chữ đúng thì giữ nguyên: tôi thay pin vẫn là thay. Chữ đầu câu giữ dấu như bạn gõ. Làm cho việc gõ hằng ngày; đừng trông nhiều vào cả câu gõ không dấu. Không đoán trong ô mật khẩu. Trên IBus, chữ đã đoán không trả lại được bằng Backspace hay Ctrl: xoá chữ đó rồi gõ lại."
+msgid "Adds marks to words typed without them: toi di hoc becomes toi đi học, tôi khong biet becomes tôi không biết. It also changes words meant without marks, such as mac, so it is off by default. Once a sentence has a word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday typing; do not expect much from whole sentences typed without marks. Never in password fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and type it again."
+msgstr "Thêm dấu cho chữ gõ không dấu: toi di hoc thành toi đi học, tôi khong biet thành tôi không biết. Nó cũng đổi cả chữ bạn cố ý gõ không dấu, như mac, nên được tắt sẵn. Khi câu đã có chữ bạn gõ có dấu, chữ không dấu vốn đã là một chữ đúng thì giữ nguyên: tôi thay pin vẫn là thay. Chữ đầu câu giữ dấu như bạn gõ. Làm cho việc gõ hằng ngày; đừng trông nhiều vào cả câu gõ không dấu. Không đoán trong ô mật khẩu. Trên IBus, chữ đã đoán không trả lại được bằng Backspace hay Ctrl: xoá chữ đó rồi gõ lại."
 
 msgid "Stronger fixes more typos, and now and then changes a word that was right. A new level applies from the next thing you type."
 msgstr "Mức mạnh hơn sửa được nhiều lỗi gõ hơn, nhưng thỉnh thoảng đổi cả chữ vốn đã đúng. Mức mới có hiệu lực từ chữ gõ tiếp theo."
 
-msgid "A terminal does not let Ngó Sen read back what you typed, so guesses there are wrong more often."
-msgstr "Terminal không cho Ngó Sen đọc lại chữ đã gõ, nên ở đó đoán sai nhiều hơn."
+msgid "Adds marks and fixes typos in terminals too. A terminal does not let Ngó Sen read back what you typed, so changes there are wrong more often."
+msgstr "Thêm dấu và sửa chữ gõ sai cả trong terminal. Terminal không cho Ngó Sen đọc lại chữ đã gõ, nên ở đó chữ bị đổi sai nhiều hơn."
 
 msgid "Ca dao, tục ngữ and verse typed without marks get the marks of a list of about 43,000 lines once four words in a row match. Uses about 8 MB more memory, which stays taken until Ngó Sen restarts even after you turn this off."
 msgstr "Ca dao, tục ngữ và thơ gõ không dấu được đặt dấu theo một danh sách khoảng 43.000 câu, khi khớp từ bốn chữ liền nhau. Tốn thêm khoảng 8 MB bộ nhớ; tắt đi thì phần này vẫn bị giữ cho tới khi Ngó Sen khởi động lại."
@@ -2069,14 +2069,11 @@ msgstr "Mạnh"
 msgid "Once"
 msgstr "Một lần"
 
+msgid "Two times"
+msgstr "Hai lần"
+
 msgid "Three times"
 msgstr "Ba lần"
-
-msgid "Five times"
-msgstr "Năm lần"
-
-msgid "Never"
-msgstr "Không bao giờ"
 
 msgid "Off"
 msgstr "Tắt"
@@ -2164,14 +2161,14 @@ msgstr "Không trả lại cho {}: bàn phím đã đặt lại."
 msgid "Marks for words typed without them"
 msgstr "Thêm dấu cho chữ gõ không dấu"
 
-msgid "Type without marks and Ngó Sen adds them when you press Space. It also fixes slipped keys and learns the words you type, sharing what it learned with the fcitx5 edition. On by default; turn it off on the Word guessing page."
-msgstr "Gõ không dấu, bấm dấu cách là Ngó Sen tự thêm dấu. Đoán dấu còn sửa chữ gõ trượt phím và học chữ bạn gõ, dùng chung với bản fcitx5. Mặc định bật; tắt ở trang Đoán chữ."
+msgid "Type without marks and Ngó Sen adds them when you press Space, and it learns the words you type, sharing what it learned with the fcitx5 edition. It is off by default, as it also changes words meant without marks; turn it on on the Word guessing page. Fixing slipped keys, such as xem phmi to xem phim, is on by default and has a switch of its own there."
+msgstr "Gõ không dấu, bấm dấu cách là Ngó Sen tự thêm dấu, và học chữ bạn gõ, dùng chung với bản fcitx5. Đoán dấu được tắt sẵn, vì nó đổi cả chữ bạn cố ý gõ không dấu; bật ở trang Đoán chữ. Sửa chữ gõ trượt phím, như xem phmi ra xem phim, được bật sẵn và có công tắc riêng ở đó."
 
 msgid "Common chat abbreviations become full words when you press Space. Press Backspace right after the Space to get back what you typed."
 msgstr "Chữ viết tắt hay gặp khi chat thành chữ đầy đủ khi bấm dấu cách. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
 
-msgid "Turn them on for an app with g in the mode menu: a small list under the cursor shows the words that usually come next."
-msgstr "Bật cho một app bằng phím g trong menu chế độ: khung nhỏ dưới con trỏ hiện những chữ hay đi tiếp."
+msgid "With Đoán dấu on, turn them on for an app with g in the mode menu: a small list under the cursor shows the words that usually come next."
+msgstr "Khi bật Đoán dấu, bật cho một app bằng phím g trong menu chế độ: khung nhỏ dưới con trỏ hiện những chữ hay đi tiếp."
 
 msgid "See what each app has of its own"
 msgstr "Xem mỗi app có gì riêng"
@@ -2202,3 +2199,83 @@ msgstr "Phím chuyển Anh/Việt trở về Ctrl+Shift."
 
 msgid "Undone, except files changed since: {}."
 msgstr "Đã hoàn tác, trừ các tệp đã đổi sau đó: {}."
+
+#: settings/ngosen_settings/options.py
+msgid "Fix mistyped words"
+msgstr "Sửa chữ gõ sai"
+
+#: settings/ngosen_settings/options.py
+msgid "Fixing typos"
+msgstr "Sửa lỗi gõ"
+
+#: settings/ngosen_settings/options.py
+msgid "Built-in keywords"
+msgstr "Từ khoá có sẵn"
+
+#: settings/ngosen_settings/options.py
+msgid "Keys to pick an emoji"
+msgstr "Phím chọn emoji"
+
+#: settings/ngosen_settings/options.py
+msgid "Most emoji shown"
+msgstr "Số emoji hiện ra"
+
+#: settings/ngosen_settings/options.py
+msgid "; the first, Tab the second"
+msgstr "; chọn emoji đầu, Tab emoji thứ hai"
+
+#: settings/ngosen_settings/options.py
+msgid "Tab the first, ; the second"
+msgstr "Tab chọn emoji đầu, ; emoji thứ hai"
+
+#: settings/ngosen_settings/options.py
+msgid "; the first"
+msgstr "Chỉ ; (chọn emoji đầu)"
+
+#: settings/ngosen_settings/options.py
+msgid "Tab the first"
+msgstr "Chỉ Tab (chọn emoji đầu)"
+
+#: settings/ngosen_settings/options.py
+msgid "Tab numbers them, then a digit"
+msgstr "Tab mở danh sách, rồi bấm số"
+
+#: settings/ngosen_settings/options.py
+msgid "Each emoji shows its key; the ones after those take 1, 2, 3. With one emoji, ; and Tab both pick it. Tab numbers them: Tab, then a digit, as with VNI, whose digits add marks."
+msgstr "Mỗi emoji hiện kèm phím của nó; các emoji sau đó chọn bằng 1, 2, 3. Chỉ có một emoji thì ; hay Tab đều chọn nó. Tab mở danh sách: bấm Tab rồi bấm số, hợp với VNI vì VNI dùng số để bỏ dấu."
+
+#: settings/ngosen_settings/options.py
+msgid "A keyword has at most 5 emoji."
+msgstr "Mỗi từ khoá có tối đa 5 emoji."
+
+#: settings/ngosen_settings/options.py
+msgid "Off: only the words you turn on below offer emoji. Click a word to turn it on, or Turn all on for every word of that emoji."
+msgstr "Tắt: chỉ những từ bạn bật bên dưới mới gợi ý emoji. Bấm một từ để bật nó, hoặc Bật hết để bật mọi từ của emoji đó."
+
+#: settings/ngosen_settings/emoji.py
+msgid "Turn all on"
+msgstr "Bật hết"
+
+#: settings/ngosen_settings/emoji.py
+msgid "Turn all off"
+msgstr "Tắt hết"
+
+#: settings/ngosen_settings/emoji.py
+msgid "Turn on the words of {}"
+msgstr "Bật các từ của {}"
+
+#: settings/ngosen_settings/emoji.py
+msgid "Turn off every word of {}"
+msgstr "Tắt mọi từ của {}"
+
+#: settings/ngosen_settings/emoji.py
+msgid "2. Press the key of {}"
+msgstr "2. Bấm phím của {}"
+
+#: src/ngosen-ibus-engine.cpp
+msgid "Ngó Sen fixes slipped keys as you type"
+msgstr "Ngó Sen sửa chữ gõ trượt phím khi bạn gõ"
+
+#: settings/ngosen_settings/options.py
+msgid "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim, mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it and type it again."
+msgstr "Sửa chữ gõ trượt phím, giữ đúng dấu bạn gõ: xem phmi ra xem phim, mọi mguoifw ra mọi người. Khi tắt Đoán dấu, chữ bạn gõ không dấu, như mac, không bị thêm dấu. Trên IBus, chữ đã sửa không trả lại được bằng Backspace: xoá chữ đó rồi gõ lại."

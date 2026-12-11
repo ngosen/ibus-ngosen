@@ -598,6 +598,21 @@ def ask_engine(command, argument=""):
 
 # Đoán dấu and the chat abbreviations need their tables, which only this run of the test loads.
 if os.environ.get("NGOSEN_TEST_GUESS"):
+    # Fixing slipped keys is on by default and leaves words typed without marks as they are.
+    app = App("gedit")
+    app.type("toi di hoc xem phmi ")
+    check(app.text == "toi di hoc xem phim ", "fixing: on by default, without Đoán dấu", app.text)
+    app.key(IBus.KEY_BackSpace)
+    pump(200)
+    check(
+        app.text == "toi di hoc xem phim",
+        "fixing: Backspace after the space takes only the space",
+        app.text,
+    )
+    app.close()
+
+    set_setting("GuessDiacritics", "True")
+    pump(500)
     app = App("gedit")
     app.type("toi di hoc ")
     check(app.text == "toi đi học ", "guess: marks after the first word", app.text)
@@ -1995,6 +2010,10 @@ if os.path.exists(os.path.join(config_dir, "ngosen-app-switch.conf")):
 
 
 # The mode menu: its key ends the word, then a key picks Sen, underline or Off for the app.
+# Word suggestions come from Đoán dấu, off by default, and are in the menu only with it on.
+set_setting("GuessDiacritics", "True")
+
+
 def menu_app(name, hints=0):
     app = App(name, hints=hints)
     # Without this capability IBus draws the menu in its own panel instead of telling the app.
@@ -2602,7 +2621,10 @@ def switch_emoji(app):
     pump(300)
 
 
-# The list after each word, which users can still pick; the end of a sentence is the default.
+# The list after each word, which users can still pick; the end of a sentence is the default. The
+# keywords Ngó Sen ships are off for a new install, and Tab, then a digit, is the way kept for VNI.
+set_setting("EmojiBuiltinWords", "True")
+set_setting("EmojiPickKeys", "Tab numbers them, then a digit")
 set_setting("EmojiOfferAt", "After each word")
 app = menu_app("emoji")
 app.type("cuwowif")
@@ -2692,6 +2714,30 @@ check(
     (app.text, app.menu),
 )
 app.close()
+
+# By default ; puts in the first emoji and Tab the second.
+set_setting("EmojiPickKeys", "; the first, Tab the second")
+# Backspace right after puts back what was there, with the ; that picked it.
+for key, want, back in (
+    (IBus.KEY_semicolon, "cười. 😂", "cười.;"),
+    (IBus.KEY_Tab, "cười. 🤣", "cười."),
+):
+    # A new app each time: w switches emoji suggestions per app, so it would turn them off again.
+    app = menu_app(f"emoji-key-{key}")
+    switch_emoji(app)
+    app.type("cuwowif.")
+    pump(300)
+    app.key(key)
+    pump(300)
+    check(
+        app.text == want and app.menu is None,
+        "emoji: one key picks by default: " + want,
+        (app.text, app.menu),
+    )
+    app.key(IBus.KEY_BackSpace)
+    pump(300)
+    check(app.text == back, "emoji: Backspace right after takes it back: " + back, app.text)
+    app.close()
 
 # As in fcitx5 the cycle key moves the app to the next mode in the menu's order and keeps it.
 set_setting("CycleModeKey", "Control+m")
