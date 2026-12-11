@@ -10,10 +10,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Thêm
 
-- Nhận lõi Ngó Sen mới sau `ngosen-1.15.2-1` (#PRNUM). Công tắc mới **Sửa chữ gõ sai** ở trang Đoán dấu, bật sẵn:
+- Nhận lõi Ngó Sen mới sau `ngosen-1.15.2-1` (#246). Công tắc mới **Sửa chữ gõ sai** ở trang Đoán dấu, bật sẵn:
   chữ gõ trượt phím được sửa mà giữ nguyên dấu bạn gõ (`xem phmi` thành `xem phim`). Chữ tiếng Anh gõ đúng
   (`scar`, `going`) không còn bị coi là gõ trượt.
-- Chọn emoji bằng một phím (#PRNUM): `;` chèn emoji đầu, Tab emoji thứ hai, phím số các emoji sau; bấm Backspace
+- Chọn emoji bằng một phím (#246): `;` chèn emoji đầu, Tab emoji thứ hai, phím số các emoji sau; bấm Backspace
   ngay sau thì lấy lại chữ. Trang Emoji có thêm ô **Phím chọn emoji** (giữ được cách cũ "Tab rồi bấm số", hợp
   với VNI), ô **Số emoji hiện ra** (1–5), công tắc **Từ khoá có sẵn** và nút **Bật hết / Tắt hết** cho từng
   emoji. Cài mới thì Từ khoá có sẵn tắt; máy đang dùng cập nhật lên vẫn giữ bật.
@@ -27,7 +27,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - Đoán dấu nay tắt sẵn vì có thể đổi cả chữ cố ý gõ không dấu (`mac` thành `mạc`). Khi cập nhật, Ngó Sen tắt
   Đoán dấu cả khi bạn đã bật; ai đã tắt Đoán dấu thì Sửa chữ gõ sai cũng tắt theo. Bật lại ở trang Đoán dấu.
-  (#PRNUM)
+  (#246)
 
 ### Sửa
 
