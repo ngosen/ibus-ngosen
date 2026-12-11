@@ -91,7 +91,14 @@ class Window(Adw.ApplicationWindow):
             (self.choose_emoji_export, self.choose_emoji_import),
         )
         self.convert = convert.ConvertPage(self.rows, self.convert_text, self.swap_charsets)
-        self.guessing = guessing.GuessingPage(store, self.rows, ask, self.say, self.suggest_off)
+        self.guessing = guessing.GuessingPage(
+            store,
+            self.rows,
+            ask,
+            self.say,
+            self.suggest_off,
+            (self.choose_learned_export, self.choose_learned_import),
+        )
         self.whats_new = whats_new.WhatsNewPage(
             self.open_setting,
             self.show_page,
@@ -368,6 +375,19 @@ class Window(Adw.ApplicationWindow):
     def choose_emoji_import(self):
         dialog = self._file_dialog(_("Import Emoji Words"), _("Emoji words"))
         dialog.open(self, None, self._on_file, dialog.open_finish, self.import_emoji_words)
+
+    def choose_learned_export(self):
+        dialog = self._file_dialog(_("Save What Đoán dấu Learned"), _("JSON Backup (*.json)"))
+        dialog.set_initial_name(f"ngosen-learned-{datetime.now():%Y%m%d-%H%M%S}.json")
+        dialog.save(
+            self, None, self._on_file, dialog.save_finish, self.guessing.learned_words.export_to
+        )
+
+    def choose_learned_import(self):
+        dialog = self._file_dialog(_("Add Learned Words From a File"), _("JSON Backup (*.json)"))
+        dialog.open(
+            self, None, self._on_file, dialog.open_finish, self.guessing.learned_words.import_from
+        )
 
     def export_emoji_words(self, path):
         try:

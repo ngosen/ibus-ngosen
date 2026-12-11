@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest import mock
 
-from ngosen_settings import ini, keymap, options
+from ngosen_settings import ini, keymap, learned, my_words, options
 from ngosen_settings.store import Store, read_text, write_text
 
 try:
@@ -373,6 +373,55 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(page.correction_rows, [])
         page.show_learned()
         self.assertTrue(page.table_note.get_visible())
+
+    def test_new_words_and_own_words_on_the_guessing_page(self):
+        section = self.window.guessing.learned_words
+        mine = os.path.join(self.folder, "my-words")
+        section.mine.file = section.new_words.my_words_file = mine
+        self.answers["LearnedNewWords"] = ("true", "côg\t2\ngemini\t5")
+        self.answers["ForgetLearnedWord"] = ("forgotten", "")
+        self.answers["ReloadMyWords"] = ("loaded", "")
+        self.window.guessing.show_learned()
+        self.assertEqual(section.list.get_subtitle(), "New words learned: 2.")
+        self.assertEqual([row.get_title() for row in section.word_rows], ["côg", "gemini"])
+        section.search.set_text("CÔ")
+        self.assertEqual([row.get_title() for row in section.word_rows], ["côg"])
+        section.forget("côg")
+        self.assertIn(("ForgetLearnedWord", "côg"), self.asked)
+        self.assertIn("learned again", self.window.toast.get_title())
+        section.phrase.set_text("công ty  Ngó Sen")
+        section.phrase.emit("entry-activated")
+        self.assertEqual(my_words.read(mine), ["công ty Ngó Sen"])
+        self.assertIn(("ReloadMyWords", ""), self.asked)
+        self.assertEqual(section.phrase.get_text(), "")
+        self.assertEqual([row.get_title() for row in section.phrase_rows], ["công ty Ngó Sen"])
+        section.remove("công ty Ngó Sen")
+        self.assertEqual(my_words.read(mine), [])
+        self.assertEqual(section.phrase_rows, [])
+
+    def test_new_words_say_why_they_are_not_shown(self):
+        section = self.window.guessing.learned_words
+        self.answers["LearnedNewWords"] = ("false", "")
+        self.window.guessing.show_learned()
+        self.assertIn("Turn on", section.list.get_subtitle())
+        self.assertFalse(section.list.get_enable_expansion())
+
+    def test_a_file_of_learned_words_saved_here_adds_back(self):
+        section = self.window.guessing.learned_words
+        section.learned.file = os.path.join(self.folder, "learned-diacritics")
+        section.learned.my_words_file = os.path.join(self.folder, "my-words")
+        write_text(section.learned.file, "timsen-personal 1\n1\t5\tzorvek\n")
+        target = os.path.join(self.folder, "learned.json")
+        section.export_to(target)
+        self.assertIn("Saved what Đoán dấu learned", self.window.toast.get_title())
+        self.assertEqual(learned.load(target)["dictionary"], read_text(section.learned.file))
+        self.answers["ImportLearned"] = ("imported", "")
+        section.import_from(target)
+        self.assertEqual(self.window.toast.get_title(), "Added what the file holds.")
+        self.assertIn(("ImportLearned", read_text(section.learned.file)), self.asked)
+        write_text(target, "{}")
+        section.import_from(target)
+        self.assertIn("not a file of learned words", self.window.toast.get_title())
 
     def test_forget_asks_first(self):
         page = self.window.guessing

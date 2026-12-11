@@ -7,6 +7,7 @@ from gi.repository import Adw, Gtk
 
 from . import keys, learned, options
 from .i18n import _
+from .learned_words import LearnedWords
 from .pages import preferences_group
 
 
@@ -27,12 +28,15 @@ def suggest_hint(menu_key, suggest_key):
 
 
 class GuessingPage:
-    """show_message(text) shows a toast; on_suggest_off(app) turns word suggestions off in app."""
+    """show_message(text) shows a toast; on_suggest_off(app) turns word suggestions off in app;
+    file_actions holds the functions that ask for a file of learned words to save or add."""
 
-    def __init__(self, store, rows, ask, show_message, on_suggest_off):
+    def __init__(self, store, rows, ask, show_message, on_suggest_off, file_actions):
         self.store = store
+        self.ask = ask
         self.show_message = show_message
         self.on_suggest_off = on_suggest_off
+        self.file_actions = file_actions
         self.learned = learned.Learned(ask)
         self.corrections = learned.Corrections(ask)
         self.correction_entries = None
@@ -100,6 +104,7 @@ class GuessingPage:
         self.corrections_list = Adw.ExpanderRow(title=_("Words it changes"), use_markup=False)
         self.corrections_list.searchable = False
         group.add(self.corrections_list)
+        self.learned_words = LearnedWords(self.ask, group, self.show_message, *self.file_actions)
         how = Adw.ExpanderRow(title=_("How it learns and where it is kept"), use_markup=False)
         for text in learned.how_it_learns():
             label = Gtk.Label(
@@ -147,6 +152,7 @@ class GuessingPage:
         self.learned_row.set_subtitle(status.line)
         self.table_note.set_visible(status.table_missing)
         self._show_corrections()
+        self.learned_words.refresh()
         if self.learned_view.get_visible():
             self._fill_view()
 
@@ -203,8 +209,8 @@ class GuessingPage:
         dialog = Adw.AlertDialog(
             heading=_("Forget what Đoán dấu learned?"),
             body=_(
-                "Đoán dấu will guess from its table alone, as on a new machine."
-                " This cannot be undone."
+                "Đoán dấu will guess from its table alone, as on a new machine, and keep only"
+                " your own words. This cannot be undone."
             ),
         )
         dialog.add_response("cancel", _("Cancel"))

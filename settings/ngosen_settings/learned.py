@@ -1,18 +1,21 @@
 # SPDX-FileCopyrightText: 2026 Ngó Sen contributors
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What Đoán dấu learned, the words it changes, and the chat abbreviations, as the engine holds them.
+"""What Đoán dấu learned, the words it changes, the user's own words, and the chat abbreviations,
+as the engine holds them.
 
 The fcitx5 edition asks its engine over D-Bus; this one leaves a request in the state folder, as
 the save-log command does, and reads the answer the engine writes beside it. Both editions keep
 what was learned in the same files, so either reads what the other learned.
 """
 
+import json
 import os
 import tempfile
 import time
 from collections import namedtuple
 
+from . import my_words
 from .i18n import _
 from .toggle import state_dir
 
@@ -29,6 +32,11 @@ START, END = "<s>", "</s>"
 KEPT_SHORTHAND = "kept-chat-shorthand"
 # The first line of the corrections file, as the engine writes it.
 CORRECTIONS_HEADER = "ngosen-corrections 1"
+# What a file of learned words says it is, so a settings backup is not taken for one; the fcitx5
+# edition writes the same.
+KIND = "ngosen-learned"
+# The first line of a saved dictionary, as timsen writes it.
+DICTIONARY_HEADER = "timsen-personal 1"
 
 Status = namedtuple("Status", "line error table_missing")
 Correction = namedtuple("Correction", "typed meant")
@@ -199,6 +207,10 @@ def how_it_learns(file=None):
             " Which ones is kept in {}, counted while learning is on, with Đoán dấu on or off;"
             " the Macro page lists them and can make one expand again."
         ).format(shown_path(os.path.join(os.path.dirname(file), KEPT_SHORTHAND))),
+        _(
+            "Your words are kept in {}, as plain text only you can read. Forget all leaves them;"
+            " remove them one by one."
+        ).format(shown_path(os.path.join(os.path.dirname(file), "my-words"))),
         _("The typing log is separate: it is written only when you choose Save typing log."),
     ]
 
@@ -278,12 +290,55 @@ def _unknown(answer):
     return answer is not None and answer[0] == "unknown"
 
 
+def _is_count(text):
+    return text.isascii() and text.isdigit()
+
+
+def write_private(file, data):
+    """Writes data as JSON that only the user can read: it can show what was typed."""
+    # A new file, not one already there that others may hold open, renamed over the old one.
+    descriptor, unfinished = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(file)))
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        os.replace(unfinished, file)
+    except BaseException:
+        os.unlink(unfinished)
+        raise
+
+
+def checked(data):
+    """What a file of learned words holds, as text; raises ValueError when it is damaged."""
+    if not isinstance(data, dict):
+        raise ValueError(_("the file holds no learned words"))
+    found = {name: data.get(name, "") for name in ("dictionary", "my_words")}
+    if not all(isinstance(value, str) for value in found.values()):
+        raise ValueError(_("the learned words in the file are damaged"))
+    if found["dictionary"] and not found["dictionary"].startswith(DICTIONARY_HEADER + "\n"):
+        raise ValueError(_("the learned words in the file are damaged"))
+    return found
+
+
+def load(file):
+    """Reads a file written by Learned.export; raises OSError or ValueError."""
+    with open(file, encoding="utf-8") as f:
+        try:
+            data = json.load(f)
+        except RecursionError:
+            raise ValueError(_("the file holds no learned words")) from None
+    meta = data.get("meta") if isinstance(data, dict) else None
+    if not isinstance(meta, dict) or meta.get("kind") != KIND:
+        raise ValueError(_("this is not a file of learned words"))
+    return checked(data)
+
+
 class Learned:
     """What Đoán dấu learned: the running engine holds what it learned since its last save."""
 
-    def __init__(self, ask, file=None):
+    def __init__(self, ask, file=None, my_words_file=None):
         self.ask = ask
         self.file = file or learned_path()
+        self.my_words_file = my_words_file or os.path.join(os.path.dirname(self.file), "my-words")
 
     def _save(self):
         """A line saying why the file may not hold all that was learned, or None."""
@@ -337,6 +392,58 @@ class Learned:
             return None, _("Could not read what was learned: {}").format(e.strerror)
         return (shown(found) if found else _("Nothing learned yet.")), None
 
+    def bundle(self):
+        """(what was learned and the user's own words, for a file, None), or (None, why not)."""
+        failed = self._save()
+        if failed:
+            return None, failed
+        try:
+            dictionary = self._read()
+            mine = my_words.read(self.my_words_file)
+        except OSError as e:
+            return None, _("Could not read what was learned: {}").format(e.strerror)
+        return {"dictionary": dictionary, "my_words": my_words.text(mine) if mine else ""}, None
+
+    def export(self, file):
+        """(whether it was written, a line saying so or why not)."""
+        data, failed = self.bundle()
+        if failed:
+            return False, failed
+        try:
+            write_private(file, {**data, "meta": {"kind": KIND, "version": 1}})
+        except OSError as e:
+            return False, _("Could not write the file: {}").format(e.strerror)
+        return True, _("Saved what Đoán dấu learned to {}.").format(file)
+
+    def take_in(self, data):
+        """Adds what a file holds to what was learned, each phrase at the larger of its two
+        counts, so taking in a file twice is taking it in once. (whether it was all taken in,
+        a line saying so or why not)."""
+        mine = my_words.parse(data.get("my_words", ""))
+        if mine:
+            added, line = MyWords(self.ask, self.my_words_file).merge(mine)
+            if not added:
+                return False, line
+        if not phrases(data.get("dictionary", "")):
+            if not mine:
+                return False, _("Could not add the learned words: {}").format(
+                    _("the file holds no learned words")
+                )
+            return True, _("Added what the file holds.")
+        # Only the engine can join two dictionaries; the window cannot read the table.
+        answer = self.ask("ImportLearned", data["dictionary"])
+        if answer is None:
+            if not self.ask.ran:
+                return False, not_running_line()
+            return False, _("Ngó Sen did not answer, so it may not have added them. Try again.")
+        if _unknown(answer):
+            return False, too_old_line()
+        if answer[0] == "imported":
+            return True, _("Added what the file holds.")
+        if answer[0] == "closed":
+            return False, _("Turn on Đoán dấu or Fix mistyped words, then add them again.")
+        return False, _("Could not add the learned words: {}").format(answer[1])
+
     def forget(self):
         """(whether it was forgotten, a line saying so or why not)."""
         if self.ask.fcitx5_runs():
@@ -356,6 +463,111 @@ class Learned:
         if answer[0] == "true":
             return True, _("Forgot everything Đoán dấu learned.")
         return False, _("Could not forget: {}").format(answer[1])
+
+
+class NewWords:
+    """Words Đoán dấu learned that its table lacks: the ones a slip can teach it. Only the running
+    engine can tell them, as it holds the table. The user's own words are left out: forgetting one
+    would bring it back from their file."""
+
+    def __init__(self, ask, my_words_file=None):
+        self.ask = ask
+        self.my_words_file = my_words_file or my_words.path()
+
+    def entries(self):
+        """([(word, count)], None), or (None, a line saying why they cannot be shown)."""
+        answer = self.ask("LearnedNewWords")
+        if answer is None:
+            return None, no_reply_line() if self.ask.ran else not_running_line()
+        if _unknown(answer):
+            return None, too_old_line()
+        if answer[0] != "true":
+            return None, _("Turn on Đoán dấu or Fix mistyped words to see the new words.")
+        try:
+            phrases = my_words.read(self.my_words_file)
+        except OSError:
+            phrases = []
+        mine = {word.casefold() for phrase in phrases for word in phrase.split()}
+        found = []
+        for line in answer[1].splitlines():
+            word, _sep, count = line.partition("\t")
+            if word and _is_count(count) and word.casefold() not in mine:
+                found.append((word, int(count)))
+        return found, None
+
+    def forget(self, word):
+        """(whether it was forgotten, a line saying so or why not)."""
+        answer = self.ask("ForgetLearnedWord", word)
+        if answer is None:
+            if not self.ask.ran:
+                return False, not_running_line()
+            return False, _("Ngó Sen did not answer, so it may not have forgotten. Try again.")
+        if _unknown(answer):
+            return False, too_old_line()
+        if answer[0] == "forgotten":
+            return True, _("Forgot {}. It is learned again if you keep typing it.").format(word)
+        if answer[0] == "closed":
+            return False, _("Turn on Đoán dấu or Fix mistyped words first.")
+        return False, _("Could not forget it: {}").format(answer[1])
+
+
+class MyWords:
+    """The file of the user's own words; the running engine reads it again on each change, and
+    when it starts or opens Đoán dấu otherwise."""
+
+    def __init__(self, ask, file=None):
+        self.ask = ask
+        self.file = file or my_words.path()
+
+    def phrases(self):
+        """(the phrases, None), or (None, a line saying why they cannot be shown)."""
+        try:
+            return my_words.read(self.file), None
+        except OSError as e:
+            return None, _("Could not read your words: {}").format(e.strerror)
+
+    def add(self, phrase):
+        """(whether it was added, a line saying so or why not)."""
+        phrase = my_words.tidy(phrase)
+        if not phrase:
+            return False, _("Type a word or phrase first.")
+        if len(phrase.split()) > my_words.MAX_WORDS:
+            return False, _("A phrase can have at most {} words.").format(my_words.MAX_WORDS)
+        return self._change(
+            lambda found: my_words.joined(found, [phrase]), _("Added {}.").format(phrase)
+        )
+
+    def remove(self, phrase):
+        return self._change(
+            lambda found: [p for p in found if p != phrase],
+            _("Removed {}. Đoán dấu forgets it in time unless you keep typing it.").format(phrase),
+        )
+
+    def merge(self, phrases):
+        """Adds the phrases not here yet, as taking in a file of learned words does."""
+        return self._change(
+            lambda found: my_words.joined(found, phrases), _("Your words were added.")
+        )
+
+    def _change(self, change, done):
+        try:
+            my_words.write(self.file, change(my_words.read(self.file)))
+        except OSError as e:
+            return False, _("Could not save your words: {}").format(e.strerror)
+        why = self._reload()
+        return (False, why) if why else (True, done)
+
+    def _reload(self):
+        """None once the running engine took the file in, or a line saying why it did not."""
+        answer = self.ask("ReloadMyWords")
+        if answer is None:
+            # Read when the engine starts or opens Đoán dấu.
+            return no_reply_line() if self.ask.ran else None
+        if _unknown(answer):
+            return too_old_line()
+        if answer[0] == "failed":
+            return _("Could not use your words: {}").format(answer[1])
+        return None
 
 
 def parse_corrections(listing):
