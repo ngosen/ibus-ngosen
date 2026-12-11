@@ -19,11 +19,13 @@ FEATURES = [
         "version": "1.7",
         "title": N_("Marks for words typed without them"),
         "how": N_(
-            "Type without marks and Ngó Sen adds them when you press Space. It also fixes slipped "
-            "keys and learns the words you type, sharing what it learned with the fcitx5 edition. "
-            "On by default; turn it off on the Word guessing page."
+            "Type without marks and Ngó Sen adds them when you press Space, and it learns the words "
+            "you type, sharing what it learned with the fcitx5 edition. It is off by default, as it "
+            "also changes words meant without marks; turn it on on the Word guessing page. Fixing "
+            "slipped keys, such as xem phmi to xem phim, is on by default and has a switch of its "
+            "own there."
         ),
-        "example": "di hoc → đi học",
+        "example": "toi di hoc → toi đi học",
         "target": ("setting", "GuessDiacritics"),
     },
     {
@@ -40,8 +42,8 @@ FEATURES = [
         "version": "1.7",
         "title": N_("Word suggestions"),
         "how": N_(
-            "Turn them on for an app with g in the mode menu: a small list under the cursor shows "
-            "the words that usually come next."
+            "With Đoán dấu on, turn them on for an app with g in the mode menu: a small list under "
+            "the cursor shows the words that usually come next."
         ),
         "example": "",
         "target": ("page", "guessing"),

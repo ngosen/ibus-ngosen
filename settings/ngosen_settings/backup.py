@@ -330,6 +330,19 @@ def _direct_typing(mode, notes):
     return value
 
 
+def _upgraded(config):
+    """config as the engine's upgrade leaves saved settings, as the fcitx5 edition restores it."""
+    config = dict(config)
+    # A backup made before the switch was saved by someone who had the built-in emoji words.
+    if config:
+        config.setdefault("EmojiBuiltinWords", "True")
+    # One made before fixing had a switch of its own upgrades as saved settings do.
+    if "GuessDiacritics" in config and "FixTypos" not in config:
+        config["FixTypos"] = config["GuessDiacritics"]
+        config["GuessDiacritics"] = "False"
+    return config
+
+
 def _settings(config, text, known, engine, taken, notes):
     for key in known:
         if key not in IBUS_ONLY and key in config:
@@ -459,6 +472,7 @@ def plan(backup, paths, engine, taken=frozenset()):
     changes = {}
     config = backup.get("config", {})
     if "config" in backup:
+        config = _upgraded(config)
         known = list(engine.settings())
         changes[paths.settings] = _settings(
             config, _current(paths.settings) or "", known, engine, taken, notes

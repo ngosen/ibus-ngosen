@@ -273,7 +273,7 @@ namespace ngosen {
 
     // The fcitx5 edition keeps its table there too, so a table the user put there serves both.
     void IBusResources::openDiacritics(bool evenIfOff) {
-        if (diacritics_ != 0 || (!settings_.options.guessDiacritics && !evenIfOff))
+        if (diacritics_ != 0 || (!settings_.options.usesDiacritics() && !evenIfOff))
             return;
         // What the user typed is learned there; keep it from other users.
         g_mkdir_with_parents(paths_.dataDir.c_str(), 0700);
@@ -306,9 +306,9 @@ namespace ngosen {
         openDiacritics(false);
         if (diacritics_ != 0) {
             // Kept open while Đoán dấu is off, so it learns nothing then either.
-            DiacriticsSetLearning(diacritics_, o.guessDiacritics && o.learnDiacritics ? 1 : 0);
-            static constexpr uint8_t keptAfter[] = {1, 3, 5, 0};
-            DiacriticsSetKeptAfter(diacritics_, keptAfter[std::clamp(o.keepAfter, 0, 3)]);
+            DiacriticsSetLearning(diacritics_, o.learnsWords() ? 1 : 0);
+            static constexpr uint8_t timesToKeep[] = {1, 2, 3};
+            DiacriticsSetKeptAfter(diacritics_, timesToKeep[std::clamp(o.keepAfter, 0, 2)]);
             const std::string extras = extrasBesideTable(o.guessSayings);
             if (DiacriticsSetExtras(diacritics_, extras.c_str()) == 0) {
                 NGOSEN_WARN("Đoán dấu could not load " + extras);
@@ -334,7 +334,7 @@ namespace ngosen {
             openDiacritics(true);
             // Opened for a selection while Đoán dấu is off: it learns nothing until it is on.
             if (diacritics_ != 0)
-                DiacriticsSetLearning(diacritics_, settings_.options.guessDiacritics && settings_.options.learnDiacritics ? 1 : 0);
+                DiacriticsSetLearning(diacritics_, settings_.options.learnsWords() ? 1 : 0);
         }
         return diacritics_;
     }
@@ -389,7 +389,7 @@ namespace ngosen {
 
     std::pair<std::string, std::string> IBusResources::diacriticsStatus() const {
         if (diacritics_ == 0)
-            return {settings_.options.guessDiacritics ? "missing" : "off", ""};
+            return {settings_.options.usesDiacritics() ? "missing" : "off", ""};
         return {"loaded", takeText(DiacriticsProblem(diacritics_))};
     }
 

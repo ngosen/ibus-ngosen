@@ -166,7 +166,10 @@ namespace ngosen {
         const char* const EmojiOfferAtNames[]   = {"After each word", "At the end of a sentence"};
         const char* const ToggleScopeNames[]    = {"All apps", "Each app"};
         const char* const FixStrengthNames[]    = {"Cautious", "Medium", "Strong"};
-        const char* const KeepAfterNames[]      = {"Once", "Three times", "Five times", "Never"};
+        const char* const KeepAfterNames[]      = {"Once", "Two times", "Three times"};
+        // In the order of ngosen::EmojiPickKeys.
+        const char* const EmojiPickKeysNames[] = {"; the first, Tab the second", "Tab the first, ; the second", "; the first", "Tab the first", "Tab numbers them, then a digit"};
+        const char* const EmojiShownNames[]    = {"1", "2", "3", "4", "5"};
         // The most words of a phrase in the suggestion box is 0, 2 or 3.
         const char* const WordPhrasesNames[] = {"Off", "2 words", "3 words (experimental)"};
         // In the order of ConvertText's letter case, named as fcitx5 stores them.
@@ -316,6 +319,8 @@ namespace ngosen {
         settings.modeMenuKeys = defaultModeMenuKeys();
         // fcitx5 offers emoji at the end of a sentence unless the user picked each word.
         settings.options.emojiAtSentenceEnd = true;
+        // A new install starts without the built-in emoji keywords; an update keeps them.
+        settings.options.emojiBuiltinWords = false;
         return settings;
     }
 
@@ -353,17 +358,28 @@ namespace ngosen {
         read.index("EmojiPlacement", placement, EmojiPlacementNames);
         o.emojiReplacesWord = placement == 1;
         read.boolean("EnglishEmojiKeywords", o.englishEmojiKeywords);
-        int offerAt = o.emojiAtSentenceEnd ? 1 : 0;
+        read.boolean("EmojiBuiltinWords", o.emojiBuiltinWords);
+        int pickKeys = static_cast<int>(o.emojiPickKeys);
+        read.index("EmojiPickKeys", pickKeys, EmojiPickKeysNames);
+        o.emojiPickKeys = static_cast<EmojiPickKeys>(pickKeys);
+        int shown       = o.emojiShown - 1;
+        read.index("EmojiShown", shown, EmojiShownNames);
+        o.emojiShown = shown + 1;
+        int offerAt  = o.emojiAtSentenceEnd ? 1 : 0;
         read.index("EmojiOfferAt", offerAt, EmojiOfferAtNames);
         o.emojiAtSentenceEnd = offerAt == 1;
         read.boolean("ChatShorthand", o.chatShorthand);
         read.boolean("ChatShorthandInTerminals", o.chatShorthandInTerminals);
         read.boolean("GuessDiacritics", o.guessDiacritics);
+        read.boolean("FixTypos", o.fixTypos);
         read.index("GuessFixStrength", o.guessFixStrength, FixStrengthNames);
         read.boolean("GuessInTerminals", o.guessInTerminals);
         read.boolean("GuessSayings", o.guessSayings);
         read.boolean("LearnDiacritics", o.learnDiacritics);
         read.index("KeepAfter", o.keepAfter, KeepAfterNames);
+        // Choices since removed take the highest left.
+        if (const auto* keep = read.find("KeepAfter"); keep != nullptr && (*keep == "Five times" || *keep == "Never"))
+            o.keepAfter = 2;
         int phrases = o.phraseWords >= 3 ? 2 : (o.phraseWords >= 2 ? 1 : 0);
         read.index("WordPhrases", phrases, WordPhrasesNames);
         o.phraseWords = phrases == 0 ? 0 : phrases + 1;
@@ -426,15 +442,19 @@ namespace ngosen {
         line("YahooEmoticons", boolText(o.yahooEmoticons));
         line("EmojiPlacement", EmojiPlacementNames[o.emojiReplacesWord ? 1 : 0]);
         line("EnglishEmojiKeywords", boolText(o.englishEmojiKeywords));
+        line("EmojiBuiltinWords", boolText(o.emojiBuiltinWords));
+        line("EmojiPickKeys", EmojiPickKeysNames[std::clamp(static_cast<int>(o.emojiPickKeys), 0, 4)]);
+        line("EmojiShown", EmojiShownNames[std::clamp(o.emojiShown, 1, 5) - 1]);
         line("EmojiOfferAt", EmojiOfferAtNames[o.emojiAtSentenceEnd ? 1 : 0]);
         line("ChatShorthand", boolText(o.chatShorthand));
         line("ChatShorthandInTerminals", boolText(o.chatShorthandInTerminals));
         line("GuessDiacritics", boolText(o.guessDiacritics));
+        line("FixTypos", boolText(o.fixTypos));
         line("GuessFixStrength", FixStrengthNames[std::clamp(o.guessFixStrength, 0, 2)]);
         line("GuessInTerminals", boolText(o.guessInTerminals));
         line("GuessSayings", boolText(o.guessSayings));
         line("LearnDiacritics", boolText(o.learnDiacritics));
-        line("KeepAfter", KeepAfterNames[std::clamp(o.keepAfter, 0, 3)]);
+        line("KeepAfter", KeepAfterNames[std::clamp(o.keepAfter, 0, 2)]);
         line("WordPhrases", WordPhrasesNames[o.phraseWords >= 3 ? 2 : (o.phraseWords >= 2 ? 1 : 0)]);
         line("EnableDictionary", boolText(settings.enableDictionary));
         line("EnableCustomKeymap", boolText(settings.enableCustomKeymap));
@@ -647,6 +667,8 @@ namespace ngosen {
                                               "ConvertStripDiacritics",
                                               "EnglishEmojiKeywords",
                                               "EmojiOfferAt",
+                                              "EmojiPickKeys",
+                                              "EmojiShown",
                                               "ShortcutTeencode",
                                               "ToggleScope",
                                               "ChatShorthand",
@@ -674,6 +696,33 @@ namespace ngosen {
                     text = withSetting(text, key, wanted.top.at(key));
             }
             return text == before || write(paths.settingsFile(), text);
+        }
+
+        // Đoán dấu changed words people meant as typed too often to stay on by default. Fixing slipped keys,
+        // which came with it, stays as it was. A file from before that has no FixTypos.
+        bool upgradeGuessingSettings(const SettingsPaths& paths, const FileWriter& write) {
+            std::string text;
+            if (!readFile(paths.settingsFile(), text))
+                return true;
+            const IniFile ini   = parseIni(text);
+            const auto    value = [&ini](const char* key) {
+                const auto it = ini.top.find(key);
+                return it == ini.top.end() ? std::string() : it->second;
+            };
+            if (ini.top.count("FixTypos") != 0)
+                return true;
+            NGOSEN_INFO("Turning Đoán dấu off, now off by default");
+            text = withSetting(text, "FixTypos", value("GuessDiacritics") == "False" ? "False" : "True");
+            text = withSetting(text, "GuessDiacritics", "False");
+            // Every save wrote the old default Three times, so it says little; removed choices take the highest left.
+            const std::string keep = value("KeepAfter");
+            if (keep == "Three times")
+                text = withSetting(text, "KeepAfter", "Two times");
+            else if (keep == "Five times" || keep == "Never")
+                text = withSetting(text, "KeepAfter", "Three times");
+            // Those who had the built-in emoji keywords keep them; a new install starts without.
+            text = withSetting(text, "EmojiBuiltinWords", "True");
+            return write(paths.settingsFile(), text);
         }
 
         // Saving any setting writes every key, so DirectTyping=False in an unmarked file may be an untouched
@@ -742,7 +791,7 @@ namespace ngosen {
             const std::string text = withSetting(settingsText(settings), AnnouncedVersionName, featureRelease(NGOSEN_IBUS_VERSION));
             if (!write(paths.senDefaultMark(), "") || !write(paths.settingsFile(), text))
                 return false;
-        } else if (!addLaterSettings(paths, write)) {
+        } else if (!upgradeGuessingSettings(paths, write) || !addLaterSettings(paths, write)) {
             return false;
         }
         if (!switchSenOnOnce(paths, write))

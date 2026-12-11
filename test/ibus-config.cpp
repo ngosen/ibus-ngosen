@@ -40,6 +40,10 @@ namespace {
         check(writeFileAtomically(path, text), "write " + path);
     }
 
+    std::string valueOf(const IniFile& ini, const char* key) {
+        const auto it = ini.top.find(key);
+        return it == ini.top.end() ? "<missing>" : it->second;
+    }
     bool sameOptions(const IBusSettings& a, const IBusSettings& b) {
         return settingsText(a) == settingsText(b);
     }
@@ -87,6 +91,8 @@ namespace {
         expected.options      = defaultOptions;
         // fcitx5's own setting defaults to the end of a sentence; the core's is for tests.
         expected.options.emojiAtSentenceEnd = true;
+        // A new install starts without the built-in emoji keywords, as in fcitx5.
+        expected.options.emojiBuiltinWords = false;
         check(sameOptions(defaults, expected), "the defaults are the fcitx5 edition's");
         check(defaults.options.retypeAfterSwitch, "Cứu chữ is on by default, as in fcitx5");
         check(defaults.options.retoneSelection, "RetoneSelection is on by default, as in fcitx5");
@@ -138,7 +144,7 @@ namespace {
         check(readSettings(parseIni(text)).options.emojiReplacesWord && !readSettings(parseIni(text)).options.emojiSuggestions, "emoji options round trip");
         check(!readSettings(parseIni(text)).options.englishEmojiKeywords, "EnglishEmojiKeywords round trip");
         check(parseIni(text).top.at("EmojiOfferAt") == "After each word" && !readSettings(parseIni(text)).options.emojiAtSentenceEnd, "EmojiOfferAt round trip by fcitx5's label");
-        check(parseIni(text).top.size() == 71, "the file has every key");
+        check(parseIni(text).top.size() == 75, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -146,7 +152,7 @@ namespace {
             guessing.options.guessInTerminals         = true;
             guessing.options.guessSayings             = true;
             guessing.options.learnDiacritics          = false;
-            guessing.options.keepAfter                = 3;
+            guessing.options.keepAfter                = 2;
             guessing.options.phraseWords              = 3;
             guessing.options.chatShorthand            = false;
             guessing.options.chatShorthandInTerminals = true;
@@ -155,10 +161,10 @@ namespace {
             const std::string  written                = settingsText(guessing);
             const IniFile      ini                    = parseIni(written);
             const IBusSettings read                   = readSettings(ini);
-            check(ini.top.at("GuessFixStrength") == "Strong" && ini.top.at("KeepAfter") == "Never" && ini.top.at("WordPhrases") == "3 words (experimental)",
+            check(ini.top.at("GuessFixStrength") == "Strong" && ini.top.at("KeepAfter") == "Three times" && ini.top.at("WordPhrases") == "3 words (experimental)",
                   "Đoán dấu's choices are written by fcitx5's labels");
             check(!read.options.guessDiacritics && read.options.guessFixStrength == 2 && read.options.guessInTerminals && read.options.guessSayings &&
-                      !read.options.learnDiacritics && read.options.keepAfter == 3 && read.options.phraseWords == 3,
+                      !read.options.learnDiacritics && read.options.keepAfter == 2 && read.options.phraseWords == 3,
                   "Đoán dấu's settings round trip");
             check(!read.options.chatShorthand && read.options.chatShorthandInTerminals, "chat abbreviation settings round trip");
             check(read.shortcutSuggest == "h" && !read.showModeSuggest, "the suggestions item's settings round trip");
@@ -166,8 +172,29 @@ namespace {
             off.top["WordPhrases"] = "Off";
             check(readSettings(off).options.phraseWords == 0, "Off offers no phrases");
             const IBusSettings fresh = defaultSettings();
-            check(fresh.options.guessDiacritics && fresh.options.learnDiacritics && fresh.options.chatShorthand && fresh.options.phraseWords == 2,
-                  "Đoán dấu, learning and chat abbreviations are on by default, as in the fcitx5 edition");
+            check(!fresh.options.guessDiacritics && fresh.options.fixTypos && fresh.options.learnDiacritics && fresh.options.chatShorthand && fresh.options.phraseWords == 2,
+                  "fixing, learning and chat abbreviations are on by default and Đoán dấu off, as in the fcitx5 edition");
+            check(fresh.options.keepAfter == 1 && valueOf(parseIni(settingsText(fresh)), "KeepAfter") == "Two times", "a word put back twice is kept by default");
+            for (const char* removed : {"Five times", "Never"})
+                check(readSettings(parseIni(std::string("KeepAfter=") + removed + "\n")).options.keepAfter == 2,
+                      std::string("KeepAfter=") + removed + " reads as the highest left");
+        }
+        {
+            const IBusSettings fresh = defaultSettings();
+            check(!fresh.options.emojiBuiltinWords && fresh.options.emojiPickKeys == EmojiPickKeys::SemicolonThenTab && fresh.options.emojiShown == 5,
+                  "emoji defaults are the fcitx5 edition's");
+            IBusSettings changed              = fresh;
+            changed.options.fixTypos          = false;
+            changed.options.emojiBuiltinWords = true;
+            changed.options.emojiPickKeys     = EmojiPickKeys::TabOpensList;
+            changed.options.emojiShown        = 3;
+            const IniFile      ini            = parseIni(settingsText(changed));
+            const IBusSettings read           = readSettings(ini);
+            check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "EmojiBuiltinWords") == "True" && valueOf(ini, "EmojiPickKeys") == "Tab numbers them, then a digit" &&
+                      valueOf(ini, "EmojiShown") == "3",
+                  "the new settings are written by fcitx5's labels");
+            check(!read.options.fixTypos && read.options.emojiBuiltinWords && read.options.emojiPickKeys == EmojiPickKeys::TabOpensList && read.options.emojiShown == 3,
+                  "the new settings round trip");
         }
         check(parseIni(text).top.count("SpellCheck") == 0 && parseIni(text).top.count("ShowMenuSpellCheck") == 0, "Spell Check is not a setting");
         // fcitx5 reads SettingsVersion as the version of its own upgrades.
@@ -250,6 +277,9 @@ namespace {
 
     void testModeMenuOrder() {
         IBusSettings settings = defaultSettings();
+        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
+              "Đoán dấu is off by default, so word suggestions are not in the menu");
+        settings.options.guessDiacritics = true;
         check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
               "the menu lists the modes in fcitx5's order");
         settings.modeOrder = "Off,Default,Sen,Emoji,Nope";
@@ -541,6 +571,40 @@ namespace {
               "nothing is announced when it cannot be recorded, so it is never repeated at each login");
     }
 
+    // Đoán dấu went off by default; a file from before keeps fixing as it was and its old KeepAfter default moves.
+    void testGuessingUpgrade(const fs::path& root) {
+        const auto upgraded = [&root](const char* name, const char* settings) {
+            const SettingsPaths paths = pathsIn(root / name);
+            write(paths.settingsFile(), settings);
+            write(paths.importedMark(), "");
+            write(paths.senDefaultMark(), "");
+            check(prepareSettings(paths), std::string("upgrade ") + name);
+            return paths;
+        };
+        SettingsPaths paths = upgraded("guessing-on", "InputMethod=VNI\nGuessDiacritics=True\nKeepAfter=Three times\n");
+        IniFile       ini   = parseIni(read(paths.settingsFile()));
+        check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "True", "an update turns Đoán dấu off and keeps fixing on");
+        check(valueOf(ini, "KeepAfter") == "Two times", "the old default Three times moves to the new default");
+        check(valueOf(ini, "EmojiBuiltinWords") == "True", "an update keeps the built-in emoji keywords");
+        check(valueOf(ini, "InputMethod") == "VNI", "the upgrade keeps the other settings");
+
+        paths = upgraded("guessing-off", "GuessDiacritics=False\nKeepAfter=Never\n");
+        ini   = parseIni(read(paths.settingsFile()));
+        check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "False", "Đoán dấu turned off before turns fixing off too");
+        check(valueOf(ini, "KeepAfter") == "Three times", "a removed KeepAfter choice takes the highest left");
+
+        write(paths.settingsFile(), withSetting(withSetting(read(paths.settingsFile()), "GuessDiacritics", "True"), "KeepAfter", "Three times"));
+        check(prepareSettings(paths), "prepare after the upgrade");
+        ini = parseIni(read(paths.settingsFile()));
+        check(valueOf(ini, "GuessDiacritics") == "True" && valueOf(ini, "KeepAfter") == "Three times", "the upgrade runs once, so later choices stay");
+
+        const SettingsPaths fresh = pathsIn(root / "fresh");
+        check(prepareSettings(fresh), "a new install");
+        ini = parseIni(read(fresh.settingsFile()));
+        check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "True" && valueOf(ini, "EmojiBuiltinWords") == "False",
+              "a new install starts with fixing on, Đoán dấu off and no built-in emoji keywords");
+    }
+
     // A settings file without an option added later: fcitx5's choice comes over once, else the default.
     void testLaterSettingsCarriedOver(const fs::path& root) {
         const auto retype = [](const SettingsPaths& paths) {
@@ -728,6 +792,7 @@ int main() {
     testAnnounce(root / "announce");
     testKilledHalfway(root / "killed");
     testLaterSettingsCarriedOver(root / "later");
+    testGuessingUpgrade(root / "guessing");
     testSenDefault(root / "sen");
     testDuplicateLayout(root / "sources");
     fs::remove_all(root);
