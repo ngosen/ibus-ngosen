@@ -740,6 +740,24 @@ namespace ngosen {
             return write(paths.settingsFile(), withSetting(text, "DirectTyping", "True"));
         }
 
+        // fcitx5 upgrades its file only when it runs, so one it left older gets the same upgrade here.
+        void upgradeFcitxImport(const IniFile& fcitx, IBusSettings& settings) {
+            const auto value = [&fcitx](const char* key) {
+                const auto it = fcitx.top.find(key);
+                return it == fcitx.top.end() ? std::string() : it->second;
+            };
+            const int version = std::atoi(value("SettingsVersion").c_str());
+            auto&     o       = settings.options;
+            if (version < 3)
+                o.emojiBuiltinWords = true;
+            if (version < 4 && value("KeepAfter") == "Three times")
+                o.keepAfter = 1;
+            if (version < 5) {
+                o.fixTypos        = value("GuessDiacritics") != "False";
+                o.guessDiacritics = false;
+            }
+        }
+
         // fcitx5 keeps Sen or the underline in Mode; Off types with Sen while Vietnamese is on, and there is no
         // emoji picker here, so it underlines.
         void readFcitxMode(const IniFile& fcitx, IBusSettings& settings) {
@@ -784,6 +802,7 @@ namespace ngosen {
                 NGOSEN_INFO("Importing the settings of the fcitx5 edition");
                 const IniFile fcitx = parseIni(content);
                 settings            = readSettings(fcitx);
+                upgradeFcitxImport(fcitx, settings);
                 readFcitxMode(fcitx, settings);
             }
             // A new file already holds the mode wanted, so it is never switched, and a new user has no

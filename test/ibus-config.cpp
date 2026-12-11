@@ -598,6 +598,22 @@ namespace {
         ini = parseIni(read(paths.settingsFile()));
         check(valueOf(ini, "GuessDiacritics") == "True" && valueOf(ini, "KeepAfter") == "Three times", "the upgrade runs once, so later choices stay");
 
+        // fcitx5 upgrades its own file only when it runs; an older one imported here gets the same upgrade.
+        const SettingsPaths oldFcitx = pathsIn(root / "old-fcitx5");
+        write(oldFcitx.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=2\nGuessDiacritics=False\nKeepAfter=Three times\n");
+        check(prepareSettings(oldFcitx), "import from an older fcitx5 edition");
+        ini = parseIni(read(oldFcitx.settingsFile()));
+        check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "KeepAfter") == "Two times" &&
+                  valueOf(ini, "EmojiBuiltinWords") == "True",
+              "an older fcitx5 file is upgraded as fcitx5 would");
+        const SettingsPaths newFcitx = pathsIn(root / "new-fcitx5");
+        write(newFcitx.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=5\nGuessDiacritics=True\nKeepAfter=Three times\n");
+        check(prepareSettings(newFcitx), "import from a current fcitx5 edition");
+        ini = parseIni(read(newFcitx.settingsFile()));
+        check(valueOf(ini, "GuessDiacritics") == "True" && valueOf(ini, "FixTypos") == "True" && valueOf(ini, "KeepAfter") == "Three times" &&
+                  valueOf(ini, "EmojiBuiltinWords") == "False",
+              "a current fcitx5 file is imported as it is");
+
         const SettingsPaths fresh = pathsIn(root / "fresh");
         check(prepareSettings(fresh), "a new install");
         ini = parseIni(read(fresh.settingsFile()));
