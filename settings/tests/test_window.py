@@ -159,6 +159,7 @@ class WindowTest(unittest.TestCase):
             "DropCorrection": ("dropped", ""),
             "ChatShorthandList": ("true", "ko\tkhông\ndc\tđược\tkept\n"),
             "ExpandShorthandAgain": ("true", ""),
+            "KeepShorthandAsTyped": ("true", ""),
         }
 
         def ask(command, argument=""):
@@ -461,15 +462,29 @@ class WindowTest(unittest.TestCase):
         self.window.per_app.buttons[("caf\udce9", "mode")].emit("clicked")
         self.assertNotIn("caf", read_text(os.path.join(self.folder, "ngosen-app-rules.conf")))
 
-    def test_chat_shorthand_kept_as_typed_expands_again(self):
+    def test_chat_shorthand_switches_expand_or_keep_as_typed(self):
         group = self.window.chat_shorthand
         group.show()
         self.assertEqual(group.list.get_subtitle(), "Kept as typed: dc.")
         self.assertEqual([row.get_title() for row in group.entry_rows], ["dc", "ko"])
+        self.assertEqual([row.get_active() for row in group.entry_rows], [False, True])
         self.answers["ChatShorthandList"] = ("true", "ko\tkhông\ndc\tđược\n")
-        group.expand_again("dc")
+        group.entry_rows[0].set_active(True)
         self.assertIn(("ExpandShorthandAgain", "dc"), self.asked)
         self.assertEqual(group.list.get_subtitle(), "None is kept as typed.")
+        self.answers["ChatShorthandList"] = ("true", "ko\tkhông\tkept\ndc\tđược\n")
+        next(row for row in group.entry_rows if row.get_title() == "ko").set_active(False)
+        self.assertIn(("KeepShorthandAsTyped", "ko"), self.asked)
+        self.assertEqual(group.list.get_subtitle(), "Kept as typed: ko.")
+
+    def test_chat_shorthand_switch_turns_back_when_refused(self):
+        group = self.window.chat_shorthand
+        group.show()
+        self.answers["KeepShorthandAsTyped"] = ("false", "cannot write the file")
+        next(row for row in group.entry_rows if row.get_title() == "ko").set_active(False)
+        self.assertTrue(
+            next(row for row in group.entry_rows if row.get_title() == "ko").get_active()
+        )
         for key in options.CHAT_SHORTHAND_SWITCHES:
             self.assertIs(
                 self.window.rows.rows[key].get_ancestor(Adw.PreferencesPage),

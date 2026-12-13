@@ -274,8 +274,31 @@ class ChatShorthandTest(unittest.TestCase):
 
     def test_expand_again(self):
         ask = FakeAsk({"ExpandShorthandAgain": ("true", "")})
-        self.assertEqual(learned.ChatShorthand(ask).expand_again("dc"), (True, "dc expands again."))
+        self.assertEqual(
+            learned.ChatShorthand(ask).set_expands("dc", True), (True, "Saved “dc”: expands.")
+        )
         self.assertEqual(ask.asked, [("ExpandShorthandAgain", "dc")])
+
+    def test_keep_as_typed(self):
+        ask = FakeAsk({"KeepShorthandAsTyped": ("true", "")})
+        self.assertEqual(
+            learned.ChatShorthand(ask).set_expands("ko", False),
+            (True, "Saved “ko”: kept as typed."),
+        )
+        self.assertEqual(ask.asked, [("KeepShorthandAsTyped", "ko")])
+
+    def test_a_refused_change_says_why(self):
+        ask = FakeAsk({"KeepShorthandAsTyped": ("false", "cannot write the file")})
+        done, line = learned.ChatShorthand(ask).set_expands("ko", False)
+        self.assertFalse(done)
+        self.assertEqual(line, "Could not change “ko”: cannot write the file")
+
+    def test_an_older_engine_asks_for_a_restart(self):
+        done, line = learned.ChatShorthand(
+            FakeAsk({"KeepShorthandAsTyped": ("unknown", "")})
+        ).set_expands("ko", False)
+        self.assertFalse(done)
+        self.assertEqual(line, learned.too_old_line())
 
 
 if __name__ == "__main__":

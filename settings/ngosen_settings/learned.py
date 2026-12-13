@@ -196,8 +196,8 @@ def how_it_learns(file=None):
         ).format(shown_path(file)),
         _(
             "Backspace right after a chat abbreviation gives back what you typed that once; it"
-            " still expands the next time. Those an older version kept as typed are in {}; the"
-            " Macro page lists them and can make one expand again, and Forget all leaves them."
+            " still expands the next time. To keep one as typed, turn its switch off on the Macro"
+            " page. Those kept as typed are in {}, and Forget all leaves them."
         ).format(shown_path(os.path.join(os.path.dirname(file), KEPT_SHORTHAND))),
         _("The typing log is separate: it is written only when you choose Save typing log."),
     ]
@@ -497,11 +497,13 @@ class ChatShorthand:
             return None, self._why(answer)
         return parse_shorthand(answer[1]), None
 
-    def expand_again(self, key):
-        """(whether it expands again, a line saying so or why not)."""
-        answer = self.ask("ExpandShorthandAgain", key)
+    def set_expands(self, key, expands):
+        """(whether it was saved, a line saying so or why not)."""
+        answer = self.ask("ExpandShorthandAgain" if expands else "KeepShorthandAsTyped", key)
         if answer is None or _unknown(answer):
             return False, self._why(answer)
         if answer[0] != "true":
-            return False, _("Could not expand it again: {}").format(answer[1])
-        return True, _("{} expands again.").format(key)
+            return False, _("Could not change “{}”: {}").format(key, answer[1])
+        if expands:
+            return True, _("Saved “{}”: expands.").format(key)
+        return True, _("Saved “{}”: kept as typed.").format(key)

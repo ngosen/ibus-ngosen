@@ -1883,17 +1883,11 @@ msgstr "Đoán dấu sẽ chỉ đoán theo bảng, như trên máy mới cài. 
 msgid "The list"
 msgstr "Danh sách"
 
-msgid "Expand again"
-msgstr "Bung lại"
-
 msgid "Stop changing {}"
 msgstr "Thôi thay {}"
 
 msgid "Turn word suggestions off in {}"
 msgstr "Tắt Gợi ý chữ trong {}"
-
-msgid "Expand {} again"
-msgstr "Bung lại {}"
 
 msgid "Ngó Sen is not running. Type something with it, then try again."
 msgstr "Ngó Sen chưa chạy. Gõ thử vài chữ bằng Ngó Sen rồi thử lại."
@@ -1955,8 +1949,8 @@ msgstr "Giữ nguyên như gõ: {}."
 msgid "Kept in {} as plain text only you can read, saved every 5 minutes when there is something new and when you log out. Nothing is sent anywhere. The fcitx5 edition of Ngó Sen uses the same file."
 msgstr "Lưu ở {} dạng văn bản thường, chỉ bạn đọc được; ghi ra mỗi 5 phút khi có gì mới và khi bạn đăng xuất. Không gửi đi đâu. Bản Ngó Sen cho fcitx5 dùng chung tệp này."
 
-msgid "Backspace right after a chat abbreviation gives back what you typed that once; it still expands the next time. Those an older version kept as typed are in {}; the Macro page lists them and can make one expand again, and Forget all leaves them."
-msgstr "Bấm Backspace ngay sau một chữ viết tắt khi chat thì lấy lại đúng chữ bạn gõ lần đó; lần sau chữ đó vẫn bung ra. Những chữ bản cũ đã giữ nguyên như gõ nằm ở {}; trang Gõ tắt liệt kê chúng và có nút bung lại, còn Quên hết không xoá chúng."
+msgid "Backspace right after a chat abbreviation gives back what you typed that once; it still expands the next time. To keep one as typed, turn its switch off on the Macro page. Those kept as typed are in {}, and Forget all leaves them."
+msgstr "Bấm Backspace ngay sau một chữ viết tắt khi chat thì lấy lại đúng chữ bạn gõ lần đó; lần sau chữ đó vẫn bung ra. Muốn một chữ giữ nguyên như gõ thì tắt công tắc của nó ở trang Gõ tắt. Những chữ giữ nguyên như gõ nằm ở {}, và Quên hết không xoá chúng."
 
 msgid "Nothing learned yet."
 msgstr "Chưa học gì."
@@ -1979,14 +1973,8 @@ msgstr "Đã học {} cụm chữ."
 msgid "Could not forget: {}"
 msgstr "Không quên được: {}"
 
-msgid "{} expands again."
-msgstr "{} đã bung lại như trước."
-
 msgid "Could not stop changing it: {}"
 msgstr "Không thôi thay được: {}"
-
-msgid "Could not expand it again: {}"
-msgstr "Không bung lại được: {}"
 
 msgid "Could not read what was learned: {}"
 msgstr "Không đọc được chữ đã học: {}"
@@ -2285,3 +2273,15 @@ msgstr "Ngó Sen sửa chữ gõ trượt phím khi bạn gõ"
 #: settings/ngosen_settings/options.py
 msgid "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim, mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it and type it again."
 msgstr "Sửa chữ gõ trượt phím, giữ đúng dấu bạn gõ: xem phmi ra xem phim, mọi mguoifw ra mọi người. Khi tắt Đoán dấu, chữ bạn gõ không dấu, như mac, không bị thêm dấu. Trên IBus, chữ đã sửa không trả lại được bằng Backspace: xoá chữ đó rồi gõ lại."
+
+msgid "Expand {}"
+msgstr "Bung {}"
+
+msgid "Saved “{}”: expands."
+msgstr "Đã lưu “{}”: bung."
+
+msgid "Saved “{}”: kept as typed."
+msgstr "Đã lưu “{}”: giữ nguyên như gõ."
+
+msgid "Could not change “{}”: {}"
+msgstr "Không đổi được “{}”: {}"

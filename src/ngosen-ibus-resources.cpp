@@ -367,6 +367,9 @@ namespace ngosen {
         } else if (command == "ExpandShorthandAgain") {
             const auto [ok, why] = expandShorthandAgain(argument);
             answer               = {boolText(ok), why};
+        } else if (command == "KeepShorthandAsTyped") {
+            const auto [ok, why] = keepShorthandAsTyped(argument);
+            answer               = {boolText(ok), why};
         } else {
             NGOSEN_WARN("Unknown request from the settings window: " + command);
         }
@@ -439,6 +442,15 @@ namespace ngosen {
         const std::string error = takeText(ShorthandExpandAgain(chatShorthand_, key.c_str()));
         if (!error.empty()) {
             NGOSEN_WARN("Could not expand a chat abbreviation again: " + error);
+            return {false, error};
+        }
+        return {true, ""};
+    }
+
+    std::pair<bool, std::string> IBusResources::keepShorthandAsTyped(const std::string& key) {
+        const std::string error = takeText(ShorthandKeepAsTyped(chatShorthand_, key.c_str()));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not keep a chat abbreviation as typed: " + error);
             return {false, error};
         }
         return {true, ""};
