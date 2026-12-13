@@ -8,6 +8,17 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thay đổi
+
+- Nhận lõi `ngosen-1.16.0-1` (thay cho `ngosen-1.15.3-1`) (#249). Bấm Backspace ngay sau một chữ viết tắt khi chat
+  chỉ lấy lại chữ bạn gõ lần đó; chữ viết tắt không còn tự bị giữ nguyên sau hai lần Backspace. **Quên hết** ở
+  trang Đoán dấu không xoá những chữ viết tắt đang được giữ nguyên như gõ.
+
+### Sửa
+
+- Trong Hylki, chữ không còn mất dấu khi chữ ký bên dưới con trỏ có các chữ cái vừa gõ (`email nafy` thay vì
+  `email này`) (#248, #249).
+
 ## [1.7.1-1] — 11/12/2026
 
 Sửa chữ gõ sai thành công tắc riêng, bật sẵn; Đoán dấu tắt sẵn. Chọn emoji bằng một phím. Trên GNOME 48 trở lên chữ
