@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.7.0
+Version:        1.7.1
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -86,6 +86,19 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Fri Dec 11 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.7.1-1
+- Đoán dấu is off by default, since it can change words typed
+  without marks on purpose. Fixing slipped keys is its own switch,
+  on by default; an upgrade keeps it as Đoán dấu was.
+- An offered emoji is picked with one key: ; the first, Tab the
+  second.
+- On GNOME 48 and later a word still underlined is no longer lost
+  when another window is clicked, and is not typed twice on a
+  mutter that keeps it itself.
+- In Preedit, Backspace right after a space reopens the word in
+  Firefox.
+- Core ngosen-1.15.3-1.
+
 * Wed Dec 09 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.7.0-1
 - Words typed without marks get them (Đoán dấu), slipped keys are
   fixed, and the words learned are shared with the fcitx5 edition.

@@ -8,9 +8,15 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.7.1-1] — 11/12/2026
+
+Sửa chữ gõ sai thành công tắc riêng, bật sẵn; Đoán dấu tắt sẵn. Chọn emoji bằng một phím. Trên GNOME 48 trở lên chữ
+còn gạch chân không còn mất khi bấm sang cửa sổ khác. Dùng lõi Ngó Sen `ngosen-1.15.3-1`. Tải gói ở
+[release ibus-ngosen-1.7.1-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.7.1-1).
+
 ### Thêm
 
-- Nhận lõi Ngó Sen mới sau `ngosen-1.15.2-1` (#246). Công tắc mới **Sửa chữ gõ sai** ở trang Đoán dấu, bật sẵn:
+- Nhận lõi `ngosen-1.15.3-1` (thay cho `ngosen-1.15.1-1`) (#246). Công tắc mới **Sửa chữ gõ sai** ở trang Đoán dấu, bật sẵn:
   chữ gõ trượt phím được sửa mà giữ nguyên dấu bạn gõ (`xem phmi` thành `xem phim`). Chữ tiếng Anh gõ đúng
   (`scar`, `going`) không còn bị coi là gõ trượt.
 - Chọn emoji bằng một phím (#246): `;` chèn emoji đầu, Tab emoji thứ hai, phím số các emoji sau; bấm Backspace
@@ -32,7 +38,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Sửa
 
 - Trên GNOME 48 trở lên, chữ còn gạch chân không còn mất khi bấm sang cửa sổ khác: extension GNOME Shell của Ngó
-  Sen giữ chữ lại và gõ vào khi bạn quay về đúng cửa sổ đó (ngosen/ngosen#1286).
+  Sen giữ chữ lại và gõ vào khi bạn quay về đúng cửa sổ đó (ngosen/ngosen#1286). Khi mutter tự giữ được chữ
+  (bản sửa mutter!4618), extension không gõ chữ đó thêm lần nữa (ngosen/ngosen#1302).
 - Ở chế độ gạch chân, Backspace ngay sau dấu cách nay mở lại chữ vừa gõ trong Firefox (ngosen/ngosen#1293).
 
 ## [1.7.0-1] — 09/12/2026
