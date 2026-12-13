@@ -1,3 +1,19 @@
+ibus-ngosen (1.8.0-1) unstable; urgency=medium
+
+  * Macros come from a Unikey, EVKey or ibus-bamboo file and are
+    saved to one, on the Macro page.
+  * Each chat abbreviation has a switch to keep it as typed; two
+    Backspace take-backs no longer stop it expanding.
+  * Experiment, off by default: fixing typos also fixes words two
+    or three keys off, with Telex.
+  * Word suggestions are in the mode menu with fixing typos on and
+    Đoán dấu off, as by default.
+  * Words keep their marks in Hylki when the signature below the
+    cursor holds the letters typed (#248).
+  * Core ngosen-1.16.0-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Sun, 13 Dec 2026 20:00:00 +0700
+
 ibus-ngosen (1.7.1-1) unstable; urgency=medium
 
   * Đoán dấu is off by default, since it can change words typed
