@@ -159,6 +159,7 @@ class WindowTest(unittest.TestCase):
             "DropCorrection": ("dropped", ""),
             "ChatShorthandList": ("true", "ko\tkhông\ndc\tđược\tkept\n"),
             "ExpandShorthandAgain": ("true", ""),
+            "KeepShorthandAsTyped": ("true", ""),
         }
 
         def ask(command, argument=""):
@@ -461,15 +462,38 @@ class WindowTest(unittest.TestCase):
         self.window.per_app.buttons[("caf\udce9", "mode")].emit("clicked")
         self.assertNotIn("caf", read_text(os.path.join(self.folder, "ngosen-app-rules.conf")))
 
-    def test_chat_shorthand_kept_as_typed_expands_again(self):
+    def test_chat_shorthand_switches_expand_or_keep_as_typed(self):
         group = self.window.chat_shorthand
         group.show()
         self.assertEqual(group.list.get_subtitle(), "Kept as typed: dc.")
         self.assertEqual([row.get_title() for row in group.entry_rows], ["dc", "ko"])
+        self.assertEqual([row.get_active() for row in group.entry_rows], [False, True])
         self.answers["ChatShorthandList"] = ("true", "ko\tkhông\ndc\tđược\n")
-        group.expand_again("dc")
+        group.entry_rows[0].set_active(True)
         self.assertIn(("ExpandShorthandAgain", "dc"), self.asked)
         self.assertEqual(group.list.get_subtitle(), "None is kept as typed.")
+        self.answers["ChatShorthandList"] = ("true", "ko\tkhông\tkept\ndc\tđược\n")
+        next(row for row in group.entry_rows if row.get_title() == "ko").set_active(False)
+        self.assertIn(("KeepShorthandAsTyped", "ko"), self.asked)
+        self.assertEqual(group.list.get_subtitle(), "Kept as typed: ko.")
+
+    def test_chat_shorthand_switch_goes_when_the_engine_stops(self):
+        group = self.window.chat_shorthand
+        group.show()
+        del self.answers["ChatShorthandList"]
+        del self.answers["KeepShorthandAsTyped"]
+        next(row for row in group.entry_rows if row.get_title() == "ko").set_active(False)
+        self.assertEqual(group.entry_rows, [])
+        self.assertFalse(group.list.get_enable_expansion())
+
+    def test_chat_shorthand_switch_turns_back_when_refused(self):
+        group = self.window.chat_shorthand
+        group.show()
+        self.answers["KeepShorthandAsTyped"] = ("false", "cannot write the file")
+        next(row for row in group.entry_rows if row.get_title() == "ko").set_active(False)
+        self.assertTrue(
+            next(row for row in group.entry_rows if row.get_title() == "ko").get_active()
+        )
         for key in options.CHAT_SHORTHAND_SWITCHES:
             self.assertIs(
                 self.window.rows.rows[key].get_ancestor(Adw.PreferencesPage),
@@ -667,6 +691,53 @@ class WindowTest(unittest.TestCase):
         self.window.undo()
         self.assertEqual(self.store.macros, [("kg", "khô gà")])
         self.assertIsNotNone(macros.list.get_row_at_index(0))
+
+    def test_macros_from_a_unikey_file(self):
+        self.store.set_macros([("bt", "bít"), ("hn", "Hà Nội")])
+        path = os.path.join(self.folder, "ukmacro.txt")
+        with open(path, "wb") as f:
+            f.write(
+                ";DO NOT DELETE THIS LINE*** version=1 ***\r\nBT:biết\r\nkq:kết quả\r\n".encode()
+            )
+        self.window.import_macros(path)
+        self.assertEqual(self.store.macros, [("bt", "bít"), ("hn", "Hà Nội"), ("kq", "kết quả")])
+        self.assertEqual(self.window.toast.get_title(), "Added 1 macros from “ukmacro.txt”.")
+        page = self.window.macros
+        self.assertTrue(page.details_row.get_visible())
+        self.assertIn("BT", page.details_row.get_title())
+        self.assertTrue(page.use_file_button.get_visible())
+        page.use_file_button.emit("clicked")
+        self.assertEqual(self.store.macros[0], ("bt", "biết"))
+        self.assertFalse(page.details_row.get_visible())
+        self.window.undo()
+        self.assertEqual(self.store.macros[0], ("bt", "bít"))
+
+    def test_undo_takes_back_the_whole_file(self):
+        path = os.path.join(self.folder, "evkmacro.txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("bt:biết\nkq:kết quả\n")
+        self.window.import_macros(path)
+        self.assertEqual(len(self.store.macros), 2)
+        self.window._undo_macros()
+        self.assertEqual(self.store.macros, [])
+        self.assertFalse(self.window.macros.details_row.get_visible())
+
+    def test_a_file_with_no_macros_says_so(self):
+        path = os.path.join(self.folder, "notes.txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("shopping list\n")
+        self.window.import_macros(path)
+        self.assertEqual(self.store.macros, [])
+        self.assertIn("No macros found in “notes.txt”", self.window.toast.get_title())
+
+    def test_macros_saved_to_a_file_read_back(self):
+        self.store.set_macros([("hn", "Hà Nội"), ("gio", "giờ: $TIME")])
+        path = os.path.join(self.folder, "ngosen-macros.txt")
+        self.window.export_macros(path)
+        self.assertEqual(self.window.toast.get_title(), "Saved 2 macros to “ngosen-macros.txt”.")
+        from ngosen_settings import macro_file
+
+        self.assertEqual(macro_file.read(path).macros, self.store.macros)
 
     def test_keymap_add_edit_remove(self):
         page = self.window.keymap

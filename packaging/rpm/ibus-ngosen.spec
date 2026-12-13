@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.7.1
+Version:        1.8.0
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -81,6 +81,19 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Sun Dec 13 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.8.0-1
+- Macros come from a Unikey, EVKey or ibus-bamboo file and are
+  saved to one, on the Macro page.
+- Each chat abbreviation has a switch to keep it as typed; two
+  Backspace take-backs no longer stop it expanding.
+- Experiment, off by default: fixing typos also fixes words two
+  or three keys off, with Telex.
+- Word suggestions are in the mode menu with fixing typos on and
+  Đoán dấu off, as by default.
+- Words keep their marks in Hylki when the signature below the
+  cursor holds the letters typed (#248).
+- Core ngosen-1.16.0-1.
+
 * Fri Dec 11 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.7.1-1
 - Đoán dấu is off by default, since it can change words typed
   without marks on purpose. Fixing slipped keys is its own switch,

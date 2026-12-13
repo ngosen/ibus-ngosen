@@ -26,6 +26,7 @@ from . import (  # noqa: E402
     i18n,
     ini,
     keys,
+    macro_file,
     options,
     pages,
     per_app_page,
@@ -57,7 +58,12 @@ class Window(Adw.ApplicationWindow):
         self.rows = pages.SettingRows(
             store, names, self.save, lambda: keys.gnome_chords(*sources.gnome_keys())
         )
-        self.macros = pages.MacroPage(store, self.rows, self.save_macros)
+        self.macros = pages.MacroPage(
+            store,
+            self.rows,
+            self.save_macros,
+            (self.choose_macro_export, self.choose_macro_import, self.take_file_macros),
+        )
         # Asks the running engine what it learned; the tests pass their own.
         ask = ask or Asker()
         self.chat_shorthand = guessing.ChatShorthandGroup(self.rows, ask, self.say)
@@ -350,6 +356,62 @@ class Window(Adw.ApplicationWindow):
         self.macros.refresh()
         return saved
 
+    def choose_macro_export(self):
+        dialog = self._file_dialog(_("Save Macros to a File"), _(macro_file.FILTER_NAME), "txt")
+        dialog.set_initial_name(macro_file.FILE_NAME)
+        dialog.save(self, None, self._on_file, dialog.save_finish, self.export_macros)
+
+    def choose_macro_import(self):
+        dialog = self._file_dialog(_("Add Macros From a File"), _(macro_file.FILTER_NAME), "txt")
+        dialog.open(self, None, self._on_file, dialog.open_finish, self.import_macros)
+
+    def export_macros(self, path):
+        try:
+            macro_file.write(path, self.store.macros)
+        except OSError as error:
+            self._show(Adw.Toast(title=macro_file.error_text(path, error), timeout=0))
+            return
+        name = os.path.basename(path)
+        self._show(Adw.Toast(title=macro_file.saved_text(name, len(self.store.macros))))
+
+    def import_macros(self, path):
+        self.macros.show_details()
+        try:
+            found = macro_file.read(path)
+        except (OSError, ValueError) as error:
+            self._show(Adw.Toast(title=macro_file.error_text(path, error), timeout=0))
+            return
+        merged = macro_file.merge(self.store.macros, found.macros)
+        details = macro_file.details_text(merged, found.skipped)
+        if not merged.added:
+            self._show(Adw.Toast(title=macro_file.nothing_new_text(path)))
+        elif not self._put_macros(
+            merged.macros, macro_file.added_text(os.path.basename(path), merged)
+        ):
+            return
+        self.macros.show_details(details, merged.differing)
+
+    def take_file_macros(self, differing):
+        keys = [key for key, _text in differing]
+        taken = macro_file.take_from_file(self.store.macros, differing)
+        if self._put_macros(taken, macro_file.took_text(keys)):
+            self.macros.show_details()
+
+    def _put_macros(self, macros, text):
+        try:
+            self.store.set_macros(macros)
+        except OSError as error:
+            self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
+            self.refresh()
+            return False
+        self.macros.refresh()
+        self.notify(text, self._undo_macros)
+        return True
+
+    def _undo_macros(self):
+        self.macros.show_details()
+        self.undo()
+
     def save_words(self, words):
         saved = self._write(lambda: self.store.set_words(words) or True, _("Dictionary"))
         self.dictionary.refresh()
@@ -515,9 +577,9 @@ class Window(Adw.ApplicationWindow):
         dialog = self._file_dialog(_("Restore Settings"))
         dialog.open(self, None, self._on_file, dialog.open_finish, self.restore_backup)
 
-    def _file_dialog(self, title, kind=None):
+    def _file_dialog(self, title, kind=None, suffix="json"):
         json_files = Gtk.FileFilter(name=kind or _("Ngó Sen backup"))
-        json_files.add_suffix("json")
+        json_files.add_suffix(suffix)
         filters = Gio.ListStore.new(Gtk.FileFilter)
         filters.append(json_files)
         return Gtk.FileDialog(title=title, modal=True, filters=filters, default_filter=json_files)

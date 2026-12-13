@@ -222,6 +222,10 @@ class GuessingPage:
         self.show_learned()
 
 
+# Never equal to what the engine lists, so the next show() draws the rows again.
+STALE = object()
+
+
 class ChatShorthandGroup:
     """The chat abbreviations on the Macro page, those the user took back first."""
 
@@ -252,17 +256,17 @@ class ChatShorthandGroup:
             self.list.add_row(row)
 
     def _row(self, entry):
-        row = Adw.ActionRow(title=entry.key, subtitle=entry.text, use_markup=False)
-        if entry.kept:
-            button = Gtk.Button(label=_("Expand again"), valign=Gtk.Align.CENTER)
-            button.update_property(
-                [Gtk.AccessibleProperty.LABEL], [_("Expand {} again").format(entry.key)]
-            )
-            button.connect("clicked", lambda _b: self.expand_again(entry.key))
-            row.add_suffix(button)
+        # The switch says whether it expands, as the fcitx5 edition's Expand column does.
+        row = Adw.SwitchRow(title=entry.key, subtitle=entry.text, use_markup=False)
+        row.set_active(not entry.kept)
+        row.update_property([Gtk.AccessibleProperty.LABEL], [_("Expand {}").format(entry.key)])
+        row.connect("notify::active", lambda r, _p: self.set_expands(entry.key, r.get_active()))
         return row
 
-    def expand_again(self, key):
-        _done, line = self.shorthand.expand_again(key)
+    def set_expands(self, key, expands):
+        _done, line = self.shorthand.set_expands(key, expands)
         self.show_message(line)
+        # Drawn again from what the engine holds, which also turns back a switch it refused, or
+        # takes the rows away when it no longer answers.
+        self.entries = STALE
         self.show()

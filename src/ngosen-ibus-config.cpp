@@ -373,6 +373,7 @@ namespace ngosen {
         read.boolean("GuessDiacritics", o.guessDiacritics);
         read.boolean("FixTypos", o.fixTypos);
         read.index("GuessFixStrength", o.guessFixStrength, FixStrengthNames);
+        read.boolean("WideFixing", o.wideFixing);
         read.boolean("GuessInTerminals", o.guessInTerminals);
         read.boolean("GuessSayings", o.guessSayings);
         read.boolean("LearnDiacritics", o.learnDiacritics);
@@ -451,6 +452,7 @@ namespace ngosen {
         line("GuessDiacritics", boolText(o.guessDiacritics));
         line("FixTypos", boolText(o.fixTypos));
         line("GuessFixStrength", FixStrengthNames[std::clamp(o.guessFixStrength, 0, 2)]);
+        line("WideFixing", boolText(o.wideFixing));
         line("GuessInTerminals", boolText(o.guessInTerminals));
         line("GuessSayings", boolText(o.guessSayings));
         line("LearnDiacritics", boolText(o.learnDiacritics));
@@ -675,6 +677,7 @@ namespace ngosen {
                                               "ChatShorthandInTerminals",
                                               "GuessDiacritics",
                                               "GuessFixStrength",
+                                              "WideFixing",
                                               "GuessInTerminals",
                                               "GuessSayings",
                                               "LearnDiacritics",

@@ -210,6 +210,7 @@ LABELS = {
     "GuessDiacritics": N_("Add marks to words typed without them"),
     "FixTypos": N_("Fix mistyped words"),
     "GuessFixStrength": N_("How boldly to fix"),
+    "WideFixing": N_("Fix words two or three keys off too (experiment)"),
     "GuessInTerminals": N_("Guess in terminals too"),
     "GuessSayings": N_("Know sayings and old verse"),
     "LearnDiacritics": N_("Learn from what you type"),
@@ -309,6 +310,11 @@ HINTS = {
     "GuessFixStrength": N_(
         "Stronger fixes more typos, and now and then changes a word that was right. A new level"
         " applies from the next thing you type."
+    ),
+    "WideFixing": N_(
+        "An experiment, with Telex only. Also fixes a word with two or three keys slipped to a key"
+        " next to them, as phone keyboards do: rhyws becomes thứ, ffuwowhgf becomes trường. It may"
+        " change a short word it does not know, such as env to ven: delete it and type it again."
     ),
     "GuessInTerminals": N_(
         "Adds marks and fixes typos in terminals too. A terminal does not let Ngó Sen read back"
@@ -436,7 +442,7 @@ LEARNING_GROUP = N_("Learning")
 SUGGESTIONS_GROUP = N_("Word suggestions")
 GUESSING_GROUPS = [
     (N_("Adding marks"), ["GuessDiacritics", "GuessSayings"]),
-    (N_("Fixing typos"), ["FixTypos", "GuessFixStrength", "GuessInTerminals"]),
+    (N_("Fixing typos"), ["FixTypos", "GuessFixStrength", "WideFixing", "GuessInTerminals"]),
     (LEARNING_GROUP, ["LearnDiacritics"]),
     (SUGGESTIONS_GROUP, ["WordPhrases"]),
 ]
@@ -448,6 +454,7 @@ NOT_SHOWN = ("KeepAfter",)
 # learns as it does.
 DEPENDS = {
     "GuessFixStrength": "FixTypos",
+    "WideFixing": "FixTypos",
     "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
     "GuessSayings": "GuessDiacritics",
     "LearnDiacritics": ("GuessDiacritics", "FixTypos"),
