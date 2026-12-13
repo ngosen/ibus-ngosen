@@ -315,8 +315,6 @@ namespace ngosen {
                 DiacriticsSetExtras(diacritics_, extrasBesideTable(false).c_str());
             }
         }
-        if (chatShorthand_ != 0)
-            ShorthandSetLearning(chatShorthand_, o.learnDiacritics ? 1 : 0);
     }
 
     std::string IBusResources::extrasBesideTable(bool sayings) const {
@@ -411,12 +409,7 @@ namespace ngosen {
             NGOSEN_WARN("Could not forget what Đoán dấu learned: " + error);
             return {false, error};
         }
-        const std::string kept      = paths_.dataDir + "/kept-chat-shorthand";
-        const std::string keptError = takeText(chatShorthand_ != 0 ? ShorthandForget(chatShorthand_) : ShorthandRemoveFile(kept.c_str()));
-        if (!keptError.empty()) {
-            NGOSEN_WARN("Could not forget the chat abbreviations kept as typed: " + keptError);
-            return {false, keptError};
-        }
+        // The chat abbreviations kept as typed are the user's picks, not learned, so they stay.
         NGOSEN_INFO("Đoán dấu forgot what it learned.");
         return {true, ""};
     }

@@ -167,13 +167,14 @@ class LearnedTest(unittest.TestCase):
             "learned-diacritics.corrections",
             "learned-diacritics.recent",
             "learned-diacritics.broken.2",
-            "kept-chat-shorthand",
         ):
             self.write(name, "x")
         self.write("other", "x")
+        # The abbreviations kept as typed are the user's pick, not learned.
+        self.write("kept-chat-shorthand", "x")
         forgot, line = learned.Learned(FakeAsk(ran=False), self.file).forget()
         self.assertTrue(forgot, line)
-        self.assertEqual(os.listdir(self.folder), ["other"])
+        self.assertEqual(sorted(os.listdir(self.folder)), ["kept-chat-shorthand", "other"])
 
     def test_forget_with_the_engine_leaves_it_to_the_engine(self):
         self.write("learned-diacritics", LEARNED)

@@ -1955,8 +1955,8 @@ msgstr "Giữ nguyên như gõ: {}."
 msgid "Kept in {} as plain text only you can read, saved every 5 minutes when there is something new and when you log out. Nothing is sent anywhere. The fcitx5 edition of Ngó Sen uses the same file."
 msgstr "Lưu ở {} dạng văn bản thường, chỉ bạn đọc được; ghi ra mỗi 5 phút khi có gì mới và khi bạn đăng xuất. Không gửi đi đâu. Bản Ngó Sen cho fcitx5 dùng chung tệp này."
 
-msgid "A chat abbreviation you take back with Backspace twice in a row stays as typed. Which ones is kept in {}, counted while learning is on, with Đoán dấu on or off; the Macro page lists them and can make one expand again."
-msgstr "Chữ viết tắt khi chat mà bạn lấy lại bằng Backspace hai lần liền sẽ được giữ nguyên như gõ. Danh sách lưu ở {}, chỉ đếm khi đang bật học, dù Đoán dấu bật hay tắt; trang Gõ tắt liệt kê chúng và có nút bung lại."
+msgid "Backspace right after a chat abbreviation gives back what you typed that once; it still expands the next time. Those an older version kept as typed are in {}; the Macro page lists them and can make one expand again, and Forget all leaves them."
+msgstr "Bấm Backspace ngay sau một chữ viết tắt khi chat thì lấy lại đúng chữ bạn gõ lần đó; lần sau chữ đó vẫn bung ra. Những chữ bản cũ đã giữ nguyên như gõ nằm ở {}; trang Gõ tắt liệt kê chúng và có nút bung lại, còn Quên hết không xoá chúng."
 
 msgid "Nothing learned yet."
 msgstr "Chưa học gì."
