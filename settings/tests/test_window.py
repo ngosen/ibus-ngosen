@@ -66,8 +66,12 @@ class FakeEngine:
             "ConvertCase": "Keep",
             "ConvertStripDiacritics": "False",
             "EnglishEmojiKeywords": "True",
+            "EmojiBuiltinWords": "True",
             "EmojiOfferAt": "At the end of a sentence",
+            "EmojiPickKeys": "; the first, Tab the second",
+            "EmojiShown": "5",
             "GuessDiacritics": "True",
+            "FixTypos": "True",
             "ChatShorthand": "True",
         }
 
@@ -312,17 +316,41 @@ class WindowTest(unittest.TestCase):
     def test_settings_that_need_guessing_grey_out(self):
         rows = self.window.rows.rows
         rows["GuessDiacritics"].set_active(True)
-        self.assertTrue(rows["GuessFixStrength"].get_sensitive())
         self.assertTrue(rows["WordPhrases"].get_sensitive())
         rows["GuessDiacritics"].set_active(False)
         self.assertEqual(self.settings()["GuessDiacritics"], "False")
-        for key in ("GuessFixStrength", "GuessInTerminals", "GuessSayings", "LearnDiacritics"):
+        for key in ("GuessSayings", "WordPhrases"):
             self.assertFalse(rows[key].get_sensitive(), key)
+        # Fixing typos works, and learns, with Đoán dấu off.
+        for key in ("GuessFixStrength", "GuessInTerminals", "LearnDiacritics"):
+            self.assertTrue(rows[key].get_sensitive(), key)
         # Undo puts the switch back, and what needs it with it.
         self.window.undo()
         self.assertTrue(rows["GuessSayings"].get_sensitive())
         rows["ChatShorthand"].set_active(False)
         self.assertFalse(rows["ChatShorthandInTerminals"].get_sensitive())
+
+    def test_fixing_strength_follows_fix_typos_alone(self):
+        rows = self.window.rows.rows
+        rows["FixTypos"].set_active(False)
+        self.assertEqual(self.settings()["FixTypos"], "False")
+        # Đoán dấu is still on: learning and terminals need either one.
+        self.assertFalse(rows["GuessFixStrength"].get_sensitive())
+        self.assertTrue(rows["GuessInTerminals"].get_sensitive())
+        self.assertTrue(rows["LearnDiacritics"].get_sensitive())
+        rows["GuessDiacritics"].set_active(False)
+        for key in ("GuessFixStrength", "GuessInTerminals", "LearnDiacritics"):
+            self.assertFalse(rows[key].get_sensitive(), key)
+        rows["FixTypos"].set_active(True)
+        for key in ("GuessFixStrength", "GuessInTerminals", "LearnDiacritics"):
+            self.assertTrue(rows[key].get_sensitive(), key)
+        self.assertFalse(rows["GuessSayings"].get_sensitive())
+
+    def test_fix_typos_sits_with_the_fixing_settings(self):
+        rows = self.window.rows.rows
+        group = rows["FixTypos"].get_ancestor(Adw.PreferencesGroup)
+        self.assertIs(rows["GuessFixStrength"].get_ancestor(Adw.PreferencesGroup), group)
+        self.assertIsNot(rows["GuessDiacritics"].get_ancestor(Adw.PreferencesGroup), group)
 
     def test_fix_strength_is_saved_by_its_name(self):
         row = self.window.rows.rows["GuessFixStrength"]
@@ -545,6 +573,70 @@ class WindowTest(unittest.TestCase):
         self.store.set_emoji_edits({("📱", "điện thoại"): True})
         self.window.refresh()
         self.assertIn("📱", page.shown)
+
+    def test_emoji_pick_keys_are_saved_by_their_names(self):
+        row = self.window.rows.rows["EmojiPickKeys"]
+        names = [value for value, _label in self.window.rows.pairs["EmojiPickKeys"]]
+        self.assertEqual(
+            names,
+            [
+                "; the first, Tab the second",
+                "Tab the first, ; the second",
+                "; the first",
+                "Tab the first",
+                "Tab numbers them, then a digit",
+            ],
+        )
+        # The first is the value already saved, so it comes last.
+        for name in (*names[1:], names[0]):
+            row.set_selected(names.index(name))
+            self.assertEqual(self.settings()["EmojiPickKeys"], name)
+
+    def test_most_emoji_shown_is_saved_as_a_digit(self):
+        row = self.window.rows.rows["EmojiShown"]
+        names = [value for value, _label in self.window.rows.pairs["EmojiShown"]]
+        self.assertEqual(names, ["1", "2", "3", "4", "5"])
+        row.set_selected(names.index("3"))
+        self.assertEqual(self.settings()["EmojiShown"], "3")
+
+    def test_emoji_example_follows_the_pick_keys(self):
+        page = self.window.emoji
+        row = self.window.rows.rows["EmojiPickKeys"]
+        names = [value for value, _label in self.window.rows.pairs["EmojiPickKeys"]]
+        self.assertTrue(page.steps[False].get_visible())
+        self.assertFalse(page.steps[True].get_visible())
+        self.assertEqual(page.keyed.get_label(), "; 😂  Tab 🤣  1. 😄")
+        row.set_selected(names.index("Tab the first"))
+        self.assertEqual(page.keyed.get_label(), "Tab 😂  1. 🤣  2. 😄")
+        row.set_selected(names.index("Tab numbers them, then a digit"))
+        self.assertTrue(page.steps[True].get_visible())
+        self.assertFalse(page.steps[False].get_visible())
+
+    def test_builtin_keywords_off_leaves_only_the_users_words(self):
+        page = self.window.emoji
+        rows = self.window.rows.rows
+        self.assertTrue(page.words.is_on("😂", "cười"))
+        rows["EmojiBuiltinWords"].set_active(False)
+        self.assertEqual(self.settings()["EmojiBuiltinWords"], "False")
+        self.assertFalse(page.words.is_on("😂", "cười"))
+        # They only add to the built-in words.
+        for key in ("YahooEmoticons", "EnglishEmojiKeywords"):
+            self.assertFalse(rows[key].get_sensitive(), key)
+        page.only_on.set_active(True)
+        self.assertNotIn("😂", page.shown)
+
+    def test_turn_all_sets_every_word_of_the_emoji(self):
+        page = self.window.emoji
+        row = window.emoji._EmojiRow(page)
+        row.show("😂")
+        self.assertEqual(row.every.get_label(), "Turn all off")
+        row.every.emit("clicked")
+        self.assertFalse(page.words.any_on("😂"))
+        row.show("😂")
+        self.assertEqual(row.every.get_label(), "Turn all on")
+        row.every.emit("clicked")
+        self.assertTrue(page.words.is_on("😂", "cười"))
+        self.assertEqual(self.store.emoji_edits, {})
 
     def test_emoji_example_follows_the_switch(self):
         self.window.rows.rows["EmojiSuggestions"].set_active(True)

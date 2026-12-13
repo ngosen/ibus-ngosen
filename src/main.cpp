@@ -32,6 +32,11 @@ namespace {
             std::printf("%s\n%s\n", ngosen::SettingsPaths::fromEnvironment().dictionaryFile().c_str(), ngosen::bundledDictionaryFile().c_str());
             return 0;
         }
+        // What a new install types with, for Restore defaults; reads and writes no file.
+        if (std::strcmp(command, "--print-default-settings") == 0) {
+            std::fputs(ngosen::settingsText(ngosen::defaultSettings()).c_str(), stdout);
+            return 0;
+        }
         if (!methods && !print && std::strcmp(command, "--list-charsets") != 0)
             return -1;
         Init();

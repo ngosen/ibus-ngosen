@@ -86,6 +86,23 @@ EMOJI_OFFER_AT = [
     ("At the end of a sentence", N_("At the end of a sentence")),
     ("After each word", N_("After each word")),
 ]
+# Stored by their English labels, in the order of the core's EmojiPickKeys.
+EMOJI_PICK_KEYS = [
+    ("; the first, Tab the second", N_("; the first, Tab the second")),
+    ("Tab the first, ; the second", N_("Tab the first, ; the second")),
+    ("; the first", N_("; the first")),
+    ("Tab the first", N_("Tab the first")),
+    ("Tab numbers them, then a digit", N_("Tab numbers them, then a digit")),
+]
+# The EmojiPickKeys value where Tab numbers the list and a digit picks.
+EMOJI_TAB_NUMBERS = "Tab numbers them, then a digit"
+_EMOJI_KEYS = {
+    "; the first, Tab the second": (";", "Tab"),
+    "Tab the first, ; the second": ("Tab", ";"),
+    "; the first": (";",),
+    "Tab the first": ("Tab",),
+}
+EMOJI_SHOWN = [(str(n), str(n)) for n in range(1, 6)]
 EMOJI_PLACEMENTS = [
     ("After the word", N_("After the word")),
     ("Instead of the word", N_("Instead of the word")),
@@ -102,9 +119,8 @@ TIME_FORMATS = [
 FIX_STRENGTHS = [("Cautious", N_("Cautious")), ("Medium", N_("Medium")), ("Strong", N_("Strong"))]
 KEEP_AFTER = [
     ("Once", N_("Once")),
+    ("Two times", N_("Two times")),
     ("Three times", N_("Three times")),
-    ("Five times", N_("Five times")),
-    ("Never", N_("Never")),
 ]
 WORD_PHRASES = [
     ("Off", N_("Off")),
@@ -154,6 +170,9 @@ LABELS = {
     "EmojiPlacement": N_("Put a picked emoji"),
     "EmojiOfferAt": N_("Offer emoji"),
     "EnglishEmojiKeywords": N_("English keywords"),
+    "EmojiBuiltinWords": N_("Built-in keywords"),
+    "EmojiPickKeys": N_("Keys to pick an emoji"),
+    "EmojiShown": N_("Most emoji shown"),
     "ConvertKey": N_("Convert Selected Text Hotkey"),
     "ConvertFrom": N_("Convert From"),
     "ConvertTo": N_("Convert To"),
@@ -189,6 +208,7 @@ LABELS = {
     "ChatShorthand": N_("Expand chat abbreviations"),
     "ChatShorthandInTerminals": N_("Also in terminals, with slip fixes"),
     "GuessDiacritics": N_("Add marks to words typed without them"),
+    "FixTypos": N_("Fix mistyped words"),
     "GuessFixStrength": N_("How boldly to fix"),
     "GuessInTerminals": N_("Guess in terminals too"),
     "GuessSayings": N_("Know sayings and old verse"),
@@ -270,23 +290,29 @@ HINTS = {
         "Two keys swapped or one too many are fixed when sure: xin hcaof becomes xin chào."
     ),
     # Unlike fcitx5, IBus reports the text around the cursor too late for the core to undo a
-    # guess, so Backspace and Ctrl do not put a guessed word back here.
+    # guess or a fix, so Backspace and Ctrl do not put such a word back here.
     "GuessDiacritics": N_(
-        "Adds marks to words typed without them and fixes mistypes: toi di hoc becomes toi đi học,"
-        " tôi khong biet becomes tôi không biết, bàn phmi becomes bàn phím. Once a sentence has a"
-        " word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin"
-        " keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday"
-        " typing; do not expect much from whole sentences typed without marks. Never in password"
-        " fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and"
-        " type it again."
+        "Adds marks to words typed without them: toi di hoc becomes toi đi học, tôi khong biet"
+        " becomes tôi không biết. It also changes words meant without marks, such as mac, so it is"
+        " off by default. Once a sentence has a word you typed with marks, a plain word that is a"
+        " word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the"
+        " marks you typed. Made for everyday typing; do not expect much from whole sentences typed"
+        " without marks. Never in password fields. With IBus a guessed word cannot be put back"
+        " with Backspace or Ctrl: delete it and type it again."
+    ),
+    "FixTypos": N_(
+        "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim,"
+        " mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as"
+        " mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it"
+        " and type it again."
     ),
     "GuessFixStrength": N_(
         "Stronger fixes more typos, and now and then changes a word that was right. A new level"
         " applies from the next thing you type."
     ),
     "GuessInTerminals": N_(
-        "A terminal does not let Ngó Sen read back what you typed, so guesses there are wrong more"
-        " often."
+        "Adds marks and fixes typos in terminals too. A terminal does not let Ngó Sen read back"
+        " what you typed, so changes there are wrong more often."
     ),
     "GuessSayings": N_(
         "Ca dao, tục ngữ and verse typed without marks get the marks of a list of about 43,000"
@@ -302,10 +328,21 @@ HINTS = {
         " for cong. With 3 words, a third word comes only when it is likely."
     ),
     "EmojiSuggestions": N_(
-        "cười shows Tab: 😂 … next to the cursor. Tab numbers them: 1–5 picks one, Tab, Space or Enter the first, Esc keeps the word. haha and :) are replaced. Only where the hint is known to show."
+        "cười shows ; 😂 Tab 🤣 … next to the cursor; press a key to put that emoji in, and Backspace"
+        " right after to take it back. Esc keeps the word. haha and :) are replaced. Only where the"
+        " hint is known to show."
+    ),
+    "EmojiPickKeys": N_(
+        "Each emoji shows its key; the ones after those take 1, 2, 3. With one emoji, ; and Tab"
+        " both pick it. Tab numbers them: Tab, then a digit, as with VNI, whose digits add marks."
+    ),
+    "EmojiShown": N_("A keyword has at most 5 emoji."),
+    "EmojiBuiltinWords": N_(
+        "Off: only the words you turn on below offer emoji. Click a word to turn it on, or Turn all"
+        " on for every word of that emoji."
     ),
     "YahooEmoticons": N_(
-        "=)) and :x offer 🤣 and 😍, like on Yahoo Messenger; Tab swaps the code for the emoji."
+        "=)) and :x offer 🤣 and 😍, like on Yahoo Messenger; picking one swaps the code for the emoji."
     ),
     "EmojiPlacement": N_(
         "After the word: cười 😂. Instead of the word: 😂. haha and :) are always replaced."
@@ -316,7 +353,7 @@ HINTS = {
     ),
     "EmojiOfferAt": N_(
         "At the end of a sentence: the emoji of the sentence show while you type. After . ! ? or a"
-        " short pause, press Tab, then 1–9 to pick one; it goes at the cursor. Esc hides them until"
+        " short pause, press the key of the one you want; it goes at the cursor. Esc hides them until"
         " the next sentence."
         " After each word: the list shows as soon as a keyword is typed."
     ),
@@ -385,7 +422,10 @@ CONVERT_GROUPS = [
 EMOJI_SETTINGS = [
     "EmojiSuggestions",
     "EmojiOfferAt",
+    "EmojiPickKeys",
+    "EmojiShown",
     "EmojiPlacement",
+    "EmojiBuiltinWords",
     "YahooEmoticons",
     "EnglishEmojiKeywords",
 ]
@@ -395,10 +435,8 @@ CHAT_SHORTHAND_SWITCHES = ["ChatShorthand", "ChatShorthandInTerminals"]
 LEARNING_GROUP = N_("Learning")
 SUGGESTIONS_GROUP = N_("Word suggestions")
 GUESSING_GROUPS = [
-    (
-        N_("Adding marks"),
-        ["GuessDiacritics", "GuessFixStrength", "GuessInTerminals", "GuessSayings"],
-    ),
+    (N_("Adding marks"), ["GuessDiacritics", "GuessSayings"]),
+    (N_("Fixing typos"), ["FixTypos", "GuessFixStrength", "GuessInTerminals"]),
     (LEARNING_GROUP, ["LearnDiacritics"]),
     (SUGGESTIONS_GROUP, ["WordPhrases"]),
 ]
@@ -406,13 +444,17 @@ GUESSING_GROUPS = [
 # only through Backspace or Ctrl right after a guess, which IBus reports too late for.
 NOT_SHOWN = ("KeepAfter",)
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
+# A tuple names settings of which any one will do: fixing typos reads Đoán dấu's table and
+# learns as it does.
 DEPENDS = {
-    "GuessFixStrength": "GuessDiacritics",
-    "GuessInTerminals": "GuessDiacritics",
+    "GuessFixStrength": "FixTypos",
+    "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
     "GuessSayings": "GuessDiacritics",
-    "LearnDiacritics": "GuessDiacritics",
+    "LearnDiacritics": ("GuessDiacritics", "FixTypos"),
     "WordPhrases": "GuessDiacritics",
     "ChatShorthandInTerminals": "ChatShorthand",
+    "YahooEmoticons": "EmojiBuiltinWords",
+    "EnglishEmojiKeywords": "EmojiBuiltinWords",
 }
 # The mode of apps not set on their own, shown as the fcitx5 edition shows its Mode: (saved value, label, hint).
 TYPING_MODES = [
@@ -440,6 +482,8 @@ CHOICES = {
     "DateFormat": DATE_FORMATS,
     "EmojiPlacement": EMOJI_PLACEMENTS,
     "EmojiOfferAt": EMOJI_OFFER_AT,
+    "EmojiPickKeys": EMOJI_PICK_KEYS,
+    "EmojiShown": EMOJI_SHOWN,
     "ConvertKey": CONVERT_KEYS,
     "ConvertCase": CONVERT_CASES,
     "GuessFixStrength": FIX_STRENGTHS,
@@ -450,6 +494,19 @@ CHOICES = {
 
 def is_switch(key):
     return key not in CHOICES and key not in SHORTCUTS and key not in ("InputMethod", *CHARSET_KEYS)
+
+
+def controllers(key):
+    """The settings key needs one of to do anything; none when it needs no other."""
+    needed = DEPENDS.get(key, ())
+    return (needed,) if isinstance(needed, str) else needed
+
+
+def emoji_pick_example(value, emoji):
+    """The offer as it shows with the keys chosen, such as "; 😂  Tab 🤣  1. 😄"."""
+    keys = _EMOJI_KEYS.get(value, _EMOJI_KEYS["; the first, Tab the second"])
+    labels = [*keys, *(f"{i}." for i in range(1, len(emoji) - len(keys) + 1))]
+    return "  ".join(f"{k} {e}" for k, e in zip(labels, emoji))
 
 
 def shortcut_problem(key, value, values):

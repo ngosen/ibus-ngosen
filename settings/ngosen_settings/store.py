@@ -64,6 +64,9 @@ class Engine:
     def settings(self):
         return ini.parse(self._run("--print-settings"))[0]
 
+    def default_settings(self):
+        return ini.parse(self._run("--print-default-settings"))[0]
+
     def input_methods(self):
         return self._run("--list-input-methods").splitlines()
 

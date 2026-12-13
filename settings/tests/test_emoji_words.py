@@ -169,6 +169,65 @@ class FilterTest(Folder):
         self.assertIn("📱", [e for e, *_ in words.rows(only_on=True)])
 
 
+class BuiltinWordsTest(Folder):
+    """A new install has EmojiBuiltinWords off: only the words the user turned on offer emoji."""
+
+    def store(self):
+        return Store(FakeEngine({"EmojiBuiltinWords": "False"}, self.folder), self.folder)
+
+    def test_every_word_starts_off(self):
+        chips = dict(self.words().chips("😂"))
+        self.assertFalse(chips["cười"])
+        self.assertFalse(chips["haha"])
+        self.assertEqual(self.words().rows(only_on=True), [])
+
+    def test_a_built_in_word_turned_on_is_saved_on(self):
+        store = self.store()
+        store.set_emoji_edits(EmojiWords(store).toggled("😂", "cười"))
+        self.assertEqual(self.saved_words(), {("😂", "cười"): True})
+
+    def test_turn_all_on_turns_on_the_usual_words_only(self):
+        store = self.store()
+        words = EmojiWords(store)
+        store.set_emoji_edits(words.all_set("😂", True))
+        chips = dict(words.chips("😂"))
+        self.assertTrue(chips["cười"])
+        # The words of its name are offered, not meant: they stay off.
+        self.assertFalse(chips["nước mắt"])
+        store.set_emoji_edits(words.all_set("😂", False))
+        self.assertFalse(words.any_on("😂"))
+        # Every entry it wrote says off, which with the built-in words off is the same as none.
+        self.assertFalse(any(self.saved_words().values()))
+
+    def test_an_emoji_with_only_its_name_turns_all_of_them_on(self):
+        store = self.store()
+        words = EmojiWords(store)
+        emoji = next(row[0] for row in emoji_words.EMOJI if not row[3] and row[4])
+        store.set_emoji_edits(words.all_set(emoji, True))
+        self.assertTrue(all(on for _w, on in words.chips(emoji)))
+
+
+class TurnAllTest(Folder):
+    def test_turn_all_off_then_on_leaves_no_changes(self):
+        store = self.store()
+        words = EmojiWords(store)
+        store.set_emoji_edits(words.all_set("😂", False))
+        self.assertFalse(words.any_on("😂"))
+        self.assertEqual(self.saved_words()[("😂", "cười")], False)
+        store.set_emoji_edits(words.all_set("😂", True))
+        self.assertTrue(dict(words.chips("😂"))["cười"])
+        self.assertFalse(words.changed("😂"))
+
+    def test_a_word_of_the_users_own_comes_back_on(self):
+        store = self.store()
+        words = EmojiWords(store)
+        store.set_emoji_edits(words.added("😂", "vui ghê"))
+        store.set_emoji_edits(words.all_set("😂", False))
+        self.assertIn(("vui ghê", False), words.chips("😂"))
+        store.set_emoji_edits(words.all_set("😂", True))
+        self.assertIn(("vui ghê", True), words.chips("😂"))
+
+
 class OnAppsTest(Folder):
     def apps_file(self, *apps):
         write_text(self.path("ngosen-emoji-apps.conf"), emoji_words.apps_text(apps))

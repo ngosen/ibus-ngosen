@@ -19,6 +19,7 @@ from . import (  # noqa: E402
     brand,
     check_page,
     convert,
+    defaults,
     emoji,
     emoji_words,
     guessing,
@@ -296,8 +297,8 @@ class Window(Adw.ApplicationWindow):
     def save(self, key, value):
         self._write(lambda: self.store.set(key, value), _(options.LABELS[key]))
         # The example and the hint show these settings.
-        if key == "EnglishEmojiKeywords":
-            # The English words decide which emoji have a word on.
+        if key in ("EnglishEmojiKeywords", "EmojiBuiltinWords"):
+            # These words decide which emoji have a word on.
             self.emoji.reload()
         elif key in (*options.EMOJI_SETTINGS, "ModeMenuKey", "ShortcutEmoji"):
             self.emoji.refresh()
@@ -486,6 +487,7 @@ class Window(Adw.ApplicationWindow):
         for section, label, name, run in (
             (backups, _("Back _Up…"), "backup", self.choose_backup_file),
             (backups, _("_Restore…"), "restore-backup", self.choose_restore_file),
+            (backups, _("Restore defaults…"), "restore-defaults", self.confirm_defaults),
             (about, _("_About Ngó Sen"), "about", lambda: self.show_about(version)),
         ):
             section.append(label, f"win.{name}")
@@ -582,6 +584,50 @@ class Window(Adw.ApplicationWindow):
         toast = Adw.Toast(title=_("Restored from {}.").format(name), button_label=_("_Undo"))
         toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes))
         self._show(toast)
+
+    def confirm_defaults(self):
+        try:
+            body = defaults.warning(self.engine.settings(), self.engine.default_settings())
+        except (OSError, subprocess.SubprocessError) as error:
+            self._cannot_restore(error)
+            return None
+        dialog = Adw.AlertDialog(heading=_("Restore all settings to defaults?"), body=body)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("reset", _("Defaults"))
+        dialog.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+        dialog.connect("response", lambda _d, answer: answer == "reset" and self.restore_defaults())
+        dialog.present(self)
+        return dialog
+
+    def restore_defaults(self):
+        try:
+            before, changes = defaults.restore(backup.Paths(self.store), self.engine)
+        except backup.RestoreError as error:
+            self._show(Adw.Toast(title=str(error), timeout=0))
+            self._reload()
+            return
+        except (OSError, subprocess.SubprocessError) as error:
+            self._cannot_restore(error)
+            return
+        self._reload()
+        # Undo is the only way back from clearing whole lists, so it stays until dismissed.
+        toast = Adw.Toast(title=_("Defaults restored."), button_label=_("_Undo"), timeout=0)
+        toast.connect("button-clicked", lambda _t: self.undo_defaults(before, changes))
+        self._show(toast)
+
+    def undo_defaults(self, before, restored):
+        try:
+            skipped = defaults.undo(before, restored)
+        except OSError as error:
+            self._show(Adw.Toast(title=_("Cannot save: {}").format(reason(error)), timeout=0))
+            skipped = []
+        if skipped:
+            names = ", ".join(os.path.basename(path) for path in skipped)
+            text = _("Undone, except files changed since: {}.").format(names)
+            self._show(Adw.Toast(title=text, timeout=0))
+        self._reload()
 
     def undo_restore(self, before, restored):
         try:

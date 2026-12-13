@@ -51,7 +51,7 @@ namespace ngosen {
             return chatShorthand_;
         }
         uintptr_t diacritics() const override {
-            return settings_.options.guessDiacritics ? diacritics_ : 0;
+            return settings_.options.usesDiacritics() ? diacritics_ : 0;
         }
         uintptr_t selectionDiacritics() override;
         Recorder& recorder() override {

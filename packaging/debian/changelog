@@ -1,3 +1,19 @@
+ibus-ngosen (1.7.1-1) unstable; urgency=medium
+
+  * Đoán dấu is off by default, since it can change words typed
+    without marks on purpose. Fixing slipped keys is its own switch,
+    on by default; an upgrade keeps it as Đoán dấu was.
+  * An offered emoji is picked with one key: ; the first, Tab the
+    second.
+  * On GNOME 48 and later a word still underlined is no longer lost
+    when another window is clicked, and is not typed twice on a
+    mutter that keeps it itself.
+  * In Preedit, Backspace right after a space reopens the word in
+    Firefox.
+  * Core ngosen-1.15.3-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Fri, 11 Dec 2026 20:00:00 +0700
+
 ibus-ngosen (1.7.0-1) unstable; urgency=medium
 
   * Words typed without marks get them (Đoán dấu), slipped keys are

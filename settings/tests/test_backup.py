@@ -49,6 +49,15 @@ class FileEngine:
         return usable
 
 
+class UpgradingEngine(FileEngine):
+    """An engine that also reads the settings added with fixing typos and the built-in emoji words."""
+
+    def settings(self):
+        top = ini.parse(read_text(os.path.join(self.folder, "ngosen.conf")) or "")[0]
+        added = {"GuessDiacritics": "False", "FixTypos": "True", "EmojiBuiltinWords": "False"}
+        return {**super().settings(), **{key: top.get(key, v) for key, v in added.items()}}
+
+
 def fcitx5_backup(**config):
     """A backup as the fcitx5 edition writes one, with config changed by the arguments."""
     values = {
@@ -143,6 +152,25 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(ini.read_list(keymaps, "CustomKeymap"), [("z", "Tone0")])
         self.assertEqual(read_text(self.paths.dictionary), "việt\nnam\n")
         self.assertFalse(os.path.exists(self.paths.english))
+
+    def test_a_backup_from_before_fix_typos_moves_guessing_to_fixing(self):
+        self.engine = UpgradingEngine(self.folder)
+        self.restore(fcitx5_backup(GuessDiacritics="True"))
+        settings = self.settings()
+        self.assertEqual(settings["FixTypos"], "True")
+        self.assertEqual(settings["GuessDiacritics"], "False")
+        # It was saved by someone who had the built-in emoji words.
+        self.assertEqual(settings["EmojiBuiltinWords"], "True")
+
+    def test_a_backup_with_fix_typos_is_restored_as_saved(self):
+        self.engine = UpgradingEngine(self.folder)
+        self.restore(
+            fcitx5_backup(GuessDiacritics="True", FixTypos="False", EmojiBuiltinWords="False")
+        )
+        settings = self.settings()
+        self.assertEqual(settings["GuessDiacritics"], "True")
+        self.assertEqual(settings["FixTypos"], "False")
+        self.assertEqual(settings["EmojiBuiltinWords"], "False")
 
     def test_modes(self):
         for mode, direct in (

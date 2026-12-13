@@ -8,6 +8,40 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.7.1-1] — 11/12/2026
+
+Sửa chữ gõ sai thành công tắc riêng, bật sẵn; Đoán dấu tắt sẵn. Chọn emoji bằng một phím. Trên GNOME 48 trở lên chữ
+còn gạch chân không còn mất khi bấm sang cửa sổ khác. Dùng lõi Ngó Sen `ngosen-1.15.3-1`. Tải gói ở
+[release ibus-ngosen-1.7.1-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.7.1-1).
+
+### Thêm
+
+- Nhận lõi `ngosen-1.15.3-1` (thay cho `ngosen-1.15.1-1`) (#246). Công tắc mới **Sửa chữ gõ sai** ở trang Đoán dấu, bật sẵn:
+  chữ gõ trượt phím được sửa mà giữ nguyên dấu bạn gõ (`xem phmi` thành `xem phim`). Chữ tiếng Anh gõ đúng
+  (`scar`, `going`) không còn bị coi là gõ trượt.
+- Chọn emoji bằng một phím (#246): `;` chèn emoji đầu, Tab emoji thứ hai, phím số các emoji sau; bấm Backspace
+  ngay sau thì lấy lại chữ. Trang Emoji có thêm ô **Phím chọn emoji** (giữ được cách cũ "Tab rồi bấm số", hợp
+  với VNI), ô **Số emoji hiện ra** (1–5), công tắc **Từ khoá có sẵn** và nút **Bật hết / Tắt hết** cho từng
+  emoji. Cài mới thì Từ khoá có sẵn tắt; máy đang dùng cập nhật lên vẫn giữ bật.
+- Cửa sổ cài đặt có mục **Đưa về mặc định…** trong menu ở góc trên, như bản fcitx5 (#241): đưa mọi cài đặt
+  về mặc định, xoá gõ tắt, từ thêm vào từ điển, phím tự đặt, từ khoá emoji, chế độ đã nhớ cho từng app và danh
+  sách app bật Emoji, Teencode, Gợi ý chữ. Danh sách app dùng Vim mode, những gì Đoán dấu đã học và công tắc học
+  được giữ. Hộp hỏi lại trước khi làm, và có nút Hoàn tác ngay sau đó. Nếu một tệp không đọc được thì không tệp
+  nào bị đổi.
+
+### Thay đổi
+
+- Đoán dấu nay tắt sẵn vì có thể đổi cả chữ cố ý gõ không dấu (`mac` thành `mạc`). Khi cập nhật, Ngó Sen tắt
+  Đoán dấu cả khi bạn đã bật; ai đã tắt Đoán dấu thì Sửa chữ gõ sai cũng tắt theo. Bật lại ở trang Đoán dấu.
+  (#246)
+
+### Sửa
+
+- Trên GNOME 48 trở lên, chữ còn gạch chân không còn mất khi bấm sang cửa sổ khác: extension GNOME Shell của Ngó
+  Sen giữ chữ lại và gõ vào khi bạn quay về đúng cửa sổ đó (ngosen/ngosen#1286). Khi mutter tự giữ được chữ
+  (bản sửa mutter!4618), extension không gõ chữ đó thêm lần nữa (ngosen/ngosen#1302).
+- Ở chế độ gạch chân, Backspace ngay sau dấu cách nay mở lại chữ vừa gõ trong Firefox (ngosen/ngosen#1293).
+
 ## [1.7.0-1] — 09/12/2026
 
 Gõ không dấu cũng ra chữ có dấu (Đoán dấu, mặc định bật), bung chữ viết tắt khi chat, gợi ý chữ bật cho từng app,

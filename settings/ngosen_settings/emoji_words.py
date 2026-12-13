@@ -156,6 +156,11 @@ class EmojiWords:
         """Off hides the English words, as the engine skips them."""
         return self.store.values.get("EnglishEmojiKeywords", "True") != "False"
 
+    @property
+    def builtin(self):
+        """Off, only the words the user turned on offer emoji, as the engine reads it."""
+        return self.store.values.get("EmojiBuiltinWords", "True") != "False"
+
     # The words of an emoji, as (word, on): its defaults, the user's own, English, then its name's.
     def chips(self, emoji):
         row = _BY_EMOJI.get(emoji, (emoji, 0, "", (), (), ()))
@@ -171,20 +176,43 @@ class EmojiWords:
         return self.edits.get((emoji, word), word in self._defaults(emoji))
 
     def _defaults(self, emoji):
-        return (*_BY_EMOJI[emoji][3], *self._english(emoji)) if emoji in _BY_EMOJI else ()
+        if not self.builtin or emoji not in _BY_EMOJI:
+            return ()
+        return (*_BY_EMOJI[emoji][3], *self._english(emoji))
 
     def toggled(self, emoji, word):
         """The edits with word switched for emoji."""
         edits = dict(self.edits)
-        on = not self.is_on(emoji, word)
+        self._set(edits, emoji, word, not self.is_on(emoji, word))
+        return edits
+
+    def all_set(self, emoji, on):
+        """The edits with every word of emoji off, or on: those it comes with and the user's own."""
+        edits = dict(self.edits)
+        row = _BY_EMOJI.get(emoji, (emoji, 0, "", (), (), ()))
+        chips = self.chips(emoji)
+        # Most emoji have only the words of their name; then all of those are what the user asked for.
+        usual = (*row[3], *self._english(emoji)) if row[3] else [w for w, _on in chips]
+        for word, was_on in chips:
+            own = (emoji, word) in self.edits and word not in (*row[3], *row[4], *row[5])
+            self._set(edits, emoji, word, on and (was_on or own or word in usual))
+        return edits
+
+    def any_on(self, emoji):
+        return any(on for _w, on in self.chips(emoji))
+
+    def _set(self, edits, emoji, word, on):
         row = _BY_EMOJI.get(emoji)
         known = row is not None and word in (*row[3], *row[4], *row[5])
+        # An entry already saying so stays: with the built-in words off, a word turned off would
+        # otherwise come back on with them.
+        if edits.get((emoji, word)) == on:
+            return
         # A word of the user's own keeps its entry, so it stays on the page when turned off.
         if known and on == (word in self._defaults(emoji)):
             edits.pop((emoji, word), None)
         else:
             edits[(emoji, word)] = on
-        return edits
 
     def added(self, emoji, word):
         """The edits with word turned on for emoji; None when it is empty or already there."""

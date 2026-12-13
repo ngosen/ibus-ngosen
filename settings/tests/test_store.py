@@ -255,6 +255,22 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(settings["InputMethod"], "VNI")
         self.assertEqual(settings["W2U"], "Everywhere")
 
+    def test_defaults_of_the_fixing_and_emoji_settings(self):
+        defaults = self.engine.default_settings()
+        self.assertEqual(defaults["GuessDiacritics"], "False")
+        self.assertEqual(defaults["FixTypos"], "True")
+        self.assertEqual(defaults["KeepAfter"], "Two times")
+        self.assertEqual(defaults["EmojiPickKeys"], "; the first, Tab the second")
+        self.assertEqual(defaults["EmojiShown"], "5")
+        self.assertEqual(defaults["EmojiBuiltinWords"], "False")
+
+    def test_engine_reads_every_choice_the_window_offers(self):
+        store = Store(self.engine)
+        for key in ("KeepAfter", "EmojiPickKeys", "EmojiShown", "GuessFixStrength"):
+            for value, _label in options.CHOICES[key]:
+                store.set(key, value)
+                self.assertEqual(self.engine.settings()[key], value, key)
+
     def test_offered_names_are_accepted(self):
         store = Store(self.engine)
         for name in self.engine.input_methods():

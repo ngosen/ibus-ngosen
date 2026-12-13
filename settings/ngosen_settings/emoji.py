@@ -198,7 +198,13 @@ class EmojiPage:
         self.example.set_visible(values.get("EmojiSuggestions", "True") == "True")
         replaced = values.get("EmojiPlacement") == "Instead of the word"
         kept = EXAMPLE_TEXT[:1] if replaced else EXAMPLE_TEXT
-        self.picked.set_text(" ".join((*kept, EXAMPLE_CANDIDATES[1])))
+        for picked in self.picked:
+            picked.set_text(" ".join((*kept, EXAMPLE_CANDIDATES[1])))
+        pick_keys = values.get("EmojiPickKeys", "")
+        numbered = pick_keys == options.EMOJI_TAB_NUMBERS
+        for listed, steps in self.steps.items():
+            steps.set_visible(listed == numbered)
+        self.keyed.set_label(options.emoji_pick_example(pick_keys, EXAMPLE_CANDIDATES[:3]))
         self.apps_group.set_description(
             toggle_hint(values.get("ModeMenuKey", ""), values.get("ShortcutEmoji", ""))
         )
@@ -216,7 +222,7 @@ class EmojiPage:
         self._show_apps()
 
     def _example(self):
-        """What typing a word does, in three steps."""
+        """What typing a word does, as the steps of the keys the user picked."""
         candidates = "  ".join(f"<b>{i}</b>\u00a0{e}" for i, e in enumerate(EXAMPLE_CANDIDATES, 1))
         numbers = f"1–{len(EXAMPLE_CANDIDATES)}: "
         offer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -224,46 +230,36 @@ class EmojiPage:
         offer.append(
             Gtk.Label(label=candidates, use_markup=True, xalign=0, wrap=True, max_width_chars=16)
         )
-        self.picked = Gtk.Label(xalign=0, wrap=True, max_width_chars=16, css_classes=["typed"])
-        # Side by side, or one under another on a narrow window.
-        steps = Gtk.FlowBox(
-            homogeneous=True,
-            max_children_per_line=3,
-            selection_mode=Gtk.SelectionMode.NONE,
-            column_spacing=12,
-            row_spacing=12,
-        )
-        for side in ("top", "bottom", "start", "end"):
-            getattr(steps, f"set_margin_{side}")(12)
-        for caption, typed, hint in (
-            (
-                _("1. Type a word"),
-                " ".join(EXAMPLE_TEXT),
-                Gtk.Label(label=f"Tab: {EXAMPLE_CANDIDATES[0]} …"),
-            ),
-            (_("2. Press Tab"), " ".join(EXAMPLE_TEXT), offer),
-            (_("3. Press 2"), None, None),
-        ):
-            field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, vexpand=True)
-            field.add_css_class("emoji-example-field")
-            if typed is None:
-                field.append(self.picked)
-            else:
-                field.append(
-                    Gtk.Label(
-                        label=typed, xalign=0, wrap=True, max_width_chars=16, css_classes=["typed"]
-                    )
+        self.picked = [_typed() for _i in range(2)]
+        self.keyed = Gtk.Label()
+        typed = " ".join(EXAMPLE_TEXT)
+        self.steps = {
+            True: _steps(
+                (
+                    (
+                        _("1. Type a word"),
+                        typed,
+                        Gtk.Label(label=f"Tab: {EXAMPLE_CANDIDATES[0]} …"),
+                    ),
+                    (_("2. Press Tab"), typed, offer),
+                    (_("3. Press 2"), self.picked[0], None),
                 )
-            if hint is not None:
-                bubble = Gtk.Box(halign=Gtk.Align.START, css_classes=["emoji-example-hint"])
-                bubble.append(hint)
-                field.append(bubble)
-            step = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-            step.append(_small(caption, "heading"))
-            step.append(field)
-            steps.append(step)
-            step.get_parent().set_focusable(False)
-        self.example = Adw.PreferencesRow(activatable=False, focusable=False, child=steps)
+            ),
+            False: _steps(
+                (
+                    (_("1. Type a word"), typed, self.keyed),
+                    (
+                        _("2. Press the key of {}").format(EXAMPLE_CANDIDATES[1]),
+                        self.picked[1],
+                        None,
+                    ),
+                )
+            ),
+        }
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        for steps in self.steps.values():
+            box.append(steps)
+        self.example = Adw.PreferencesRow(activatable=False, focusable=False, child=box)
         self.example.searchable = False
         return self.example
 
@@ -301,7 +297,8 @@ class EmojiPage:
             title=_("Emoji and their words"),
             description=_(
                 "Click a word to turn it off or on. Dashed words are off; type a new word in the"
-                " box next to them to add it. A word on for several emoji offers all of them."
+                " box next to them to add it. A word on for several emoji offers all of them. Turn"
+                " all on or off sets every word of an emoji at once."
             ),
         )
         self.search = Gtk.SearchEntry(
@@ -403,6 +400,10 @@ class EmojiPage:
     def reset(self, emoji):
         self._change(emoji, self.words.reset(emoji), emoji)
 
+    def set_all(self, emoji):
+        on = not self.words.any_on(emoji)
+        self._change(emoji, self.words.all_set(emoji, on), emoji)
+
     def _change(self, emoji, edits, label):
         if edits is None:
             return False
@@ -414,6 +415,37 @@ class EmojiPage:
         for row in self._bound.values():
             if emoji is None or row.emoji == emoji:
                 row.show(row.emoji)
+
+
+def _typed(text=""):
+    return Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=16, css_classes=["typed"])
+
+
+def _steps(steps):
+    """The steps side by side, or one under another on a narrow window."""
+    box = Gtk.FlowBox(
+        homogeneous=True,
+        max_children_per_line=3,
+        selection_mode=Gtk.SelectionMode.NONE,
+        column_spacing=12,
+        row_spacing=12,
+    )
+    for side in ("top", "bottom", "start", "end"):
+        getattr(box, f"set_margin_{side}")(12)
+    for caption, typed, hint in steps:
+        field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, vexpand=True)
+        field.add_css_class("emoji-example-field")
+        field.append(_typed(typed) if isinstance(typed, str) else typed)
+        if hint is not None:
+            bubble = Gtk.Box(halign=Gtk.Align.START, css_classes=["emoji-example-hint"])
+            bubble.append(hint)
+            field.append(bubble)
+        step = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        step.append(_small(caption, "heading"))
+        step.append(field)
+        box.append(step)
+        step.get_parent().set_focusable(False)
+    return box
 
 
 def _small(text, *css):
@@ -443,8 +475,11 @@ class _EmojiRow(Gtk.Box):
             label=_("As before"), valign=Gtk.Align.START, css_classes=["flat", "emoji-reset"]
         )
         self.reset.connect("clicked", lambda _b: self.page.reset(self.emoji))
+        self.every = Gtk.Button(valign=Gtk.Align.START, css_classes=["flat", "emoji-reset"])
+        self.every.connect("clicked", lambda _b: self.page.set_all(self.emoji))
         self.append(self.glyph)
         self.append(self.words)
+        self.append(self.every)
         self.append(self.reset)
 
     def bind(self, position):
@@ -476,6 +511,11 @@ class _EmojiRow(Gtk.Box):
         for index, chip in enumerate(self.chips):
             _wrap_show(chip, index < len(words))
         self.reset.set_visible(self.page.words.changed(emoji))
+        on = self.page.words.any_on(emoji)
+        self.every.set_label(_("Turn all off") if on else _("Turn all on"))
+        self.every.set_tooltip_text(
+            (_("Turn off every word of {}") if on else _("Turn on the words of {}")).format(emoji)
+        )
 
     def _new_chip(self):
         """Chips are kept for the next emoji, so scrolling does not make new buttons."""
