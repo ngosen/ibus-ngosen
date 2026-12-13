@@ -40,7 +40,8 @@ class ChoicesTest(unittest.TestCase):
 
 class DependsTest(unittest.TestCase):
     def test_fixing_needs_fix_typos(self):
-        self.assertEqual(options.controllers("GuessFixStrength"), ("FixTypos",))
+        for key in ("GuessFixStrength", "WideFixing"):
+            self.assertEqual(options.controllers(key), ("FixTypos",), key)
 
     def test_learning_and_terminals_need_either_switch(self):
         for key in ("LearnDiacritics", "GuessInTerminals"):

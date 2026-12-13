@@ -2018,6 +2018,12 @@ msgstr "Thêm dấu cho chữ gõ không dấu (Đoán dấu)"
 msgid "How boldly to fix"
 msgstr "Sửa mạnh tay đến đâu"
 
+msgid "Fix words two or three keys off too (experiment)"
+msgstr "Sửa cả chữ trượt 2–3 phím (thử nghiệm)"
+
+msgid "An experiment, with Telex only. Also fixes a word with two or three keys slipped to a key next to them, as phone keyboards do: rhyws becomes thứ, ffuwowhgf becomes trường. It may change a short word it does not know, such as env to ven: delete it and type it again."
+msgstr "Thử nghiệm, chỉ với kiểu gõ Telex. Sửa cả chữ có hai, ba phím trượt sang phím bên cạnh, như bàn phím điện thoại: rhyws ra thứ, ffuwowhgf ra trường. Có thể đổi nhầm một chữ ngắn lạ, như env ra ven: xoá chữ đó rồi gõ lại."
+
 msgid "Guess in terminals too"
 msgstr "Đoán cả trong terminal"
 
