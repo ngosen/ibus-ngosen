@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
-from . import keymap, keys, options
+from . import keymap, keys, macro_file, options
 from .i18n import N_, _
 
 # The last toggle key choice, which asks for keys instead of saving.
@@ -329,16 +329,48 @@ def typing_page(rows, tip=None, on_tip=None):
 class MacroPage:
     """The macro switches and the list, which saves on every add, edit and removal."""
 
-    def __init__(self, store, rows, on_list_change):
+    def __init__(self, store, rows, on_list_change, files):
         self.store = store
         self.on_list_change = on_list_change
+        self.on_export, self.on_import, self.on_take = files
         self.page = Adw.PreferencesPage(title=_("Macro"), icon_name="document-edit-symbolic")
         group = preferences_group()
         for key in options.MACRO_SWITCHES + ["TimeFormat", "DateFormat"]:
             group.add(rows.build(key))
         self.page.add(group)
         self.page.add(self._editor())
+        self.page.add(self._files())
         self.page.add(self._list())
+
+    def _files(self):
+        group = preferences_group(N_("Macro Files"))
+        self.file_row = Adw.ActionRow(
+            title=_("Bring or take your macros"), subtitle=_(macro_file.HINT), use_markup=False
+        )
+        for label, tooltip, run in (
+            (_("Save…"), _("Save to a file…"), lambda: self.on_export()),
+            (_("Add…"), _("Add from a file…"), lambda: self.on_import()),
+        ):
+            button = Gtk.Button(label=label, valign=Gtk.Align.CENTER, tooltip_text=tooltip)
+            button.connect("clicked", lambda _b, run=run: run())
+            self.file_row.add_suffix(button)
+        group.add(self.file_row)
+        # What to check after adding a file; the toast has room for Undo only.
+        self.details_row = Adw.ActionRow(use_markup=False, visible=False)
+        self.use_file_button = Gtk.Button(
+            label=_("Use the File's Text"), valign=Gtk.Align.CENTER, visible=False
+        )
+        self.use_file_button.connect("clicked", lambda _b: self.on_take(self.differing))
+        self.details_row.add_suffix(self.use_file_button)
+        group.add(self.details_row)
+        self.differing = []
+        return group
+
+    def show_details(self, text="", differing=()):
+        self.differing = list(differing)
+        self.details_row.set_title(text)
+        self.details_row.set_visible(bool(text))
+        self.use_file_button.set_visible(bool(self.differing))
 
     def _editor(self):
         group = preferences_group()

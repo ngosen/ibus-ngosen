@@ -315,8 +315,6 @@ namespace ngosen {
                 DiacriticsSetExtras(diacritics_, extrasBesideTable(false).c_str());
             }
         }
-        if (chatShorthand_ != 0)
-            ShorthandSetLearning(chatShorthand_, o.learnDiacritics ? 1 : 0);
     }
 
     std::string IBusResources::extrasBesideTable(bool sayings) const {
@@ -369,6 +367,9 @@ namespace ngosen {
         } else if (command == "ExpandShorthandAgain") {
             const auto [ok, why] = expandShorthandAgain(argument);
             answer               = {boolText(ok), why};
+        } else if (command == "KeepShorthandAsTyped") {
+            const auto [ok, why] = keepShorthandAsTyped(argument);
+            answer               = {boolText(ok), why};
         } else {
             NGOSEN_WARN("Unknown request from the settings window: " + command);
         }
@@ -411,12 +412,7 @@ namespace ngosen {
             NGOSEN_WARN("Could not forget what Đoán dấu learned: " + error);
             return {false, error};
         }
-        const std::string kept      = paths_.dataDir + "/kept-chat-shorthand";
-        const std::string keptError = takeText(chatShorthand_ != 0 ? ShorthandForget(chatShorthand_) : ShorthandRemoveFile(kept.c_str()));
-        if (!keptError.empty()) {
-            NGOSEN_WARN("Could not forget the chat abbreviations kept as typed: " + keptError);
-            return {false, keptError};
-        }
+        // The chat abbreviations kept as typed are the user's picks, not learned, so they stay.
         NGOSEN_INFO("Đoán dấu forgot what it learned.");
         return {true, ""};
     }
@@ -446,6 +442,15 @@ namespace ngosen {
         const std::string error = takeText(ShorthandExpandAgain(chatShorthand_, key.c_str()));
         if (!error.empty()) {
             NGOSEN_WARN("Could not expand a chat abbreviation again: " + error);
+            return {false, error};
+        }
+        return {true, ""};
+    }
+
+    std::pair<bool, std::string> IBusResources::keepShorthandAsTyped(const std::string& key) {
+        const std::string error = takeText(ShorthandKeepAsTyped(chatShorthand_, key.c_str()));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not keep a chat abbreviation as typed: " + error);
             return {false, error};
         }
         return {true, ""};

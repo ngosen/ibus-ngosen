@@ -8,6 +8,37 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Trang Gõ tắt có **Thêm…** và **Lưu…** trong mục **Tệp gõ tắt**: mang danh sách gõ tắt từ Unikey, EVKey hoặc
+  ibus-bamboo sang (`ukmacro.txt`, `evkmacro.txt`), hoặc lưu ra tệp mà ba bộ gõ đó mở được. Chữ bạn đã có mà tệp
+  ghi khác thì giữ nghĩa của bạn, trừ khi bạn chọn **Dùng nghĩa trong tệp**; **Hoàn tác** trả bảng về như trước
+  (#249).
+- Mỗi chữ viết tắt khi chat trong trang Gõ tắt có công tắc: tắt đi thì chữ đó giữ nguyên như gõ, bật lại thì bung
+  (#249).
+- Thử nghiệm: công tắc **Sửa cả chữ trượt 2–3 phím** trong trang Đoán dấu sửa cả chữ có hai, ba phím gõ trượt
+  sang phím bên cạnh (`rhyws` → `thứ`, `ffuwowhgf` → `trường`). Chỉ với kiểu gõ Telex, mặc định tắt (#249).
+- Bung chữ viết tắt khi chat có thêm 13 chữ: bth, bthg (bình thường), klq (không liên quan), lsao (làm sao), mqh
+  (mối quan hệ), ntin (nhắn tin), nvay (như vậy), qhe (quan hệ), qtrong (quan trọng), sdung (sử dụng), vde
+  (vấn đề), đky (đăng ký) và mxh (mạng xã hội) (#249).
+
+### Thay đổi
+
+- Nhận lõi `ngosen-1.16.0-1` (thay cho `ngosen-1.15.3-1`) (#249). Bấm Backspace ngay sau một chữ viết tắt khi chat
+  chỉ lấy lại chữ bạn gõ lần đó; chữ viết tắt không còn tự bị giữ nguyên sau hai lần Backspace. **Quên hết** ở
+  trang Đoán dấu không xoá những chữ viết tắt đang được giữ nguyên như gõ.
+- Gõ tắt gõ bằng chữ thường giữ nguyên chữ hoa bạn đã viết: `blackpink` ra `BLACKPINK`, `vn` ra `Việt Nam`
+  (#249).
+
+### Sửa
+
+- Mục **Gợi ý chữ** trong menu chế độ hiện lại khi tắt Đoán dấu mà vẫn bật Sửa chữ gõ sai, như cài đặt mặc định
+  (#249). Trước đây cài đặt mặc định không có cách nào bật Gợi ý chữ.
+- Gõ dấu câu như dấu chấm, dấu phẩy cũng bỏ phím thừa hoặc tách từ như Space (`đượcd,` → `được,`,
+  `côngty.` → `công ty.`), trừ trong terminal và thanh địa chỉ (#249).
+- Trong Hylki, chữ không còn mất dấu khi chữ ký bên dưới con trỏ có các chữ cái vừa gõ (`email nafy` thay vì
+  `email này`) (#248, #249).
+
 ## [1.7.1-1] — 11/12/2026
 
 Sửa chữ gõ sai thành công tắc riêng, bật sẵn; Đoán dấu tắt sẵn. Chọn emoji bằng một phím. Trên GNOME 48 trở lên chữ

@@ -57,10 +57,10 @@ namespace ngosen {
                 {"Emoji",
                  {MenuMode::Emoji, on.emoji ? _("Emoji suggestions: on") : _("Emoji suggestions: off"), key(settings.shortcutEmoji)},
                  settings.showModeEmoji && settings.options.emojiSuggestions},
-                // The words come from Đoán dấu, so the item goes while it is off.
+                // The words come from Đoán dấu's table, which fixing typos loads too, as in fcitx5.
                 {"Suggest",
                  {MenuMode::Suggest, on.suggest ? _("Word suggestions: on") : _("Word suggestions: off"), key(settings.shortcutSuggest)},
-                 settings.showModeSuggest && settings.options.guessDiacritics},
+                 settings.showModeSuggest && (settings.options.guessDiacritics || settings.options.fixTypos)},
                 // Teencode only changes which words go back to their keys, so it needs that setting on.
                 {"Teencode",
                  {MenuMode::Teencode, on.teencode ? _("Teencode: on") : _("Teencode: off"), key(settings.shortcutTeencode)},

@@ -195,9 +195,9 @@ def how_it_learns(file=None):
             " of Ngó Sen uses the same file."
         ).format(shown_path(file)),
         _(
-            "A chat abbreviation you take back with Backspace twice in a row stays as typed."
-            " Which ones is kept in {}, counted while learning is on, with Đoán dấu on or off;"
-            " the Macro page lists them and can make one expand again."
+            "Backspace right after a chat abbreviation gives back what you typed that once; it"
+            " still expands the next time. To keep one as typed, turn its switch off on the Macro"
+            " page. Those kept as typed are in {}, and Forget all leaves them."
         ).format(shown_path(os.path.join(os.path.dirname(file), KEPT_SHORTHAND))),
         _("The typing log is separate: it is written only when you choose Save typing log."),
     ]
@@ -234,17 +234,14 @@ def shown(found):
 
 def remove_files(file):
     """Removes what was learned and the files kept beside it, as the engine does with Đoán dấu
-    closed."""
+    closed. The chat abbreviations the user keeps as typed stay."""
     folder, name = os.path.split(file)
     folder = folder or "."
-    kept = os.path.join(folder, KEPT_SHORTHAND)
     recent = file + ".recent"
     corrections = file + ".corrections"
     for each in (
         file,
         os.path.join(folder, f".{name}.tmp"),
-        kept,
-        kept + ".tmp",
         recent,
         recent + ".tmp",
         corrections,
@@ -500,11 +497,13 @@ class ChatShorthand:
             return None, self._why(answer)
         return parse_shorthand(answer[1]), None
 
-    def expand_again(self, key):
-        """(whether it expands again, a line saying so or why not)."""
-        answer = self.ask("ExpandShorthandAgain", key)
+    def set_expands(self, key, expands):
+        """(whether it was saved, a line saying so or why not)."""
+        answer = self.ask("ExpandShorthandAgain" if expands else "KeepShorthandAsTyped", key)
         if answer is None or _unknown(answer):
             return False, self._why(answer)
         if answer[0] != "true":
-            return False, _("Could not expand it again: {}").format(answer[1])
-        return True, _("{} expands again.").format(key)
+            return False, _("Could not change “{}”: {}").format(key, answer[1])
+        if expands:
+            return True, _("Saved “{}”: expands.").format(key)
+        return True, _("Saved “{}”: kept as typed.").format(key)
