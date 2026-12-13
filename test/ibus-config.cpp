@@ -277,8 +277,12 @@ namespace {
 
     void testModeMenuOrder() {
         IBusSettings settings = defaultSettings();
+        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
+              "fixing typos gives word suggestions with Đoán dấu off, as by default");
+        settings.options.fixTypos = false;
         check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
-              "Đoán dấu is off by default, so word suggestions are not in the menu");
+              "with Đoán dấu and fixing typos both off, word suggestions are not in the menu");
+        settings.options.fixTypos        = true;
         settings.options.guessDiacritics = true;
         check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
               "the menu lists the modes in fcitx5's order");
