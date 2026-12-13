@@ -16,6 +16,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Sửa
 
+- Mục **Gợi ý chữ** trong menu chế độ hiện lại khi tắt Đoán dấu mà vẫn bật Sửa chữ gõ sai, như cài đặt mặc định
+  (#249). Trước đây cài đặt mặc định không có cách nào bật Gợi ý chữ.
 - Trong Hylki, chữ không còn mất dấu khi chữ ký bên dưới con trỏ có các chữ cái vừa gõ (`email nafy` thay vì
   `email này`) (#248, #249).
 
