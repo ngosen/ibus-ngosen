@@ -477,6 +477,15 @@ class WindowTest(unittest.TestCase):
         self.assertIn(("KeepShorthandAsTyped", "ko"), self.asked)
         self.assertEqual(group.list.get_subtitle(), "Kept as typed: ko.")
 
+    def test_chat_shorthand_switch_goes_when_the_engine_stops(self):
+        group = self.window.chat_shorthand
+        group.show()
+        del self.answers["ChatShorthandList"]
+        del self.answers["KeepShorthandAsTyped"]
+        next(row for row in group.entry_rows if row.get_title() == "ko").set_active(False)
+        self.assertEqual(group.entry_rows, [])
+        self.assertFalse(group.list.get_enable_expansion())
+
     def test_chat_shorthand_switch_turns_back_when_refused(self):
         group = self.window.chat_shorthand
         group.show()

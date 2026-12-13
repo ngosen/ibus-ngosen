@@ -222,6 +222,10 @@ class GuessingPage:
         self.show_learned()
 
 
+# Never equal to what the engine lists, so the next show() draws the rows again.
+STALE = object()
+
+
 class ChatShorthandGroup:
     """The chat abbreviations on the Macro page, those the user took back first."""
 
@@ -262,6 +266,7 @@ class ChatShorthandGroup:
     def set_expands(self, key, expands):
         _done, line = self.shorthand.set_expands(key, expands)
         self.show_message(line)
-        # Drawn again from what the engine holds, which also turns back a switch it refused.
-        self.entries = None
+        # Drawn again from what the engine holds, which also turns back a switch it refused, or
+        # takes the rows away when it no longer answers.
+        self.entries = STALE
         self.show()
