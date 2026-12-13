@@ -144,11 +144,12 @@ namespace {
         check(readSettings(parseIni(text)).options.emojiReplacesWord && !readSettings(parseIni(text)).options.emojiSuggestions, "emoji options round trip");
         check(!readSettings(parseIni(text)).options.englishEmojiKeywords, "EnglishEmojiKeywords round trip");
         check(parseIni(text).top.at("EmojiOfferAt") == "After each word" && !readSettings(parseIni(text)).options.emojiAtSentenceEnd, "EmojiOfferAt round trip by fcitx5's label");
-        check(parseIni(text).top.size() == 75, "the file has every key");
+        check(parseIni(text).top.size() == 76, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
             guessing.options.guessFixStrength         = 2;
+            guessing.options.wideFixing               = true;
             guessing.options.guessInTerminals         = true;
             guessing.options.guessSayings             = true;
             guessing.options.learnDiacritics          = false;
@@ -163,7 +164,7 @@ namespace {
             const IBusSettings read                   = readSettings(ini);
             check(ini.top.at("GuessFixStrength") == "Strong" && ini.top.at("KeepAfter") == "Three times" && ini.top.at("WordPhrases") == "3 words (experimental)",
                   "Đoán dấu's choices are written by fcitx5's labels");
-            check(!read.options.guessDiacritics && read.options.guessFixStrength == 2 && read.options.guessInTerminals && read.options.guessSayings &&
+            check(!read.options.guessDiacritics && read.options.guessFixStrength == 2 && read.options.wideFixing && read.options.guessInTerminals && read.options.guessSayings &&
                       !read.options.learnDiacritics && read.options.keepAfter == 2 && read.options.phraseWords == 3,
                   "Đoán dấu's settings round trip");
             check(!read.options.chatShorthand && read.options.chatShorthandInTerminals, "chat abbreviation settings round trip");
@@ -172,8 +173,9 @@ namespace {
             off.top["WordPhrases"] = "Off";
             check(readSettings(off).options.phraseWords == 0, "Off offers no phrases");
             const IBusSettings fresh = defaultSettings();
-            check(!fresh.options.guessDiacritics && fresh.options.fixTypos && fresh.options.learnDiacritics && fresh.options.chatShorthand && fresh.options.phraseWords == 2,
-                  "fixing, learning and chat abbreviations are on by default and Đoán dấu off, as in the fcitx5 edition");
+            check(!fresh.options.guessDiacritics && fresh.options.fixTypos && fresh.options.learnDiacritics && fresh.options.chatShorthand && fresh.options.phraseWords == 2 &&
+                      !fresh.options.wideFixing,
+                  "fixing, learning and chat abbreviations are on by default, Đoán dấu and the wide fixing experiment off, as in the fcitx5 edition");
             check(fresh.options.keepAfter == 1 && valueOf(parseIni(settingsText(fresh)), "KeepAfter") == "Two times", "a word put back twice is kept by default");
             for (const char* removed : {"Five times", "Never"})
                 check(readSettings(parseIni(std::string("KeepAfter=") + removed + "\n")).options.keepAfter == 2,
@@ -277,8 +279,12 @@ namespace {
 
     void testModeMenuOrder() {
         IBusSettings settings = defaultSettings();
+        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
+              "fixing typos gives word suggestions with Đoán dấu off, as by default");
+        settings.options.fixTypos = false;
         check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
-              "Đoán dấu is off by default, so word suggestions are not in the menu");
+              "with Đoán dấu and fixing typos both off, word suggestions are not in the menu");
+        settings.options.fixTypos        = true;
         settings.options.guessDiacritics = true;
         check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
               "the menu lists the modes in fcitx5's order");
@@ -311,7 +317,10 @@ namespace {
               "the suggestions item says whether the app has word suggestions");
         check(menuKey(settings, IBUS_KEY_g, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_g, 0).mode == MenuMode::Suggest, "g picks the suggestions item, as in fcitx5");
         settings.options.guessDiacritics = false;
-        check(menuModes(settings).front() == MenuMode::Off, "the words come from Đoán dấu, so the item leaves the menu without it");
+        check(menuModes(settings).front() == MenuMode::Suggest, "fixing typos keeps the item with Đoán dấu off");
+        settings.options.fixTypos = false;
+        check(menuModes(settings).front() == MenuMode::Off, "the words come from the word table, so the item leaves the menu without it");
+        settings.options.fixTypos        = true;
         settings.options.guessDiacritics = true;
         settings.modeOrder               = "Emoji,Off,Sen";
         check(modeMenuItems(settings, {false, true}).front().label == "Emoji suggestions: on" && modeMenuItems(settings, {false, false}).front().label == "Emoji suggestions: off",

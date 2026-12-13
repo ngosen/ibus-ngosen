@@ -113,6 +113,7 @@ namespace ngosen {
         // The chat abbreviations, one per line: key, text and "kept" when kept as typed, tab separated.
         std::string                  chatShorthandList() const;
         std::pair<bool, std::string> expandShorthandAgain(const std::string& key);
+        std::pair<bool, std::string> keepShorthandAsTyped(const std::string& key);
         // The first abbreviation expanded since awaitShorthandUse(), as "key<tab>text"; empty while none was.
         void        awaitShorthandUse();
         std::string takeFirstShorthandUse();
