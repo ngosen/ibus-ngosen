@@ -318,6 +318,7 @@ namespace {
         check(menuModes(settings).front() == MenuMode::Suggest, "fixing typos keeps the item with Đoán dấu off");
         settings.options.fixTypos = false;
         check(menuModes(settings).front() == MenuMode::Off, "the words come from the word table, so the item leaves the menu without it");
+        settings.options.fixTypos        = true;
         settings.options.guessDiacritics = true;
         settings.modeOrder               = "Emoji,Off,Sen";
         check(modeMenuItems(settings, {false, true}).front().label == "Emoji suggestions: on" && modeMenuItems(settings, {false, false}).front().label == "Emoji suggestions: off",
