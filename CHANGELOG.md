@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.8.0-1] — 13/12/2026
+
+Thêm gõ tắt từ tệp của Unikey, EVKey hoặc ibus-bamboo; công tắc giữ nguyên từng chữ viết tắt khi chat; thử nghiệm sửa
+cả chữ trượt 2–3 phím. Trong Hylki chữ không còn mất dấu. Dùng lõi Ngó Sen `ngosen-1.16.0-1`. Tải gói ở
+[release ibus-ngosen-1.8.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.8.0-1).
+
 ### Thêm
 
 - Trang Gõ tắt có **Thêm…** và **Lưu…** trong mục **Tệp gõ tắt**: mang danh sách gõ tắt từ Unikey, EVKey hoặc

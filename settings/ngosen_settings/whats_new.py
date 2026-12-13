@@ -16,6 +16,38 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.8",
+        "title": N_("Import and export macros"),
+        "how": N_(
+            "On the Macro page, click “Add…” to bring your macros from Unikey, EVKey or"
+            " ibus-bamboo, or “Save…” to save a file all three can open. If the file gives a"
+            " shortcut different text, Ngó Sen keeps yours unless you choose “Use the File's Text”."
+            " Click “Undo” to restore the previous list."
+        ),
+        "example": "",
+        "target": ("page", "macros"),
+    },
+    {
+        "version": "1.8",
+        "title": N_("Keep a chat abbreviation as typed"),
+        "how": N_(
+            "Backspace right after a chat abbreviation gives back what you typed that once. To keep"
+            " one as typed for good, turn its switch off in the list on the Macro page."
+        ),
+        "example": "ko → ko",
+        "target": ("page", "macros"),
+    },
+    {
+        "version": "1.8",
+        "title": N_("Fix words two or three keys off"),
+        "how": N_(
+            "An experiment, off by default, with Telex only: fixing typos also fixes a word with two"
+            " or three keys slipped to a key next to them, as phone keyboards do."
+        ),
+        "example": "rhyws → thứ",
+        "target": ("setting", "WideFixing"),
+    },
+    {
         "version": "1.7",
         "title": N_("Marks for words typed without them"),
         "how": N_(
