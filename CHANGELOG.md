@@ -8,6 +8,33 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Gõ tắt dùng được ký hiệu trên bàn phím, như `>=` ra `≥`, `+-` ra `±` và `!=` ra `≠`, kể cả khi thêm từ tệp.
+  Chữ gõ tắt bung khi đứng đầu chữ và có dấu cách ngay sau, trong các app mà Ngó Sen đọc được chữ trong ô (hầu hết
+  app). Gõ liền `a>=b` hoặc gõ trong terminal hay ô mật khẩu thì giữ nguyên như đã gõ (ngosen/ngosen#1384).
+  Cửa sổ cài đặt cũng nhận chữ gõ tắt bằng ký hiệu (#255).
+- Từ điển thêm 135 chữ hay gặp khi chat, như `gòi`, `chời` và `zậy` (ngosen/ngosen#1376). Gõ `xinhj` ra `xịnh`
+  (ngosen/ngosen#1377).
+
+### Thay đổi
+
+- Nhận lõi `ngosen-1.17.0-1` (thay cho `ngosen-1.16.0-1`) (#255).
+- Công tắc **Học từ chữ bạn gõ** nay chạy riêng. Khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai, Ngó Sen vẫn học chữ có
+  dấu bạn gõ và giữ nguyên mọi chữ. Ai chưa từng nhận thông báo học chữ sẽ được báo một lần khi bắt đầu học.
+  Muốn thôi học, tắt công tắc này ở trang Đoán chữ (ngosen/ngosen#1375, #255).
+- Bản IBus bỏ qua bước sửa dấu cách bấm sớm hoặc trễ một phím (`truowc sddi` → `trước đi`) vì lõi coi mọi ô nhập
+  qua IBus đều báo chữ trễ.
+
+### Sửa
+
+- Trong Hylki trên GNOME, gõ `ddaafu` ra `đầu` và `vaang aj` ra `vâng ạ` ngay cả khi chữ ký bên dưới con trỏ có
+  các chữ cái vừa gõ (#248, ngosen/ngosen#1386).
+- Gõ `duaanr` ra `duẩn` (ngosen/ngosen#1380) và `huowang` ra `hướng` (ngosen/ngosen#1381).
+- Khi Đoán dấu không thêm dấu, chữ gõ trượt vẫn giữ dấu do chính các phím đã gõ tạo ra. Chẳng hạn, `khoong` gõ
+  trượt được sửa thành `không` (ngosen/ngosen#1361).
+- Gõ `cso` ra `có`.
+
 ## [1.8.0-1] — 13/12/2026
 
 Thêm gõ tắt từ tệp của Unikey, EVKey hoặc ibus-bamboo; công tắc giữ nguyên từng chữ viết tắt khi chat; thử nghiệm sửa
