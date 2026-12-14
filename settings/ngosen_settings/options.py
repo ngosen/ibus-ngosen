@@ -326,8 +326,9 @@ HINTS = {
         " until Ngó Sen restarts even after you turn this off."
     ),
     "LearnDiacritics": N_(
-        "Words you type with marks are kept on this computer so guesses fit how you write. Never"
-        " in password fields, and never sent anywhere."
+        "Words you type with marks are kept on this computer so guesses fit how you write, even"
+        " while adding marks and fixing typos are off. Never in password fields, and never sent"
+        " anywhere."
     ),
     "WordPhrases": N_(
         "Also offers the word being typed with the words that often follow it, such as công ty"
@@ -457,7 +458,6 @@ DEPENDS = {
     "WideFixing": "FixTypos",
     "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
     "GuessSayings": "GuessDiacritics",
-    "LearnDiacritics": ("GuessDiacritics", "FixTypos"),
     "WordPhrases": "GuessDiacritics",
     "ChatShorthandInTerminals": "ChatShorthand",
     "YahooEmoticons": "EmojiBuiltinWords",

@@ -1268,6 +1268,14 @@ msgid "Word suggestions: off"
 msgstr "Gợi ý chữ: tắt"
 
 #: src/ngosen-ibus-engine.cpp
+msgid "Ngó Sen learns the words you type"
+msgstr "Ngó Sen học những chữ bạn gõ"
+
+#: src/ngosen-ibus-engine.cpp
+msgid "It keeps the words you type with marks on this computer and changes none of them, so that adding marks and fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the Word guessing page."
+msgstr "Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này, và không đổi chữ nào. Nhờ vậy khi bạn bật Đoán dấu hay Sửa chữ gõ sai, Ngó Sen đoán đúng hơn. Xem những gì đã học, quên hết hoặc tắt ở trang Đoán chữ."
+
+#: src/ngosen-ibus-engine.cpp
 msgid "Đoán dấu adds marks as you type"
 msgstr "Đoán dấu thêm dấu khi bạn gõ"
 
@@ -1917,8 +1925,8 @@ msgstr "Học khi một đoạn gõ kết thúc: bạn rời ô, bấm chuột, 
 msgid "Words are kept in lower case with marks placed the new way, so View can look different from what you typed."
 msgstr "Chữ được lưu ở dạng chữ thường và đặt dấu kiểu mới, nên khi Xem có thể khác chữ bạn gõ."
 
-msgid "Never in password or private fields, nor in a terminal when Ngó Sen can tell it hides what you type, which it judges from signs and can miss. Nothing in Off mode, with both Đoán dấu and Fix mistyped words off, or with learning off; turning learning off stops it at once."
-msgstr "Không học trong ô mật khẩu hay ô báo là riêng tư, và trong terminal khi Ngó Sen nhận ra terminal đang giấu chữ (đoán theo dấu hiệu nên có thể sót). Không học ở chế độ Off, khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai, hoặc khi tắt học; tắt học có hiệu lực ngay."
+msgid "Never in password or private fields, nor in a terminal when Ngó Sen can tell it hides what you type, which it judges from signs and can miss. Nothing in Off mode or with learning off; turning learning off stops it at once."
+msgstr "Không học trong ô mật khẩu hay ô báo là riêng tư, và trong terminal khi Ngó Sen nhận ra terminal đang giấu chữ (đoán theo dấu hiệu nên có thể sót). Không học ở chế độ Off hoặc khi tắt học; tắt học có hiệu lực ngay."
 
 msgid "The typing log is separate: it is written only when you choose Save typing log."
 msgstr "Nhật ký gõ là chuyện khác: chỉ được ghi ra khi bạn chọn Lưu nhật ký gõ."
@@ -2049,8 +2057,8 @@ msgstr "Thêm dấu và sửa chữ gõ sai cả trong terminal. Terminal không
 msgid "Ca dao, tục ngữ and verse typed without marks get the marks of a list of about 43,000 lines once four words in a row match. Uses about 8 MB more memory, which stays taken until Ngó Sen restarts even after you turn this off."
 msgstr "Ca dao, tục ngữ và thơ gõ không dấu được đặt dấu theo một danh sách khoảng 43.000 câu, khi khớp từ bốn chữ liền nhau. Tốn thêm khoảng 8 MB bộ nhớ; tắt đi thì phần này vẫn bị giữ cho tới khi Ngó Sen khởi động lại."
 
-msgid "Words you type with marks are kept on this computer so guesses fit how you write. Never in password fields, and never sent anywhere."
-msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán hợp cách bạn viết. Không học ô mật khẩu, không gửi đi đâu."
+msgid "Words you type with marks are kept on this computer so guesses fit how you write, even while adding marks and fixing typos are off. Never in password fields, and never sent anywhere."
+msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán hợp cách bạn viết, kể cả khi đang tắt Đoán dấu và Sửa chữ gõ sai. Không học ô mật khẩu, không gửi đi đâu."
 
 msgid "Also offers the word being typed with the words that often follow it, such as công ty for cong. With 3 words, a third word comes only when it is likely."
 msgstr "Đưa thêm chữ đang gõ kèm những chữ hay đi sau nó, như công ty khi gõ cong. Chọn 3 chữ thì chữ thứ ba chỉ hiện khi khá chắc."

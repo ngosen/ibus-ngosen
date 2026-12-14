@@ -43,9 +43,13 @@ class DependsTest(unittest.TestCase):
         for key in ("GuessFixStrength", "WideFixing"):
             self.assertEqual(options.controllers(key), ("FixTypos",), key)
 
-    def test_learning_and_terminals_need_either_switch(self):
-        for key in ("LearnDiacritics", "GuessInTerminals"):
-            self.assertEqual(set(options.controllers(key)), {"GuessDiacritics", "FixTypos"}, key)
+    def test_terminals_need_either_switch(self):
+        self.assertEqual(
+            set(options.controllers("GuessInTerminals")), {"GuessDiacritics", "FixTypos"}
+        )
+
+    def test_learning_needs_neither_switch(self):
+        self.assertEqual(tuple(options.controllers("LearnDiacritics")), ())
 
     def test_extra_emoji_words_need_the_built_in_ones(self):
         for key in ("YahooEmoticons", "EnglishEmojiKeywords"):
