@@ -335,13 +335,14 @@ class WindowTest(unittest.TestCase):
         rows = self.window.rows.rows
         rows["FixTypos"].set_active(False)
         self.assertEqual(self.settings()["FixTypos"], "False")
-        # Đoán dấu is still on: learning and terminals need either one.
+        # Đoán dấu is still on: terminals need either one.
         self.assertFalse(rows["GuessFixStrength"].get_sensitive())
         self.assertTrue(rows["GuessInTerminals"].get_sensitive())
-        self.assertTrue(rows["LearnDiacritics"].get_sensitive())
         rows["GuessDiacritics"].set_active(False)
-        for key in ("GuessFixStrength", "GuessInTerminals", "LearnDiacritics"):
+        for key in ("GuessFixStrength", "GuessInTerminals"):
             self.assertFalse(rows[key].get_sensitive(), key)
+        # Learning runs with both off.
+        self.assertTrue(rows["LearnDiacritics"].get_sensitive())
         rows["FixTypos"].set_active(True)
         for key in ("GuessFixStrength", "GuessInTerminals", "LearnDiacritics"):
             self.assertTrue(rows[key].get_sensitive(), key)
