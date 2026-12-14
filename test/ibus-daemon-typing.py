@@ -2534,10 +2534,10 @@ def teencode_apps():
 
 
 app = menu_app("teen")
-app.type("zaajy ")
+app.type("zuwowngf ")
 pump(300)
 check(
-    app.text == "zaajy ",
+    app.text == "zuwowngf ",
     "teencode: off by default, a teencode word goes back to its keys",
     app.text,
 )
@@ -2550,15 +2550,15 @@ check(
     "menu: t switches teencode on for this app",
     (app.menu, teencode_apps()),
 )
-app.type(" zaajy ")
+app.type(" zuwowngf ")
 pump(300)
-check(app.text == "zaajy  zậy ", "teencode: the next word in the field keeps its marks", app.text)
+check(app.text == "zuwowngf  zường ", "teencode: the next word in the field keeps its marks", app.text)
 app.close()
 # A new field of the same app reads the switch from the file.
 app = menu_app("teen")
-app.type("zaajy ")
+app.type("zuwowngf ")
 pump(300)
-check(app.text == "zậy ", "teencode: on for the app, the word keeps its marks", app.text)
+check(app.text == "zường ", "teencode: on for the app, the word keeps its marks", app.text)
 app.key(IBus.KEY_grave)
 pump(200)
 check(
@@ -2569,9 +2569,9 @@ check(
 app.key(IBus.KEY_t)
 pump(300)
 check(teencode_apps() == [], "menu: t again switches teencode off", teencode_apps())
-app.type(" zaajy ")
+app.type(" zuwowngf ")
 pump(300)
-check(app.text == "zậy  zaajy ", "teencode: off again, the word goes back to its keys", app.text)
+check(app.text == "zường  zuwowngf ", "teencode: off again, the word goes back to its keys", app.text)
 app.close()
 
 # Word suggestions are switched for the app in use and kept in the file the fcitx5 edition uses.
