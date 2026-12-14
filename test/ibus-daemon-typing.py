@@ -2552,7 +2552,9 @@ check(
 )
 app.type(" zuwowngf ")
 pump(300)
-check(app.text == "zuwowngf  zường ", "teencode: the next word in the field keeps its marks", app.text)
+check(
+    app.text == "zuwowngf  zường ", "teencode: the next word in the field keeps its marks", app.text
+)
 app.close()
 # A new field of the same app reads the switch from the file.
 app = menu_app("teen")
@@ -2571,7 +2573,9 @@ pump(300)
 check(teencode_apps() == [], "menu: t again switches teencode off", teencode_apps())
 app.type(" zuwowngf ")
 pump(300)
-check(app.text == "zường  zuwowngf ", "teencode: off again, the word goes back to its keys", app.text)
+check(
+    app.text == "zường  zuwowngf ", "teencode: off again, the word goes back to its keys", app.text
+)
 app.close()
 
 # Word suggestions are switched for the app in use and kept in the file the fcitx5 edition uses.
