@@ -18,8 +18,8 @@ namespace ngosen {
         const char* const Interface = "org.freedesktop.Notifications";
 
         // Names the release, so it changes with each feature release.
-        const char* const NoticeText = "Version 1.8: macros from a Unikey, EVKey or ibus-bamboo file, a switch to keep each chat "
-                                       "abbreviation as typed, and fixing words two or three keys off. See What's new for more.";
+        const char* const NoticeText = "Version 1.9: macros with keyboard symbols like >= for ≥, and learning the words you type even "
+                                       "with Đoán dấu and typo fixing off. See What's new for more.";
 
         struct Notice {
             GDBusConnection*          bus     = nullptr;

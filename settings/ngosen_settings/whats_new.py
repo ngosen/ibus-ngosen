@@ -16,6 +16,29 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.9",
+        "title": N_("Macros made of symbols"),
+        "how": N_(
+            "On the Macro page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±. Type"
+            " it at the start of a word and press Space. It works in apps that let Ngó Sen read the text"
+            " in the field, which is most apps; terminals and password fields keep what you typed."
+        ),
+        "example": "",
+        "target": ("page", "macros"),
+    },
+    {
+        "version": "1.9",
+        "title": N_("Learning runs on its own"),
+        "how": N_(
+            "With Đoán dấu and Fix mistyped words both off, Ngó Sen keeps the words you type with marks"
+            " on this computer and leaves everything as typed. This helps it add marks and fix typos more"
+            " accurately when you turn those settings on. The “Learn from what you type” switch is on the"
+            " Word guessing page."
+        ),
+        "example": "",
+        "target": ("setting", "LearnDiacritics"),
+    },
+    {
         "version": "1.8",
         "title": N_("Import and export macros"),
         "how": N_(
