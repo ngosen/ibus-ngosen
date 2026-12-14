@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.9.0-1] — 15/12/2026
+
+Gõ tắt dùng được ký hiệu trên bàn phím như `>=` để gõ `≥`, và công tắc Học từ chữ bạn gõ nay chạy riêng.
+Trong Hylki, `đầu` và `ạ` không còn mất dấu. Dùng lõi Ngó Sen `ngosen-1.17.0-1`. Tải gói ở
+[release ibus-ngosen-1.9.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.9.0-1).
+
 ### Thêm
 
 - Gõ tắt dùng được ký hiệu trên bàn phím, như `>=` ra `≥`, `+-` ra `±` và `!=` ra `≠`, kể cả khi thêm từ tệp.

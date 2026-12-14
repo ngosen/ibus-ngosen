@@ -1,3 +1,15 @@
+ibus-ngosen (1.9.0-1) unstable; urgency=medium
+
+  * Macro keys can be keyboard symbols, such as >= for ≥, also
+    from macro files.
+  * Learning words runs on its own, with Đoán dấu and fixing
+    typos both off.
+  * Words keep their marks in Hylki with a signature below the
+    cursor, also for the first letter of a word (#248).
+  * Core ngosen-1.17.0-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Tue, 15 Dec 2026 20:00:00 +0700
+
 ibus-ngosen (1.8.0-1) unstable; urgency=medium
 
   * Macros come from a Unikey, EVKey or ibus-bamboo file and are
