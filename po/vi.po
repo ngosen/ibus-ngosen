@@ -339,8 +339,12 @@ msgid "Search macros..."
 msgstr "Tìm từ gõ tắt..."
 
 #: settings/ngosen_settings/pages.py
-msgid "Macro keys cannot contain spaces or special characters."
-msgstr "Cảnh báo: từ gõ tắt không được chứa phím cách hoặc ký tự đặc biệt."
+msgid ""
+"A macro key is either letters and digits or keyboard symbols such as >=, with "
+"no spaces or colons. It cannot begin with # or ;."
+msgstr ""
+"Từ gõ tắt hoặc chỉ gồm chữ và số, hoặc chỉ gồm ký hiệu như >=, không có dấu "
+"cách hay dấu hai chấm. Không bắt đầu bằng # hoặc ;."
 
 #: settings/ngosen_settings/pages.py
 msgid "Update"

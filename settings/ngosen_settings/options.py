@@ -525,6 +525,14 @@ def shortcut_problem(key, value, values):
     return None
 
 
+# A key of symbols, as `>=` for ≥, is replaced once typed at a word start; the engine never mixes
+# symbols into a word. In macro files a colon parts key from text, and a line beginning with # or ;
+# is a comment.
+KEY_SYMBOLS = frozenset(",;.\"'!?<>=+-*/\\_~`@#$%^&(){}[]|")
+
+
 def valid_macro_key(key):
-    """Letters and digits only, as the fcitx5 edition allows."""
-    return key.isalnum()
+    """Letters and digits, or keyboard symbols, as the fcitx5 edition allows."""
+    if not key or key.startswith(("#", ";")):
+        return False
+    return key.isalnum() or all(c in KEY_SYMBOLS for c in key)

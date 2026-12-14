@@ -77,6 +77,12 @@ class IniTest(unittest.TestCase):
         self.assertFalse(options.valid_macro_key("k g"))
         self.assertFalse(options.valid_macro_key("k.g"))
 
+    def test_macro_keys_of_keyboard_symbols(self):
+        for key in ("vn2", ">=", "+-", "!=", "->", "đt"):
+            self.assertTrue(options.valid_macro_key(key), key)
+        for key in ("", "v n", "a:b", "≥", "a\tb", "#todo", ";;", "a>b", "vn.com", "@gm"):
+            self.assertFalse(options.valid_macro_key(key), key)
+
 
 class StoreTest(unittest.TestCase):
     def setUp(self):

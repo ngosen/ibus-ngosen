@@ -412,7 +412,13 @@ class MacroPage:
         else:
             self.key_row.remove_css_class("error")
         self.key_row.set_tooltip_text(
-            _("Macro keys cannot contain spaces or special characters.") if bad else None
+            (
+                _(
+                    "A macro key is either letters and digits or keyboard symbols such as >=, with no spaces or colons. It cannot begin with # or ;."
+                )
+                if bad
+                else None
+            )
         )
         exists = any(k == key for k, _v in self.store.macros)
         self.add_button.set_label(_("Update") if exists else _("Add"))
