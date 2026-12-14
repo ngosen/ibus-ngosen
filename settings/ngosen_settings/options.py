@@ -326,8 +326,9 @@ HINTS = {
         " until Ngó Sen restarts even after you turn this off."
     ),
     "LearnDiacritics": N_(
-        "Words you type with marks are kept on this computer so guesses fit how you write. Never"
-        " in password fields, and never sent anywhere."
+        "Words you type with marks are kept on this computer so guesses fit how you write, even"
+        " while adding marks and fixing typos are off. Never in password fields, and never sent"
+        " anywhere."
     ),
     "WordPhrases": N_(
         "Also offers the word being typed with the words that often follow it, such as công ty"
@@ -457,7 +458,6 @@ DEPENDS = {
     "WideFixing": "FixTypos",
     "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
     "GuessSayings": "GuessDiacritics",
-    "LearnDiacritics": ("GuessDiacritics", "FixTypos"),
     "WordPhrases": "GuessDiacritics",
     "ChatShorthandInTerminals": "ChatShorthand",
     "YahooEmoticons": "EmojiBuiltinWords",
@@ -525,6 +525,14 @@ def shortcut_problem(key, value, values):
     return None
 
 
+# A key of symbols, as `>=` for ≥, is replaced once typed at a word start; the engine never mixes
+# symbols into a word. In macro files a colon parts key from text, and a line beginning with # or ;
+# is a comment.
+KEY_SYMBOLS = frozenset(",;.\"'!?<>=+-*/\\_~`@#$%^&(){}[]|")
+
+
 def valid_macro_key(key):
-    """Letters and digits only, as the fcitx5 edition allows."""
-    return key.isalnum()
+    """Letters and digits, or keyboard symbols, as the fcitx5 edition allows."""
+    if not key or key.startswith(("#", ";")):
+        return False
+    return key.isalnum() or all(c in KEY_SYMBOLS for c in key)

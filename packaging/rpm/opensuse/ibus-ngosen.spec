@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.8.0
+Version:        1.9.0
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -86,6 +86,15 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Tue Dec 15 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.9.0-1
+- Macro keys can be keyboard symbols, such as >= for ≥, also
+  from macro files.
+- Learning words runs on its own, with Đoán dấu and fixing
+  typos both off.
+- Words keep their marks in Hylki with a signature below the
+  cursor, also for the first letter of a word (#248).
+- Core ngosen-1.17.0-1.
+
 * Sun Dec 13 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.8.0-1
 - Macros come from a Unikey, EVKey or ibus-bamboo file and are
   saved to one, on the Macro page.

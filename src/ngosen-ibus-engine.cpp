@@ -82,17 +82,26 @@ namespace {
         const auto  mark    = resources().paths().learningAnnouncedMark();
         if (pending || !o.learnsWords() || resources().diacriticsStatus().first != "loaded" || markExists(mark))
             return;
-        pending             = true;
-        const bool guessing = o.guessDiacritics;
+        pending = true;
+        std::string title, body;
+        if (o.guessDiacritics) {
+            title = _("Đoán dấu adds marks as you type");
+            body  = _("Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after the space gives "
+                       "back what you typed. To guess better, it keeps the words you type with marks on this computer. See what it learned, "
+                       "forget it or turn it off on the Word guessing page.");
+        } else if (o.fixTypos) {
+            title = _("Ngó Sen fixes slipped keys as you type");
+            body  = _("Words with a slipped key are fixed and keep the marks you typed. In most apps, Backspace right after the space "
+                       "gives back what you typed. To fix better, it keeps the words you type with marks on this computer. See what "
+                       "it learned, forget it or turn it off on the Word guessing page.");
+        } else {
+            title = _("Ngó Sen learns the words you type");
+            body  = _("It keeps the words you type with marks on this computer and changes none of them, so that adding marks and "
+                       "fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the Word "
+                       "guessing page.");
+        }
         ngosen::announce(
-            guessing ? _("Đoán dấu adds marks as you type") : _("Ngó Sen fixes slipped keys as you type"),
-            guessing ? _("Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after the space gives "
-                         "back what you typed. To guess better, it keeps the words you type with marks on this computer. See what it learned, "
-                         "forget it or turn it off on the Word guessing page.") :
-                       _("Words with a slipped key are fixed and keep the marks you typed. In most apps, Backspace right after the space "
-                         "gives back what you typed. To fix better, it keeps the words you type with marks on this computer. See what "
-                         "it learned, forget it or turn it off on the Word guessing page."),
-            5, [] { ngosen::openSettingsPage("guessing"); },
+            title, body, 5, [] { ngosen::openSettingsPage("guessing"); },
             [mark](bool sent) {
                 pending = false;
                 if (sent)

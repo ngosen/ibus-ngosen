@@ -56,6 +56,11 @@ class ReadTest(unittest.TestCase):
         found = macro_file.read(self.file("gio:giờ: $TIME\n".encode()))
         self.assertEqual(found.macros, [("gio", "giờ: $TIME")])
 
+    def test_reads_keys_with_symbols(self):
+        found = macro_file.read(self.file(">=:≥\n+-:±\nv n:x\n".encode()))
+        self.assertEqual(found.macros, [(">=", "≥"), ("+-", "±")])
+        self.assertEqual(found.skipped, [3])
+
     def test_reports_the_lines_it_cannot_use(self):
         text = "# ibus-bamboo comment\nbt:biết\nno colon here\n@gm:gmail.com\nx:\n\nkq:kết quả\n"
         found = macro_file.read(self.file(text.encode()))

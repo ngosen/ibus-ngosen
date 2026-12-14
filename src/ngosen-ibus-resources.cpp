@@ -273,7 +273,7 @@ namespace ngosen {
 
     // The fcitx5 edition keeps its table there too, so a table the user put there serves both.
     void IBusResources::openDiacritics(bool evenIfOff) {
-        if (diacritics_ != 0 || (!settings_.options.usesDiacritics() && !evenIfOff))
+        if (diacritics_ != 0 || (!settings_.options.opensDiacritics() && !evenIfOff))
             return;
         // What the user typed is learned there; keep it from other users.
         g_mkdir_with_parents(paths_.dataDir.c_str(), 0700);
@@ -390,7 +390,7 @@ namespace ngosen {
 
     std::pair<std::string, std::string> IBusResources::diacriticsStatus() const {
         if (diacritics_ == 0)
-            return {settings_.options.usesDiacritics() ? "missing" : "off", ""};
+            return {settings_.options.opensDiacritics() ? "missing" : "off", ""};
         return {"loaded", takeText(DiacriticsProblem(diacritics_))};
     }
 
