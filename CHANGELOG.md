@@ -10,7 +10,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Sửa
 
-- Trang Đoán chữ không còn làm mờ Gợi ý cụm từ khi tắt Đoán dấu mà vẫn bật Sửa chữ gõ sai: gợi ý vẫn chạy trong trường hợp này, như bản fcitx5 (#PR).
+- Trang Đoán chữ không còn làm mờ Gợi ý cụm từ khi tắt Đoán dấu mà vẫn bật Sửa chữ gõ sai: gợi ý vẫn chạy trong trường hợp này, như bản fcitx5 (#259).
 
 ## [1.9.0-1] — 15/12/2026
 
