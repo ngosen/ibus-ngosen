@@ -48,9 +48,12 @@ class DependsTest(unittest.TestCase):
             set(options.controllers("GuessInTerminals")), {"GuessDiacritics", "FixTypos"}
         )
 
-    def test_phrases_need_either_switch(self):
-        # The core suggests with fixing typos alone too, as the fcitx5 window shows.
-        self.assertEqual(set(options.controllers("WordPhrases")), {"GuessDiacritics", "FixTypos"})
+    def test_phrases_need_any_switch_that_opens_the_table(self):
+        # The core suggests with fixing typos or learning alone too, as the fcitx5 window shows.
+        self.assertEqual(
+            set(options.controllers("WordPhrases")),
+            {"GuessDiacritics", "FixTypos", "LearnDiacritics"},
+        )
 
     def test_learning_needs_neither_switch(self):
         self.assertEqual(tuple(options.controllers("LearnDiacritics")), ())

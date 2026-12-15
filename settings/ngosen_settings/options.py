@@ -451,14 +451,13 @@ GUESSING_GROUPS = [
 # only through Backspace or Ctrl right after a guess, which IBus reports too late for.
 NOT_SHOWN = ("KeepAfter",)
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
-# A tuple names settings of which any one will do: fixing typos reads Đoán dấu's table and
-# learns as it does.
+# A tuple names settings of which any one will do: fixing typos and learning read Đoán dấu's table.
 DEPENDS = {
     "GuessFixStrength": "FixTypos",
     "WideFixing": "FixTypos",
     "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
     "GuessSayings": "GuessDiacritics",
-    "WordPhrases": ("GuessDiacritics", "FixTypos"),
+    "WordPhrases": ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
     "ChatShorthandInTerminals": "ChatShorthand",
     "YahooEmoticons": "EmojiBuiltinWords",
     "EnglishEmojiKeywords": "EmojiBuiltinWords",
