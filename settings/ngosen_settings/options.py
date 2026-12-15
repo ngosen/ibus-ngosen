@@ -458,7 +458,7 @@ DEPENDS = {
     "WideFixing": "FixTypos",
     "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
     "GuessSayings": "GuessDiacritics",
-    "WordPhrases": "GuessDiacritics",
+    "WordPhrases": ("GuessDiacritics", "FixTypos"),
     "ChatShorthandInTerminals": "ChatShorthand",
     "YahooEmoticons": "EmojiBuiltinWords",
     "EnglishEmojiKeywords": "EmojiBuiltinWords",

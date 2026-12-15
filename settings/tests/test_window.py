@@ -320,10 +320,9 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(rows["WordPhrases"].get_sensitive())
         rows["GuessDiacritics"].set_active(False)
         self.assertEqual(self.settings()["GuessDiacritics"], "False")
-        for key in ("GuessSayings", "WordPhrases"):
-            self.assertFalse(rows[key].get_sensitive(), key)
-        # Fixing typos works, and learns, with Đoán dấu off.
-        for key in ("GuessFixStrength", "GuessInTerminals", "LearnDiacritics"):
+        self.assertFalse(rows["GuessSayings"].get_sensitive())
+        # Fixing typos works, learns and suggests with Đoán dấu off.
+        for key in ("GuessFixStrength", "GuessInTerminals", "LearnDiacritics", "WordPhrases"):
             self.assertTrue(rows[key].get_sensitive(), key)
         # Undo puts the switch back, and what needs it with it.
         self.window.undo()
@@ -339,7 +338,7 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(rows["GuessFixStrength"].get_sensitive())
         self.assertTrue(rows["GuessInTerminals"].get_sensitive())
         rows["GuessDiacritics"].set_active(False)
-        for key in ("GuessFixStrength", "GuessInTerminals"):
+        for key in ("GuessFixStrength", "GuessInTerminals", "WordPhrases"):
             self.assertFalse(rows[key].get_sensitive(), key)
         # Learning runs with both off.
         self.assertTrue(rows["LearnDiacritics"].get_sensitive())
