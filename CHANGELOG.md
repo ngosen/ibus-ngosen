@@ -8,8 +8,22 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thay đổi
+
+- Trang Gõ tắt và tệp gõ tắt nay nhận chữ cái không dấu, chữ số và ký hiệu trong cùng một chữ gõ tắt, như `g.h` để
+  gõ `GitHub`. Chữ gõ tắt vẫn không được chứa dấu cách hay dấu hai chấm, bắt đầu bằng `#` hay `;`, hoặc có chữ mang
+  dấu tiếng Việt cạnh ký hiệu, như `đ.t` (#PRNUM).
+- Khi chỉ bật **Học từ chữ bạn gõ** và tắt cả **Đoán dấu** lẫn **Sửa chữ gõ sai**, bạn vẫn có thể bật **Gợi ý chữ**
+  cho từng app trong menu chế độ và **Gợi ý cụm chữ** ở trang Đoán chữ (#PRNUM).
+- Cập nhật lõi Ngó Sen để Space phản hồi nhanh hơn sau chữ lạ như tên lệnh, Enter giữ phần tự điền và gõ tắt bằng
+  ký hiệu hoạt động đúng hơn (#PRNUM).
+
 ### Sửa
 
+- Trong chế độ Gạch chân (preedit) trên GNOME, bấm Backspace ngay sau dấu cách kết thúc một chữ nay chỉ mở lại chữ
+  khi GNOME có thể xóa đúng chỗ. Các trường hợp còn lại chỉ xóa dấu cách vừa gõ. Trước đây, `go ` có thể thành
+  `go go` ở đầu ô trống trong Firefox hoặc ở chữ đầu trong LibreOffice Writer. Giữa dòng trong Writer, `go go `
+  có thể thành `gogo`. Đã thử trên Ubuntu 26.04 với GNOME 50.1 trong Firefox và LibreOffice Writer (#PRNUM).
 - Trang Đoán chữ không còn làm mờ Gợi ý cụm từ khi tắt Đoán dấu mà vẫn bật Sửa chữ gõ sai: gợi ý vẫn chạy trong trường hợp này, như bản fcitx5 (#259).
 
 ## [1.9.0-1] — 15/12/2026
