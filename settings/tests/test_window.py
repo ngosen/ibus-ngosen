@@ -72,6 +72,7 @@ class FakeEngine:
             "EmojiShown": "5",
             "GuessDiacritics": "True",
             "FixTypos": "True",
+            "LearnDiacritics": "True",
             "ChatShorthand": "True",
         }
 
