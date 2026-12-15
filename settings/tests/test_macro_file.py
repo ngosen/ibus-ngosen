@@ -62,7 +62,7 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(found.skipped, [3])
 
     def test_reports_the_lines_it_cannot_use(self):
-        text = "# ibus-bamboo comment\nbt:biết\nno colon here\n@gm:gmail.com\nx:\n\nkq:kết quả\n"
+        text = "# ibus-bamboo comment\nbt:biết\nno colon here\nđ.t:điện thoại\nx:\n\nkq:kết quả\n"
         found = macro_file.read(self.file(text.encode()))
         self.assertEqual([key for key, _text in found.macros], ["bt", "kq"])
         self.assertEqual(found.skipped, [3, 4, 5])

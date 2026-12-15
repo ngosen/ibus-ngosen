@@ -75,12 +75,13 @@ class IniTest(unittest.TestCase):
         self.assertTrue(options.valid_macro_key("kg"))
         self.assertTrue(options.valid_macro_key("đt2"))
         self.assertFalse(options.valid_macro_key("k g"))
-        self.assertFalse(options.valid_macro_key("k.g"))
+        self.assertTrue(options.valid_macro_key("k.g"))
 
     def test_macro_keys_of_keyboard_symbols(self):
-        for key in ("vn2", ">=", "+-", "!=", "->", "đt"):
+        for key in ("vn2", ">=", "+-", "!=", "->", "đt", "a>b", "vn.com", "@gm", "g.h"):
             self.assertTrue(options.valid_macro_key(key), key)
-        for key in ("", "v n", "a:b", "≥", "a\tb", "#todo", ";;", "a>b", "vn.com", "@gm"):
+        # A colon parts key from text in macro files; the engine types only plain letters next to symbols.
+        for key in ("", "v n", "a:b", "≥", "a\tb", "#todo", ";;", "đ.t", "g:h"):
             self.assertFalse(options.valid_macro_key(key), key)
 
 
