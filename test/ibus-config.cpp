@@ -282,8 +282,12 @@ namespace {
         check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
               "fixing typos gives word suggestions with Đoán dấu off, as by default");
         settings.options.fixTypos = false;
+        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
+              "learning alone keeps word suggestions in the menu");
+        settings.options.learnDiacritics = false;
         check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
-              "with Đoán dấu and fixing typos both off, word suggestions are not in the menu");
+              "with Đoán dấu, fixing typos and learning all off, word suggestions are not in the menu");
+        settings.options.learnDiacritics = true;
         settings.options.fixTypos        = true;
         settings.options.guessDiacritics = true;
         check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
@@ -318,8 +322,10 @@ namespace {
         check(menuKey(settings, IBUS_KEY_g, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_g, 0).mode == MenuMode::Suggest, "g picks the suggestions item, as in fcitx5");
         settings.options.guessDiacritics = false;
         check(menuModes(settings).front() == MenuMode::Suggest, "fixing typos keeps the item with Đoán dấu off");
-        settings.options.fixTypos = false;
+        settings.options.fixTypos        = false;
+        settings.options.learnDiacritics = false;
         check(menuModes(settings).front() == MenuMode::Off, "the words come from the word table, so the item leaves the menu without it");
+        settings.options.learnDiacritics = true;
         settings.options.fixTypos        = true;
         settings.options.guessDiacritics = true;
         settings.modeOrder               = "Emoji,Off,Sen";

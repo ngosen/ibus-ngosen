@@ -339,12 +339,8 @@ msgid "Search macros..."
 msgstr "Tìm từ gõ tắt..."
 
 #: settings/ngosen_settings/pages.py
-msgid ""
-"A macro key is either letters and digits or keyboard symbols such as >=, with "
-"no spaces or colons. It cannot begin with # or ;."
-msgstr ""
-"Từ gõ tắt hoặc chỉ gồm chữ và số, hoặc chỉ gồm ký hiệu như >=, không có dấu "
-"cách hay dấu hai chấm. Không bắt đầu bằng # hoặc ;."
+msgid "A macro key is either letters and digits, or keyboard symbols such as >= that may mix with plain letters and digits, as in g.h. It has no spaces or colons and cannot begin with # or ;."
+msgstr "Từ gõ tắt có thể chỉ gồm chữ và số, hoặc gồm ký hiệu trên bàn phím như >=. Có thể trộn ký hiệu với chữ không dấu và số, như g.h. Không dùng dấu cách hay dấu hai chấm. Không bắt đầu bằng # hoặc ;."
 
 #: settings/ngosen_settings/pages.py
 msgid "Update"
@@ -1243,11 +1239,11 @@ msgstr "Ngó Sen có gì mới?"
 msgid "Version 1.9: macros with keyboard symbols like >= for ≥, and learning the words you type even with Đoán dấu and typo fixing off. See What's new for more."
 msgstr "Phiên bản 1.9: gõ tắt bằng ký hiệu trên bàn phím như >= để gõ ≥, và học chữ bạn gõ ngay cả khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai. Xem thêm ở trang Có gì mới."
 
-msgid "Macros made of symbols"
-msgstr "Gõ tắt bằng ký hiệu"
+msgid "Macros with symbols"
+msgstr "Gõ tắt có ký hiệu"
 
-msgid "On the Macro page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±. Type it at the start of a word and press Space. It works in apps that let Ngó Sen read the text in the field, which is most apps; terminals and password fields keep what you typed."
-msgstr "Ở trang Gõ tắt, bạn có thể đặt phím gõ tắt bằng ký hiệu trên bàn phím, như >= để gõ ≥ hoặc +- để gõ ±. Gõ ký hiệu ở đầu chữ rồi bấm Space. Gõ tắt bằng ký hiệu dùng được trong các app mà Ngó Sen đọc được chữ trong ô, tức hầu hết app. Trong terminal và ô mật khẩu, ký hiệu vẫn giữ nguyên như bạn gõ."
+msgid "On the Macro page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±, or symbols mixed with letters, such as g.h for GitHub. Type it at the start of a word and press Space. It works in apps that let Ngó Sen read the text in the field, which is most apps; terminals and password fields keep what you typed."
+msgstr "Ở trang Gõ tắt, bạn có thể đặt phím gõ tắt bằng ký hiệu trên bàn phím, như >= để gõ ≥ hoặc +- để gõ ±. Bạn cũng có thể trộn ký hiệu với chữ, như g.h để gõ GitHub. Gõ ở đầu chữ rồi bấm Space. Cách gõ tắt này dùng được ở những app mà Ngó Sen đọc được chữ trong ô, tức hầu hết app. Trong terminal và ô mật khẩu, cụm đó vẫn giữ nguyên như bạn gõ."
 
 msgid "Learning runs on its own"
 msgstr "Học chữ chạy riêng"

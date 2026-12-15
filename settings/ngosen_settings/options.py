@@ -451,14 +451,13 @@ GUESSING_GROUPS = [
 # only through Backspace or Ctrl right after a guess, which IBus reports too late for.
 NOT_SHOWN = ("KeepAfter",)
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
-# A tuple names settings of which any one will do: fixing typos reads Đoán dấu's table and
-# learns as it does.
+# A tuple names settings of which any one will do: fixing typos and learning read Đoán dấu's table.
 DEPENDS = {
     "GuessFixStrength": "FixTypos",
     "WideFixing": "FixTypos",
     "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
     "GuessSayings": "GuessDiacritics",
-    "WordPhrases": ("GuessDiacritics", "FixTypos"),
+    "WordPhrases": ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
     "ChatShorthandInTerminals": "ChatShorthand",
     "YahooEmoticons": "EmojiBuiltinWords",
     "EnglishEmojiKeywords": "EmojiBuiltinWords",
@@ -525,14 +524,17 @@ def shortcut_problem(key, value, values):
     return None
 
 
-# A key of symbols, as `>=` for ≥, is replaced once typed at a word start; the engine never mixes
-# symbols into a word. In macro files a colon parts key from text, and a line beginning with # or ;
-# is a comment.
+# A key with symbols, as `>=` for ≥ or `g.h` for GitHub, is replaced once typed at a word start, as
+# the engine ends a word at each symbol; its letters are the plain keys typed. In macro files a colon
+# parts key from text, and a line beginning with # or ; is a comment.
 KEY_SYMBOLS = frozenset(",;.\"'!?<>=+-*/\\_~`@#$%^&(){}[]|")
 
 
 def valid_macro_key(key):
-    """Letters and digits, or keyboard symbols, as the fcitx5 edition allows."""
+    """Letters and digits, or keyboard symbols with plain letters, as the fcitx5 edition allows."""
     if not key or key.startswith(("#", ";")):
         return False
-    return key.isalnum() or all(c in KEY_SYMBOLS for c in key)
+    if key.isalnum():
+        return True
+    typed = all(c in KEY_SYMBOLS or (c.isascii() and c.isalnum()) for c in key)
+    return typed and any(c in KEY_SYMBOLS for c in key)
