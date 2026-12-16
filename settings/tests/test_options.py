@@ -13,24 +13,12 @@ def values(key):
 class ChoicesTest(unittest.TestCase):
     """The engine reads these as fcitx5 stores them: by their English names."""
 
-    def test_keep_after(self):
-        self.assertEqual(values("KeepAfter"), ["Once", "Two times", "Three times"])
-
-    def test_emoji_pick_keys(self):
-        self.assertEqual(
-            values("EmojiPickKeys"),
-            [
-                "; the first, Tab the second",
-                "Tab the first, ; the second",
-                "; the first",
-                "Tab the first",
-                "Tab numbers them, then a digit",
-            ],
-        )
-        self.assertIn(options.EMOJI_TAB_NUMBERS, values("EmojiPickKeys"))
-
-    def test_emoji_shown(self):
-        self.assertEqual(values("EmojiShown"), ["1", "2", "3", "4", "5"])
+    def test_choices_fcitx5_removed_are_gone(self):
+        for key in ("KeepAfter", "EmojiPickKeys", "EmojiShown", "GuessFixStrength", "WordPhrases"):
+            self.assertNotIn(key, options.CHOICES)
+            self.assertNotIn(key, options.LABELS)
+        for key in ("WideFixing", "DdFreeStyle", "CapitalizeStartOfText"):
+            self.assertNotIn(key, options.LABELS)
 
     def test_new_switches(self):
         for key in ("FixTypos", "EmojiBuiltinWords"):
@@ -39,13 +27,16 @@ class ChoicesTest(unittest.TestCase):
 
 
 class DependsTest(unittest.TestCase):
-    def test_fixing_needs_fix_typos(self):
-        for key in ("GuessFixStrength", "WideFixing"):
-            self.assertEqual(options.controllers(key), ("FixTypos",), key)
-
     def test_terminals_need_either_switch(self):
         self.assertEqual(
             set(options.controllers("GuessInTerminals")), {"GuessDiacritics", "FixTypos"}
+        )
+
+    def test_phrases_need_any_switch_that_opens_the_table(self):
+        # The core suggests with fixing typos or learning alone too, as the fcitx5 window shows.
+        self.assertEqual(
+            set(options.controllers("PhraseSuggestions")),
+            {"GuessDiacritics", "FixTypos", "LearnDiacritics"},
         )
 
     def test_learning_needs_neither_switch(self):
@@ -65,13 +56,7 @@ class DependsTest(unittest.TestCase):
 
 class PickExampleTest(unittest.TestCase):
     def test_keys_then_digits(self):
-        emoji = ("😂", "🤣", "😄")
-        example = options.emoji_pick_example
-        self.assertEqual(example("; the first, Tab the second", emoji), "; 😂  Tab 🤣  1. 😄")
-        self.assertEqual(example("Tab the first, ; the second", emoji), "Tab 😂  ; 🤣  1. 😄")
-        self.assertEqual(example("; the first", emoji), "; 😂  1. 🤣  2. 😄")
-        # A value saved by hand shows the default keys.
-        self.assertEqual(example("Klingon", emoji), "; 😂  Tab 🤣  1. 😄")
+        self.assertEqual(options.emoji_pick_example(("😂", "🤣", "😄")), "; 😂  Tab 🤣  1. 😄")
 
 
 if __name__ == "__main__":

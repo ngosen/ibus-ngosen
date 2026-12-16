@@ -86,23 +86,8 @@ EMOJI_OFFER_AT = [
     ("At the end of a sentence", N_("At the end of a sentence")),
     ("After each word", N_("After each word")),
 ]
-# Stored by their English labels, in the order of the core's EmojiPickKeys.
-EMOJI_PICK_KEYS = [
-    ("; the first, Tab the second", N_("; the first, Tab the second")),
-    ("Tab the first, ; the second", N_("Tab the first, ; the second")),
-    ("; the first", N_("; the first")),
-    ("Tab the first", N_("Tab the first")),
-    ("Tab numbers them, then a digit", N_("Tab numbers them, then a digit")),
-]
-# The EmojiPickKeys value where Tab numbers the list and a digit picks.
-EMOJI_TAB_NUMBERS = "Tab numbers them, then a digit"
-_EMOJI_KEYS = {
-    "; the first, Tab the second": (";", "Tab"),
-    "Tab the first, ; the second": ("Tab", ";"),
-    "; the first": (";",),
-    "Tab the first": ("Tab",),
-}
-EMOJI_SHOWN = [(str(n), str(n)) for n in range(1, 6)]
+# The keys the core gives the offer: ; the first, Tab the second, then digits.
+_EMOJI_KEYS = (";", "Tab")
 EMOJI_PLACEMENTS = [
     ("After the word", N_("After the word")),
     ("Instead of the word", N_("Instead of the word")),
@@ -114,18 +99,6 @@ TIME_FORMATS = [
     ("%I:%M %p", "03:04 PM"),
     ("%I:%M:%S %p", "03:04:05 PM"),
     ("", N_("None")),
-]
-# Stored by their English labels, as fcitx5 stores the enums.
-FIX_STRENGTHS = [("Cautious", N_("Cautious")), ("Medium", N_("Medium")), ("Strong", N_("Strong"))]
-KEEP_AFTER = [
-    ("Once", N_("Once")),
-    ("Two times", N_("Two times")),
-    ("Three times", N_("Three times")),
-]
-WORD_PHRASES = [
-    ("Off", N_("Off")),
-    ("2 words", N_("2 words")),
-    ("3 words (experimental)", N_("3 words (experimental)")),
 ]
 DATE_FORMATS = [
     ("%d/%m/%Y", "dd/MM/yyyy"),
@@ -171,8 +144,6 @@ LABELS = {
     "EmojiOfferAt": N_("Offer emoji"),
     "EnglishEmojiKeywords": N_("English keywords"),
     "EmojiBuiltinWords": N_("Built-in keywords"),
-    "EmojiPickKeys": N_("Keys to pick an emoji"),
-    "EmojiShown": N_("Most emoji shown"),
     "ConvertKey": N_("Convert Selected Text Hotkey"),
     "ConvertFrom": N_("Convert From"),
     "ConvertTo": N_("Convert To"),
@@ -185,7 +156,6 @@ LABELS = {
     "EnableDictionary": N_("Custom Dictionary"),
     "AutoNonVnRestore": N_("Auto Restore Invalid Words"),
     "LockWordModifier": N_("Key to Keep the Word as Typed"),
-    "DdFreeStyle": N_("Allow dd To Produce đ When Auto Restore Invalid Words Is On"),
     "ModernStyle": N_("Use oà, uý (Instead Of òa, úy)"),
     "FreeMarking": N_("Allow Type With More Freedom"),
     "BackspaceRemovesTone": N_("Backspace Removes the Tone Mark"),
@@ -194,10 +164,7 @@ LABELS = {
     "RetypeAfterSwitch": N_("Retype text typed before switching on"),
     "W2U": N_("Type w to Produce ư"),
     "BracketTransform": N_("Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"),
-    "AutoCapitalizeAfterPunctuation": N_(
-        "Auto capitalize after sentence-ending punctuation (. ! ? Enter)"
-    ),
-    "CapitalizeStartOfText": N_("Capitalize the first letter of the text or of a line"),
+    "AutoCapitalizeAfterPunctuation": N_("Capitalize the start of a sentence or line"),
     "DoubleSpaceToPeriod": N_("Double Space to Period"),
     "DoubleHyphenToEmDash": N_("Double Hyphen to Em-Dash (--)"),
     "EnableMacro": N_("Enable Macro"),
@@ -209,13 +176,10 @@ LABELS = {
     "ChatShorthandInTerminals": N_("Also in terminals, with slip fixes"),
     "GuessDiacritics": N_("Add marks to words typed without them"),
     "FixTypos": N_("Fix mistyped words"),
-    "GuessFixStrength": N_("How boldly to fix"),
-    "WideFixing": N_("Fix words two or three keys off too (experiment)"),
     "GuessInTerminals": N_("Guess in terminals too"),
     "GuessSayings": N_("Know sayings and old verse"),
     "LearnDiacritics": N_("Learn from what you type"),
-    "KeepAfter": N_("Keep a word as typed once put back"),
-    "WordPhrases": N_("Phrase suggestions"),
+    "PhraseSuggestions": N_("Phrase suggestions"),
 }
 
 HINTS = {
@@ -253,7 +217,6 @@ HINTS = {
     "LockWordModifier": N_(
         "Tap the key alone to keep the word as shown: tunx, Ctrl → tũn, with no restore or macro. Alt also shows the menu bar in some apps."
     ),
-    "DdFreeStyle": N_("dd and Space stays đ instead of going back to dd."),
     "ModernStyle": N_("hoà, khoẻ, thuý, tuỳ. Off: hòa, khỏe, thúy, tùy."),
     "FreeMarking": N_("Tone marks can also go at the end of the word."),
     "BackspaceRemovesTone": N_(
@@ -274,9 +237,6 @@ HINTS = {
     ),
     "BracketTransform": N_("ch]a → chưa, m[f → mờ. Type a bracket twice to get it back: [[ → [."),
     "AutoCapitalizeAfterPunctuation": N_("ban. tooi → ban. Tôi. The same after Enter."),
-    "CapitalizeStartOfText": N_(
-        "xin → Xin in an empty field or on a new line. Not in address bars or some apps; on GNOME 47 and later, Chrome and similar apps skip an empty field."
-    ),
     "DoubleSpaceToPeriod": N_("ban and Space twice gives “ban. ”."),
     "DoubleHyphenToEmDash": N_("a--b → a—b."),
     "EnableMacroInOffMode": N_(
@@ -307,15 +267,6 @@ HINTS = {
         " mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it"
         " and type it again."
     ),
-    "GuessFixStrength": N_(
-        "Stronger fixes more typos, and now and then changes a word that was right. A new level"
-        " applies from the next thing you type."
-    ),
-    "WideFixing": N_(
-        "An experiment, with Telex only. Also fixes a word with two or three keys slipped to a key"
-        " next to them, as phone keyboards do: rhyws becomes thứ, ffuwowhgf becomes trường. It may"
-        " change a short word it does not know, such as env to ven: delete it and type it again."
-    ),
     "GuessInTerminals": N_(
         "Adds marks and fixes typos in terminals too. A terminal does not let Ngó Sen read back"
         " what you typed, so changes there are wrong more often."
@@ -330,20 +281,15 @@ HINTS = {
         " while adding marks and fixing typos are off. Never in password fields, and never sent"
         " anywhere."
     ),
-    "WordPhrases": N_(
-        "Also offers the word being typed with the words that often follow it, such as công ty"
-        " for cong. With 3 words, a third word comes only when it is likely."
+    "PhraseSuggestions": N_(
+        "Also offers the word being typed with the word that often follows it, such as công ty for"
+        " cong."
     ),
     "EmojiSuggestions": N_(
         "cười shows ; 😂 Tab 🤣 … next to the cursor; press a key to put that emoji in, and Backspace"
         " right after to take it back. Esc keeps the word. haha and :) are replaced. Only where the"
         " hint is known to show."
     ),
-    "EmojiPickKeys": N_(
-        "Each emoji shows its key; the ones after those take 1, 2, 3. With one emoji, ; and Tab"
-        " both pick it. Tab numbers them: Tab, then a digit, as with VNI, whose digits add marks."
-    ),
-    "EmojiShown": N_("A keyword has at most 5 emoji."),
     "EmojiBuiltinWords": N_(
         "Off: only the words you turn on below offer emoji. Click a word to turn it on, or Turn all"
         " on for every word of that emoji."
@@ -394,7 +340,6 @@ TYPING_GROUPS = [
         [
             "AutoNonVnRestore",
             "LockWordModifier",
-            "DdFreeStyle",
             "ModernStyle",
             "FreeMarking",
             "BackspaceRemovesTone",
@@ -408,7 +353,6 @@ TYPING_GROUPS = [
         [
             "RetypeAfterSwitch",
             "AutoCapitalizeAfterPunctuation",
-            "CapitalizeStartOfText",
             "DoubleSpaceToPeriod",
             "DoubleHyphenToEmDash",
             "RawWordAfterSlash",
@@ -429,8 +373,6 @@ CONVERT_GROUPS = [
 EMOJI_SETTINGS = [
     "EmojiSuggestions",
     "EmojiOfferAt",
-    "EmojiPickKeys",
-    "EmojiShown",
     "EmojiPlacement",
     "EmojiBuiltinWords",
     "YahooEmoticons",
@@ -443,22 +385,16 @@ LEARNING_GROUP = N_("Learning")
 SUGGESTIONS_GROUP = N_("Word suggestions")
 GUESSING_GROUPS = [
     (N_("Adding marks"), ["GuessDiacritics", "GuessSayings"]),
-    (N_("Fixing typos"), ["FixTypos", "GuessFixStrength", "WideFixing", "GuessInTerminals"]),
+    (N_("Fixing typos"), ["FixTypos", "GuessInTerminals"]),
     (LEARNING_GROUP, ["LearnDiacritics"]),
-    (SUGGESTIONS_GROUP, ["WordPhrases"]),
+    (SUGGESTIONS_GROUP, ["PhraseSuggestions"]),
 ]
-# Kept in the file the fcitx5 edition shares, but not shown: the core counts a word as put back
-# only through Backspace or Ctrl right after a guess, which IBus reports too late for.
-NOT_SHOWN = ("KeepAfter",)
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
-# A tuple names settings of which any one will do: fixing typos reads Đoán dấu's table and
-# learns as it does.
+# A tuple names settings of which any one will do: fixing typos and learning read Đoán dấu's table.
 DEPENDS = {
-    "GuessFixStrength": "FixTypos",
-    "WideFixing": "FixTypos",
     "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
     "GuessSayings": "GuessDiacritics",
-    "WordPhrases": "GuessDiacritics",
+    "PhraseSuggestions": ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
     "ChatShorthandInTerminals": "ChatShorthand",
     "YahooEmoticons": "EmojiBuiltinWords",
     "EnglishEmojiKeywords": "EmojiBuiltinWords",
@@ -489,13 +425,8 @@ CHOICES = {
     "DateFormat": DATE_FORMATS,
     "EmojiPlacement": EMOJI_PLACEMENTS,
     "EmojiOfferAt": EMOJI_OFFER_AT,
-    "EmojiPickKeys": EMOJI_PICK_KEYS,
-    "EmojiShown": EMOJI_SHOWN,
     "ConvertKey": CONVERT_KEYS,
     "ConvertCase": CONVERT_CASES,
-    "GuessFixStrength": FIX_STRENGTHS,
-    "KeepAfter": KEEP_AFTER,
-    "WordPhrases": WORD_PHRASES,
 }
 
 
@@ -509,10 +440,9 @@ def controllers(key):
     return (needed,) if isinstance(needed, str) else needed
 
 
-def emoji_pick_example(value, emoji):
-    """The offer as it shows with the keys chosen, such as "; 😂  Tab 🤣  1. 😄"."""
-    keys = _EMOJI_KEYS.get(value, _EMOJI_KEYS["; the first, Tab the second"])
-    labels = [*keys, *(f"{i}." for i in range(1, len(emoji) - len(keys) + 1))]
+def emoji_pick_example(emoji):
+    """The offer as it shows, such as "; 😂  Tab 🤣  1. 😄"."""
+    labels = [*_EMOJI_KEYS, *(f"{i}." for i in range(1, len(emoji) - len(_EMOJI_KEYS) + 1))]
     return "  ".join(f"{k} {e}" for k, e in zip(labels, emoji))
 
 
@@ -525,14 +455,17 @@ def shortcut_problem(key, value, values):
     return None
 
 
-# A key of symbols, as `>=` for ≥, is replaced once typed at a word start; the engine never mixes
-# symbols into a word. In macro files a colon parts key from text, and a line beginning with # or ;
-# is a comment.
+# A key with symbols, as `>=` for ≥ or `g.h` for GitHub, is replaced once typed at a word start, as
+# the engine ends a word at each symbol; its letters are the plain keys typed. In macro files a colon
+# parts key from text, and a line beginning with # or ; is a comment.
 KEY_SYMBOLS = frozenset(",;.\"'!?<>=+-*/\\_~`@#$%^&(){}[]|")
 
 
 def valid_macro_key(key):
-    """Letters and digits, or keyboard symbols, as the fcitx5 edition allows."""
+    """Letters and digits, or keyboard symbols with plain letters, as the fcitx5 edition allows."""
     if not key or key.startswith(("#", ";")):
         return False
-    return key.isalnum() or all(c in KEY_SYMBOLS for c in key)
+    if key.isalnum():
+        return True
+    typed = all(c in KEY_SYMBOLS or (c.isascii() and c.isalnum()) for c in key)
+    return typed and any(c in KEY_SYMBOLS for c in key)
