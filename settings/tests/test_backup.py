@@ -662,6 +662,22 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(self.files(), before)
 
 
+class UpgradeTest(unittest.TestCase):
+    """A backup of an older fcitx5 edition restores as that edition upgrades its own settings."""
+
+    def test_a_phrase_length_sets_the_switch(self):
+        self.assertEqual(backup._upgraded({"WordPhrases": "Off"})["PhraseSuggestions"], "False")
+        self.assertEqual(backup._upgraded({"WordPhrases": "2 words"})["PhraseSuggestions"], "True")
+        saved = {"WordPhrases": "Off", "PhraseSuggestions": "True"}
+        self.assertEqual(backup._upgraded(saved)["PhraseSuggestions"], "True")
+
+    def test_start_of_text_capitals_turn_auto_capitalize_on(self):
+        old = {"CapitalizeStartOfText": True, "AutoCapitalizeAfterPunctuation": "False"}
+        self.assertEqual(backup._upgraded(old)["AutoCapitalizeAfterPunctuation"], "True")
+        off = {"CapitalizeStartOfText": "False", "AutoCapitalizeAfterPunctuation": "False"}
+        self.assertEqual(backup._upgraded(off)["AutoCapitalizeAfterPunctuation"], "False")
+
+
 @unittest.skipUnless(CAN_RUN, "needs GTK 4, libadwaita and a display")
 class WindowBackupTest(UserFiles, unittest.TestCase):
     def setUp(self):
