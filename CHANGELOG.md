@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.9.1-1] — 16/12/2026
+
+Cửa sổ cài đặt nay theo bản fcitx5, với ít mục hơn và công tắc Gợi ý cụm chữ. Trong chế độ Gạch chân, bấm Backspace
+sau dấu cách cuối chữ không còn làm lặp chữ trong Firefox và Writer. Dùng lõi Ngó Sen `ngosen-1.17.1-1`. Tải gói ở
+[release ibus-ngosen-1.9.1-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.9.1-1).
+
 ### Thay đổi
 
 - Trang Gõ tắt và tệp gõ tắt nay nhận chữ cái không dấu, chữ số và ký hiệu trong cùng một chữ gõ tắt, như `g.h` để
@@ -33,12 +39,11 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Giữ lựa chọn tắt **Gợi ý cụm chữ** khi nhập cài đặt từ bản fcitx5 ở lần chạy đầu hoặc khi khôi phục bản sao lưu.
   Trước đây, Ngó Sen bỏ qua `PhraseSuggestions=False` trong tệp cài đặt của bản fcitx5 mới hơn, khiến gợi ý bật
   lại (#261).
-
 - Trong chế độ Gạch chân (preedit) trên GNOME, bấm Backspace ngay sau dấu cách kết thúc một chữ nay chỉ mở lại chữ
   khi GNOME có thể xóa đúng chỗ. Các trường hợp còn lại chỉ xóa dấu cách vừa gõ. Trước đây, `go ` có thể thành
   `go go` ở đầu ô trống trong Firefox hoặc ở chữ đầu trong LibreOffice Writer. Giữa dòng trong Writer, `go go `
   có thể thành `gogo`. Đã thử trên Ubuntu 26.04 với GNOME 50.1 trong Firefox và LibreOffice Writer (#260).
-- Trang Đoán chữ không còn làm mờ Gợi ý cụm từ khi tắt Đoán dấu mà vẫn bật Sửa chữ gõ sai: gợi ý vẫn chạy trong trường hợp này, như bản fcitx5 (#259).
+- Trang Đoán chữ không còn làm mờ Gợi ý cụm chữ khi tắt Đoán dấu mà vẫn bật Sửa chữ gõ sai: gợi ý vẫn chạy trong trường hợp này, như bản fcitx5 (#259).
 
 ## [1.9.0-1] — 15/12/2026
 
