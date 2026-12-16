@@ -62,16 +62,6 @@ FEATURES = [
         "target": ("page", "macros"),
     },
     {
-        "version": "1.8",
-        "title": N_("Fix words two or three keys off"),
-        "how": N_(
-            "An experiment, off by default, with Telex only: fixing typos also fixes a word with two"
-            " or three keys slipped to a key next to them, as phone keyboards do."
-        ),
-        "example": "rhyws → thứ",
-        "target": ("setting", "WideFixing"),
-    },
-    {
         "version": "1.7",
         "title": N_("Marks for words typed without them"),
         "how": N_(

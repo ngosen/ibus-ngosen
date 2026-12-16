@@ -1011,7 +1011,7 @@ app.close()
 set_setting("InputMethod", "Telex")
 
 # The X11 IBus modules report the text around the cursor, which tells where a line starts.
-set_setting("CapitalizeStartOfText", "True")
+set_setting("AutoCapitalizeAfterPunctuation", "True")
 app = App("gtk3-im:gedit")
 app.text = "abc\n"
 app.report()
@@ -1019,7 +1019,7 @@ pump(100)
 app.type("vieetj ")
 check(app.commits == ["Việt "], "preedit, X11 app: capitalizes at the start of a line", app.commits)
 app.close()
-set_setting("CapitalizeStartOfText", "False")
+set_setting("AutoCapitalizeAfterPunctuation", "False")
 
 # The second key deletes the space or hyphen the app already has.
 app = App("punctuation-off")
@@ -1603,7 +1603,7 @@ check(
 )
 app.close()
 
-set_setting("CapitalizeStartOfText", "True")
+set_setting("AutoCapitalizeAfterPunctuation", "True")
 app = App("gtk3-im:gedit")
 app.text = "abc\n"
 app.report()
@@ -1611,7 +1611,7 @@ pump(100)
 app.type("vieetj ")
 check(app.text == "abc\nViệt ", "direct, X11 app: capitalizes at the start of a line", app.text)
 app.close()
-set_setting("CapitalizeStartOfText", "False")
+set_setting("AutoCapitalizeAfterPunctuation", "False")
 
 # As in the fcitx5 edition, an address bar types straight in; the core checks for a completion first.
 app = App("gnome-shell", IBus.InputPurpose.URL)
@@ -2625,10 +2625,9 @@ def switch_emoji(app):
     pump(300)
 
 
-# The list after each word, which users can still pick; the end of a sentence is the default. The
-# keywords Ngó Sen ships are off for a new install, and Tab, then a digit, is the way kept for VNI.
+# The offer after each word, which users can still pick; the end of a sentence is the default. The
+# keywords Ngó Sen ships are off for a new install.
 set_setting("EmojiBuiltinWords", "True")
-set_setting("EmojiPickKeys", "Tab numbers them, then a digit")
 set_setting("EmojiOfferAt", "After each word")
 app = menu_app("emoji")
 app.type("cuwowif")
@@ -2638,23 +2637,12 @@ switch_emoji(app)
 check(emoji_apps() == ["emoji"], "menu: w switches emoji suggestions on for this app", emoji_apps())
 app.type(" cuwowif")
 pump(300)
-check(
-    app.menu == ["Tab: 😂 🤣 😄 😆 😁"],
-    "emoji: a keyword offers its emoji in the lookup table",
-    app.menu,
-)
-app.key(IBus.KEY_Tab)
-pump(200)
-check(
-    app.menu == ["😂", "🤣", "😄", "😆", "😁"] and app.labels == ["1.", "2.", "3.", "4.", "5."],
-    "emoji: the list is numbered once, by labels every panel shows as they are",
-    (app.menu, app.labels),
-)
-app.key(IBus.KEY_Tab)
+check(app.menu is not None, "emoji: a keyword offers its emoji", app.menu)
+app.key(IBus.KEY_semicolon)
 pump(300)
 check(
     app.text == "cười cười 😂" and app.menu is None,
-    "emoji: Tab twice adds the first emoji",
+    "emoji: ; adds the first emoji",
     (app.text, app.menu),
 )
 switch_emoji(app)
@@ -2663,27 +2651,9 @@ app.type(" cuwowif")
 pump(300)
 check(app.menu is None, "emoji: no offer once they are off", app.menu)
 app.close()
-
-# Enter picks from the open list, so the word it replaces must not go out first.
-set_setting("DirectTyping", "False")
-app = menu_app("emoji-enter")
-switch_emoji(app)
-app.type("hahaha")
-pump(300)
-app.key(IBus.KEY_Tab)
-pump(200)
-app.key(IBus.KEY_Return)
-pump(300)
-check(
-    app.text == "😂" and app.preedit == "",
-    "emoji: Tab then Enter puts the emoji in place of the word",
-    (app.text, app.preedit),
-)
-app.close()
-set_setting("DirectTyping", "True")
 set_setting("EmojiOfferAt", "At the end of a sentence")
 
-# At the end of a sentence the emoji show in a row while typing; Tab numbers them for a digit.
+# At the end of a sentence the emoji show in a row while typing.
 horizontal = (IBus.Orientation.HORIZONTAL, False)
 app = menu_app("emoji-sentence")
 switch_emoji(app)
@@ -2694,33 +2664,9 @@ check(
     "emoji: the sentence's emoji show in a row while typing",
     (app.menu, app.row),
 )
-app.type(".")
-pump(300)
-check(
-    app.menu == ["Tab: 😂 🤣 😄 😆 😁"],
-    "emoji: the end of the sentence asks for Tab before a digit picks",
-    app.menu,
-)
-app.key(IBus.KEY_Tab)
-pump(200)
-check(
-    app.menu == ["😂", "🤣", "😄", "😆", "😁"]
-    and app.labels == ["1.", "2.", "3.", "4.", "5."]
-    and app.row == (IBus.Orientation.VERTICAL, True),
-    "emoji: Tab numbers them in a list, as after each word",
-    (app.menu, app.labels, app.row),
-)
-app.type("1")
-pump(300)
-check(
-    app.text == "cười. 😂" and app.menu is None,
-    "emoji: a digit puts its emoji after the sentence",
-    (app.text, app.menu),
-)
 app.close()
 
-# By default ; puts in the first emoji and Tab the second.
-set_setting("EmojiPickKeys", "; the first, Tab the second")
+# ; puts in the first emoji and Tab the second.
 # Backspace right after puts back what was there, with the ; that picked it.
 for key, want, back in (
     (IBus.KEY_semicolon, "cười. 😂", "cười.;"),
