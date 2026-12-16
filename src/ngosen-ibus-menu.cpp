@@ -20,16 +20,14 @@ namespace ngosen {
             bool (*isOn)(const IBusSettings&);
         };
 
-        const Toggle        DirectTyping     = {"DirectTyping", N_("Type with Sen"), [](const IBusSettings& s) { return s.directTyping; }};
-        const Toggle        Macro            = {"EnableMacro", N_("Macro"), [](const IBusSettings& s) { return s.options.enableMacro; }};
-        const Toggle        CapitalizeMacro  = {"CapitalizeMacro", N_("Capitalize Macro"), [](const IBusSettings& s) { return s.options.capitalizeMacro; }};
-        const Toggle        AfterPunctuation = {"AutoCapitalizeAfterPunctuation", N_("After . ! ? and Enter"),
-                                                [](const IBusSettings& s) { return s.options.autoCapitalizeAfterPunctuation; }};
-        const Toggle        StartOfText      = {"CapitalizeStartOfText", N_("Start of text or line"), [](const IBusSettings& s) { return s.options.capitalizeStartOfText; }};
-        const Toggle        Restore          = {"AutoNonVnRestore", N_("Auto Restore Invalid Words"), [](const IBusSettings& s) { return s.options.autoNonVnRestore; }};
-        const Toggle        Dictionary       = {"EnableDictionary", N_("Custom Dictionary"), [](const IBusSettings& s) { return s.enableDictionary; }};
+        const Toggle DirectTyping    = {"DirectTyping", N_("Type with Sen"), [](const IBusSettings& s) { return s.directTyping; }};
+        const Toggle Macro           = {"EnableMacro", N_("Macro"), [](const IBusSettings& s) { return s.options.enableMacro; }};
+        const Toggle CapitalizeMacro = {"CapitalizeMacro", N_("Capitalize Macro"), [](const IBusSettings& s) { return s.options.capitalizeMacro; }};
+        const Toggle AutoCapitalize  = {"AutoCapitalizeAfterPunctuation", N_("Auto Capitalize"), [](const IBusSettings& s) { return s.options.autoCapitalizeAfterPunctuation; }};
+        const Toggle Restore         = {"AutoNonVnRestore", N_("Auto Restore Invalid Words"), [](const IBusSettings& s) { return s.options.autoNonVnRestore; }};
+        const Toggle Dictionary      = {"EnableDictionary", N_("Custom Dictionary"), [](const IBusSettings& s) { return s.enableDictionary; }};
 
-        const Toggle* const Toggles[] = {&DirectTyping, &Macro, &CapitalizeMacro, &AfterPunctuation, &StartOfText, &Restore, &Dictionary};
+        const Toggle* const Toggles[] = {&DirectTyping, &Macro, &CapitalizeMacro, &AutoCapitalize, &Restore, &Dictionary};
 
         // The two methods most people switch between, as in the fcitx5 edition; the rest stay in
         // the settings window.
@@ -80,10 +78,7 @@ namespace ngosen {
         ibus_prop_list_append(menu, shownIf(settings.showMenuCharset, newChoice("OutputCharset", _("Charset"), charsetNames(), settings.options.outputCharset)));
         ibus_prop_list_append(menu, shownIf(settings.showMenuMacro, newToggle(Macro, settings)));
         ibus_prop_list_append(menu, shownIf(settings.showMenuCapitalizeMacro, newToggle(CapitalizeMacro, settings)));
-        IBusPropList* capitalize = ibus_prop_list_new();
-        ibus_prop_list_append(capitalize, newToggle(AfterPunctuation, settings));
-        ibus_prop_list_append(capitalize, newToggle(StartOfText, settings));
-        ibus_prop_list_append(menu, shownIf(settings.showMenuAutoCapitalize, newItem("AutoCapitalize", PROP_TYPE_MENU, _("Auto Capitalize"), false, capitalize)));
+        ibus_prop_list_append(menu, shownIf(settings.showMenuAutoCapitalize, newToggle(AutoCapitalize, settings)));
         ibus_prop_list_append(menu, shownIf(settings.showMenuAutoRestore, newToggle(Restore, settings)));
         ibus_prop_list_append(menu, shownIf(settings.showMenuDictionary, newToggle(Dictionary, settings)));
         ibus_prop_list_append(menu, newItem(SaveTypingLogItem, PROP_TYPE_NORMAL, _("Save typing log")));

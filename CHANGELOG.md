@@ -8,6 +8,43 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.9.1-1] — 16/12/2026
+
+Cửa sổ cài đặt nay theo bản fcitx5, với ít mục hơn và công tắc Gợi ý cụm chữ. Trong chế độ Gạch chân, bấm Backspace
+sau dấu cách cuối chữ không còn làm lặp chữ trong Firefox và Writer. Dùng lõi Ngó Sen `ngosen-1.17.1-1`. Tải gói ở
+[release ibus-ngosen-1.9.1-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.9.1-1).
+
+### Thay đổi
+
+- Trang Gõ tắt và tệp gõ tắt nay nhận chữ cái không dấu, chữ số và ký hiệu trong cùng một chữ gõ tắt, như `g.h` để
+  gõ `GitHub`. Chữ gõ tắt vẫn không được chứa dấu cách hay dấu hai chấm, bắt đầu bằng `#` hay `;`, hoặc có chữ mang
+  dấu tiếng Việt cạnh ký hiệu, như `đ.t` (#260).
+- Khi chỉ bật **Học từ chữ bạn gõ** và tắt cả **Đoán dấu** lẫn **Sửa chữ gõ sai**, bạn vẫn có thể bật **Gợi ý chữ**
+  cho từng app trong menu chế độ và **Gợi ý cụm chữ** ở trang Đoán chữ (#260).
+- Cập nhật lõi Ngó Sen để Space phản hồi nhanh hơn sau chữ lạ như tên lệnh, Enter giữ phần tự điền và gõ tắt bằng
+  ký hiệu hoạt động đúng hơn (#260).
+- Cửa sổ cài đặt IBus nay theo bản fcitx5. Mục **Sửa mạnh tay đến đâu** và công tắc thử nghiệm Sửa rộng đã bỏ. Khi
+  bật **Sửa chữ gõ sai**, Ngó Sen luôn sửa ở mức mạnh nhất, kể cả chữ gõ lệch hai ba phím trong Telex (#261).
+- Trang Emoji bỏ hai mục **Phím chọn emoji** và **Số emoji hiện ra**. Mỗi từ hiện tối đa năm emoji. Bấm `;` để chọn
+  emoji đầu, Tab để chọn emoji thứ hai và phím số để chọn các emoji sau. Cách bấm Tab rồi bấm số đã bỏ. Khi gõ VNI,
+  phím số dùng để thêm dấu nên không chọn emoji (#261).
+- **Gợi ý cụm chữ** ở trang Đoán chữ thành công tắc bật/tắt (bật sẵn, gợi cụm hai chữ). Ai đã tắt thì vẫn tắt,
+  kể cả khi nhập cài đặt từ bản fcitx5 hoặc khôi phục bản sao lưu (#261).
+- Hai công tắc viết hoa gộp thành **Tự viết hoa đầu câu và đầu dòng**. Mục Tự viết hoa trên menu thanh trên cùng
+  nay là một mục bật/tắt, thay cho menu con. Nếu đã bật viết hoa đầu văn bản, công tắc mới sẽ bật sau khi cập nhật.
+  Mục **Vẫn gõ dd ra đ khi tự khôi phục** cũng đã bỏ (#261).
+
+### Sửa
+
+- Giữ lựa chọn tắt **Gợi ý cụm chữ** khi nhập cài đặt từ bản fcitx5 ở lần chạy đầu hoặc khi khôi phục bản sao lưu.
+  Trước đây, Ngó Sen bỏ qua `PhraseSuggestions=False` trong tệp cài đặt của bản fcitx5 mới hơn, khiến gợi ý bật
+  lại (#261).
+- Trong chế độ Gạch chân (preedit) trên GNOME, bấm Backspace ngay sau dấu cách kết thúc một chữ nay chỉ mở lại chữ
+  khi GNOME có thể xóa đúng chỗ. Các trường hợp còn lại chỉ xóa dấu cách vừa gõ. Trước đây, `go ` có thể thành
+  `go go` ở đầu ô trống trong Firefox hoặc ở chữ đầu trong LibreOffice Writer. Giữa dòng trong Writer, `go go `
+  có thể thành `gogo`. Đã thử trên Ubuntu 26.04 với GNOME 50.1 trong Firefox và LibreOffice Writer (#260).
+- Trang Đoán chữ không còn làm mờ Gợi ý cụm chữ khi tắt Đoán dấu mà vẫn bật Sửa chữ gõ sai: gợi ý vẫn chạy trong trường hợp này, như bản fcitx5 (#259).
+
 ## [1.9.0-1] — 15/12/2026
 
 Gõ tắt dùng được ký hiệu trên bàn phím như `>=` để gõ `≥`, và công tắc Học từ chữ bạn gõ nay chạy riêng.

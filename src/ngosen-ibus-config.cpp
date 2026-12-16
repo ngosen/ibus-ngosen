@@ -165,13 +165,6 @@ namespace ngosen {
         const char* const EmojiPlacementNames[] = {"After the word", "Instead of the word"};
         const char* const EmojiOfferAtNames[]   = {"After each word", "At the end of a sentence"};
         const char* const ToggleScopeNames[]    = {"All apps", "Each app"};
-        const char* const FixStrengthNames[]    = {"Cautious", "Medium", "Strong"};
-        const char* const KeepAfterNames[]      = {"Once", "Two times", "Three times"};
-        // In the order of ngosen::EmojiPickKeys.
-        const char* const EmojiPickKeysNames[] = {"; the first, Tab the second", "Tab the first, ; the second", "; the first", "Tab the first", "Tab numbers them, then a digit"};
-        const char* const EmojiShownNames[]    = {"1", "2", "3", "4", "5"};
-        // The most words of a phrase in the suggestion box is 0, 2 or 3.
-        const char* const WordPhrasesNames[] = {"Off", "2 words", "3 words (experimental)"};
         // In the order of ConvertText's letter case, named as fcitx5 stores them.
         const char* const ConvertCaseNames[] = {"Keep", "UPPER CASE", "lower case", "Sentence case", "Title Case"};
 
@@ -335,7 +328,6 @@ namespace ngosen {
         read.index("W2U", o.w2u, ModeNames);
         read.index("BracketTransform", o.bracketTransform, ModeNames);
         read.boolean("AutoNonVnRestore", o.autoNonVnRestore);
-        read.boolean("DdFreeStyle", o.ddFreeStyle);
         read.boolean("BackspaceRemovesTone", o.backspaceRemovesTone);
         read.boolean("RetoneSelection", o.retoneSelection);
         read.boolean("RawWordAfterSlash", o.rawWordAfterSlash);
@@ -347,7 +339,6 @@ namespace ngosen {
         read.index("LockWordModifier", lockWordKey, LockWordKeyNames);
         o.lockWordKey = static_cast<LockWordKey>(lockWordKey);
         read.boolean("AutoCapitalizeAfterPunctuation", o.autoCapitalizeAfterPunctuation);
-        read.boolean("CapitalizeStartOfText", o.capitalizeStartOfText);
         read.boolean("DoubleSpaceToPeriod", o.doubleSpaceToPeriod);
         read.boolean("DoubleHyphenToEmDash", o.doubleHyphenToEmDash);
         read.text("TimeFormat", o.timeFormat);
@@ -359,31 +350,22 @@ namespace ngosen {
         o.emojiReplacesWord = placement == 1;
         read.boolean("EnglishEmojiKeywords", o.englishEmojiKeywords);
         read.boolean("EmojiBuiltinWords", o.emojiBuiltinWords);
-        int pickKeys = static_cast<int>(o.emojiPickKeys);
-        read.index("EmojiPickKeys", pickKeys, EmojiPickKeysNames);
-        o.emojiPickKeys = static_cast<EmojiPickKeys>(pickKeys);
-        int shown       = o.emojiShown - 1;
-        read.index("EmojiShown", shown, EmojiShownNames);
-        o.emojiShown = shown + 1;
-        int offerAt  = o.emojiAtSentenceEnd ? 1 : 0;
+        int offerAt = o.emojiAtSentenceEnd ? 1 : 0;
         read.index("EmojiOfferAt", offerAt, EmojiOfferAtNames);
         o.emojiAtSentenceEnd = offerAt == 1;
         read.boolean("ChatShorthand", o.chatShorthand);
         read.boolean("ChatShorthandInTerminals", o.chatShorthandInTerminals);
         read.boolean("GuessDiacritics", o.guessDiacritics);
         read.boolean("FixTypos", o.fixTypos);
-        read.index("GuessFixStrength", o.guessFixStrength, FixStrengthNames);
-        read.boolean("WideFixing", o.wideFixing);
         read.boolean("GuessInTerminals", o.guessInTerminals);
         read.boolean("GuessSayings", o.guessSayings);
         read.boolean("LearnDiacritics", o.learnDiacritics);
-        read.index("KeepAfter", o.keepAfter, KeepAfterNames);
-        // Choices since removed take the highest left.
-        if (const auto* keep = read.find("KeepAfter"); keep != nullptr && (*keep == "Five times" || *keep == "Never"))
-            o.keepAfter = 2;
-        int phrases = o.phraseWords >= 3 ? 2 : (o.phraseWords >= 2 ? 1 : 0);
-        read.index("WordPhrases", phrases, WordPhrasesNames);
-        o.phraseWords = phrases == 0 ? 0 : phrases + 1;
+        // A phrase length saved before the switch existed sets it, as in fcitx5; a saved switch wins.
+        bool phrases = o.phraseWords >= 2;
+        if (const auto* length = read.find("WordPhrases"); length != nullptr)
+            phrases = *length != "Off";
+        read.boolean("PhraseSuggestions", phrases);
+        o.phraseWords = phrases ? 2 : 0;
         read.boolean("EnableDictionary", settings.enableDictionary);
         read.boolean("EnableCustomKeymap", settings.enableCustomKeymap);
         read.boolean("DirectTyping", settings.directTyping);
@@ -410,6 +392,7 @@ namespace ngosen {
         read.choice("ConvertTo", o.convertTo, charsetNames());
         read.index("ConvertCase", o.convertCase, ConvertCaseNames);
         read.boolean("ConvertStripDiacritics", o.convertStripDiacritics);
+        o.capitalizeStartOfText = o.autoCapitalizeAfterPunctuation;
         return settings;
     }
 
@@ -424,7 +407,6 @@ namespace ngosen {
         line("W2U", ModeNames[o.w2u]);
         line("BracketTransform", ModeNames[o.bracketTransform]);
         line("AutoNonVnRestore", boolText(o.autoNonVnRestore));
-        line("DdFreeStyle", boolText(o.ddFreeStyle));
         line("BackspaceRemovesTone", boolText(o.backspaceRemovesTone));
         line("RetoneSelection", boolText(o.retoneSelection));
         line("RawWordAfterSlash", boolText(o.rawWordAfterSlash));
@@ -434,7 +416,6 @@ namespace ngosen {
         line("EnableMacroInOffMode", boolText(o.enableMacroInOffMode));
         line("LockWordModifier", LockWordKeyNames[static_cast<int>(o.lockWordKey)]);
         line("AutoCapitalizeAfterPunctuation", boolText(o.autoCapitalizeAfterPunctuation));
-        line("CapitalizeStartOfText", boolText(o.capitalizeStartOfText));
         line("DoubleSpaceToPeriod", boolText(o.doubleSpaceToPeriod));
         line("DoubleHyphenToEmDash", boolText(o.doubleHyphenToEmDash));
         line("TimeFormat", o.timeFormat);
@@ -444,20 +425,15 @@ namespace ngosen {
         line("EmojiPlacement", EmojiPlacementNames[o.emojiReplacesWord ? 1 : 0]);
         line("EnglishEmojiKeywords", boolText(o.englishEmojiKeywords));
         line("EmojiBuiltinWords", boolText(o.emojiBuiltinWords));
-        line("EmojiPickKeys", EmojiPickKeysNames[std::clamp(static_cast<int>(o.emojiPickKeys), 0, 4)]);
-        line("EmojiShown", EmojiShownNames[std::clamp(o.emojiShown, 1, 5) - 1]);
         line("EmojiOfferAt", EmojiOfferAtNames[o.emojiAtSentenceEnd ? 1 : 0]);
         line("ChatShorthand", boolText(o.chatShorthand));
         line("ChatShorthandInTerminals", boolText(o.chatShorthandInTerminals));
         line("GuessDiacritics", boolText(o.guessDiacritics));
         line("FixTypos", boolText(o.fixTypos));
-        line("GuessFixStrength", FixStrengthNames[std::clamp(o.guessFixStrength, 0, 2)]);
-        line("WideFixing", boolText(o.wideFixing));
         line("GuessInTerminals", boolText(o.guessInTerminals));
         line("GuessSayings", boolText(o.guessSayings));
         line("LearnDiacritics", boolText(o.learnDiacritics));
-        line("KeepAfter", KeepAfterNames[std::clamp(o.keepAfter, 0, 2)]);
-        line("WordPhrases", WordPhrasesNames[o.phraseWords >= 3 ? 2 : (o.phraseWords >= 2 ? 1 : 0)]);
+        line("PhraseSuggestions", boolText(o.phraseWords >= 2));
         line("EnableDictionary", boolText(settings.enableDictionary));
         line("EnableCustomKeymap", boolText(settings.enableCustomKeymap));
         line("DirectTyping", boolText(settings.directTyping));
@@ -509,6 +485,23 @@ namespace ngosen {
         }
         if (!set)
             out << setting << '\n';
+        return out.str();
+    }
+
+    std::string withoutSetting(const std::string& text, const std::string& key) {
+        std::istringstream lines(text);
+        std::ostringstream out;
+        std::string        line;
+        bool               top = true;
+        while (std::getline(lines, line)) {
+            const std::string trimmed = trimIni(line);
+            const auto        equal   = trimmed.find('=');
+            if (!trimmed.empty() && trimmed.front() == '[' && trimmed.back() == ']')
+                top = false;
+            else if (top && equal != std::string::npos && trimmed[0] != '#' && trimmed.substr(0, equal) == key)
+                continue;
+            out << line << '\n';
+        }
         return out.str();
     }
 
@@ -669,20 +662,15 @@ namespace ngosen {
                                               "ConvertStripDiacritics",
                                               "EnglishEmojiKeywords",
                                               "EmojiOfferAt",
-                                              "EmojiPickKeys",
-                                              "EmojiShown",
                                               "ShortcutTeencode",
                                               "ToggleScope",
                                               "ChatShorthand",
                                               "ChatShorthandInTerminals",
                                               "GuessDiacritics",
-                                              "GuessFixStrength",
-                                              "WideFixing",
                                               "GuessInTerminals",
                                               "GuessSayings",
                                               "LearnDiacritics",
-                                              "KeepAfter",
-                                              "WordPhrases",
+                                              "PhraseSuggestions",
                                               "ShortcutSuggest"};
             for (const auto& item : ShownItems)
                 later.push_back(item.first);
@@ -695,7 +683,9 @@ namespace ngosen {
             const IniFile     wanted = parseIni(settingsText(readSettings(parseIni(fcitx))));
             const std::string before = text;
             for (const char* key : later) {
-                if (current.top.count(key) == 0)
+                // A phrase length saved here before the switch existed is this edition's own choice.
+                const bool chosenHere = std::string(key) == "PhraseSuggestions" && current.top.count("WordPhrases") != 0;
+                if (current.top.count(key) == 0 && !chosenHere)
                     text = withSetting(text, key, wanted.top.at(key));
             }
             return text == before || write(paths.settingsFile(), text);
@@ -717,15 +707,24 @@ namespace ngosen {
             NGOSEN_INFO("Turning Đoán dấu off, now off by default");
             text = withSetting(text, "FixTypos", value("GuessDiacritics") == "False" ? "False" : "True");
             text = withSetting(text, "GuessDiacritics", "False");
-            // Every save wrote the old default Three times, so it says little; removed choices take the highest left.
-            const std::string keep = value("KeepAfter");
-            if (keep == "Three times")
-                text = withSetting(text, "KeepAfter", "Two times");
-            else if (keep == "Five times" || keep == "Never")
-                text = withSetting(text, "KeepAfter", "Three times");
             // Those who had the built-in emoji keywords keep them; a new install starts without.
             text = withSetting(text, "EmojiBuiltinWords", "True");
             return write(paths.settingsFile(), text);
+        }
+
+        // Capitalizing the start of the text became part of Auto capitalize; those who had it keep it. The old key
+        // goes, so turning Auto capitalize off later stays off.
+        bool mergeCapitalizeStart(const SettingsPaths& paths, const FileWriter& write) {
+            std::string text;
+            if (!readFile(paths.settingsFile(), text))
+                return true;
+            const IniFile ini   = parseIni(text);
+            const auto    start = ini.top.find("CapitalizeStartOfText");
+            if (start == ini.top.end())
+                return true;
+            if (start->second == "True")
+                text = withSetting(text, "AutoCapitalizeAfterPunctuation", "True");
+            return write(paths.settingsFile(), withoutSetting(text, "CapitalizeStartOfText"));
         }
 
         // Saving any setting writes every key, so DirectTyping=False in an unmarked file may be an untouched
@@ -753,11 +752,13 @@ namespace ngosen {
             auto&     o       = settings.options;
             if (version < 3)
                 o.emojiBuiltinWords = true;
-            if (version < 4 && value("KeepAfter") == "Three times")
-                o.keepAfter = 1;
             if (version < 5) {
                 o.fixTypos        = value("GuessDiacritics") != "False";
                 o.guessDiacritics = false;
+            }
+            if (version < 6 && value("CapitalizeStartOfText") == "True") {
+                o.autoCapitalizeAfterPunctuation = true;
+                o.capitalizeStartOfText          = true;
             }
         }
 
@@ -813,7 +814,7 @@ namespace ngosen {
             const std::string text = withSetting(settingsText(settings), AnnouncedVersionName, featureRelease(NGOSEN_IBUS_VERSION));
             if (!write(paths.senDefaultMark(), "") || !write(paths.settingsFile(), text))
                 return false;
-        } else if (!upgradeGuessingSettings(paths, write) || !addLaterSettings(paths, write)) {
+        } else if (!upgradeGuessingSettings(paths, write) || !mergeCapitalizeStart(paths, write) || !addLaterSettings(paths, write)) {
             return false;
         }
         if (!switchSenOnOnce(paths, write))

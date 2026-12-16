@@ -17,10 +17,11 @@ from .i18n import N_, _
 FEATURES = [
     {
         "version": "1.9",
-        "title": N_("Macros made of symbols"),
+        "title": N_("Macros with symbols"),
         "how": N_(
-            "On the Macro page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±. Type"
-            " it at the start of a word and press Space. It works in apps that let Ngó Sen read the text"
+            "On the Macro page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±, or"
+            " symbols mixed with letters, such as g.h for GitHub. Type it at the start of a word and press"
+            " Space. It works in apps that let Ngó Sen read the text"
             " in the field, which is most apps; terminals and password fields keep what you typed."
         ),
         "example": "",
@@ -59,16 +60,6 @@ FEATURES = [
         ),
         "example": "ko → ko",
         "target": ("page", "macros"),
-    },
-    {
-        "version": "1.8",
-        "title": N_("Fix words two or three keys off"),
-        "how": N_(
-            "An experiment, off by default, with Telex only: fixing typos also fixes a word with two"
-            " or three keys slipped to a key next to them, as phone keyboards do."
-        ),
-        "example": "rhyws → thứ",
-        "target": ("setting", "WideFixing"),
     },
     {
         "version": "1.7",

@@ -198,13 +198,7 @@ class EmojiPage:
         self.example.set_visible(values.get("EmojiSuggestions", "True") == "True")
         replaced = values.get("EmojiPlacement") == "Instead of the word"
         kept = EXAMPLE_TEXT[:1] if replaced else EXAMPLE_TEXT
-        for picked in self.picked:
-            picked.set_text(" ".join((*kept, EXAMPLE_CANDIDATES[1])))
-        pick_keys = values.get("EmojiPickKeys", "")
-        numbered = pick_keys == options.EMOJI_TAB_NUMBERS
-        for listed, steps in self.steps.items():
-            steps.set_visible(listed == numbered)
-        self.keyed.set_label(options.emoji_pick_example(pick_keys, EXAMPLE_CANDIDATES[:3]))
+        self.picked.set_text(" ".join((*kept, EXAMPLE_CANDIDATES[1])))
         self.apps_group.set_description(
             toggle_hint(values.get("ModeMenuKey", ""), values.get("ShortcutEmoji", ""))
         )
@@ -222,43 +216,15 @@ class EmojiPage:
         self._show_apps()
 
     def _example(self):
-        """What typing a word does, as the steps of the keys the user picked."""
-        candidates = "  ".join(f"<b>{i}</b>\u00a0{e}" for i, e in enumerate(EXAMPLE_CANDIDATES, 1))
-        numbers = f"1–{len(EXAMPLE_CANDIDATES)}: "
-        offer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        offer.append(_small(numbers + _("pick, Space or Enter: the first, Esc: keep the word")))
-        offer.append(
-            Gtk.Label(label=candidates, use_markup=True, xalign=0, wrap=True, max_width_chars=16)
+        """What typing a word does, as the steps of the keys that pick an emoji."""
+        self.picked = _typed()
+        keyed = Gtk.Label(label=options.emoji_pick_example(EXAMPLE_CANDIDATES[:3]))
+        box = _steps(
+            (
+                (_("1. Type a word"), " ".join(EXAMPLE_TEXT), keyed),
+                (_("2. Press the key of {}").format(EXAMPLE_CANDIDATES[1]), self.picked, None),
+            )
         )
-        self.picked = [_typed() for _i in range(2)]
-        self.keyed = Gtk.Label()
-        typed = " ".join(EXAMPLE_TEXT)
-        self.steps = {
-            True: _steps(
-                (
-                    (
-                        _("1. Type a word"),
-                        typed,
-                        Gtk.Label(label=f"Tab: {EXAMPLE_CANDIDATES[0]} …"),
-                    ),
-                    (_("2. Press Tab"), typed, offer),
-                    (_("3. Press 2"), self.picked[0], None),
-                )
-            ),
-            False: _steps(
-                (
-                    (_("1. Type a word"), typed, self.keyed),
-                    (
-                        _("2. Press the key of {}").format(EXAMPLE_CANDIDATES[1]),
-                        self.picked[1],
-                        None,
-                    ),
-                )
-            ),
-        }
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        for steps in self.steps.values():
-            box.append(steps)
         self.example = Adw.PreferencesRow(activatable=False, focusable=False, child=box)
         self.example.searchable = False
         return self.example
