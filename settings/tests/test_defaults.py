@@ -31,7 +31,7 @@ class UserChanges(UserFiles):
         self.engine = DefaultsEngine(self.folder)
         write_text(
             os.path.join(self.folder, "ngosen.conf"),
-            "DdFreeStyle=False\nFutureKey=kept\nToggleKey=Alt+z\n"
+            "FreeMarking=False\nFutureKey=kept\nToggleKey=Alt+z\n"
             "LearnDiacritics=False\nRetypeAfterSwitch=False\n",
         )
         own = {
@@ -76,7 +76,7 @@ class DefaultsTest(UserChanges, unittest.TestCase):
     def test_everything_goes_back_but_what_is_kept(self):
         defaults.restore(self.paths, self.engine)
         settings = self.settings()
-        self.assertEqual(settings["DdFreeStyle"], "True")
+        self.assertEqual(settings["FreeMarking"], "True")
         self.assertEqual(settings["ToggleKey"], DEFAULT_TOGGLE)
         self.assertEqual(settings["FutureKey"], "kept")
         self.assertEqual(settings["LearnDiacritics"], "False")
@@ -153,15 +153,15 @@ class WindowDefaultsTest(UserChanges, unittest.TestCase):
         self.assertIn("Ctrl+Shift", dialog.get_body())
         dialog.emit("response", "cancel")
         self.assertEqual(self.files(), before)
-        self.assertFalse(self.window.rows.rows["DdFreeStyle"].get_active())
+        self.assertFalse(self.window.rows.rows["FreeMarking"].get_active())
         self.window.confirm_defaults().emit("response", "reset")
         self.assertEqual(self.window.toast.get_title(), "Defaults restored.")
-        self.assertTrue(self.window.rows.rows["DdFreeStyle"].get_active())
+        self.assertTrue(self.window.rows.rows["FreeMarking"].get_active())
         self.assertEqual(self.store.macros, [])
         self.assert_kept()
         self.window.toast.emit("button-clicked")
         self.assertEqual(self.files(), before)
-        self.assertFalse(self.window.rows.rows["DdFreeStyle"].get_active())
+        self.assertFalse(self.window.rows.rows["FreeMarking"].get_active())
         self.assertEqual(self.store.macros, [("dt", "điện thoại")])
 
     def test_undo_after_the_engine_rewrote_a_file(self):
@@ -170,7 +170,7 @@ class WindowDefaultsTest(UserChanges, unittest.TestCase):
         self.window.toast.emit("button-clicked")
         self.assertIn("ngosen-app-rules.conf", self.window.toast.get_title())
         self.assertEqual(self.store.macros, [("dt", "điện thoại")])
-        self.assertFalse(self.window.rows.rows["DdFreeStyle"].get_active())
+        self.assertFalse(self.window.rows.rows["FreeMarking"].get_active())
 
     def test_unreadable_file_is_said_and_nothing_changes(self):
         before = self.unreadable_dictionary()

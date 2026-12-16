@@ -17,8 +17,22 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   cho từng app trong menu chế độ và **Gợi ý cụm chữ** ở trang Đoán chữ (#260).
 - Cập nhật lõi Ngó Sen để Space phản hồi nhanh hơn sau chữ lạ như tên lệnh, Enter giữ phần tự điền và gõ tắt bằng
   ký hiệu hoạt động đúng hơn (#260).
+- Cửa sổ cài đặt IBus nay theo bản fcitx5. Mục **Sửa mạnh tay đến đâu** và công tắc thử nghiệm Sửa rộng đã bỏ. Khi
+  bật **Sửa chữ gõ sai**, Ngó Sen luôn sửa ở mức mạnh nhất, kể cả chữ gõ lệch hai ba phím trong Telex (#261).
+- Trang Emoji bỏ hai mục **Phím chọn emoji** và **Số emoji hiện ra**. Mỗi từ hiện tối đa năm emoji. Bấm `;` để chọn
+  emoji đầu, Tab để chọn emoji thứ hai và phím số để chọn các emoji sau. Cách bấm Tab rồi bấm số đã bỏ. Khi gõ VNI,
+  phím số dùng để thêm dấu nên không chọn emoji (#261).
+- **Gợi ý cụm chữ** ở trang Đoán chữ thành công tắc bật/tắt (bật sẵn, gợi cụm hai chữ). Ai đã tắt thì vẫn tắt,
+  kể cả khi nhập cài đặt từ bản fcitx5 hoặc khôi phục bản sao lưu (#261).
+- Hai công tắc viết hoa gộp thành **Tự viết hoa đầu câu và đầu dòng**. Mục Tự viết hoa trên menu thanh trên cùng
+  nay là một mục bật/tắt, thay cho menu con. Nếu đã bật viết hoa đầu văn bản, công tắc mới sẽ bật sau khi cập nhật.
+  Mục **Vẫn gõ dd ra đ khi tự khôi phục** cũng đã bỏ (#261).
 
 ### Sửa
+
+- Giữ lựa chọn tắt **Gợi ý cụm chữ** khi nhập cài đặt từ bản fcitx5 ở lần chạy đầu hoặc khi khôi phục bản sao lưu.
+  Trước đây, Ngó Sen bỏ qua `PhraseSuggestions=False` trong tệp cài đặt của bản fcitx5 mới hơn, khiến gợi ý bật
+  lại (#261).
 
 - Trong chế độ Gạch chân (preedit) trên GNOME, bấm Backspace ngay sau dấu cách kết thúc một chữ nay chỉ mở lại chữ
   khi GNOME có thể xóa đúng chỗ. Các trường hợp còn lại chỉ xóa dấu cách vừa gõ. Trước đây, `go ` có thể thành

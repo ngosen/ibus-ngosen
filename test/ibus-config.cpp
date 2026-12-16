@@ -144,17 +144,14 @@ namespace {
         check(readSettings(parseIni(text)).options.emojiReplacesWord && !readSettings(parseIni(text)).options.emojiSuggestions, "emoji options round trip");
         check(!readSettings(parseIni(text)).options.englishEmojiKeywords, "EnglishEmojiKeywords round trip");
         check(parseIni(text).top.at("EmojiOfferAt") == "After each word" && !readSettings(parseIni(text)).options.emojiAtSentenceEnd, "EmojiOfferAt round trip by fcitx5's label");
-        check(parseIni(text).top.size() == 76, "the file has every key");
+        check(parseIni(text).top.size() == 69, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
-            guessing.options.guessFixStrength         = 2;
-            guessing.options.wideFixing               = true;
             guessing.options.guessInTerminals         = true;
             guessing.options.guessSayings             = true;
             guessing.options.learnDiacritics          = false;
-            guessing.options.keepAfter                = 2;
-            guessing.options.phraseWords              = 3;
+            guessing.options.phraseWords              = 0;
             guessing.options.chatShorthand            = false;
             guessing.options.chatShorthandInTerminals = true;
             guessing.shortcutSuggest                  = "h";
@@ -162,41 +159,38 @@ namespace {
             const std::string  written                = settingsText(guessing);
             const IniFile      ini                    = parseIni(written);
             const IBusSettings read                   = readSettings(ini);
-            check(ini.top.at("GuessFixStrength") == "Strong" && ini.top.at("KeepAfter") == "Three times" && ini.top.at("WordPhrases") == "3 words (experimental)",
-                  "Đoán dấu's choices are written by fcitx5's labels");
-            check(!read.options.guessDiacritics && read.options.guessFixStrength == 2 && read.options.wideFixing && read.options.guessInTerminals && read.options.guessSayings &&
-                      !read.options.learnDiacritics && read.options.keepAfter == 2 && read.options.phraseWords == 3,
+            check(ini.top.at("PhraseSuggestions") == "False", "phrase suggestions are a switch, as in fcitx5");
+            check(!read.options.guessDiacritics && read.options.guessInTerminals && read.options.guessSayings && !read.options.learnDiacritics && read.options.phraseWords == 0,
                   "Đoán dấu's settings round trip");
             check(!read.options.chatShorthand && read.options.chatShorthandInTerminals, "chat abbreviation settings round trip");
             check(read.shortcutSuggest == "h" && !read.showModeSuggest, "the suggestions item's settings round trip");
-            IniFile off            = ini;
-            off.top["WordPhrases"] = "Off";
-            check(readSettings(off).options.phraseWords == 0, "Off offers no phrases");
+            for (const char* removed : {"GuessFixStrength", "WideFixing", "KeepAfter", "WordPhrases", "EmojiPickKeys", "EmojiShown", "CapitalizeStartOfText", "DdFreeStyle"})
+                check(ini.top.count(removed) == 0, std::string(removed) + " is no longer a setting, as in fcitx5");
+            // A phrase length saved before the switch existed sets it; a saved switch wins.
+            check(readSettings(parseIni("WordPhrases=Off\n")).options.phraseWords == 0, "a saved Off length keeps phrases off");
+            check(readSettings(parseIni("WordPhrases=3 words (experimental)\n")).options.phraseWords == 2, "a saved 3-word length gives the two-word phrases");
+            check(readSettings(parseIni("WordPhrases=Off\nPhraseSuggestions=True\n")).options.phraseWords == 2, "the switch wins over an old length");
             const IBusSettings fresh = defaultSettings();
-            check(!fresh.options.guessDiacritics && fresh.options.fixTypos && fresh.options.learnDiacritics && fresh.options.chatShorthand && fresh.options.phraseWords == 2 &&
-                      !fresh.options.wideFixing,
-                  "fixing, learning and chat abbreviations are on by default, Đoán dấu and the wide fixing experiment off, as in the fcitx5 edition");
-            check(fresh.options.keepAfter == 1 && valueOf(parseIni(settingsText(fresh)), "KeepAfter") == "Two times", "a word put back twice is kept by default");
-            for (const char* removed : {"Five times", "Never"})
-                check(readSettings(parseIni(std::string("KeepAfter=") + removed + "\n")).options.keepAfter == 2,
-                      std::string("KeepAfter=") + removed + " reads as the highest left");
+            check(!fresh.options.guessDiacritics && fresh.options.fixTypos && fresh.options.learnDiacritics && fresh.options.chatShorthand && fresh.options.phraseWords == 2,
+                  "fixing, learning, phrases and chat abbreviations are on by default, Đoán dấu off, as in the fcitx5 edition");
+            // Choices fcitx5 took away keep the core's fixed values, whatever an old file says.
+            const IBusSettings old =
+                readSettings(parseIni("GuessFixStrength=Cautious\nWideFixing=False\nKeepAfter=Once\nEmojiShown=2\nEmojiPickKeys=Tab the first\nDdFreeStyle=False\n"));
+            check(old.options.guessFixStrength == 2 && old.options.wideFixing && old.options.keepAfter == 1 && old.options.emojiShown == 5 &&
+                      old.options.emojiPickKeys == EmojiPickKeys::SemicolonThenTab && old.options.ddFreeStyle,
+                  "removed choices take the fixed values, as in fcitx5");
+            check(readSettings(parseIni("AutoCapitalizeAfterPunctuation=True\n")).options.capitalizeStartOfText &&
+                      !readSettings(parseIni("AutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n")).options.capitalizeStartOfText,
+                  "capitalizing the start of the text follows Auto Capitalize");
         }
         {
-            const IBusSettings fresh = defaultSettings();
-            check(!fresh.options.emojiBuiltinWords && fresh.options.emojiPickKeys == EmojiPickKeys::SemicolonThenTab && fresh.options.emojiShown == 5,
-                  "emoji defaults are the fcitx5 edition's");
-            IBusSettings changed              = fresh;
+            IBusSettings changed              = defaultSettings();
             changed.options.fixTypos          = false;
             changed.options.emojiBuiltinWords = true;
-            changed.options.emojiPickKeys     = EmojiPickKeys::TabOpensList;
-            changed.options.emojiShown        = 3;
             const IniFile      ini            = parseIni(settingsText(changed));
             const IBusSettings read           = readSettings(ini);
-            check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "EmojiBuiltinWords") == "True" && valueOf(ini, "EmojiPickKeys") == "Tab numbers them, then a digit" &&
-                      valueOf(ini, "EmojiShown") == "3",
-                  "the new settings are written by fcitx5's labels");
-            check(!read.options.fixTypos && read.options.emojiBuiltinWords && read.options.emojiPickKeys == EmojiPickKeys::TabOpensList && read.options.emojiShown == 3,
-                  "the new settings round trip");
+            check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "EmojiBuiltinWords") == "True", "the new settings are written by fcitx5's labels");
+            check(!read.options.fixTypos && read.options.emojiBuiltinWords, "the new settings round trip");
         }
         check(parseIni(text).top.count("SpellCheck") == 0 && parseIni(text).top.count("ShowMenuSpellCheck") == 0, "Spell Check is not a setting");
         // fcitx5 reads SettingsVersion as the version of its own upgrades.
@@ -444,19 +438,19 @@ namespace {
         IBusSettings settings                           = defaultSettings();
         settings.options.inputMethod                    = "VNI";
         settings.options.capitalizeMacro                = false;
-        settings.options.capitalizeStartOfText          = true;
-        settings.options.autoCapitalizeAfterPunctuation = false;
+        settings.options.autoCapitalizeAfterPunctuation = true;
         IBusPropList* menu                              = newSettingsMenu(settings);
         g_object_ref_sink(menu);
         check(isChecked(menu, "InputMethod/VNI") && !isChecked(menu, "InputMethod/Telex"), "the menu checks the input method in use");
         check(isChecked(menu, "OutputCharset/Unicode"), "the menu checks the charset in use");
         check(!isChecked(menu, "CapitalizeMacro") && findItem(menu, "CapitalizeMacro") != nullptr, "the menu shows capitalized macros off");
-        check(isChecked(menu, "CapitalizeStartOfText") && !isChecked(menu, "AutoCapitalizeAfterPunctuation"), "the capitalize items show their own settings");
+        check(isChecked(menu, "AutoCapitalizeAfterPunctuation") && findItem(menu, "CapitalizeStartOfText") == nullptr,
+              "one Auto Capitalize item covers sentences and the start of the text, as in fcitx5");
         check(findItem(menu, SettingsWindowItem) != nullptr, "the menu opens the settings window");
         check(findItem(menu, "SpellCheck") == nullptr, "the menu has no Spell Check item");
         // GNOME Shell closes the menu on some switch clicks and not others; plain items always close it.
         IBusProperty* capitalize  = findItem(menu, "CapitalizeMacro");
-        IBusProperty* startOfText = findItem(menu, "CapitalizeStartOfText");
+        IBusProperty* startOfText = findItem(menu, "AutoCapitalizeAfterPunctuation");
         check(ibus_property_get_prop_type(capitalize) == PROP_TYPE_NORMAL && ibus_property_get_prop_type(startOfText) == PROP_TYPE_NORMAL,
               "on/off settings are plain items, not switches");
         check(g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(capitalize)), "✖ ") && g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(startOfText)), "✔ "),
@@ -478,7 +472,7 @@ namespace {
         hiding.showMenuCharset = hiding.showMenuAutoCapitalize = false;
         IBusPropList* hidden                                   = newSettingsMenu(hiding);
         g_object_ref_sink(hidden);
-        check(!ibus_property_get_visible(findItem(hidden, "OutputCharset")) && !ibus_property_get_visible(findItem(hidden, "AutoCapitalize")) &&
+        check(!ibus_property_get_visible(findItem(hidden, "OutputCharset")) && !ibus_property_get_visible(findItem(hidden, "AutoCapitalizeAfterPunctuation")) &&
                   ibus_property_get_visible(findItem(hidden, "CapitalizeMacro")),
               "a hidden item stays in the menu, marked hidden, since GNOME Shell updates items only by key");
         g_object_unref(hidden);
@@ -494,7 +488,7 @@ namespace {
         check(!settingForClick("OutputCharset/Nope", true, settings, key, value), "an unknown charset");
         // The state sent with a plain item is whatever the panel showed, so the saved setting decides.
         check(settingForClick("CapitalizeMacro", false, settings, key, value) && key == "CapitalizeMacro" && value == "True", "turning capitalized macros on");
-        check(settingForClick("CapitalizeStartOfText", true, settings, key, value) && value == "False", "turning start-of-text capitals off");
+        check(settingForClick("AutoCapitalizeAfterPunctuation", true, settings, key, value) && value == "False", "turning Auto Capitalize off");
         settings.enableDictionary = false;
         check(settingForClick("EnableDictionary", false, settings, key, value) && value == "True", "turning the dictionary on");
         settings.directTyping = true;
@@ -586,7 +580,7 @@ namespace {
               "nothing is announced when it cannot be recorded, so it is never repeated at each login");
     }
 
-    // Đoán dấu went off by default; a file from before keeps fixing as it was and its old KeepAfter default moves.
+    // Đoán dấu went off by default; a file from before keeps fixing as it was.
     void testGuessingUpgrade(const fs::path& root) {
         const auto upgraded = [&root](const char* name, const char* settings) {
             const SettingsPaths paths = pathsIn(root / name);
@@ -596,38 +590,53 @@ namespace {
             check(prepareSettings(paths), std::string("upgrade ") + name);
             return paths;
         };
-        SettingsPaths paths = upgraded("guessing-on", "InputMethod=VNI\nGuessDiacritics=True\nKeepAfter=Three times\n");
+        SettingsPaths paths = upgraded("guessing-on", "InputMethod=VNI\nGuessDiacritics=True\n");
         IniFile       ini   = parseIni(read(paths.settingsFile()));
         check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "True", "an update turns Đoán dấu off and keeps fixing on");
-        check(valueOf(ini, "KeepAfter") == "Two times", "the old default Three times moves to the new default");
         check(valueOf(ini, "EmojiBuiltinWords") == "True", "an update keeps the built-in emoji keywords");
         check(valueOf(ini, "InputMethod") == "VNI", "the upgrade keeps the other settings");
 
-        paths = upgraded("guessing-off", "GuessDiacritics=False\nKeepAfter=Never\n");
+        paths = upgraded("guessing-off", "GuessDiacritics=False\n");
         ini   = parseIni(read(paths.settingsFile()));
         check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "False", "Đoán dấu turned off before turns fixing off too");
-        check(valueOf(ini, "KeepAfter") == "Three times", "a removed KeepAfter choice takes the highest left");
 
-        write(paths.settingsFile(), withSetting(withSetting(read(paths.settingsFile()), "GuessDiacritics", "True"), "KeepAfter", "Three times"));
+        write(paths.settingsFile(), withSetting(read(paths.settingsFile()), "GuessDiacritics", "True"));
         check(prepareSettings(paths), "prepare after the upgrade");
         ini = parseIni(read(paths.settingsFile()));
-        check(valueOf(ini, "GuessDiacritics") == "True" && valueOf(ini, "KeepAfter") == "Three times", "the upgrade runs once, so later choices stay");
+        check(valueOf(ini, "GuessDiacritics") == "True", "the upgrade runs once, so later choices stay");
+
+        // Capitalizing the start of the text became part of Auto Capitalize, once.
+        paths = upgraded("capitalize-start", "FixTypos=True\nAutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n");
+        ini   = parseIni(read(paths.settingsFile()));
+        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True" && ini.top.count("CapitalizeStartOfText") == 0, "start-of-text capitals turn Auto Capitalize on");
+        write(paths.settingsFile(), withSetting(read(paths.settingsFile()), "AutoCapitalizeAfterPunctuation", "False"));
+        check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "AutoCapitalizeAfterPunctuation") == "False",
+              "Auto Capitalize turned off afterwards stays off");
+
+        // A phrase length saved here stays this edition's choice when fcitx5 has the switch.
+        paths = pathsIn(root / "phrases-here");
+        write(paths.settingsFile(), "FixTypos=True\nWordPhrases=Off\n");
+        write(paths.importedMark(), "");
+        write(paths.senDefaultMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=7\nPhraseSuggestions=True\n");
+        check(prepareSettings(paths) && readSettings(parseIni(read(paths.settingsFile()))).options.phraseWords == 0, "phrases turned off here stay off");
 
         // fcitx5 upgrades its own file only when it runs; an older one imported here gets the same upgrade.
         const SettingsPaths oldFcitx = pathsIn(root / "old-fcitx5");
-        write(oldFcitx.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=2\nGuessDiacritics=False\nKeepAfter=Three times\n");
+        write(oldFcitx.fcitxConfigDir + "/ngosen.conf",
+              "SettingsVersion=2\nGuessDiacritics=False\nWordPhrases=Off\nAutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n");
         check(prepareSettings(oldFcitx), "import from an older fcitx5 edition");
         ini = parseIni(read(oldFcitx.settingsFile()));
-        check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "KeepAfter") == "Two times" &&
-                  valueOf(ini, "EmojiBuiltinWords") == "True",
+        check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "EmojiBuiltinWords") == "True" &&
+                  valueOf(ini, "PhraseSuggestions") == "False" && valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True",
               "an older fcitx5 file is upgraded as fcitx5 would");
         const SettingsPaths newFcitx = pathsIn(root / "new-fcitx5");
-        write(newFcitx.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=5\nGuessDiacritics=True\nKeepAfter=Three times\n");
+        write(newFcitx.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=7\nGuessDiacritics=True\nPhraseSuggestions=False\n");
         check(prepareSettings(newFcitx), "import from a current fcitx5 edition");
         ini = parseIni(read(newFcitx.settingsFile()));
-        check(valueOf(ini, "GuessDiacritics") == "True" && valueOf(ini, "FixTypos") == "True" && valueOf(ini, "KeepAfter") == "Three times" &&
+        check(valueOf(ini, "GuessDiacritics") == "True" && valueOf(ini, "FixTypos") == "True" && valueOf(ini, "PhraseSuggestions") == "False" &&
                   valueOf(ini, "EmojiBuiltinWords") == "False",
-              "a current fcitx5 file is imported as it is");
+              "a current fcitx5 file is imported as it is, phrases off included");
 
         const SettingsPaths fresh = pathsIn(root / "fresh");
         check(prepareSettings(fresh), "a new install");

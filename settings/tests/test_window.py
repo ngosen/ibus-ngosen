@@ -49,7 +49,7 @@ class FakeEngine:
         return {
             "InputMethod": "Telex",
             "OutputCharset": "Unicode",
-            "DdFreeStyle": "True",
+            "FreeMarking": "True",
             "W2U": "Non-Start",
             "TimeFormat": "%H:%M:%S %Z",
             "EnableMacro": "True",
@@ -68,11 +68,10 @@ class FakeEngine:
             "EnglishEmojiKeywords": "True",
             "EmojiBuiltinWords": "True",
             "EmojiOfferAt": "At the end of a sentence",
-            "EmojiPickKeys": "; the first, Tab the second",
-            "EmojiShown": "5",
             "GuessDiacritics": "True",
             "FixTypos": "True",
             "LearnDiacritics": "True",
+            "PhraseSuggestions": "True",
             "ChatShorthand": "True",
         }
 
@@ -144,7 +143,7 @@ class WindowTest(unittest.TestCase):
         Adw.init()
         window.i18n._translation = Vietnamese()
         self.folder = tempfile.mkdtemp()
-        write_text(os.path.join(self.folder, "ngosen.conf"), "DdFreeStyle=True\nFutureKey=kept\n")
+        write_text(os.path.join(self.folder, "ngosen.conf"), "FreeMarking=True\nFutureKey=kept\n")
         write_text(os.path.join(self.folder, "bundled.dict"), "việt\nnam\n")
         self.store = Store(FakeEngine(self.folder), self.folder)
         names = {
@@ -203,12 +202,12 @@ class WindowTest(unittest.TestCase):
         self.assertNotIn("ConvertFrom", self.settings())
 
     def test_switch_saves_and_undoes(self):
-        self.window.rows.rows["DdFreeStyle"].set_active(False)
-        self.assertEqual(self.settings(), {"DdFreeStyle": "False", "FutureKey": "kept"})
+        self.window.rows.rows["FreeMarking"].set_active(False)
+        self.assertEqual(self.settings(), {"FreeMarking": "False", "FutureKey": "kept"})
         self.assertIsNotNone(self.window.toast)
         self.window.undo()
-        self.assertEqual(self.settings()["DdFreeStyle"], "True")
-        self.assertTrue(self.window.rows.rows["DdFreeStyle"].get_active())
+        self.assertEqual(self.settings()["FreeMarking"], "True")
+        self.assertTrue(self.window.rows.rows["FreeMarking"].get_active())
 
     def test_mode_buttons_save_sen_or_preedit(self):
         buttons = self.window.rows.mode_buttons
@@ -310,20 +309,20 @@ class WindowTest(unittest.TestCase):
         for title, names in options.GUESSING_GROUPS:
             for key in names:
                 self.assertIs(self.window.rows.rows[key].get_ancestor(Adw.PreferencesPage), page)
-        # A word is put back only with Backspace or Ctrl right after a guess, which IBus cannot do.
-        self.assertNotIn("KeepAfter", self.window.rows.rows)
+        for removed in ("KeepAfter", "GuessFixStrength", "WideFixing", "WordPhrases"):
+            self.assertNotIn(removed, self.window.rows.rows)
         self.window.show_page("guessing")
         self.assertIs(self.window.stack.get_visible_child(), page)
 
     def test_settings_that_need_guessing_grey_out(self):
         rows = self.window.rows.rows
         rows["GuessDiacritics"].set_active(True)
-        self.assertTrue(rows["WordPhrases"].get_sensitive())
+        self.assertTrue(rows["PhraseSuggestions"].get_sensitive())
         rows["GuessDiacritics"].set_active(False)
         self.assertEqual(self.settings()["GuessDiacritics"], "False")
         self.assertFalse(rows["GuessSayings"].get_sensitive())
         # Fixing typos works, learns and suggests with Đoán dấu off.
-        for key in ("GuessFixStrength", "GuessInTerminals", "LearnDiacritics", "WordPhrases"):
+        for key in ("GuessInTerminals", "LearnDiacritics", "PhraseSuggestions"):
             self.assertTrue(rows[key].get_sensitive(), key)
         # Undo puts the switch back, and what needs it with it.
         self.window.undo()
@@ -331,38 +330,35 @@ class WindowTest(unittest.TestCase):
         rows["ChatShorthand"].set_active(False)
         self.assertFalse(rows["ChatShorthandInTerminals"].get_sensitive())
 
-    def test_fixing_strength_follows_fix_typos_alone(self):
+    def test_terminals_and_phrases_follow_the_switches_they_need(self):
         rows = self.window.rows.rows
         rows["FixTypos"].set_active(False)
         self.assertEqual(self.settings()["FixTypos"], "False")
         # Đoán dấu is still on: terminals need either one.
-        self.assertFalse(rows["GuessFixStrength"].get_sensitive())
         self.assertTrue(rows["GuessInTerminals"].get_sensitive())
         rows["GuessDiacritics"].set_active(False)
-        for key in ("GuessFixStrength", "GuessInTerminals"):
-            self.assertFalse(rows[key].get_sensitive(), key)
+        self.assertFalse(rows["GuessInTerminals"].get_sensitive())
         # Learning runs with both off, and suggests the words it learned.
-        for key in ("LearnDiacritics", "WordPhrases"):
+        for key in ("LearnDiacritics", "PhraseSuggestions"):
             self.assertTrue(rows[key].get_sensitive(), key)
         rows["LearnDiacritics"].set_active(False)
-        self.assertFalse(rows["WordPhrases"].get_sensitive())
+        self.assertFalse(rows["PhraseSuggestions"].get_sensitive())
         rows["LearnDiacritics"].set_active(True)
         rows["FixTypos"].set_active(True)
-        for key in ("GuessFixStrength", "GuessInTerminals", "LearnDiacritics"):
+        for key in ("GuessInTerminals", "LearnDiacritics"):
             self.assertTrue(rows[key].get_sensitive(), key)
         self.assertFalse(rows["GuessSayings"].get_sensitive())
+
+    def test_phrase_suggestions_are_a_switch(self):
+        row = self.window.rows.rows["PhraseSuggestions"]
+        row.set_active(False)
+        self.assertEqual(self.settings()["PhraseSuggestions"], "False")
 
     def test_fix_typos_sits_with_the_fixing_settings(self):
         rows = self.window.rows.rows
         group = rows["FixTypos"].get_ancestor(Adw.PreferencesGroup)
-        self.assertIs(rows["GuessFixStrength"].get_ancestor(Adw.PreferencesGroup), group)
+        self.assertIs(rows["GuessInTerminals"].get_ancestor(Adw.PreferencesGroup), group)
         self.assertIsNot(rows["GuessDiacritics"].get_ancestor(Adw.PreferencesGroup), group)
-
-    def test_fix_strength_is_saved_by_its_name(self):
-        row = self.window.rows.rows["GuessFixStrength"]
-        names = [value for value, _label in self.window.rows.pairs["GuessFixStrength"]]
-        row.set_selected(names.index("Strong"))
-        self.assertEqual(self.settings()["GuessFixStrength"], "Strong")
 
     def test_learned_and_corrections_come_from_the_engine(self):
         page = self.window.guessing
@@ -603,43 +599,12 @@ class WindowTest(unittest.TestCase):
         self.window.refresh()
         self.assertIn("📱", page.shown)
 
-    def test_emoji_pick_keys_are_saved_by_their_names(self):
-        row = self.window.rows.rows["EmojiPickKeys"]
-        names = [value for value, _label in self.window.rows.pairs["EmojiPickKeys"]]
-        self.assertEqual(
-            names,
-            [
-                "; the first, Tab the second",
-                "Tab the first, ; the second",
-                "; the first",
-                "Tab the first",
-                "Tab numbers them, then a digit",
-            ],
+    def test_emoji_example_shows_the_keys_that_pick(self):
+        for removed in ("EmojiPickKeys", "EmojiShown"):
+            self.assertNotIn(removed, self.window.rows.rows)
+        self.assertIn(
+            "; 😂  Tab 🤣  1. 😄", [label.get_label() for label in labels(self.window.emoji.page)]
         )
-        # The first is the value already saved, so it comes last.
-        for name in (*names[1:], names[0]):
-            row.set_selected(names.index(name))
-            self.assertEqual(self.settings()["EmojiPickKeys"], name)
-
-    def test_most_emoji_shown_is_saved_as_a_digit(self):
-        row = self.window.rows.rows["EmojiShown"]
-        names = [value for value, _label in self.window.rows.pairs["EmojiShown"]]
-        self.assertEqual(names, ["1", "2", "3", "4", "5"])
-        row.set_selected(names.index("3"))
-        self.assertEqual(self.settings()["EmojiShown"], "3")
-
-    def test_emoji_example_follows_the_pick_keys(self):
-        page = self.window.emoji
-        row = self.window.rows.rows["EmojiPickKeys"]
-        names = [value for value, _label in self.window.rows.pairs["EmojiPickKeys"]]
-        self.assertTrue(page.steps[False].get_visible())
-        self.assertFalse(page.steps[True].get_visible())
-        self.assertEqual(page.keyed.get_label(), "; 😂  Tab 🤣  1. 😄")
-        row.set_selected(names.index("Tab the first"))
-        self.assertEqual(page.keyed.get_label(), "Tab 😂  1. 🤣  2. 😄")
-        row.set_selected(names.index("Tab numbers them, then a digit"))
-        self.assertTrue(page.steps[True].get_visible())
-        self.assertFalse(page.steps[False].get_visible())
 
     def test_builtin_keywords_off_leaves_only_the_users_words(self):
         page = self.window.emoji
@@ -1059,20 +1024,20 @@ class WindowTest(unittest.TestCase):
         return results
 
     def test_a_found_setting_opens_on_its_page_with_the_focus(self):
-        dd = self.window.rows.rows["DdFreeStyle"]
-        results = self.search("dd to produce")
-        self.assertEqual([r.found[0] for r in results if hasattr(r, "found")], [dd])
+        free = self.window.rows.rows["FreeMarking"]
+        results = self.search("more freedom")
+        self.assertEqual([r.found[0] for r in results if hasattr(r, "found")], [free])
         self.assertEqual(self.window.side_stack.get_visible_child_name(), "results")
         self.window.stack.set_visible_child(self.window.check.page)
         self.window.search_entry.emit("activate")
-        self.assertIs(self.window.stack.get_visible_child(), dd.get_ancestor(Adw.PreferencesPage))
-        self.assertIs(self.window.get_focus(), dd)
+        self.assertIs(self.window.stack.get_visible_child(), free.get_ancestor(Adw.PreferencesPage))
+        self.assertIs(self.window.get_focus(), free)
         self.assertEqual(self.window.side_stack.get_visible_child_name(), "pages")
         self.assertEqual(self.window.search_entry.get_text(), "")
 
     def test_search_ignores_tone_marks_and_case(self):
         self.assertEqual(window.search.fold("Chính TẢ Đúng"), "chinh ta dung")
-        self.assertTrue(any(hasattr(r, "found") for r in self.search("PRODUCE")))
+        self.assertTrue(any(hasattr(r, "found") for r in self.search("FREEDOM")))
 
     def test_spell_check_is_not_a_setting(self):
         self.assertIn("AutoNonVnRestore", self.window.rows.rows)
@@ -1082,9 +1047,9 @@ class WindowTest(unittest.TestCase):
 
     def test_enter_right_after_typing_opens_what_was_typed(self):
         self.search("macro")
-        self.window.search_entry.set_text("dd to produce")
+        self.window.search_entry.set_text("more freedom")
         self.window.search_entry.emit("activate")
-        self.assertIs(self.window.get_focus(), self.window.rows.rows["DdFreeStyle"])
+        self.assertIs(self.window.get_focus(), self.window.rows.rows["FreeMarking"])
 
     def test_the_users_own_entries_are_not_settings(self):
         # A macro row's title is its abbreviation.

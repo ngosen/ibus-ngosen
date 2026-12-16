@@ -266,14 +266,12 @@ class EngineTest(unittest.TestCase):
         defaults = self.engine.default_settings()
         self.assertEqual(defaults["GuessDiacritics"], "False")
         self.assertEqual(defaults["FixTypos"], "True")
-        self.assertEqual(defaults["KeepAfter"], "Two times")
-        self.assertEqual(defaults["EmojiPickKeys"], "; the first, Tab the second")
-        self.assertEqual(defaults["EmojiShown"], "5")
+        self.assertEqual(defaults["PhraseSuggestions"], "True")
         self.assertEqual(defaults["EmojiBuiltinWords"], "False")
 
     def test_engine_reads_every_choice_the_window_offers(self):
         store = Store(self.engine)
-        for key in ("KeepAfter", "EmojiPickKeys", "EmojiShown", "GuessFixStrength"):
+        for key in ("EmojiOfferAt", "EmojiPlacement"):
             for value, _label in options.CHOICES[key]:
                 store.set(key, value)
                 self.assertEqual(self.engine.settings()[key], value, key)
