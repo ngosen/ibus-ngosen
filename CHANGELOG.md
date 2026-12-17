@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.10.0-1] — 18/12/2026
+
+Bật được Ký hiệu LaTeX theo từng app, cửa sổ cài đặt có trang Chế độ, và thanh trên cùng hiện `V•` khi gõ bằng bảng mã
+cũ. Dùng lõi Ngó Sen `ngosen-1.18.0-1`. Tải gói ở
+[release ibus-ngosen-1.10.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.10.0-1).
+
 - Thêm **Ký hiệu LaTeX**, bật riêng cho từng app trong menu `` ` `` (bấm `` ` `` rồi `l`): gõ `\alpha` rồi Space ra `α`, `$\leq$` ra `≤`. Tắt sẵn để app viết mã LaTeX giữ nguyên chữ gõ (#267).
 - Menu chế độ nay đưa Gõ Sen, Gạch chân và Tắt lên đầu, rồi mới đến các mục bật theo app. Thứ tự đã chọn trong từng nhóm được giữ nguyên (#267).
 - Cửa sổ cài đặt có trang **Chế độ** thay cho trang Theo từng app: gom phím tắt menu, các cách gõ và các mục bật theo app, cho biết app nào đã bật; xếp lại được bằng kéo thả, Alt+↑/Alt+↓ hoặc chuột phải. Theo từng app là tab thứ hai (#267).
