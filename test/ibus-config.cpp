@@ -494,6 +494,25 @@ namespace {
               "the Vietnamese item is marked ✖ in English");
         check(g_strcmp0(ibus_text_get_text(ibus_property_get_symbol(englishItem)), "E") == 0, "the top bar symbol is E in English");
         g_object_unref(englishMenu);
+        for (const char* charset : {"TCVN3 (ABC)", "VNI Windows"}) {
+            IBusSettings legacy          = settings;
+            legacy.options.outputCharset = charset;
+            IBusPropList* legacyMenu     = newSettingsMenu(legacy);
+            IBusPropList* legacyEnglish  = newSettingsMenu(legacy, true);
+            g_object_ref_sink(legacyMenu);
+            g_object_ref_sink(legacyEnglish);
+            check(g_strcmp0(ibus_text_get_text(ibus_property_get_symbol(findItem(legacyMenu, InputModeItem))), "V•") == 0 &&
+                      g_strcmp0(ibus_text_get_text(ibus_property_get_symbol(findItem(legacyEnglish, InputModeItem))), "E") == 0,
+                  std::string("an old charset puts a dot after V, as fcitx5 dots its tray icon: ") + charset);
+            g_object_unref(legacyMenu);
+            g_object_unref(legacyEnglish);
+        }
+        IBusSettings combining          = settings;
+        combining.options.outputCharset = "Unicode tổ hợp";
+        IBusPropList* combiningMenu     = newSettingsMenu(combining);
+        g_object_ref_sink(combiningMenu);
+        check(g_strcmp0(ibus_text_get_text(ibus_property_get_symbol(findItem(combiningMenu, InputModeItem))), "V") == 0, "combining Unicode has no dot");
+        g_object_unref(combiningMenu);
         IBusSettings hiding    = settings;
         hiding.showMenuCharset = hiding.showMenuAutoCapitalize = false;
         IBusPropList* hidden                                   = newSettingsMenu(hiding);
