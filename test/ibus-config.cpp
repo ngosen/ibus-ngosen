@@ -10,6 +10,7 @@
 #include "ngosen-ibus-mode-menu.h"
 #include "ngosen-ibus-sources.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -93,6 +94,9 @@ namespace {
         expected.options.emojiAtSentenceEnd = true;
         // A new install starts without the built-in emoji keywords, as in fcitx5.
         expected.options.emojiBuiltinWords = false;
+        // A new install capitalizes, as in fcitx5; the core leaves it off for other front ends.
+        expected.options.autoCapitalizeAfterPunctuation = true;
+        expected.options.capitalizeStartOfText          = true;
         check(sameOptions(defaults, expected), "the defaults are the fcitx5 edition's");
         check(defaults.options.retypeAfterSwitch, "Cứu chữ is on by default, as in fcitx5");
         check(defaults.options.retoneSelection, "RetoneSelection is on by default, as in fcitx5");
@@ -144,7 +148,7 @@ namespace {
         check(readSettings(parseIni(text)).options.emojiReplacesWord && !readSettings(parseIni(text)).options.emojiSuggestions, "emoji options round trip");
         check(!readSettings(parseIni(text)).options.englishEmojiKeywords, "EnglishEmojiKeywords round trip");
         check(parseIni(text).top.at("EmojiOfferAt") == "After each word" && !readSettings(parseIni(text)).options.emojiAtSentenceEnd, "EmojiOfferAt round trip by fcitx5's label");
-        check(parseIni(text).top.size() == 69, "the file has every key");
+        check(parseIni(text).top.size() == 71, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -252,15 +256,20 @@ namespace {
         changed.toggleEachApp    = true;
         changed.shortcutTeencode = "k";
         changed.showModeTeencode = false;
+        changed.shortcutLatex    = "";
+        changed.showModeLatex    = false;
         const IBusSettings rt    = readSettings(parseIni(settingsText(changed)));
         check(rt.modeMenuKeys.empty() && rt.shortcutOff == "x", "menu settings round trip");
         check(rt.shortcutVim == "m" && !rt.showModeVim, "the Vim item's settings round trip");
         check(rt.shortcutTeencode == "k" && !rt.showModeTeencode, "the teencode item's settings round trip");
+        check(rt.shortcutLatex.empty() && !rt.showModeLatex, "the LaTeX item's settings round trip, an empty key as no key");
+        check(defaults.shortcutLatex == "l" && defaults.showModeLatex, "LaTeX symbols are in the menu on l by default, as in fcitx5");
+        check(defaults.options.autoCapitalizeAfterPunctuation && defaults.options.capitalizeStartOfText, "a new install capitalizes, as in fcitx5");
         check(rt.toggleEachApp && parseIni(settingsText(changed)).top.at("ToggleScope") == "Each app", "ToggleScope round trip by fcitx5's label");
         check(!defaultSettings().toggleEachApp, "the toggle key switches every app by default, as in fcitx5");
         check(defaults.shortcutVim == "v" && defaults.showModeVim, "Vim mode is in the menu on v by default, as in fcitx5");
         const IBusSettings old = readSettings(parseIni("ShortcutDefault=r\nShowModeDefault=False\nModeOrder=Sen,Preedit,Emoji,Off,Default\n"));
-        check(old.modeOrder == "Sen,Preedit,Emoji,Off" && old.showModeSen && old.shortcutSen == "1", "a config saved with Default Typing still reads");
+        check(old.modeOrder == "Sen,Preedit,Off,Emoji,Suggest,Teencode,Vim,Latex" && old.showModeSen && old.shortcutSen == "1", "a config saved with Default Typing still reads");
         check(settingsText(old).find("Default") == std::string::npos, "and is saved without it");
     }
 
@@ -271,84 +280,101 @@ namespace {
         return modes;
     }
 
+    std::string labelOf(const std::vector<MenuItem>& items, MenuMode mode) {
+        for (const auto& item : items) {
+            if (item.mode == mode)
+                return item.label;
+        }
+        return {};
+    }
+
+    bool hasMode(const IBusSettings& settings, MenuMode mode) {
+        const auto modes = menuModes(settings);
+        return std::find(modes.begin(), modes.end(), mode) != modes.end();
+    }
+
     void testModeMenuOrder() {
-        IBusSettings settings = defaultSettings();
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
-              "fixing typos gives word suggestions with Đoán dấu off, as by default");
+        using M                              = MenuMode;
+        IBusSettings                settings = defaultSettings();
+        const std::vector<MenuMode> all{M::Sen, M::Preedit, M::Off, M::Emoji, M::Suggest, M::Teencode, M::Vim, M::Latex};
+        check(menuModes(settings) == all, "the typing modes come first, then the switches for an app, as in fcitx5");
         settings.options.fixTypos = false;
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
-              "learning alone keeps word suggestions in the menu");
+        check(menuModes(settings) == all, "learning alone keeps word suggestions in the menu");
         settings.options.learnDiacritics = false;
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
-              "with Đoán dấu, fixing typos and learning all off, word suggestions are not in the menu");
+        check(!hasMode(settings, M::Suggest), "with Đoán dấu, fixing typos and learning all off, word suggestions are not in the menu");
         settings.options.learnDiacritics = true;
         settings.options.fixTypos        = true;
-        settings.options.guessDiacritics = true;
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Preedit, MenuMode::Emoji, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Off, MenuMode::Vim},
-              "the menu lists the modes in fcitx5's order");
-        settings.modeOrder = "Off,Default,Sen,Emoji,Nope";
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen, MenuMode::Emoji, MenuMode::Preedit, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Vim},
-              "ModeOrder sorts the menu, the modes it leaves out come last");
+        settings.modeOrder               = "Off,Default,Sen,Emoji,Nope";
+        check(menuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen, M::Preedit, M::Emoji, M::Suggest, M::Teencode, M::Vim, M::Latex},
+              "ModeOrder sorts each group, the modes it leaves out come last in their group");
+        settings.modeOrder = "Vim,Teencode,Off,Latex,Sen";
+        check(menuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen, M::Preedit, M::Vim, M::Teencode, M::Latex, M::Emoji, M::Suggest},
+              "a switch saved among the typing modes stays in its own group, in its saved order");
+        check(groupedModeOrder("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim") == "Sen,Preedit,Off,Emoji,Suggest,Teencode,Vim,Latex",
+              "the order saved before puts Off with the typing modes and adds LaTeX last");
         settings.modeOrder       = "Sen,Preedit,Emoji,Off";
         settings.showModePreedit = false;
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Sen, MenuMode::Emoji, MenuMode::Off, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Vim},
-              "a hidden mode is left out");
+        check(menuModes(settings) == std::vector<MenuMode>{M::Sen, M::Off, M::Emoji, M::Suggest, M::Teencode, M::Vim, M::Latex}, "a hidden mode is left out");
         check(menuKey(settings, IBUS_KEY_q, 0).kind == MenuKey::Pass, "the key of a hidden mode closes the menu and types");
         check(menuKey(settings, IBUS_KEY_d, 0).kind == MenuKey::Pass, "a key no item takes closes the menu and types");
-        settings.modeOrder = "Off,Sen";
-        check(cycleMenuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen}, "the cycle key skips the modes ModeOrder leaves out");
-        settings.modeOrder = "Vim,Off,Sen";
-        check(cycleMenuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen}, "the cycle key never switches Vim mode");
-        settings.modeOrder = "Emoji,Off,Sen";
-        check(cycleMenuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen}, "nor emoji suggestions");
-        settings.modeOrder = "Teencode,Off,Sen";
-        check(cycleMenuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen}, "nor teencode");
-        check(modeMenuItems(settings, {false, true, true}).front().label == "Teencode: on" && modeMenuItems(settings, {}).front().label == "Teencode: off",
+        settings.showModePreedit = true;
+        settings.modeOrder       = "Off,Sen";
+        check(cycleMenuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen}, "the cycle key skips the modes ModeOrder leaves out");
+        for (const char* order : {"Vim,Off,Sen", "Emoji,Off,Sen", "Teencode,Off,Sen", "Suggest,Off,Sen", "Latex,Off,Sen"}) {
+            settings.modeOrder = order;
+            check(cycleMenuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen}, std::string("the cycle key never flips a switch: ") + order);
+        }
+        check(labelOf(modeMenuItems(settings, {false, true, true}), M::Teencode) == "Teencode: on" && labelOf(modeMenuItems(settings, {}), M::Teencode) == "Teencode: off",
               "the teencode item says whether the app keeps teencode");
-        check(menuKey(settings, IBUS_KEY_t, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_t, 0).mode == MenuMode::Teencode, "t picks the teencode item, as in fcitx5");
+        check(menuKey(settings, IBUS_KEY_t, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_t, 0).mode == M::Teencode, "t picks the teencode item, as in fcitx5");
         settings.options.autoNonVnRestore = false;
-        check(menuModes(settings).front() == MenuMode::Off, "teencode needs words to go back to their keys, so it leaves the menu without it");
+        check(!hasMode(settings, M::Teencode), "teencode needs words to go back to their keys, so it leaves the menu without it");
         settings.options.autoNonVnRestore = true;
-        settings.modeOrder                = "Suggest,Off,Sen";
-        check(cycleMenuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen}, "nor word suggestions");
-        check(modeMenuItems(settings, {false, false, false, true}).front().label == "Word suggestions: on" && modeMenuItems(settings, {}).front().label == "Word suggestions: off",
+        check(labelOf(modeMenuItems(settings, {false, false, false, true}), M::Suggest) == "Word suggestions: on" &&
+                  labelOf(modeMenuItems(settings, {}), M::Suggest) == "Word suggestions: off",
               "the suggestions item says whether the app has word suggestions");
-        check(menuKey(settings, IBUS_KEY_g, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_g, 0).mode == MenuMode::Suggest, "g picks the suggestions item, as in fcitx5");
+        check(menuKey(settings, IBUS_KEY_g, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_g, 0).mode == M::Suggest, "g picks the suggestions item, as in fcitx5");
         settings.options.guessDiacritics = false;
-        check(menuModes(settings).front() == MenuMode::Suggest, "fixing typos keeps the item with Đoán dấu off");
+        check(hasMode(settings, M::Suggest), "fixing typos keeps the item with Đoán dấu off");
         settings.options.fixTypos        = false;
         settings.options.learnDiacritics = false;
-        check(menuModes(settings).front() == MenuMode::Off, "the words come from the word table, so the item leaves the menu without it");
+        check(!hasMode(settings, M::Suggest), "the words come from the word table, so the item leaves the menu without it");
         settings.options.learnDiacritics = true;
         settings.options.fixTypos        = true;
-        settings.options.guessDiacritics = true;
-        settings.modeOrder               = "Emoji,Off,Sen";
-        check(modeMenuItems(settings, {false, true}).front().label == "Emoji suggestions: on" && modeMenuItems(settings, {false, false}).front().label == "Emoji suggestions: off",
+        check(labelOf(modeMenuItems(settings, {false, true}), M::Emoji) == "Emoji suggestions: on" &&
+                  labelOf(modeMenuItems(settings, {false, false}), M::Emoji) == "Emoji suggestions: off",
               "the emoji item says whether the app has emoji suggestions");
-        check(menuKey(settings, IBUS_KEY_w, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_w, 0).mode == MenuMode::Emoji, "w picks the emoji item, as in fcitx5");
+        check(menuKey(settings, IBUS_KEY_w, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_w, 0).mode == M::Emoji, "w picks the emoji item, as in fcitx5");
         settings.options.emojiSuggestions = false;
-        check(menuModes(settings) == std::vector<MenuMode>{MenuMode::Off, MenuMode::Sen, MenuMode::Suggest, MenuMode::Teencode, MenuMode::Vim},
-              "with emoji suggestions off in the settings, the menu has no emoji item");
+        check(!hasMode(settings, M::Emoji), "with emoji suggestions off in the settings, the menu has no emoji item");
         settings.options.emojiSuggestions = true;
-        settings.modeOrder                = "Vim,Off,Sen";
-        check(modeMenuItems(settings, {false}).front().label == "Vim mode: off" && modeMenuItems(settings, {true}).front().label == "Vim mode: on",
+        check(labelOf(modeMenuItems(settings, {false}), M::Vim) == "Vim mode: off" && labelOf(modeMenuItems(settings, {true}), M::Vim) == "Vim mode: on",
               "the Vim item says whether the app has Vim mode");
-        settings.modeOrder     = "Sen,Preedit,Emoji,Off";
+        check(labelOf(modeMenuItems(settings, {}), M::Latex) == "LaTeX symbols: off" &&
+                  labelOf(modeMenuItems(settings, {false, false, false, false, true}), M::Latex) == "LaTeX symbols: on",
+              "the LaTeX item says whether the app turns commands into symbols");
+        check(menuKey(settings, IBUS_KEY_l, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_l, 0).mode == M::Latex, "l picks the LaTeX item, as in fcitx5");
+        settings.showModeLatex = false;
+        check(!hasMode(settings, M::Latex) && menuKey(settings, IBUS_KEY_l, 0).kind == MenuKey::Pass, "the LaTeX item can be hidden");
+        settings.showModeLatex = true;
+        settings.modeOrder     = "Sen,Preedit,Off";
         settings.shortcutOff   = settings.shortcutSen;
         IBusLookupTable* table = newModeMenuTable(modeMenuItems(settings), 0);
         check(std::string(ibus_text_get_text(ibus_lookup_table_get_label(table, 2))).empty(), "an item whose key an earlier one took shows no key");
         g_object_unref(g_object_ref_sink(table));
         settings.shortcutOff = defaultSettings().shortcutOff;
-        settings.showModeSen = settings.showModeOff = settings.showModeVim = settings.showModeEmoji = settings.showModeTeencode = settings.showModeSuggest = false;
+        settings.showModeSen = settings.showModePreedit = settings.showModeOff = settings.showModeVim = settings.showModeEmoji = settings.showModeTeencode =
+            settings.showModeSuggest = settings.showModeLatex = false;
         check(modeMenuItems(settings).empty(), "every mode can be hidden");
 
         const IBusSettings read = readSettings(parseIni("ShowModeOff=False\nModeOrder=Default,Off\nCycleModeKey=Control+grave Shift_L\n"));
-        check(!read.showModeOff && read.showModeSen && read.modeOrder == "Off", "ShowMode and ModeOrder are read, Default Typing dropped");
+        check(!read.showModeOff && read.showModeSen && read.modeOrder == "Off,Sen,Preedit,Emoji,Suggest,Teencode,Vim,Latex",
+              "ShowMode and ModeOrder are read, Default Typing dropped and the order grouped");
         check(read.cycleModeKeys == std::vector<std::string>{"Control+grave"}, "the cycle key is read, a lone modifier left out");
         check(defaultSettings().cycleModeKeys.empty(), "the cycle key is off by default, as in fcitx5");
         check(readSettings(parseIni("[CycleModeKey]\n0=Alt+m\n")).cycleModeKeys == std::vector<std::string>{"Alt+m"}, "fcitx5's key list is read");
         const IBusSettings again = readSettings(parseIni(settingsText(read)));
-        check(!again.showModeOff && again.modeOrder == "Off" && again.cycleModeKeys == read.cycleModeKeys, "they round trip");
+        check(!again.showModeOff && again.modeOrder == read.modeOrder && again.cycleModeKeys == read.cycleModeKeys, "they round trip");
     }
 
     void testConvertSettings() {
@@ -512,6 +538,7 @@ namespace {
         write(paths.fcitxConfigDir + "/ngosen-app-switch.conf", FcitxSwitches);
         write(paths.fcitxConfigDir + "/ngosen-vim-apps.conf", "kitty\n");
         write(paths.fcitxConfigDir + "/ngosen-teencode-apps.conf", "discord\n");
+        write(paths.fcitxConfigDir + "/ngosen-latex-apps.conf", "texstudio\n");
         write(paths.fcitxConfigDir + "/ngosen-web-terminal-apps.conf", "orca\n");
         write(paths.fcitxConfigDir + "/ngosen-emoji-apps.conf", "telegram\n");
         write(paths.fcitxConfigDir + "/ngosen-emoji-off-apps.conf", "kate\n");
@@ -528,6 +555,7 @@ namespace {
         check(read(paths.appSwitchesFile()) == FcitxSwitches, "the language each app was switched to copied as it is");
         check(read(paths.vimAppsFile()) == "kitty\n", "the apps with Vim mode copied as they are");
         check(read(paths.teencodeAppsFile()) == "discord\n", "the apps with teencode copied as they are");
+        check(read(paths.latexAppsFile()) == "texstudio\n", "the apps with LaTeX symbols copied as they are");
         check(read(paths.webTerminalAppsFile()) == "orca\n", "the apps with an xterm.js terminal copied as they are");
         check(read(paths.emojiAppsFile()) == "telegram\n", "the apps with emoji copied as they are");
         // fcitx5 no longer reads its list of apps with emoji turned off, so neither does this edition.
@@ -643,6 +671,21 @@ namespace {
         ini = parseIni(read(fresh.settingsFile()));
         check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "True" && valueOf(ini, "EmojiBuiltinWords") == "False",
               "a new install starts with fixing on, Đoán dấu off and no built-in emoji keywords");
+        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True" && valueOf(ini, "ShortcutLatex") == "l", "a new install capitalizes and has LaTeX on l");
+
+        // fcitx5 writes only what differs from its defaults, and capitals became its default at version 9.
+        const auto imported = [&root](const char* dir, const char* fcitx) {
+            const SettingsPaths at = pathsIn(root / dir);
+            write(at.fcitxConfigDir + "/ngosen.conf", fcitx);
+            check(prepareSettings(at), std::string("import into ") + dir);
+            return parseIni(read(at.settingsFile()));
+        };
+        check(valueOf(imported("caps-old", "SettingsVersion=7\n"), "AutoCapitalizeAfterPunctuation") == "False", "an fcitx5 user from before keeps capitals off");
+        check(valueOf(imported("caps-new", "SettingsVersion=9\n"), "AutoCapitalizeAfterPunctuation") == "True", "a current fcitx5 user has the new default");
+        check(valueOf(imported("caps-start", "SettingsVersion=5\nCapitalizeStartOfText=True\n"), "AutoCapitalizeAfterPunctuation") == "True",
+              "capitalizing the start of the text still turns capitals on");
+        check(valueOf(imported("latex-l-taken", "SettingsVersion=7\nShortcutVim=l\n"), "ShortcutLatex").empty(), "an fcitx5 item already on l keeps it, LaTeX gets no key");
+        check(valueOf(imported("latex-l-free", "SettingsVersion=7\n"), "ShortcutLatex") == "l", "otherwise LaTeX takes l");
     }
 
     // A settings file without an option added later: fcitx5's choice comes over once, else the default.
@@ -683,9 +726,19 @@ namespace {
         write(paths.fcitxConfigDir + "/ngosen.conf", "ShowModeOff=False\nShowMenuCharset=False\nUiLanguage=English\nModeOrder=Off,Sen\n[CycleModeKey]\n0=Control+grave\n");
         check(prepareSettings(paths), "mode menu settings added after the import are carried over");
         const IBusSettings menu = readSettings(parseIni(read(paths.settingsFile())));
-        check(!menu.showModeOff && menu.modeOrder == "Off,Sen" && menu.cycleModeKeys == std::vector<std::string>{"Control+grave"}, "the mode menu set up in fcitx5 comes over");
+        check(!menu.showModeOff && menu.modeOrder == "Off,Sen,Preedit,Emoji,Suggest,Teencode,Vim,Latex" && menu.cycleModeKeys == std::vector<std::string>{"Control+grave"},
+              "the mode menu set up in fcitx5 comes over");
         check(!menu.showMenuCharset && menu.showMenuCapitalizeMacro, "items hidden from the fcitx5 tray menu stay hidden");
         check(menu.uiLanguage == "English", "the interface language picked in fcitx5 comes over");
+
+        paths = pathsIn(root / "latex-l-taken-here");
+        earlier(paths, "ShortcutOff=l\n");
+        check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "ShortcutLatex").empty() &&
+                  readSettings(parseIni(read(paths.settingsFile()))).shortcutOff == "l",
+              "an item already on l keeps it after the update, LaTeX gets no key");
+        paths = pathsIn(root / "latex-l-free-here");
+        earlier(paths, "ShortcutOff=e\n");
+        check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "ShortcutLatex") == "l", "otherwise the update puts LaTeX on l");
 
         paths = pathsIn(root / "toggle-scope");
         earlier(paths, "InputMethod=VNI\n");

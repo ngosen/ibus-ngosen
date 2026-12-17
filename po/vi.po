@@ -1740,6 +1740,14 @@ msgstr "Teencode: bật"
 msgid "Teencode: off"
 msgstr "Teencode: tắt"
 
+#: src/ngosen-ibus-engine.cpp
+msgid "LaTeX symbols: on"
+msgstr "Ký hiệu LaTeX: bật"
+
+#: src/ngosen-ibus-engine.cpp
+msgid "LaTeX symbols: off"
+msgstr "Ký hiệu LaTeX: tắt"
+
 #: settings/ngosen_settings/options.py
 msgid "Show teencode"
 msgstr "Hiển thị Teencode"
