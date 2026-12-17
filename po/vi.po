@@ -2132,8 +2132,8 @@ msgstr "Mặc định"
 msgid "Defaults restored."
 msgstr "Đã đưa về mặc định."
 
-msgid "Macros, words added to the dictionary, custom keys, emoji words and what is remembered for each app, except Vim mode, are cleared too. You can undo this right after."
-msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt, từ gợi ý emoji và những gì đã nhớ cho từng app, trừ Vim mode, cũng bị xoá. Có thể hoàn tác ngay sau đó."
+msgid "Macros, words added to the dictionary, custom keys, emoji words and what is remembered for each app, except Vim mode and LaTeX symbols, are cleared too. You can undo this right after."
+msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt, từ gợi ý emoji và những gì đã nhớ cho từng app, trừ Vim mode và Ký hiệu LaTeX, cũng bị xoá. Có thể hoàn tác ngay sau đó."
 
 msgid "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Word guessing page clears it."
 msgstr "Những gì Đoán dấu đã học vẫn được giữ, cùng công tắc học; muốn xoá thì bấm Quên hết ở trang Đoán chữ."
@@ -2274,3 +2274,23 @@ msgstr "Giữ nguyên một chữ viết tắt khi chat"
 
 msgid "Backspace right after a chat abbreviation gives back what you typed that once. To keep one as typed for good, turn its switch off in the list on the Macro page."
 msgstr "Bấm Backspace ngay sau một chữ viết tắt khi chat thì lấy lại chữ bạn gõ lần đó. Muốn giữ nguyên hẳn một chữ như gõ, tắt công tắc của nó trong danh sách ở trang Gõ tắt."
+
+#: settings/ngosen_settings/options.py
+msgid "Show LaTeX symbols"
+msgstr "Hiển thị Ký hiệu LaTeX"
+
+#: settings/ngosen_settings/options.py
+msgid "Shortcut for LaTeX symbols"
+msgstr "Phím tắt cho Ký hiệu LaTeX"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "LaTeX symbols"
+msgstr "Ký hiệu LaTeX"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "Turn off LaTeX symbols in {}"
+msgstr "Tắt Ký hiệu LaTeX trong {}"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "LaTeX symbols are off in {}."
+msgstr "Đã tắt Ký hiệu LaTeX trong {}."

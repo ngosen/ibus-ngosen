@@ -44,9 +44,9 @@ CONVERT_CASES = [
 CHARSET_KEYS = ("OutputCharset", "ConvertFrom", "ConvertTo")
 # fcitx5 drags the modes into any order; these are the common ones, and a saved order stays offered.
 MODE_ORDERS = [
-    ("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim", N_("Sen, Preedit, OFF")),
-    ("Preedit,Sen,Emoji,Suggest,Teencode,Off,Vim", N_("Preedit, Sen, OFF")),
-    ("Off,Sen,Preedit,Emoji,Suggest,Teencode,Vim", N_("OFF, Sen, Preedit")),
+    ("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim,Latex", N_("Sen, Preedit, OFF")),
+    ("Preedit,Sen,Emoji,Suggest,Teencode,Off,Vim,Latex", N_("Preedit, Sen, OFF")),
+    ("Off,Sen,Preedit,Emoji,Suggest,Teencode,Vim,Latex", N_("OFF, Sen, Preedit")),
 ]
 # The labels above name only these, the order of the switches around them aside.
 ORDERED_MODES = ("Sen", "Preedit", "Off")
@@ -60,6 +60,7 @@ SHOW_MODES = [
     "ShowModeTeencode",
     "ShowModeOff",
     "ShowModeVim",
+    "ShowModeLatex",
 ]
 SHOW_MENUS = [
     "ShowMenuInputMethod",
@@ -79,6 +80,7 @@ SHORTCUTS = [
     "ShortcutTeencode",
     "ShortcutOff",
     "ShortcutVim",
+    "ShortcutLatex",
 ]
 # Stored by their English labels, as fcitx5 stores the enum.
 TOGGLE_SCOPES = [("All apps", N_("All apps")), ("Each app", N_("Each app"))]
@@ -123,6 +125,7 @@ LABELS = {
     "ShowModeEmoji": N_("Show emoji suggestions"),
     "ShowModeSuggest": N_("Show word suggestions"),
     "ShowModeTeencode": N_("Show teencode"),
+    "ShowModeLatex": N_("Show LaTeX symbols"),
     "UiLanguage": N_("Interface Language"),
     # Under a group title that says where they show, so each is named as in the menu.
     "ShowMenuInputMethod": N_("Input Method"),
@@ -139,6 +142,7 @@ LABELS = {
     "ShortcutEmoji": N_("Shortcut for emoji suggestions"),
     "ShortcutSuggest": N_("Shortcut for word suggestions"),
     "ShortcutTeencode": N_("Shortcut for teencode"),
+    "ShortcutLatex": N_("Shortcut for LaTeX symbols"),
     "EmojiSuggestions": N_("Suggest emoji while typing"),
     "EmojiPlacement": N_("Put a picked emoji"),
     "EmojiOfferAt": N_("Offer emoji"),

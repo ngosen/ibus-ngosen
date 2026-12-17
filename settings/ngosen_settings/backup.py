@@ -22,6 +22,7 @@ COMPONENTS = (
     "emoji_apps",
     "teencode_apps",
     "suggest_apps",
+    "latex_apps",
     "dictionary",
 )
 # The fcitx5 edition keeps these as Mode, VietnameseOn and indexed key lists.
@@ -67,6 +68,7 @@ class Paths:
         self.emoji_apps = store.emoji_apps_file
         self.teencode_apps = store.teencode_apps_file
         self.suggest_apps = store.suggest_apps_file
+        self.latex_apps = store.latex_apps_file
         self.english = english_mark()
 
 
@@ -195,6 +197,8 @@ def export(engine, paths, target):
     backup["teencode_apps"] = [{"App": app} for app in apps]
     apps = emoji_words.parse_apps(_current(paths.suggest_apps))
     backup["suggest_apps"] = [{"App": app} for app in apps]
+    apps = emoji_words.parse_apps(_current(paths.latex_apps))
+    backup["latex_apps"] = [{"App": app} for app in apps]
     # The list in effect, so restoring brings back the packaged one over a later own list.
     dictionary = read_bytes(paths.dictionary)
     if dictionary is None:
@@ -231,6 +235,7 @@ def load(path):
         "emoji_apps",
         "teencode_apps",
         "suggest_apps",
+        "latex_apps",
     ):
         items = backup.get(name, [])
         if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
@@ -244,6 +249,7 @@ def load(path):
         ("emoji_apps", ("App",)),
         ("teencode_apps", ("App",)),
         ("suggest_apps", ("App",)),
+        ("latex_apps", ("App",)),
     ):
         for item in backup.get(name, []):
             if not all(isinstance(item.get(k, ""), str) for k in fields):
@@ -520,6 +526,10 @@ def plan(backup, paths, engine, taken=frozenset()):
             _current(paths.suggest_apps),
             backup["suggest_apps"],
             emoji_words.SUGGEST_APPS_HEADER,
+        )
+    if "latex_apps" in backup:
+        changes[paths.latex_apps] = _apps_file(
+            _current(paths.latex_apps), backup["latex_apps"], emoji_words.LATEX_APPS_HEADER
         )
     # Last, so the running engine switches language only once the rest is written.
     if "VietnameseOn" in config:
