@@ -2332,5 +2332,13 @@ msgid "On in {} apps"
 msgstr "Đang bật ở {} app"
 
 #: settings/ngosen_settings/mode_page.py
-msgid "Drag a mode onto another to reorder the menu. Use the check boxes to show or hide a mode, and type a letter or digit to set its key."
-msgstr "Kéo một chế độ thả lên chế độ khác để sắp xếp lại menu. Đánh dấu để hiện hay ẩn một chế độ, và gõ một chữ cái hoặc chữ số để đặt phím cho chế độ đó."
+msgid "Drag a mode onto another, or press Alt+Up or Alt+Down, to reorder the menu; a right click or the Menu key shows the same moves. Use the check boxes to show or hide a mode, and type a letter or digit to set its key."
+msgstr "Kéo một chế độ thả lên chế độ khác, hoặc bấm Alt+↑ hay Alt+↓, để sắp xếp lại menu; bấm chuột phải hoặc phím Menu cũng hiện các lệnh dời này. Đánh dấu để hiện hay ẩn một chế độ, và gõ một chữ cái hoặc chữ số để đặt phím cho chế độ đó."
+
+#: settings/ngosen_settings/mode_page.py
+msgid "Move up"
+msgstr "Lên trên"
+
+#: settings/ngosen_settings/mode_page.py
+msgid "Move down"
+msgstr "Xuống dưới"

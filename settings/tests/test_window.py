@@ -295,6 +295,39 @@ class WindowTest(unittest.TestCase):
         self.window.undo()
         self.assertEqual(self.shown_modes(self.window)[0], ["Sen", "Preedit", "Off"])
 
+    def test_alt_up_and_down_move_a_mode_and_keep_the_focus(self):
+        modes, rows = self.window.modes, self.window.rows.rows
+        Gdk = window.mode_page.Gdk
+        self.window.present()
+        rows["ShortcutVim"].grab_focus()
+        focus = self.window.get_focus()
+        self.assertTrue(focus is not None and focus.is_ancestor(rows["ShortcutVim"]))
+        self.assertTrue(modes.on_key("Vim", Gdk.KEY_Up, Gdk.ModifierType.ALT_MASK))
+        self.assertEqual(
+            self.shown_modes(self.window)[1], ["Emoji", "Suggest", "Vim", "Teencode", "Latex"]
+        )
+        self.assertIs(self.window.get_focus(), focus)
+        modes.on_key("Vim", Gdk.KEY_Down, Gdk.ModifierType.ALT_MASK)
+        self.assertEqual(
+            self.shown_modes(self.window)[1], ["Emoji", "Suggest", "Teencode", "Vim", "Latex"]
+        )
+        # The first of a list goes no higher, and never into the other list.
+        self.assertFalse(modes.step("Sen", -1))
+        self.assertFalse(modes.step("Off", 1))
+        self.assertFalse(modes.on_key("Vim", Gdk.KEY_Up, 0))
+        self.assertEqual(self.shown_modes(self.window)[0], ["Sen", "Preedit", "Off"])
+
+    def test_the_row_menu_moves_a_mode(self):
+        menu = self.window.modes.row_menu("Sen")
+        self.assertFalse(menu.up.get_sensitive())
+        self.assertTrue(menu.down.get_sensitive())
+        menu.down.emit("clicked")
+        self.assertEqual(self.shown_modes(self.window)[0], ["Preedit", "Sen", "Off"])
+        menu = self.window.modes.row_menu("Latex")
+        self.assertFalse(menu.down.get_sensitive())
+        menu.up.emit("clicked")
+        self.assertEqual(self.shown_modes(self.window)[1][-2:], ["Latex", "Vim"])
+
     def test_mode_rows_save_whether_shown_and_their_key(self):
         rows = self.window.rows.rows
         self.assertIs(

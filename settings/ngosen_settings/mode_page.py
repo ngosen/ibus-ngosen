@@ -4,7 +4,7 @@
 """The Modes page: the mode menu keys, then the typing styles and the per-app switches in the
 order the menu shows them, as the fcitx5 edition lays it out."""
 
-from gi.repository import Adw, Gdk, GObject, Gtk
+from gi.repository import Adw, Gdk, GLib, GObject, Gtk
 
 from . import options, per_app
 from .i18n import N_, _
@@ -20,8 +20,9 @@ SWITCH_TABLES = {
     "Latex": per_app.LATEX,
 }
 LIST_HELP = N_(
-    "Drag a mode onto another to reorder the menu. Use the check boxes to show or hide a mode, and"
-    " type a letter or digit to set its key."
+    "Drag a mode onto another, or press Alt+Up or Alt+Down, to reorder the menu; a right click or"
+    " the Menu key shows the same moves. Use the check boxes to show or hide a mode, and type a"
+    " letter or digit to set its key."
 )
 
 
@@ -61,6 +62,7 @@ class ModePage:
         self.page.add(group)
         self.mode_rows = {}
         self.notes = {}
+        self._menu = None
         self.lists = []
         for title, names, hint in (
             (options.TYPING_STYLES_GROUP, options.TYPING_STYLES, options.HINTS["ModeOrder"]),
@@ -104,6 +106,14 @@ class ModePage:
         target = Gtk.DropTarget.new(GObject.TYPE_STRING, Gdk.DragAction.MOVE)
         target.connect("drop", lambda _t, value, _x, _y: self.move(value, name))
         row.add_controller(target)
+        keys = Gtk.EventControllerKey()
+        keys.connect(
+            "key-pressed", lambda _c, keyval, _code, state: self.on_key(name, keyval, state)
+        )
+        row.add_controller(keys)
+        click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+        click.connect("pressed", lambda *_a: self.open_menu(name))
+        row.add_controller(click)
         self.mode_rows[name] = row
         return row
 
@@ -145,6 +155,76 @@ class ModePage:
         self.on_change("ModeOrder", ",".join(order))
         self.refresh()
         return True
+
+    def on_key(self, name, keyval, state):
+        """Alt+Up and Alt+Down move the mode; Menu and Shift+F10 show the moves."""
+        state &= Gtk.accelerator_get_default_mod_mask()
+        if state == Gdk.ModifierType.ALT_MASK and keyval in (Gdk.KEY_Up, Gdk.KEY_Down):
+            self.step(name, -1 if keyval == Gdk.KEY_Up else 1)
+            return True
+        if (keyval, state) in ((Gdk.KEY_Menu, 0), (Gdk.KEY_F10, Gdk.ModifierType.SHIFT_MASK)):
+            self.open_menu(name)
+            return True
+        return False
+
+    def step(self, name, step):
+        """Moves a mode one place up or down within its list. Sorting keeps the focus where it is."""
+        group = [n for n in self.order() if options.mode_group(n) == options.mode_group(name)]
+        to = group.index(name) + step
+        if not 0 <= to < len(group):
+            return False
+        return self.move(name, group[to])
+
+    def _focus(self):
+        root = self.page.get_root()
+        return root.get_focus() if root else None
+
+    def open_menu(self, name):
+        menu = self.row_menu(name)
+        menu.opener = self._focus()
+        menu.popup()
+
+    def row_menu(self, name):
+        """Move up and Move down for a mode, the keyboard's way to what a drag does."""
+        if self._menu is None:
+            self._menu = Gtk.Popover()
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self._menu.up = Gtk.Button(label=_("Move up"), css_classes=["flat"])
+            self._menu.down = Gtk.Button(label=_("Move down"), css_classes=["flat"])
+            self._menu.up.connect("clicked", lambda _b: self._menu_step(-1))
+            self._menu.down.connect("clicked", lambda _b: self._menu_step(1))
+            box.append(self._menu.up)
+            box.append(self._menu.down)
+            self._menu.set_child(box)
+            self._menu.opener = None
+            self._menu.connect("closed", self._on_menu_closed)
+        if self._menu.get_parent() is not None:
+            self._menu.unparent()
+        self._menu.set_parent(self.mode_rows[name])
+        self._menu.mode = name
+        group = [n for n in self.order() if options.mode_group(n) == options.mode_group(name)]
+        self._menu.up.set_sensitive(group.index(name) > 0)
+        self._menu.down.set_sensitive(group.index(name) < len(group) - 1)
+        return self._menu
+
+    def _on_menu_closed(self, menu):
+        opener = menu.opener
+        if opener is not None:
+            # Newer GTK puts the focus on the popover's parent after "closed" runs.
+            GLib.idle_add(self._refocus, opener, menu)
+
+    def _refocus(self, opener, menu):
+        menu.opener = None
+        focus = self._focus()
+        # Focus the user moved on to stays where it is.
+        left_behind = focus is None or focus is menu.get_parent() or focus.is_ancestor(menu)
+        if left_behind and opener.get_root() is not None:
+            opener.grab_focus()
+        return GLib.SOURCE_REMOVE
+
+    def _menu_step(self, step):
+        self._menu.popdown()
+        self.step(self._menu.mode, step)
 
     def refresh(self):
         """Puts the rows in the saved order and says why a switch is missing from the menu."""
