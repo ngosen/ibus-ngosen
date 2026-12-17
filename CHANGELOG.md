@@ -8,6 +8,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+- Cập nhật lõi Ngó Sen `ngosen-1.18.0-1`: trong chế độ Gạch chân, Backspace ngay sau dấu cách đưa chữ về để sửa trong Writer và Firefox; gõ tắt có ký hiệu như `g.h` dùng được sau Space hoặc Enter trong VS Code và các app tương tự; Sửa chữ gõ sai giữ nguyên tên app, chữ chat và tên riêng như `cô An`; LibreOffice Calc không còn mất dấu khi hiện gợi ý Nhập tự động (#266).
 - README gọn hơn, có link tới bản Windows (wingosen) (#265).
 
 ## [1.9.1-1] — 16/12/2026
