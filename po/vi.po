@@ -1212,8 +1212,8 @@ msgid "What's new in Ngó Sen?"
 msgstr "Ngó Sen có gì mới?"
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.10: LaTeX symbols can be turned on per app, and the Modes page gathers the mode menu. See What's new for more."
-msgstr "Phiên bản 1.10: bật được Ký hiệu LaTeX theo từng app, và trang Chế độ gom mọi thứ của menu chế độ. Xem thêm ở trang Có gì mới."
+msgid "Version 1.10: a dot after V in the top bar shows when you type in an old charset, and LaTeX symbols can be turned on per app. See What's new for more."
+msgstr "Phiên bản 1.10: chữ V trên thanh trên cùng có thêm chấm khi bạn gõ bằng bảng mã cũ, và bật được Ký hiệu LaTeX theo từng app. Xem thêm ở trang Có gì mới."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
@@ -2366,6 +2366,12 @@ msgstr "Trang Chế độ"
 #: settings/ngosen_settings/whats_new.py
 msgid "The Modes page gathers the mode menu: its keys, the typing styles and the switches you turn on per app, each saying which apps have it on. Typing styles now come first in the ` menu. Focus a mode's check box or key box and press Alt+↑ or Alt+↓ to move it within its list. Per app is its second tab."
 msgstr "Trang Chế độ gom mọi thứ của menu chế độ: các phím, các cách gõ và các mục bật thêm theo app, mỗi mục cho biết app nào đã bật. Các cách gõ nay nằm đầu menu `. Đặt focus vào ô đánh dấu hoặc ô phím của một chế độ rồi bấm Alt+↑ hoặc Alt+↓ để dời chế độ đó trong cùng danh sách. Theo từng app là tab thứ hai của trang này."
+
+msgid "A dot after V for old charsets"
+msgstr "Chấm sau chữ V khi dùng bảng mã cũ"
+
+msgid "Type Vietnamese with an older encoding such as TCVN3 or VNI to see V• instead of V in the top bar, so text that would come out garbled is noticed before you type it. English and decomposed Unicode show the usual letter."
+msgstr "Khi gõ tiếng Việt bằng bảng mã cũ như TCVN3, VNI, thanh trên cùng hiện V• thay cho V, để bạn thấy ngay trước khi gõ ra chữ lỗi. Ở tiếng Anh và với Unicode tổ hợp, thanh vẫn hiện chữ như thường."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Capitals on for new installs"

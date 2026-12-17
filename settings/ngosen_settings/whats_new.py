@@ -30,6 +30,17 @@ FEATURES = [
     },
     {
         "version": "1.10",
+        "title": N_("A dot after V for old charsets"),
+        "how": N_(
+            "Type Vietnamese with an older encoding such as TCVN3 or VNI to see V• instead of V in the"
+            " top bar, so text that would come out garbled is noticed before you type it. English and"
+            " decomposed Unicode show the usual letter."
+        ),
+        "example": "V → V•",
+        "target": ("setting", "OutputCharset"),
+    },
+    {
+        "version": "1.10",
         "title": N_("LaTeX symbols"),
         "how": N_(
             "Turn on LaTeX symbols for an app from the ` menu, then type a LaTeX command and press"
