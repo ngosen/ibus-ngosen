@@ -907,7 +907,7 @@ msgid "Opens a menu to pick Sen, underlined typing or Off for the app in use. Pr
 msgstr "Mở menu để chọn Gõ Sen, gạch chân hay Tắt cho app đang dùng. Bấm hai lần để gõ ra chính phím đó; lúc gõ tiếng Anh phím gõ như thường."
 
 msgid "Mode menu"
-msgstr "Menu chế độ gõ"
+msgstr "Menu chế độ"
 
 msgid "One letter or digit."
 msgstr "Một chữ cái hoặc chữ số."
