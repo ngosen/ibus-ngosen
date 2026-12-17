@@ -10,13 +10,15 @@
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-1f6e5c)](LICENSE)
 [![IBus · GNOME · KDE Plasma · Cinnamon · Xfce](https://img.shields.io/badge/IBus%20%C2%B7%20GNOME%20%C2%B7%20KDE%20Plasma%20%C2%B7%20Cinnamon%20%C2%B7%20Xfce-c9a96e)](#cai-dat)
 
-[Cài đặt](#cai-dat) · [Tính năng](#tinh-nang) · [Khắc phục sự cố](#khac-phuc-su-co) · [CHANGELOG](CHANGELOG.md) · [Báo lỗi](https://github.com/ngosen/ibus-ngosen/issues)
+[Cài đặt](#cai-dat) · [Tính năng](#tinh-nang) · [Khắc phục sự cố](#khac-phuc-su-co) · [Windows](https://github.com/ngosen/wingosen) · [CHANGELOG](CHANGELOG.md) · [Báo lỗi](https://github.com/ngosen/ibus-ngosen/issues)
 
 </div>
 
 ---
 
-Ngó Sen bản IBus là bộ gõ tiếng Việt chạy trên IBus có sẵn của GNOME, và cả trên Cinnamon, Xfce, KDE Plasma khi dùng IBus; không cần cài fcitx5. Bản này dùng chung lõi gõ với [bản fcitx5](https://github.com/ngosen/ngosen) nên tính năng hiện tương đương 1:1, chọn bản nào là tuỳ sở thích của bạn. Trên distro dùng IBus mặc định, như các distro dùng GNOME (Ubuntu, Fedora Workstation), bản IBus là lựa chọn đơn giản. Tính năng mới sẽ đến bản IBus chậm hơn một chút. Riêng trên GNOME, cài xong là gõ được ngay, không phải thiết lập gì thêm.
+Ngó Sen bản IBus chạy trực tiếp trên IBus có sẵn của GNOME (cùng Cinnamon, Xfce, KDE Plasma khi dùng IBus), không cần cài fcitx5. Bản này dùng chung lõi gõ với [bản fcitx5](https://github.com/ngosen/ngosen) nên tính năng gần như tương đương — trên các distro dùng GNOME mặc định (Ubuntu, Fedora Workstation), đây là lựa chọn gọn nhẹ nhất. Tính năng mới sẽ cập nhật chậm hơn bản fcitx5 một chút. Riêng trên GNOME, cài xong là gõ được ngay.
+
+> Dùng Windows? Xem bản dành cho Windows tại [wingosen](https://github.com/ngosen/wingosen).
 
 Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi ngay và có nút Hoàn tác.
 
@@ -44,22 +46,22 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 
 ## ✨ Tính năng nổi bật
 
-- **Gõ thẳng không gạch chân (Gõ Sen):** mặc định ở mọi app như bản fcitx5, chữ hiện thẳng vào ô gõ, không gạch chân.
-- **Menu chế độ riêng cho từng app:** bấm phím `` ` `` để mở menu cạnh con trỏ, chọn **Gõ Sen**, **Gạch chân** hoặc **Tắt** để đổi riêng cho app đang dùng; Ngó Sen nhớ lựa chọn đó cho app ấy. Gặp app gõ sai thì chuyển app đó sang Gạch chân và báo cho Ngó Sen. Menu ghi rõ đang đổi chế độ gõ cho app nào và đánh dấu ✓ cạnh chế độ đang dùng. Cửa sổ cài đặt cho đổi thứ tự hay ẩn bớt các chế độ trong menu, và đặt phím chuyển thẳng sang chế độ kế tiếp không cần mở menu. Muốn gạch chân ở mọi app chưa chọn riêng thì chọn Gạch chân ở mục "Chế độ gõ" trong cửa sổ cài đặt.
-- **Phím chuyển Anh/Việt riêng (Ctrl+Shift):** nhấp `Ctrl + Shift` để đổi Anh/Việt như UniKey; thanh trên cùng (hoặc khay IBus) hiện chữ V hoặc E. Như bản fcitx5, phím này đổi mọi app cùng lúc, trừ app đã chọn Tắt trong menu `` ` ``; muốn mỗi app nhớ riêng thì chọn "Từng app" ở "Phím chuyển áp dụng cho". Cửa sổ cài đặt cho đổi sang `Shift + Alt`, hoặc tắt phím này nếu không cần. Muốn đổi cả khi chưa bấm vào ô nào, như `Alt + Z` của UniKey, thêm lệnh `ibus-ngosen-toggle` vào phím tắt tự chọn của desktop (trên GNOME: Cài đặt › Bàn phím › Phím tắt › Phím tắt tự chọn). `Super + Space` vẫn đổi nguồn nhập như các nguồn nhập khác của GNOME.
-- **Cứu chữ:** lỡ gõ chữ lúc đang ở tiếng Anh thì chuyển sang tiếng Việt, Cứu chữ gõ lại chữ đó có dấu (`vieetj` → `việt`), nhấn `Tab` hoặc `Esc` để lấy lại chữ đã gõ.
-- **Cứu dấu:** ở chế độ Gõ Sen, chỉ cần bấm chuột ngay sau một từ rồi gõ phím dấu thanh để thêm, đổi hoặc bỏ dấu thanh; trên các app X11, bôi đen chữ rồi gõ phím dấu thanh.
-- **Vim mode riêng cho từng app:** bật/tắt Vim mode riêng cho từng app từ menu `` ` `` (tiện cho app dùng phím Vim như nvim).
-- **Lệnh và đường dẫn:** từ và đường dẫn bắt đầu bằng `/` được giữ nguyên như khi gõ (`/cost`, `cd /usr/share`).
-- **Gợi ý emoji khi gõ** (tắt sẵn, bật cho từng app bằng mục "Gợi ý emoji", phím `w`, trong menu `` ` ``): emoji của các từ như `cười`, `con mèo`, `haha` hiện thành một hàng cạnh con trỏ ngay khi gõ; sau `. ! ?` hoặc khi dừng tay, bấm `;` để chọn emoji đầu, Tab để chọn emoji thứ hai và phím số để chọn các emoji sau (trừ khi gõ VNI). Bấm Backspace ngay sau khi chọn để lấy lại chữ vừa gõ. `Esc` ẩn hàng emoji tới câu sau. Từ tiếng Anh như `cat`, `thumbs up` cũng có emoji. Muốn hiện sau mỗi từ như trước thì chọn "Sau mỗi từ" ở "Gợi ý emoji" trên trang **Emoji**. Trang **Emoji** trong cửa sổ cài đặt liệt kê toàn bộ emoji và từ gợi ý, cho phép tìm kiếm, bấm vào từ để bật/tắt, thêm từ của riêng mình, tắt emoji cho app đã bật, xuất và nhập danh sách từ (dùng chung với bản fcitx5).
-- **Chuyển mã:** bôi đen đoạn chữ gõ bằng bảng mã cũ (TCVN3, VNI…) rồi bấm phím chuyển mã để đổi sang Unicode hoặc bảng mã khác ngay tại chỗ, hỗ trợ đổi chữ hoa/thường và bỏ dấu. Đặt phím tắt và bảng mã trên trang **Chuyển mã** trong cửa sổ cài đặt; trang này cũng có ô để dán chữ và đổi trực tiếp. Hoạt động trong các app GTK và Firefox (LibreOffice chưa hỗ trợ).
-- **Gõ tắt, từ điển riêng và bảng phím riêng:** hỗ trợ gõ tắt (macro), từ điển riêng và bảng phím tùy chỉnh. Chữ gõ tắt có thể dùng ký hiệu trên bàn phím, như `>=` để gõ `≥`, hoặc trộn ký hiệu với chữ không dấu, như `g.h` để gõ `GitHub`. Trang Gõ tắt thêm gõ tắt từ tệp của Unikey, EVKey hoặc ibus-bamboo và lưu ra tệp mà ba bộ gõ đó mở được. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím có hiệu lực ngay từ chữ gõ tiếp theo.
-- **Trang "Kiểm tra":** kiểm tra IBus, nguồn nhập và biến môi trường của hệ thống, giúp sửa nhanh một số bước bằng một nút bấm và chép kết quả để gửi kèm báo lỗi.
-- **Sao lưu và khôi phục:** dùng chung và trao đổi dữ liệu sao lưu với bản fcitx5 (mang theo cả thiết lập, từ điển và danh sách emoji).
-- **Nhật ký gõ:** nếu gõ ra chữ sai, chọn "Lưu nhật ký gõ" trong menu nguồn nhập ngay sau đó để lưu những gì vừa gõ vào `~/.local/state/ngosen/` (chỉ tài khoản của bạn đọc được). Đọc lại file rồi gửi kèm báo lỗi.
-- **Gõ thừa phím vẫn giữ dấu & nhận diện tiếng Anh:** gõ thừa phím sau từ tiếng Việt vẫn giữ chữ (`dduowjcd` ra `đượcd`), bấm Space bỏ phím thừa (`được`), tách `côngty` thành `công ty` hoặc đổi `nhưg` thành `nhưng`; bấm Backspace ngay sau đó khôi phục những gì đã gõ. Chữ không phải tiếng Việt như `rose`, `case` hiện đúng phím đã gõ.
+- **Gõ thẳng không gạch chân (Gõ Sen):** bật mặc định ở mọi app như bản fcitx5, chữ vào thẳng ô gõ.
+- **Menu chế độ riêng cho từng app:** bấm `` ` `` để mở menu cạnh con trỏ, chọn **Gõ Sen**, **Gạch chân** hoặc **Tắt** riêng cho app đang dùng; Ngó Sen sẽ tự nhớ lựa chọn đó. Gặp app gõ sai thì chuyển app sang Gạch chân và báo lỗi giúp nhé. Trong cài đặt có thể đổi thứ tự/ẩn chế độ, đặt phím chuyển nhanh chế độ kế tiếp, hoặc đổi chế độ mặc định sang Gạch chân.
+- **Phím chuyển Anh/Việt riêng (`Ctrl + Shift`):** nhấn để đổi Anh/Việt như UniKey (biểu tượng hiện chữ `V` hoặc `E`). Mặc định đổi mọi app cùng lúc (trừ app đã Tắt trong menu `` ` ``); có thể chỉnh sang "Từng app", đổi thành `Shift + Alt`, hoặc tắt đi. Muốn đổi cả khi chưa bấm vào ô nhập (như `Alt + Z` của UniKey), gán lệnh `ibus-ngosen-toggle` vào phím tắt tự chọn của desktop. `Super + Space` vẫn đổi nguồn nhập như bình thường của GNOME.
+- **Cứu chữ:** quên bật tiếng Việt mà gõ `vieetj`? Chuyển sang tiếng Việt, Cứu chữ sẽ sửa thành `việt`; nhấn `Tab` hoặc `Esc` để lấy lại chữ gốc.
+- **Cứu dấu:** ở chế độ Gõ Sen, bấm chuột ngay sau một từ rồi gõ phím dấu thanh để thêm, đổi hoặc bỏ dấu. Trên app X11, có thể bôi đen chữ rồi gõ phím dấu.
+- **Vim mode riêng cho từng app:** bật/tắt nhanh trong menu `` ` `` (tiện cho nvim và các app dùng phím Vim).
+- **Lệnh và đường dẫn:** từ bắt đầu bằng `/` được giữ nguyên (`/cost`, `cd /usr/share`).
+- **Gợi ý emoji khi gõ:** tắt sẵn; bật riêng cho từng app bằng mục **Gợi ý emoji (`w`)** trong menu `` ` ``. Gõ `cười`, `con mèo`, `haha` hay từ tiếng Anh (`cat`, `thumbs up`) sẽ hiện hàng emoji cạnh con trỏ; sau `. ! ?` hoặc khi dừng tay, bấm `;` (emoji 1), `Tab` (emoji 2), hoặc phím số cho các emoji sau (trừ khi gõ VNI). Backspace lấy lại chữ gốc, `Esc` ẩn hàng gợi ý. Trang **Emoji** cho phép tìm kiếm, bật/tắt từng từ, thêm từ riêng, xuất/nhập danh sách (dùng chung với bản fcitx5) và đổi kiểu hiện sang "Sau mỗi từ".
+- **Chuyển mã:** bôi đen chữ bảng mã cũ (TCVN3, VNI…) rồi bấm phím tắt để đổi sang Unicode hoặc bảng mã khác ngay tại chỗ (có thể đổi hoa/thường và bỏ dấu). Cấu hình và ô dán chuyển trực tiếp nằm ở trang **Chuyển mã**. Hoạt động trong app GTK và Firefox (LibreOffice chưa hỗ trợ).
+- **Gõ tắt, từ điển & bảng phím riêng:** hỗ trợ gõ tắt ký hiệu (`>=` → `≥`) hoặc trộn chữ (`g.h` → `GitHub`). Trang **Gõ tắt** nhập/xuất được tệp của UniKey, EVKey và ibus-bamboo. Chỉnh `ngosen.conf`, bảng gõ tắt hay bảng phím đều có hiệu lực ngay ở chữ tiếp theo.
+- **Trang "Kiểm tra":** kiểm tra IBus, nguồn nhập và biến môi trường; có nút sửa nhanh một số lỗi và chép kết quả để gửi kèm báo lỗi.
+- **Sao lưu và khôi phục:** dùng chung dữ liệu sao lưu (thiết lập, từ điển, emoji) với bản fcitx5.
+- **Nhật ký gõ:** nếu gõ sai, chọn **Lưu nhật ký gõ** trong menu nguồn nhập để lưu vào `~/.local/state/ngosen/` (chỉ tài khoản của bạn đọc được) rồi gửi kèm báo lỗi.
+- **Gõ thừa phím & nhận diện tiếng Anh:** gõ thừa phím vẫn giữ dấu (`dduowjcd` → `đượcd`, bấm Space bỏ phím thừa thành `được`; `côngty` → `công ty`; `nhưg` → `nhưng`); Backspace ngay sau đó khôi phục chữ gốc. Từ tiếng Anh như `rose`, `case` giữ nguyên.
 
-Bản fcitx5 vẫn có những điểm mà bản IBus chưa có: Cứu dấu trên chữ đang bôi đen ở mọi app (thay vì chỉ ở app X11), và Chuyển mã trong LibreOffice. Nếu cần các tính năng này, hãy dùng [Ngó Sen đầy đủ cho fcitx5](https://github.com/ngosen/ngosen).
+Hai điểm nhỏ chỉ bản fcitx5 có: Cứu dấu trên chữ bôi đen ở mọi app (bản IBus chỉ hỗ trợ app X11) và Chuyển mã trong LibreOffice. Nếu cần hai tính năng này, hãy dùng [bản fcitx5](https://github.com/ngosen/ngosen).
 
 Chi tiết từng version ở [CHANGELOG.md](CHANGELOG.md).
 
@@ -68,7 +70,7 @@ Chi tiết từng version ở [CHANGELOG.md](CHANGELOG.md).
 
 ## 📦 Cài đặt
 
-Cách nhanh nhất là lệnh cài của Ngó Sen, chạy trong terminal (không cần `sudo`, lệnh tự hỏi mật khẩu khi cần):
+Cách nhanh nhất là chạy lệnh cài tự động (không cần `sudo`, lệnh tự hỏi mật khẩu khi cần):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ngosen/ngosen/main/install.sh | bash -s -- --ibus

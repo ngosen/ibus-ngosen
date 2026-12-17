@@ -8,6 +8,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+- README gọn hơn, có link tới bản Windows (wingosen) (#265).
+
 ## [1.9.1-1] — 16/12/2026
 
 Cửa sổ cài đặt nay theo bản fcitx5, với ít mục hơn và công tắc Gợi ý cụm chữ. Trong chế độ Gạch chân, bấm Backspace
