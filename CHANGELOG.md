@@ -8,6 +8,11 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+- Thêm **Ký hiệu LaTeX**, bật riêng cho từng app trong menu `` ` `` (bấm `` ` `` rồi `l`): gõ `\alpha` rồi Space ra `α`, `$\leq$` ra `≤`. Tắt sẵn để app viết mã LaTeX giữ nguyên chữ gõ (#267).
+- Menu chế độ nay đưa Gõ Sen, Gạch chân và Tắt lên đầu, rồi mới đến các mục bật theo app. Thứ tự đã chọn trong từng nhóm được giữ nguyên (#267).
+- Cửa sổ cài đặt có trang **Chế độ** thay cho trang Theo từng app: gom phím tắt menu, các cách gõ và các mục bật theo app, cho biết app nào đã bật; xếp lại được bằng kéo thả, Alt+↑/Alt+↓ hoặc chuột phải. Theo từng app là tab thứ hai (#267).
+- Khi gõ bằng bảng mã cũ như TCVN3, VNI, thanh trên cùng hiện `V•` thay cho `V`, để thấy ngay trước khi gõ ra chữ lỗi (#267).
+- **Tự viết hoa đầu câu và đầu dòng** bật sẵn khi mới cài. Ai đang dùng vẫn giữ thiết lập cũ (#267).
 - Cập nhật lõi Ngó Sen `ngosen-1.18.0-1`: trong chế độ Gạch chân, Backspace ngay sau dấu cách đưa chữ về để sửa trong Writer và Firefox; gõ tắt có ký hiệu như `g.h` dùng được sau Space hoặc Enter trong VS Code và các app tương tự; Sửa chữ gõ sai giữ nguyên tên app, chữ chat và tên riêng như `cô An`; LibreOffice Calc không còn mất dấu khi hiện gợi ý Nhập tự động (#266).
 - README gọn hơn, có link tới bản Windows (wingosen) (#265).
 
