@@ -18,8 +18,8 @@ namespace ngosen {
         const char* const Interface = "org.freedesktop.Notifications";
 
         // Names the release, so it changes with each feature release.
-        const char* const NoticeText = "Version 1.9: macros with keyboard symbols like >= for ≥, and learning the words you type even "
-                                       "with Đoán dấu and typo fixing off. See What's new for more.";
+        const char* const NoticeText = "Version 1.10: LaTeX symbols can be turned on per app, and the Modes page gathers the mode "
+                                       "menu. See What's new for more.";
 
         struct Notice {
             GDBusConnection*          bus     = nullptr;

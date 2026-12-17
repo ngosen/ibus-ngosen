@@ -1170,6 +1170,11 @@ class WindowTest(unittest.TestCase):
                 self.window.show_page(name)
                 self.assertIs(self.window.visible_page(), self.window.named_pages[name])
 
+    def test_a_feature_link_opens_its_web_page(self):
+        page = self.window.whats_new.page
+        urls = [getattr(b, "url", None) for b in descendants(page)]
+        self.assertIn("https://ngosen.github.io/ngo-sen-cho-windows/", urls)
+
     def test_the_tip_opens_the_tips(self):
         self.window.typing.tip_row.emit("activated")
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)

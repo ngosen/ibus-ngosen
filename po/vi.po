@@ -1176,8 +1176,8 @@ msgid "-- types an em dash (—). Off by default."
 msgstr "-- ra gạch dài (—). Mặc định tắt."
 
 #: settings/ngosen_settings/whats_new.py
-msgid "A capital letter after . ! ? and Enter. Off by default; the top bar menu's Auto Capitalize pauses it."
-msgstr "Viết hoa sau . ! ? và Enter. Mặc định tắt; mục Tự viết hoa trên menu thanh trên cùng tạm dừng nó."
+msgid "A capital letter after . ! ? and Enter. On for new installs; the top bar menu's Auto Capitalize pauses it."
+msgstr "Viết hoa sau . ! ? và Enter. Bật sẵn khi mới cài; mục Tự viết hoa trên menu thanh trên cùng tạm dừng nó."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "hoà or hòa? Pick with “Use oà, uý (Instead Of òa, úy)”."
@@ -1212,8 +1212,8 @@ msgid "What's new in Ngó Sen?"
 msgstr "Ngó Sen có gì mới?"
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.9: macros with keyboard symbols like >= for ≥, and learning the words you type even with Đoán dấu and typo fixing off. See What's new for more."
-msgstr "Phiên bản 1.9: gõ tắt bằng ký hiệu trên bàn phím như >= để gõ ≥, và học chữ bạn gõ ngay cả khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai. Xem thêm ở trang Có gì mới."
+msgid "Version 1.10: LaTeX symbols can be turned on per app, and the Modes page gathers the mode menu. See What's new for more."
+msgstr "Phiên bản 1.10: bật được Ký hiệu LaTeX theo từng app, và trang Chế độ gom mọi thứ của menu chế độ. Xem thêm ở trang Có gì mới."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
@@ -2342,3 +2342,51 @@ msgstr "Lên trên"
 #: settings/ngosen_settings/mode_page.py
 msgid "Move down"
 msgstr "Xuống dưới"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Ngó Sen for Windows"
+msgstr "Ngó Sen cho Windows"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Ngó Sen now runs on Windows 10 (1903 or later) and Windows 11, 64-bit, with the same typing core as here. It types through the Text Services Framework, the input method system built into Windows. Download it at ngosen.github.io/ngo-sen-cho-windows."
+msgstr "Ngó Sen đã có bản cho Windows 10 (1903 trở lên) và Windows 11, 64-bit, dùng chung lõi gõ với bản Linux. Bộ gõ đi qua Text Services Framework (TSF), hệ thống bộ gõ có sẵn của Windows. Tải ở ngosen.github.io/ngo-sen-cho-windows."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Open the Windows page"
+msgstr "Mở trang bản Windows"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Turn on LaTeX symbols for an app from the ` menu, then type a LaTeX command and press Space, or wrap it in $: \\alpha gives α, $\\leq$ gives ≤, \\mathcal{H} gives ℋ and \\tilde{G} gives G̃. It is off by default, so apps where you write LaTeX itself keep what you type. It works in apps that let Ngó Sen read the text in the field."
+msgstr "Bật Ký hiệu LaTeX cho app từ menu `, rồi gõ lệnh LaTeX và bấm Space, hoặc đặt lệnh giữa hai dấu $: \\alpha ra α, $\\leq$ ra ≤, \\mathcal{H} ra ℋ và \\tilde{G} ra G̃. Tính năng tắt sẵn để các app dùng viết mã LaTeX giữ nguyên chữ bạn gõ. Tính năng chạy trong các app cho Ngó Sen đọc chữ trong ô."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "The Modes page"
+msgstr "Trang Chế độ"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "The Modes page gathers the mode menu: its keys, the typing styles and the switches you turn on per app, each saying which apps have it on. Typing styles now come first in the ` menu. Focus a mode's check box or key box and press Alt+↑ or Alt+↓ to move it within its list. Per app is its second tab."
+msgstr "Trang Chế độ gom mọi thứ của menu chế độ: các phím, các cách gõ và các mục bật thêm theo app, mỗi mục cho biết app nào đã bật. Các cách gõ nay nằm đầu menu `. Đặt focus vào ô đánh dấu hoặc ô phím của một chế độ rồi bấm Alt+↑ hoặc Alt+↓ để dời chế độ đó trong cùng danh sách. Theo từng app là tab thứ hai của trang này."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Capitals on for new installs"
+msgstr "Tự viết hoa bật sẵn khi mới cài"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Capitalize the start of a sentence or line is now on when Ngó Sen is first installed, and it leaves commands typed in a terminal as they are. If you already use Ngó Sen, your choice stays."
+msgstr "Tự viết hoa đầu câu và đầu dòng nay bật sẵn khi mới cài Ngó Sen, và giữ nguyên lệnh gõ trong terminal. Ai đang dùng Ngó Sen thì vẫn giữ lựa chọn cũ."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Backspace after Space in Preedit"
+msgstr "Backspace sau Space khi gõ Gạch chân"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "In Preedit on GNOME, Backspace right after Space brings the word back underlined in LibreOffice Writer and Firefox, instead of deleting only the space."
+msgstr "Khi gõ Gạch chân trên GNOME, bấm Backspace ngay sau Space trong LibreOffice Writer và Firefox đưa chữ về có gạch chân để sửa, thay vì chỉ xoá dấu cách."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Fewer wrong fixes"
+msgstr "Ít sửa nhầm hơn"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Fixing mistyped words keeps app names such as zalo and ibus, chat words such as kk and vcl, and names such as cô An as typed. Chat abbreviations add onl, đh, ktx and stk."
+msgstr "Sửa chữ gõ sai giữ nguyên tên app như zalo và ibus, chữ chat như kk và vcl, và tên riêng như cô An. Bung chữ viết tắt khi chat có thêm onl, đh, ktx và stk."
