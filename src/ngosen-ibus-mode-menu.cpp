@@ -49,10 +49,11 @@ namespace ngosen {
                 bool        shown;
             };
             const auto key = [](const std::string& name) { return ibus_keyval_from_name(name.c_str()); };
-            // In fcitx5's default order, which the modes a saved order leaves out follow.
+            // In fcitx5's default order.
             const Known known[] = {
                 {"Sen", {MenuMode::Sen, _("Sen"), key(settings.shortcutSen)}, settings.showModeSen},
                 {"Preedit", {MenuMode::Preedit, _("Preedit"), key(settings.shortcutPreedit)}, settings.showModePreedit},
+                {"Off", {MenuMode::Off, _("OFF"), key(settings.shortcutOff)}, settings.showModeOff},
                 // Turning suggestions off in the settings takes the item away, as in fcitx5.
                 {"Emoji",
                  {MenuMode::Emoji, on.emoji ? _("Emoji suggestions: on") : _("Emoji suggestions: off"), key(settings.shortcutEmoji)},
@@ -65,15 +66,16 @@ namespace ngosen {
                 {"Teencode",
                  {MenuMode::Teencode, on.teencode ? _("Teencode: on") : _("Teencode: off"), key(settings.shortcutTeencode)},
                  settings.showModeTeencode && settings.options.autoNonVnRestore},
-                {"Off", {MenuMode::Off, _("OFF"), key(settings.shortcutOff)}, settings.showModeOff},
                 {"Vim", {MenuMode::Vim, on.vim ? _("Vim mode: on") : _("Vim mode: off"), key(settings.shortcutVim)}, settings.showModeVim},
+                {"Latex", {MenuMode::Latex, on.latex ? _("LaTeX symbols: on") : _("LaTeX symbols: off"), key(settings.shortcutLatex)}, settings.showModeLatex},
             };
             std::vector<const Known*> ordered;
             const auto                add = [&ordered](const Known& entry) {
                 if (std::find(ordered.begin(), ordered.end(), &entry) == ordered.end())
                     ordered.push_back(&entry);
             };
-            std::istringstream names(settings.modeOrder);
+            // The cycle key, as in fcitx5, follows the saved order as it is.
+            std::istringstream names(withUnlisted ? groupedModeOrder(settings.modeOrder) : settings.modeOrder);
             for (std::string name; std::getline(names, name, ',');) {
                 for (const auto& entry : known) {
                     if (trimIni(name) == entry.name)
@@ -106,7 +108,7 @@ namespace ngosen {
     std::vector<MenuMode> cycleMenuModes(const IBusSettings& settings) {
         std::vector<MenuMode> modes;
         for (const auto& item : shownModes(settings, false, {})) {
-            if (item.mode != MenuMode::Vim && item.mode != MenuMode::Emoji && item.mode != MenuMode::Suggest && item.mode != MenuMode::Teencode)
+            if (item.mode == MenuMode::Sen || item.mode == MenuMode::Preedit || item.mode == MenuMode::Off)
                 modes.push_back(item.mode);
         }
         return modes;

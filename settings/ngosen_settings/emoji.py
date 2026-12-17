@@ -149,7 +149,7 @@ def toggle_hint(menu_key, emoji_key):
     entries = (menu_key or "").split()
     if not entries or not emoji_key:
         return _(
-            "Set a mode menu key and an emoji key on the Keys page to turn suggestions on"
+            "Set a mode menu key and an emoji key on the Modes page to turn suggestions on"
             " for one app."
         )
     return _(

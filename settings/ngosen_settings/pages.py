@@ -60,6 +60,27 @@ class SettingRows:
         self.rows[key] = row
         return row
 
+    def mode_check(self, key):
+        """Whether a mode shows in the menu, as a check box in the mode's own row."""
+        check = Gtk.CheckButton(valign=Gtk.Align.CENTER, tooltip_text=_(options.LABELS[key]))
+        check.update_property([Gtk.AccessibleProperty.LABEL], [_(options.LABELS[key])])
+        check.connect(
+            "toggled", lambda b: self._changed(key, "True" if b.get_active() else "False")
+        )
+        self.rows[key] = check
+        return check
+
+    def mode_shortcut(self, key):
+        """The key that picks a mode in the menu, as a one-letter box in the mode's own row."""
+        entry = Gtk.Entry(
+            max_length=1, width_chars=2, max_width_chars=2, xalign=0.5, valign=Gtk.Align.CENTER
+        )
+        entry.update_property([Gtk.AccessibleProperty.LABEL], [_(options.LABELS[key])])
+        entry.set_tooltip_text(_(options.LABELS[key]))
+        entry.connect("changed", lambda e: self._shortcut_changed(key, e))
+        self.rows[key] = entry
+        return entry
+
     def _mode_row(self, key):
         """Linked buttons, as the fcitx5 edition shows its Mode, so the other choice is in view."""
         row = Adw.ActionRow()
@@ -92,16 +113,6 @@ class SettingRows:
             names = self.names["OutputCharset" if key in options.CHARSET_KEYS else key]
             pairs = [(value, value) for value in names]
         current = self.store.values.get(key, "")
-        if key == "ModeOrder":
-            # An order saved before a switch existed still reads as the preset of its modes.
-            def modes(order):
-                return [name for name in order.split(",") if name in options.ORDERED_MODES]
-
-            if current not in (value for value, _label in pairs):
-                pairs = [
-                    (current if modes(value) == modes(current) else value, label)
-                    for value, label in pairs
-                ]
         if current not in (value for value, _label in pairs):
             shown = (
                 keys.label(current)
@@ -150,7 +161,11 @@ class SettingRows:
             row.add_css_class("error")
         else:
             row.remove_css_class("error")
-        row.set_tooltip_text(_(problem) if problem and value else None)
+        tooltip = _(problem) if problem and value else None
+        if isinstance(row, Gtk.Entry):
+            # A box with no title of its own names its setting in the tooltip.
+            tooltip = tooltip or _(options.LABELS[key])
+        row.set_tooltip_text(tooltip)
         if not self.loading and not problem:
             # The engine matches the key as typed without Shift.
             self.on_change(key, value.lower())
@@ -169,10 +184,10 @@ class SettingRows:
         try:
             for key, row in self.rows.items():
                 value = self.store.values.get(key, "")
-                if isinstance(row, Adw.SwitchRow):
+                if isinstance(row, (Adw.SwitchRow, Gtk.CheckButton)):
                     row.set_active(value == "True")
                     continue
-                if isinstance(row, Adw.EntryRow):
+                if isinstance(row, (Adw.EntryRow, Gtk.Entry)):
                     row.set_text(value)
                     continue
                 if key == "DirectTyping":
@@ -755,7 +770,7 @@ def teencode_hint(menu_key, teencode_key):
     """How to turn teencode on for one app, with the keys the user set (ModeMenuKey, ShortcutTeencode)."""
     entries = (menu_key or "").split()
     if not entries or not teencode_key:
-        return _("Set a mode menu key and a teencode key on the Keys page to turn teencode on.")
+        return _("Set a mode menu key and a teencode key on the Modes page to turn teencode on.")
     return _(
         "Teencode keeps words like zậy, đag and nhữg instead of restoring the keys typed. In the"
         " app you are typing in, press {menu} then {key} to turn it on or off for that app."

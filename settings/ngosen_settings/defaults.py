@@ -16,7 +16,8 @@ KEPT = ("LearnDiacritics", "RetypeAfterSwitch")
 def plan(paths, engine):
     """The files to write, as backup.replace takes them. Writes nothing.
 
-    The Vim apps, what Đoán dấu learned and the English marker live in files left out here.
+    The Vim and LaTeX apps, what Đoán dấu learned and the English marker live in files left out
+    here, as the fcitx5 edition keeps them.
     Raises OSError or SubprocessError when a file or the engine cannot be read.
     """
     text = read_text(paths.settings) or ""
@@ -48,8 +49,8 @@ def warning(current, defaults):
     """What a reset does beyond the settings the pages show."""
     cleared = _(
         "Macros, words added to the dictionary, custom keys, emoji words and what is"
-        " remembered for each app, except Vim mode, are cleared too. You can undo this right"
-        " after."
+        " remembered for each app, except Vim mode and LaTeX symbols, are cleared too. You can"
+        " undo this right after."
     )
     kept = _(
         "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Word"

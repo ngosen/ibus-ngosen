@@ -915,11 +915,11 @@ msgstr "Một chữ cái hoặc chữ số."
 msgid "Another mode already uses this key."
 msgstr "Chế độ khác đã dùng phím này."
 
-msgid "Cycle Mode Hotkey"
-msgstr "Phím tắt chuyển nhanh chế độ"
+msgid "Next Typing Style Hotkey"
+msgstr "Phím chuyển sang cách gõ kế tiếp"
 
-msgid "Moves the app in use to the next mode in the list below, and remembers it for that app."
-msgstr "Chuyển app đang dùng sang chế độ kế tiếp trong danh sách bên dưới và nhớ cho app đó."
+msgid "Moves the app in use to the next of the typing styles below, and remembers it for that app."
+msgstr "Chuyển app đang dùng sang cách gõ kế tiếp trong danh sách Cách gõ bên dưới và nhớ cho app đó."
 
 msgid "Mode Order"
 msgstr "Thứ tự chế độ"
@@ -1176,8 +1176,8 @@ msgid "-- types an em dash (—). Off by default."
 msgstr "-- ra gạch dài (—). Mặc định tắt."
 
 #: settings/ngosen_settings/whats_new.py
-msgid "A capital letter after . ! ? and Enter. Off by default; the top bar menu's Auto Capitalize pauses it."
-msgstr "Viết hoa sau . ! ? và Enter. Mặc định tắt; mục Tự viết hoa trên menu thanh trên cùng tạm dừng nó."
+msgid "A capital letter after . ! ? and Enter. On for new installs; the top bar menu's Auto Capitalize pauses it."
+msgstr "Viết hoa sau . ! ? và Enter. Bật sẵn khi mới cài; mục Tự viết hoa trên menu thanh trên cùng tạm dừng nó."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "hoà or hòa? Pick with “Use oà, uý (Instead Of òa, úy)”."
@@ -1212,8 +1212,8 @@ msgid "What's new in Ngó Sen?"
 msgstr "Ngó Sen có gì mới?"
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.9: macros with keyboard symbols like >= for ≥, and learning the words you type even with Đoán dấu and typo fixing off. See What's new for more."
-msgstr "Phiên bản 1.9: gõ tắt bằng ký hiệu trên bàn phím như >= để gõ ≥, và học chữ bạn gõ ngay cả khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai. Xem thêm ở trang Có gì mới."
+msgid "Version 1.10: a dot after V in the top bar shows when you type in an old charset, and LaTeX symbols can be turned on per app. See What's new for more."
+msgstr "Phiên bản 1.10: chữ V trên thanh trên cùng có thêm chấm khi bạn gõ bằng bảng mã cũ, và bật được Ký hiệu LaTeX theo từng app. Xem thêm ở trang Có gì mới."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
@@ -1370,8 +1370,8 @@ msgid "Flags"
 msgstr "Cờ"
 
 #: settings/ngosen_settings/emoji.py
-msgid "Set a mode menu key and an emoji key on the Keys page to turn suggestions on for one app."
-msgstr "Đặt phím mở menu chế độ và phím emoji ở trang Phím để bật gợi ý cho riêng một app."
+msgid "Set a mode menu key and an emoji key on the Modes page to turn suggestions on for one app."
+msgstr "Đặt phím mở menu chế độ và phím emoji ở trang Chế độ để bật gợi ý cho riêng một app."
 
 #: settings/ngosen_settings/emoji.py
 msgid "Suggestions are off until you turn them on. In the app you are typing in, press {menu} then {key} to turn them on or off for that app. The app keeps its typing mode."
@@ -1740,6 +1740,14 @@ msgstr "Teencode: bật"
 msgid "Teencode: off"
 msgstr "Teencode: tắt"
 
+#: src/ngosen-ibus-engine.cpp
+msgid "LaTeX symbols: on"
+msgstr "Ký hiệu LaTeX: bật"
+
+#: src/ngosen-ibus-engine.cpp
+msgid "LaTeX symbols: off"
+msgstr "Ký hiệu LaTeX: tắt"
+
 #: settings/ngosen_settings/options.py
 msgid "Show teencode"
 msgstr "Hiển thị Teencode"
@@ -1749,8 +1757,8 @@ msgid "Shortcut for teencode"
 msgstr "Phím tắt cho Teencode"
 
 #: settings/ngosen_settings/pages.py
-msgid "Set a mode menu key and a teencode key on the Keys page to turn teencode on."
-msgstr "Đặt phím mở menu chế độ và phím teencode ở trang Phím để bật teencode."
+msgid "Set a mode menu key and a teencode key on the Modes page to turn teencode on."
+msgstr "Đặt phím mở menu chế độ và phím teencode ở trang Chế độ để bật teencode."
 
 #: settings/ngosen_settings/pages.py
 msgid "Teencode keeps words like zậy, đag and nhữg instead of restoring the keys typed. In the app you are typing in, press {menu} then {key} to turn it on or off for that app."
@@ -1816,8 +1824,8 @@ msgstr "Nhờ AI giúp"
 msgid "When typing goes wrong, the ibus-ngosen-check command prints Check my machine in a terminal and ibus-ngosen-save-log saves the typing log, so an AI assistant can read them with you. Neither changes your settings."
 msgstr "Khi gõ sai, lệnh ibus-ngosen-check in kết quả Kiểm tra máy ra terminal, còn ibus-ngosen-save-log lưu nhật ký gõ, để AI đọc cùng bạn. Hai lệnh không đổi cài đặt của bạn."
 
-msgid "Set a mode menu key and a word suggestions key on the Keys page to turn word suggestions on."
-msgstr "Đặt phím mở menu chế độ và phím Gợi ý chữ ở trang Phím để bật Gợi ý chữ."
+msgid "Set a mode menu key and a word suggestions key on the Modes page to turn word suggestions on."
+msgstr "Đặt phím mở menu chế độ và phím Gợi ý chữ ở trang Chế độ để bật Gợi ý chữ."
 
 msgid "With Đoán dấu on, a small list under the cursor shows words the word being typed may become. The ; key takes the first, Tab the second. In the app you are typing in, press {menu} then {key} to turn it on or off for that app."
 msgstr "Khi bật Đoán dấu, khung nhỏ dưới con trỏ hiện các chữ mà chữ đang gõ có thể thành. Phím ; lấy chữ đầu, Tab lấy chữ thứ hai. Ở app đang gõ, bấm {menu} rồi {key} để bật hay tắt Gợi ý chữ cho riêng app đó."
@@ -2070,8 +2078,8 @@ msgstr "Phím chuyển đã quên ngôn ngữ của {}."
 msgid "Vim mode is off in {}."
 msgstr "Đã tắt chế độ Vim trong {}."
 
-msgid "No app has anything of its own yet. Set a mode menu key on the Typing page, then press it in an app while typing Vietnamese to give that app its own mode or turn Emoji, Teencode or word suggestions on there."
-msgstr "Chưa app nào có gì riêng. Đặt phím mở menu chế độ ở trang Gõ chữ, rồi bấm phím đó trong một app khi đang gõ tiếng Việt để chọn chế độ riêng cho app, hoặc bật Emoji, Teencode hay Gợi ý chữ ở đó."
+msgid "No app has anything of its own yet. Set a mode menu key on the Modes page, then press it in an app while typing Vietnamese to give that app its own mode or turn Emoji, Teencode or word suggestions on there."
+msgstr "Chưa app nào có gì riêng. Đặt phím menu chế độ ở trang Chế độ, rồi bấm phím đó trong một app khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Emoji, Teencode hay Gợi ý chữ ở đó."
 
 msgid "An app without its own mode still gets the language the switch key remembered for it."
 msgstr "App không có chế độ riêng vẫn dùng ngôn ngữ phím chuyển đã nhớ cho nó."
@@ -2124,8 +2132,8 @@ msgstr "Mặc định"
 msgid "Defaults restored."
 msgstr "Đã đưa về mặc định."
 
-msgid "Macros, words added to the dictionary, custom keys, emoji words and what is remembered for each app, except Vim mode, are cleared too. You can undo this right after."
-msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt, từ gợi ý emoji và những gì đã nhớ cho từng app, trừ Vim mode, cũng bị xoá. Có thể hoàn tác ngay sau đó."
+msgid "Macros, words added to the dictionary, custom keys, emoji words and what is remembered for each app, except Vim mode and LaTeX symbols, are cleared too. You can undo this right after."
+msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt, từ gợi ý emoji và những gì đã nhớ cho từng app, trừ Vim mode và Ký hiệu LaTeX, cũng bị xoá. Có thể hoàn tác ngay sau đó."
 
 msgid "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Word guessing page clears it."
 msgstr "Những gì Đoán dấu đã học vẫn được giữ, cùng công tắc học; muốn xoá thì bấm Quên hết ở trang Đoán chữ."
@@ -2266,3 +2274,125 @@ msgstr "Giữ nguyên một chữ viết tắt khi chat"
 
 msgid "Backspace right after a chat abbreviation gives back what you typed that once. To keep one as typed for good, turn its switch off in the list on the Macro page."
 msgstr "Bấm Backspace ngay sau một chữ viết tắt khi chat thì lấy lại chữ bạn gõ lần đó. Muốn giữ nguyên hẳn một chữ như gõ, tắt công tắc của nó trong danh sách ở trang Gõ tắt."
+
+#: settings/ngosen_settings/options.py
+msgid "Show LaTeX symbols"
+msgstr "Hiển thị Ký hiệu LaTeX"
+
+#: settings/ngosen_settings/options.py
+msgid "Shortcut for LaTeX symbols"
+msgstr "Phím tắt cho Ký hiệu LaTeX"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "LaTeX symbols"
+msgstr "Ký hiệu LaTeX"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "Turn off LaTeX symbols in {}"
+msgstr "Tắt Ký hiệu LaTeX trong {}"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "LaTeX symbols are off in {}."
+msgstr "Đã tắt Ký hiệu LaTeX trong {}."
+
+#: settings/ngosen_settings/mode_page.py
+msgid "Modes"
+msgstr "Chế độ"
+
+#: settings/ngosen_settings/options.py
+msgid "Typing styles"
+msgstr "Cách gõ"
+
+#: settings/ngosen_settings/options.py
+msgid "Per-app switches"
+msgstr "Bật thêm theo app"
+
+#: settings/ngosen_settings/options.py
+msgid "Each one is turned on for an app on its own; an app can have several."
+msgstr "Mỗi mục được bật riêng cho từng app; một app có thể bật nhiều mục."
+
+#: settings/ngosen_settings/options.py
+msgid "Not in the mode menu while Suggest emoji while typing is off."
+msgstr "Không có trong menu chế độ khi Gợi ý emoji khi gõ đang tắt."
+
+#: settings/ngosen_settings/options.py
+msgid "Not in the mode menu while adding marks, fixing mistyped words and learning are all off."
+msgstr "Không có trong menu chế độ khi Đoán dấu, Sửa chữ gõ sai và Học từ chữ bạn gõ đều tắt."
+
+#: settings/ngosen_settings/options.py
+msgid "Not in the mode menu while Auto Restore Invalid Words is off."
+msgstr "Không có trong menu chế độ khi Tự khôi phục từ gõ sai đang tắt."
+
+#: settings/ngosen_settings/mode_page.py
+msgid "On in {}"
+msgstr "Đang bật ở {}"
+
+#: settings/ngosen_settings/mode_page.py
+msgid "On in {} apps"
+msgstr "Đang bật ở {} app"
+
+#: settings/ngosen_settings/mode_page.py
+msgid "Drag a mode onto another, or press Alt+Up or Alt+Down, to reorder the menu; a right click or the Menu key shows the same moves. Use the check boxes to show or hide a mode, and type a letter or digit to set its key."
+msgstr "Kéo một chế độ thả lên chế độ khác, hoặc bấm Alt+↑ hay Alt+↓, để sắp xếp lại menu; bấm chuột phải hoặc phím Menu cũng hiện các lệnh dời này. Đánh dấu để hiện hay ẩn một chế độ, và gõ một chữ cái hoặc chữ số để đặt phím cho chế độ đó."
+
+#: settings/ngosen_settings/mode_page.py
+msgid "Move up"
+msgstr "Lên trên"
+
+#: settings/ngosen_settings/mode_page.py
+msgid "Move down"
+msgstr "Xuống dưới"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Ngó Sen for Windows"
+msgstr "Ngó Sen cho Windows"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Ngó Sen now runs on Windows 10 (1903 or later) and Windows 11, 64-bit, with the same typing core as here. It types through the Text Services Framework, the input method system built into Windows. Download it at ngosen.github.io/ngo-sen-cho-windows."
+msgstr "Ngó Sen đã có bản cho Windows 10 (1903 trở lên) và Windows 11, 64-bit, dùng chung lõi gõ với bản Linux. Bộ gõ đi qua Text Services Framework (TSF), hệ thống bộ gõ có sẵn của Windows. Tải ở ngosen.github.io/ngo-sen-cho-windows."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Open the Windows page"
+msgstr "Mở trang bản Windows"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Turn on LaTeX symbols for an app from the ` menu, then type a LaTeX command and press Space, or wrap it in $: \\alpha gives α, $\\leq$ gives ≤, \\mathcal{H} gives ℋ and \\tilde{G} gives G̃. It is off by default, so apps where you write LaTeX itself keep what you type. It works in apps that let Ngó Sen read the text in the field."
+msgstr "Bật Ký hiệu LaTeX cho app từ menu `, rồi gõ lệnh LaTeX và bấm Space, hoặc đặt lệnh giữa hai dấu $: \\alpha ra α, $\\leq$ ra ≤, \\mathcal{H} ra ℋ và \\tilde{G} ra G̃. Tính năng tắt sẵn để các app dùng viết mã LaTeX giữ nguyên chữ bạn gõ. Tính năng chạy trong các app cho Ngó Sen đọc chữ trong ô."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "The Modes page"
+msgstr "Trang Chế độ"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "The Modes page gathers the mode menu: its keys, the typing styles and the switches you turn on per app, each saying which apps have it on. Typing styles now come first in the ` menu. Focus a mode's check box or key box and press Alt+↑ or Alt+↓ to move it within its list. Per app is its second tab."
+msgstr "Trang Chế độ gom mọi thứ của menu chế độ: các phím, các cách gõ và các mục bật thêm theo app, mỗi mục cho biết app nào đã bật. Các cách gõ nay nằm đầu menu `. Đặt focus vào ô đánh dấu hoặc ô phím của một chế độ rồi bấm Alt+↑ hoặc Alt+↓ để dời chế độ đó trong cùng danh sách. Theo từng app là tab thứ hai của trang này."
+
+msgid "A dot after V for old charsets"
+msgstr "Chấm sau chữ V khi dùng bảng mã cũ"
+
+msgid "Type Vietnamese with an older encoding such as TCVN3 or VNI to see V• instead of V in the top bar, so text that would come out garbled is noticed before you type it. English and decomposed Unicode show the usual letter."
+msgstr "Khi gõ tiếng Việt bằng bảng mã cũ như TCVN3, VNI, thanh trên cùng hiện V• thay cho V, để bạn thấy ngay trước khi gõ ra chữ lỗi. Ở tiếng Anh và với Unicode tổ hợp, thanh vẫn hiện chữ như thường."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Capitals on for new installs"
+msgstr "Tự viết hoa bật sẵn khi mới cài"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Capitalize the start of a sentence or line is now on when Ngó Sen is first installed, and it leaves commands typed in a terminal as they are. If you already use Ngó Sen, your choice stays."
+msgstr "Tự viết hoa đầu câu và đầu dòng nay bật sẵn khi mới cài Ngó Sen, và giữ nguyên lệnh gõ trong terminal. Ai đang dùng Ngó Sen thì vẫn giữ lựa chọn cũ."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Backspace after Space in Preedit"
+msgstr "Backspace sau Space khi gõ Gạch chân"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "In Preedit on GNOME, Backspace right after Space brings the word back underlined in LibreOffice Writer and Firefox, instead of deleting only the space."
+msgstr "Khi gõ Gạch chân trên GNOME, bấm Backspace ngay sau Space trong LibreOffice Writer và Firefox đưa chữ về có gạch chân để sửa, thay vì chỉ xoá dấu cách."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Fewer wrong fixes"
+msgstr "Ít sửa nhầm hơn"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Fixing mistyped words keeps app names such as zalo and ibus, chat words such as kk and vcl, and names such as cô An as typed. Chat abbreviations add onl, đh, ktx and stk."
+msgstr "Sửa chữ gõ sai giữ nguyên tên app như zalo và ibus, chữ chat như kk và vcl, và tên riêng như cô An. Bung chữ viết tắt khi chat có thêm onl, đh, ktx và stk."
