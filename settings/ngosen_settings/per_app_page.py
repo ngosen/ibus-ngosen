@@ -90,7 +90,7 @@ def empty_text(values):
     label = dict(options.MODE_MENU_KEYS).get(menu)
     if not menu or label is None:
         return _(
-            "No app has anything of its own yet. Set a mode menu key on the Typing page, then"
+            "No app has anything of its own yet. Set a mode menu key on the Modes page, then"
             " press it in an app while typing Vietnamese to give that app its own mode or turn"
             " Emoji, Teencode or word suggestions on there."
         )

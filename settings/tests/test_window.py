@@ -237,25 +237,6 @@ class WindowTest(unittest.TestCase):
         row.set_selected(1)
         self.assertEqual(self.settings()["ModeMenuKey"], "Shift+asciitilde")
 
-    def test_mode_order_saved_without_vim_is_its_preset(self):
-        engine = FakeEngine(self.folder)
-        saved = engine.settings()
-        saved["ModeOrder"] = "Off,Sen,Preedit,Emoji"
-        engine.settings = lambda: saved
-        store = Store(engine, self.folder)
-        win = window.Window(
-            None,
-            store,
-            {"InputMethod": ["Telex"], "OutputCharset": ["Unicode"]},
-            "1.0.0",
-            FakeSources(),
-        )
-        model = win.rows.rows["ModeOrder"].get_model()
-        self.assertEqual(model.get_n_items(), 3)
-        self.assertEqual(
-            model.get_string(win.rows.rows["ModeOrder"].get_selected()), "OFF, Sen, Preedit"
-        )
-
     def test_the_check_page_follows_the_output_charset(self):
         collect = window.check_page.system_check.collect
         with mock.patch.object(window.check_page.system_check, "collect", wraps=collect) as seen:
@@ -273,21 +254,96 @@ class WindowTest(unittest.TestCase):
         self.window.check.run()
         self.assertEqual(self.window.check.facts.output_charset, "VNI Windows")
 
-    def test_mode_order_saved_before_teencode_is_its_preset(self):
+    def mode_window(self, order):
         engine = FakeEngine(self.folder)
         saved = engine.settings()
-        saved["ModeOrder"] = "Sen,Preedit,Emoji,Off,Vim"
+        saved["ModeOrder"] = order
         engine.settings = lambda: saved
-        win = window.Window(
-            None,
-            Store(engine, self.folder),
-            {"InputMethod": ["Telex"], "OutputCharset": ["Unicode"]},
-            "1.0.0",
-            FakeSources(),
+        names = {"InputMethod": ["Telex"], "OutputCharset": ["Unicode"]}
+        return window.Window(None, Store(engine, self.folder), names, "1.0.0", FakeSources())
+
+    def shown_modes(self, win):
+        return [
+            [modes.get_row_at_index(i).mode for i in range(len(modes.names))]
+            for modes in win.modes.lists
+        ]
+
+    def test_modes_show_typing_styles_first(self):
+        win = self.mode_window("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim")
+        self.assertEqual(
+            self.shown_modes(win),
+            [["Sen", "Preedit", "Off"], ["Emoji", "Suggest", "Teencode", "Vim", "Latex"]],
         )
-        row = win.rows.rows["ModeOrder"]
-        self.assertEqual(row.get_model().get_n_items(), 3)
-        self.assertEqual(row.get_model().get_string(row.get_selected()), "Sen, Preedit, OFF")
+        win = self.mode_window("Off,Vim,Sen,Bogus,Emoji")
+        self.assertEqual(
+            self.shown_modes(win),
+            [["Off", "Sen", "Preedit"], ["Vim", "Emoji", "Suggest", "Teencode", "Latex"]],
+        )
+
+    def test_a_mode_moves_only_within_its_group(self):
+        modes = self.window.modes
+        self.assertFalse(modes.move("Off", "Emoji"))
+        self.assertNotIn("ModeOrder", self.settings())
+        self.assertTrue(modes.move("Latex", "Emoji"))
+        self.assertEqual(
+            self.settings()["ModeOrder"], "Sen,Preedit,Off,Latex,Emoji,Suggest,Teencode,Vim"
+        )
+        self.assertEqual(self.shown_modes(self.window)[1][0], "Latex")
+        # Dragged down, a mode lands below the row it is dropped on.
+        self.assertTrue(modes.move("Sen", "Preedit"))
+        self.assertEqual(self.shown_modes(self.window)[0], ["Preedit", "Sen", "Off"])
+        self.window.undo()
+        self.assertEqual(self.shown_modes(self.window)[0], ["Sen", "Preedit", "Off"])
+
+    def test_mode_rows_save_whether_shown_and_their_key(self):
+        rows = self.window.rows.rows
+        self.assertIs(
+            rows["ShowModeLatex"].get_ancestor(Adw.ActionRow), self.window.modes.mode_rows["Latex"]
+        )
+        rows["ShowModeLatex"].set_active(True)
+        rows["ShowModeLatex"].set_active(False)
+        self.assertEqual(self.settings()["ShowModeLatex"], "False")
+        rows["ShortcutLatex"].set_text("L")
+        self.assertEqual(self.settings()["ShortcutLatex"], "l")
+        # The menu keys moved to the Modes page.
+        page = self.window.modes.page
+        for key in ("ModeMenuKey", "CycleModeKey", "ShortcutSen", "ShowModeVim"):
+            self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
+
+    def test_a_switch_row_names_the_apps_it_is_on_in(self):
+        latex = os.path.join(self.folder, "ngosen-latex-apps.conf")
+        write_text(latex, "texstudio\n")
+        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "a\nb\nc\nd\n")
+        self.window._refresh_apps()
+        rows = self.window.modes.mode_rows
+        self.assertEqual(rows["Latex"].get_subtitle(), "On in texstudio")
+        self.assertEqual(rows["Emoji"].get_subtitle(), "On in 4 apps")
+        self.assertEqual(rows["Vim"].get_subtitle(), "Not on in any app.")
+        self.assertEqual(rows["Sen"].get_subtitle() or "", "")
+
+    def test_a_switch_left_out_of_the_menu_says_why(self):
+        notes = self.window.modes.notes
+        # FakeEngine leaves Auto Restore off and Emoji suggestions unset, so both are left out.
+        self.assertTrue(notes["Emoji"].get_visible())
+        self.assertIn("Suggest emoji while typing", notes["Emoji"].text.get_label())
+        self.assertFalse(notes["Suggest"].get_visible())
+        self.window.rows.rows["EmojiSuggestions"].set_active(True)
+        self.assertFalse(notes["Emoji"].get_visible())
+        notes["Teencode"].button.emit("clicked")
+        self.assertIs(self.window.visible_page(), self.window.typing)
+        focus = self.window.get_focus()
+        self.assertTrue(
+            focus.is_ancestor(self.window.rows.rows["AutoNonVnRestore"])
+            or focus is self.window.rows.rows["AutoNonVnRestore"]
+        )
+
+    def test_per_app_is_a_tab_of_the_modes_page(self):
+        self.window.show_page("per-app")
+        self.assertIs(self.window.visible_page(), self.window.per_app.page)
+        self.window.show_page("modes")
+        self.assertIs(self.window.visible_page(), self.window.modes.page)
+        self.assertTrue(self.window.open_setting("ShortcutLatex"))
+        self.assertIs(self.window.visible_page(), self.window.modes.page)
 
     def test_teencode_off_in_an_app_and_undo(self):
         path = os.path.join(self.folder, "ngosen-teencode-apps.conf")
@@ -1079,7 +1135,7 @@ class WindowTest(unittest.TestCase):
                 self.assertTrue(focus is row or focus.is_ancestor(row), name)
             else:
                 self.window.show_page(name)
-                self.assertIs(self.window.stack.get_visible_child(), self.window.named_pages[name])
+                self.assertIs(self.window.visible_page(), self.window.named_pages[name])
 
     def test_the_tip_opens_the_tips(self):
         self.window.typing.tip_row.emit("activated")
