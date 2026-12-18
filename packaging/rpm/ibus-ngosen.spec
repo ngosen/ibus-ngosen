@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.9.1
+Version:        1.10.0
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -81,6 +81,19 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Fri Dec 18 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.10.0-1
+- LaTeX symbols can be turned on per app from the mode menu,
+  such as \alpha for α.
+- The mode menu lists Sen, the underline and Off first, then
+  the switches for an app.
+- The settings window gathers the mode menu on a Modes page,
+  where modes can be reordered with the keyboard.
+- The top bar shows V• while typing in an old charset.
+- New installs capitalize the start of a sentence.
+- Typo fixing leaves app names, chat words and names alone,
+  and LibreOffice Calc keeps its marks with AutoInput.
+- Core ngosen-1.18.0-1.
+
 * Wed Dec 16 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.9.1-1
 - Macro keys can mix letters and symbols, such as g.h.
 - Word and phrase suggestions work with only learning on.
