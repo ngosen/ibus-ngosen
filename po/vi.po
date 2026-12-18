@@ -338,6 +338,22 @@ msgstr "Thêm"
 msgid "Remove"
 msgstr "Xoá"
 
+msgid "About"
+msgstr "Giới thiệu"
+
+#, python-brace-format
+msgid "Version {}"
+msgstr "Phiên bản {}"
+
+msgid "Request Feature"
+msgstr "Đề xuất tính năng"
+
+msgid "Developed by Nguyen Phi"
+msgstr "Phát triển bởi Nguyễn Phi"
+
+msgid "Licensed under the GNU General Public License v3.0"
+msgstr "Được cấp phép dưới Giấy phép Công cộng GNU v3.0"
+
 #: settings/ngosen_settings/pages.py
 msgid "Vietnamese input method for IBus"
 msgstr "Bộ gõ tiếng Việt cho IBus"
@@ -992,10 +1008,6 @@ msgstr "Chuyển sang Ngó Sen ở menu IBus."
 #: settings/ngosen_settings/system_check.py
 msgid "Older X11 apps use fcitx5"
 msgstr "App X11 cũ gõ qua fcitx5"
-
-#: settings/ngosen_settings/window.py
-msgid "_About Ngó Sen"
-msgstr "_Giới thiệu Ngó Sen"
 
 #: settings/ngosen_settings/check_page.py
 msgid "Check"
