@@ -1,3 +1,19 @@
+ibus-ngosen (1.10.0-1) unstable; urgency=medium
+
+  * LaTeX symbols can be turned on per app from the mode menu,
+    such as \alpha for α.
+  * The mode menu lists Sen, the underline and Off first, then
+    the switches for an app.
+  * The settings window gathers the mode menu on a Modes page,
+    where modes can be reordered with the keyboard.
+  * The top bar shows V• while typing in an old charset.
+  * New installs capitalize the start of a sentence.
+  * Typo fixing leaves app names, chat words and names alone,
+    and LibreOffice Calc keeps its marks with AutoInput.
+  * Core ngosen-1.18.0-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Fri, 18 Dec 2026 20:00:00 +0700
+
 ibus-ngosen (1.9.1-1) unstable; urgency=medium
 
   * Macro keys can mix letters and symbols, such as g.h.

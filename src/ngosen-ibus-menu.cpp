@@ -71,7 +71,10 @@ namespace ngosen {
     IBusPropList* newSettingsMenu(const IBusSettings& settings, bool english) {
         IBusPropList* menu      = ibus_prop_list_new();
         IBusProperty* inputMode = newMarkedItem(InputModeItem, _("Vietnamese"), !english);
-        ibus_property_set_symbol(inputMode, ibus_text_new_from_static_string(english ? "E" : "V"));
+        // The top bar shows only text, so a dot stands for the fcitx5 edition's orange dot: text typed in an
+        // old charset would come out garbled where Unicode is expected.
+        const bool legacy = settings.options.outputCharset != "Unicode" && settings.options.outputCharset != "Unicode tổ hợp";
+        ibus_property_set_symbol(inputMode, ibus_text_new_from_static_string(english ? "E" : legacy ? "V•" : "V"));
         ibus_prop_list_append(menu, inputMode);
         ibus_prop_list_append(menu, shownIf(settings.showMenuInputMethod, newChoice("InputMethod", _("Input Method"), MenuInputMethods, settings.options.inputMethod)));
         ibus_prop_list_append(menu, newToggle(DirectTyping, settings));

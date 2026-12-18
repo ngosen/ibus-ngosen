@@ -579,6 +579,14 @@ with open(settings_path) as f:
     )
 with open(settings_path) as f:
     check("DirectTyping=True" in f.read(), "settings: Sen is the default", settings_path)
+with open(settings_path) as f:
+    check(
+        "AutoCapitalizeAfterPunctuation=True" in f.read(),
+        "settings: a new install capitalizes, as in fcitx5",
+        settings_path,
+    )
+# The checks below type lowercase words.
+set_setting("AutoCapitalizeAfterPunctuation", "False")
 
 
 def ask_engine(command, argument=""):
@@ -2094,11 +2102,12 @@ check(
     == [
         "Gõ Sen  ✓",
         "Gạch chân",
+        "Tắt",
         "Gợi ý emoji: tắt",
         "Gợi ý chữ: tắt",
         "Teencode: tắt",
-        "Tắt",
         "Vim mode: tắt",
+        "Ký hiệu LaTeX: tắt",
     ],
     "menu: ` shows the three modes and the switches, with a mark on the mode in use",
     items,
@@ -2143,11 +2152,12 @@ check(
     == [
         "Gõ Sen",
         "Gạch chân  ✓",
+        "Tắt",
         "Gợi ý emoji: tắt",
         "Gợi ý chữ: tắt",
         "Teencode: tắt",
-        "Tắt",
         "Vim mode: tắt",
+        "Ký hiệu LaTeX: tắt",
     ],
     "menu: the mark follows the mode kept for the app",
     app.menu,
@@ -2361,11 +2371,9 @@ check(
 )
 app.key(IBus.KEY_grave)
 pump(200)
-# Past the emoji, word suggestion and teencode items, which sit between the underline and Off as in
-# fcitx5.
-for _ in range(4):
-    panel.cursor_down()
-    pump(200)
+# Off follows the underline, as the typing modes come before the switches in fcitx5.
+panel.cursor_down()
+pump(200)
 app.key(IBus.KEY_Return)
 pump(500)
 check(
@@ -2384,8 +2392,16 @@ app.key(IBus.KEY_grave)
 pump(200)
 check(
     app.menu
-    == ["Tắt", "Gõ Sen  ✓", "Gợi ý emoji: tắt", "Gợi ý chữ: tắt", "Teencode: tắt", "Vim mode: tắt"],
-    "menu: ModeOrder sorts it and ShowModePreedit hides the underline",
+    == [
+        "Tắt",
+        "Gõ Sen  ✓",
+        "Gợi ý emoji: tắt",
+        "Gợi ý chữ: tắt",
+        "Teencode: tắt",
+        "Vim mode: tắt",
+        "Ký hiệu LaTeX: tắt",
+    ],
+    "menu: ModeOrder sorts each group and ShowModePreedit hides the underline",
     app.menu,
 )
 app.key(IBus.KEY_q)
@@ -2404,6 +2420,7 @@ for name in (
     "ShowModeEmoji",
     "ShowModeSuggest",
     "ShowModeTeencode",
+    "ShowModeLatex",
 ):
     set_setting(name, "False")
 app.key(IBus.KEY_grave)
@@ -2420,9 +2437,10 @@ for name in (
     "ShowModeEmoji",
     "ShowModeSuggest",
     "ShowModeTeencode",
+    "ShowModeLatex",
 ):
     set_setting(name, "True")
-set_setting("ModeOrder", "Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim")
+set_setting("ModeOrder", "Sen,Preedit,Off,Emoji,Suggest,Teencode,Vim,Latex")
 
 # Vim mode is switched for the app in use and kept in the file the fcitx5 edition uses.
 vim_apps_path = os.path.join(config_dir, "ngosen-vim-apps.conf")
@@ -2447,7 +2465,7 @@ check(
 )
 app.key(IBus.KEY_grave)
 pump(200)
-check((app.menu or [""])[-1] == "Vim mode: bật", "menu: the Vim item says it is on", app.menu)
+check("Vim mode: bật" in (app.menu or []), "menu: the Vim item says it is on", app.menu)
 app.key(IBus.KEY_v)
 pump(300)
 check(
@@ -2465,7 +2483,7 @@ pump(300)
 app.key(IBus.KEY_grave)
 pump(200)
 check(
-    (app.menu or [""])[-1] == "Vim mode: bật" and vim_apps() == [],
+    "Vim mode: bật" in (app.menu or []) and vim_apps() == [],
     "menu: an app without a name keeps Vim mode for its field, not in the file",
     (app.menu, vim_apps()),
 )
@@ -2475,7 +2493,7 @@ app = menu_app("gnome-shell")
 app.key(IBus.KEY_grave)
 pump(200)
 check(
-    (app.menu or [""])[-1] == "Vim mode: tắt",
+    "Vim mode: tắt" in (app.menu or []),
     "menu: the next field without a name starts without Vim mode",
     app.menu,
 )
@@ -2502,7 +2520,7 @@ second = menu_app("xim")
 second.key(IBus.KEY_grave)
 pump(200)
 check(
-    (second.menu or [""])[-1] == "Vim mode: tắt" and "Gợi ý emoji: tắt" in (second.menu or []),
+    "Vim mode: tắt" in (second.menu or []) and "Gợi ý emoji: tắt" in (second.menu or []),
     "menu: another field without a name starts without Vim mode or emoji",
     second.menu,
 )
@@ -2514,7 +2532,7 @@ pump(200)
 first.key(IBus.KEY_grave)
 pump(200)
 check(
-    (first.menu or [""])[-1] == "Vim mode: bật" and "Gợi ý emoji: bật" in (first.menu or []),
+    "Vim mode: bật" in (first.menu or []) and "Gợi ý emoji: bật" in (first.menu or []),
     "menu: a field without a name keeps Vim mode and emoji when it gets focus back",
     first.menu,
 )
@@ -2576,6 +2594,45 @@ pump(300)
 check(
     app.text == "zường  zuwowngf ", "teencode: off again, the word goes back to its keys", app.text
 )
+app.close()
+
+# LaTeX symbols are switched for the app in use and kept in the file the fcitx5 edition uses.
+latex_apps_path = os.path.join(config_dir, "ngosen-latex-apps.conf")
+
+
+def latex_apps():
+    if not os.path.exists(latex_apps_path):
+        return []
+    with open(latex_apps_path) as f:
+        return [line for line in f.read().splitlines() if line and not line.startswith("#")]
+
+
+app = menu_app("latex")
+app.type("\\alpha ")
+pump(300)
+check(app.text == "\\alpha ", "latex: off by default, a command stays as typed", app.text)
+app.key(IBus.KEY_grave)
+pump(200)
+app.key(IBus.KEY_l)
+pump(300)
+check(
+    app.menu is None and latex_apps() == ["latex"],
+    "menu: l switches LaTeX symbols on for this app",
+    (app.menu, latex_apps()),
+)
+app.type("\\alpha ")
+pump(300)
+check(app.text == "\\alpha α ", "latex: on for the app, a command turns into its symbol", app.text)
+app.key(IBus.KEY_grave)
+pump(200)
+check(
+    "Ký hiệu LaTeX: bật" in (app.menu or []),
+    "menu: the LaTeX item says it is on",
+    app.menu,
+)
+app.key(IBus.KEY_l)
+pump(300)
+check(latex_apps() == [], "menu: l again switches LaTeX symbols off", latex_apps())
 app.close()
 
 # Word suggestions are switched for the app in use and kept in the file the fcitx5 edition uses.
@@ -3650,6 +3707,7 @@ for name in (
     "ShowModeVim",
     "ShowModeEmoji",
     "ShowModeTeencode",
+    "ShowModeLatex",
 ):
     set_setting(name, "False")
 app.key(IBus.KEY_Down)

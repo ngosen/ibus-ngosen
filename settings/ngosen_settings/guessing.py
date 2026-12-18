@@ -16,7 +16,7 @@ def suggest_hint(menu_key, suggest_key):
     entries = (menu_key or "").split()
     if not entries or not suggest_key:
         return _(
-            "Set a mode menu key and a word suggestions key on the Keys page to turn word"
+            "Set a mode menu key and a word suggestions key on the Modes page to turn word"
             " suggestions on."
         )
     return _(

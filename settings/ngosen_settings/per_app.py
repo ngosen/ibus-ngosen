@@ -15,7 +15,8 @@ EMOJI = "emoji"
 TEENCODE = "teencode"
 SUGGEST = "suggest"
 VIM = "vim"
-ORDER = (MODE, LANGUAGE, EMOJI, TEENCODE, SUGGEST, VIM)
+LATEX = "latex"
+ORDER = (MODE, LANGUAGE, EMOJI, TEENCODE, SUGGEST, VIM, LATEX)
 
 VIM_APPS_HEADER = "# Apps where Ngó Sen follows Vim's normal-mode keys, one per line"
 MODES_HEADER = "# The typing mode picked for each app: 0 = Off, 2 = Sen, 5 = Preedit\n"
@@ -27,12 +28,14 @@ FILES = {
     TEENCODE: "ngosen-teencode-apps.conf",
     SUGGEST: "ngosen-suggest-apps.conf",
     VIM: "ngosen-vim-apps.conf",
+    LATEX: "ngosen-latex-apps.conf",
 }
 LIST_HEADERS = {
     EMOJI: emoji_words.ON_APPS_HEADER,
     TEENCODE: emoji_words.TEENCODE_APPS_HEADER,
     SUGGEST: emoji_words.SUGGEST_APPS_HEADER,
     VIM: VIM_APPS_HEADER,
+    LATEX: emoji_words.LATEX_APPS_HEADER,
 }
 
 

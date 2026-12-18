@@ -44,6 +44,7 @@ class UserChanges(UserFiles):
             "ngosen-teencode-apps.conf": "discord\n",
             "ngosen-suggest-apps.conf": "kate\n",
             "ngosen-vim-apps.conf": "konsole\n",
+            "ngosen-latex-apps.conf": "texstudio\n",
             "ngosen-web-terminal-apps.conf": "code\n",
         }
         for name, text in own.items():
@@ -53,7 +54,12 @@ class UserChanges(UserFiles):
         self.paths = backup.Paths(self.store)
         self.kept = {
             name: backup.read_bytes(os.path.join(self.folder, name))
-            for name in ("ngosen-vim-apps.conf", "ngosen-web-terminal-apps.conf")
+            # The fcitx5 edition's reset keeps Vim mode and LaTeX symbols too.
+            for name in (
+                "ngosen-vim-apps.conf",
+                "ngosen-latex-apps.conf",
+                "ngosen-web-terminal-apps.conf",
+            )
         }
 
     def unreadable_dictionary(self):
@@ -135,7 +141,7 @@ class DefaultsTest(UserChanges, unittest.TestCase):
         self.assertIn("Ctrl+Shift", defaults.warning({"ToggleKey": "Alt+z"}, default))
         same = defaults.warning({"ToggleKey": DEFAULT_TOGGLE}, default)
         self.assertNotIn("Ctrl+Shift", same)
-        self.assertIn("except Vim mode", same)
+        self.assertIn("except Vim mode and LaTeX symbols", same)
 
 
 @unittest.skipUnless(CAN_RUN, "needs GTK 4, libadwaita and a display")

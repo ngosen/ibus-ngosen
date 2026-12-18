@@ -7,7 +7,7 @@ from gi.repository import Adw, Gtk
 
 from . import options, per_app
 from .i18n import _
-from .per_app import EMOJI, LANGUAGE, MODE, SUGGEST, TEENCODE, VIM
+from .per_app import EMOJI, LANGUAGE, LATEX, MODE, SUGGEST, TEENCODE, VIM
 
 ICON = "view-list-symbolic"
 
@@ -20,6 +20,7 @@ def _titles():
         TEENCODE: _("Teencode"),
         SUGGEST: _("Word suggestions"),
         VIM: _("Vim mode"),
+        LATEX: _("LaTeX symbols"),
     }
 
 
@@ -49,6 +50,7 @@ def accessible_name(table, app):
         TEENCODE: _("Turn off teencode in {}"),
         SUGGEST: _("Turn off word suggestions in {}"),
         VIM: _("Turn off Vim mode in {}"),
+        LATEX: _("Turn off LaTeX symbols in {}"),
     }
     return names[table].format(app)
 
@@ -61,6 +63,7 @@ def done_text(table, app):
         TEENCODE: _("Teencode is off in {}."),
         SUGGEST: _("Word suggestions are off in {}."),
         VIM: _("Vim mode is off in {}."),
+        LATEX: _("LaTeX symbols are off in {}."),
     }
     return texts[table].format(app)
 
@@ -87,7 +90,7 @@ def empty_text(values):
     label = dict(options.MODE_MENU_KEYS).get(menu)
     if not menu or label is None:
         return _(
-            "No app has anything of its own yet. Set a mode menu key on the Typing page, then"
+            "No app has anything of its own yet. Set a mode menu key on the Modes page, then"
             " press it in an app while typing Vietnamese to give that app its own mode or turn"
             " Emoji, Teencode or word suggestions on there."
         )

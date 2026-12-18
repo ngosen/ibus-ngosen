@@ -4,7 +4,8 @@
 """The "What's new & tips" page: recent features and typing tips, each with a way to its setting.
 
 FEATURES is the one list to update before a feature release. A target names what the button
-shows: ("setting", key) for a setting row, ("page", name) for a whole page, or None.
+shows: ("setting", key) for a setting row, ("page", name) for a whole page, or None. A feature
+may also have a link, (label, url), for a button that opens a web page.
 """
 
 import random
@@ -15,6 +16,84 @@ from .i18n import N_, _
 
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
+    {
+        "version": "1.10",
+        "title": N_("Ngó Sen for Windows"),
+        "how": N_(
+            "Ngó Sen now runs on Windows 10 (1903 or later) and Windows 11, 64-bit, with the same typing"
+            " core as here. It types through the Text Services Framework, the input method system built"
+            " into Windows. Download it at ngosen.github.io/ngo-sen-cho-windows."
+        ),
+        "example": "",
+        "target": None,
+        "link": (N_("Open the Windows page"), "https://ngosen.github.io/ngo-sen-cho-windows/"),
+    },
+    {
+        "version": "1.10",
+        "title": N_("A dot after V for old charsets"),
+        "how": N_(
+            "Type Vietnamese with an older encoding such as TCVN3 or VNI to see V• instead of V in the"
+            " top bar, so text that would come out garbled is noticed before you type it. English and"
+            " decomposed Unicode show the usual letter."
+        ),
+        "example": "V → V•",
+        "target": ("setting", "OutputCharset"),
+    },
+    {
+        "version": "1.10",
+        "title": N_("LaTeX symbols"),
+        "how": N_(
+            "Turn on LaTeX symbols for an app from the ` menu, then type a LaTeX command and press"
+            " Space, or wrap it in $: \\alpha gives α, $\\leq$ gives ≤, \\mathcal{H} gives ℋ and"
+            " \\tilde{G} gives G̃. It is off by default, so apps where you write LaTeX itself keep"
+            " what you type. It works in apps that let Ngó Sen read the text in the field."
+        ),
+        "example": "\\alpha → α",
+        "target": ("setting", "ShortcutLatex"),
+    },
+    {
+        "version": "1.10",
+        "title": N_("The Modes page"),
+        "how": N_(
+            "The Modes page gathers the mode menu: its keys, the typing styles and the switches you"
+            " turn on per app, each saying which apps have it on. Typing styles now come first in the"
+            " ` menu. Focus a mode's check box or key box and press Alt+↑ or Alt+↓ to move it within"
+            " its list. Per app is its second tab."
+        ),
+        "example": "",
+        "target": ("page", "modes"),
+    },
+    {
+        "version": "1.10",
+        "title": N_("Capitals on for new installs"),
+        "how": N_(
+            "Capitalize the start of a sentence or line is now on when Ngó Sen is first installed, and"
+            " it leaves commands typed in a terminal as they are. If you already use Ngó Sen, your"
+            " choice stays."
+        ),
+        "example": "ban. tooi → ban. Tôi",
+        "target": ("setting", "AutoCapitalizeAfterPunctuation"),
+    },
+    {
+        "version": "1.10",
+        "title": N_("Backspace after Space in Preedit"),
+        "how": N_(
+            "In Preedit on GNOME, Backspace right after Space brings the word back underlined in"
+            " LibreOffice Writer and Firefox, instead of deleting only the space."
+        ),
+        "example": "chao, Space, Backspace, f → chào",
+        "target": ("setting", "DirectTyping"),
+    },
+    {
+        "version": "1.10",
+        "title": N_("Fewer wrong fixes"),
+        "how": N_(
+            "Fixing mistyped words keeps app names such as zalo and ibus, chat words such as kk and"
+            " vcl, and names such as cô An as typed. Chat abbreviations add onl, đh, ktx and stk."
+        ),
+        "example": "",
+        "target": ("setting", "FixTypos"),
+    },
     {
         "version": "1.9",
         "title": N_("Macros with symbols"),
@@ -358,7 +437,7 @@ TIPS = [
     },
     {
         "text": N_(
-            "A capital letter after . ! ? and Enter. Off by default; the top bar menu's Auto "
+            "A capital letter after . ! ? and Enter. On for new installs; the top bar menu's Auto "
             "Capitalize pauses it."
         ),
         "target": ("setting", "AutoCapitalizeAfterPunctuation"),
@@ -442,6 +521,15 @@ class WhatsNewPage:
             )
             row.add_suffix(example)
         self._add_button(row, feature["target"])
+        if feature.get("link"):
+            label, url = feature["link"]
+            button = Gtk.Button(label=_(label), valign=Gtk.Align.CENTER)
+            button.connect(
+                "clicked",
+                lambda b: Gtk.UriLauncher(uri=url).launch(b.get_root(), None, None, None),
+            )
+            button.url = url
+            row.add_suffix(button)
         return row
 
     def _add_button(self, row, target):

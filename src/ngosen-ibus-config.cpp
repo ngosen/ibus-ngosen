@@ -93,6 +93,7 @@ namespace ngosen {
             {"ShowModeEmoji", &IBusSettings::showModeEmoji},
             {"ShowModeTeencode", &IBusSettings::showModeTeencode},
             {"ShowModeSuggest", &IBusSettings::showModeSuggest},
+            {"ShowModeLatex", &IBusSettings::showModeLatex},
             {"ShowMenuInputMethod", &IBusSettings::showMenuInputMethod},
             {"ShowMenuCharset", &IBusSettings::showMenuCharset},
             {"ShowMenuMacro", &IBusSettings::showMenuMacro},
@@ -306,6 +307,33 @@ namespace ngosen {
         return keys;
     }
 
+    // As in fcitx5, the modes an app picks one of come first, then the switches it turns on alongside them;
+    // each group keeps the user's order, a name missing from it goes last in its group, unknown names go.
+    std::string groupedModeOrder(const std::string& saved) {
+        static const std::vector<std::vector<std::string>> groups = {{"Sen", "Preedit", "Off"}, {"Emoji", "Suggest", "Teencode", "Vim", "Latex"}};
+        std::vector<std::string>                           order;
+        std::istringstream                                 names(saved);
+        for (std::string name; std::getline(names, name, ',');)
+            order.push_back(trimIni(name));
+        std::vector<std::string> grouped;
+        const auto               add = [&grouped](const std::string& name) {
+            if (std::find(grouped.begin(), grouped.end(), name) == grouped.end())
+                grouped.push_back(name);
+        };
+        for (const auto& group : groups) {
+            for (const auto& name : order) {
+                if (std::find(group.begin(), group.end(), name) != group.end())
+                    add(name);
+            }
+            for (const auto& name : group)
+                add(name);
+        }
+        std::string text;
+        for (const auto& name : grouped)
+            text += (text.empty() ? "" : ",") + name;
+        return text;
+    }
+
     IBusSettings defaultSettings() {
         IBusSettings settings;
         settings.toggleKeys   = defaultToggleKeys();
@@ -314,6 +342,8 @@ namespace ngosen {
         settings.options.emojiAtSentenceEnd = true;
         // A new install starts without the built-in emoji keywords; an update keeps them.
         settings.options.emojiBuiltinWords = false;
+        // As in fcitx5, on for new installs only; the core keeps it off so each front end chooses.
+        settings.options.autoCapitalizeAfterPunctuation = true;
         return settings;
     }
 
@@ -381,10 +411,14 @@ namespace ngosen {
         read.shortcut("ShortcutEmoji", settings.shortcutEmoji);
         read.shortcut("ShortcutTeencode", settings.shortcutTeencode);
         read.shortcut("ShortcutSuggest", settings.shortcutSuggest);
+        read.shortcut("ShortcutLatex", settings.shortcutLatex);
+        // Empty when another item already had l, as fcitx5 writes it for those users.
+        if (const auto latex = ini.top.find("ShortcutLatex"); latex != ini.top.end() && latex->second.empty())
+            settings.shortcutLatex.clear();
         for (const auto& [key, shown] : ShownItems)
             read.boolean(key, settings.*shown);
         read.text("ModeOrder", settings.modeOrder);
-        settings.modeOrder = withoutDefaultTyping(settings.modeOrder);
+        settings.modeOrder = groupedModeOrder(withoutDefaultTyping(settings.modeOrder));
         read.text("UiLanguage", settings.uiLanguage);
         settings.cycleModeKeys = readKeys(ini, CycleModeKeyName, {}, parseMenuKey);
         settings.convertKeys   = readKeys(ini, ConvertKeyName, {}, parseMenuKey);
@@ -447,6 +481,7 @@ namespace ngosen {
         line("ShortcutEmoji", settings.shortcutEmoji);
         line("ShortcutTeencode", settings.shortcutTeencode);
         line("ShortcutSuggest", settings.shortcutSuggest);
+        line("ShortcutLatex", settings.shortcutLatex);
         for (const auto& [key, shown] : ShownItems)
             line(key, boolText(settings.*shown));
         line("ModeOrder", settings.modeOrder);
@@ -546,6 +581,9 @@ namespace ngosen {
     std::string SettingsPaths::suggestAppsFile() const {
         return configDir + "/ngosen-suggest-apps.conf";
     }
+    std::string SettingsPaths::latexAppsFile() const {
+        return configDir + "/ngosen-latex-apps.conf";
+    }
     std::string SettingsPaths::webTerminalAppsFile() const {
         return configDir + "/ngosen-web-terminal-apps.conf";
     }
@@ -641,6 +679,16 @@ namespace ngosen {
     namespace {
         // Options this edition began to read after the first import, where fcitx5's choice still applies; a
         // file without one never chose it here. Keys this edition sets its own way, such as ToggleKey, are not.
+        // The LaTeX item came with l as its key; a menu item the user already gave l keeps it.
+        bool takesMenuKeyL(const IniFile& ini) {
+            for (const char* key : {"ShortcutSen", "ShortcutPreedit", "ShortcutEmoji", "ShortcutSuggest", "ShortcutTeencode", "ShortcutOff", "ShortcutVim"}) {
+                const auto it = ini.top.find(key);
+                if (it != ini.top.end() && (it->second == "l" || it->second == "L"))
+                    return true;
+            }
+            return false;
+        }
+
         bool addLaterSettings(const SettingsPaths& paths, const FileWriter& write) {
             std::vector<const char*> later = {"RetypeAfterSwitch",
                                               "DoubleSpaceToPeriod",
@@ -671,7 +719,8 @@ namespace ngosen {
                                               "GuessSayings",
                                               "LearnDiacritics",
                                               "PhraseSuggestions",
-                                              "ShortcutSuggest"};
+                                              "ShortcutSuggest",
+                                              "ShortcutLatex"};
             for (const auto& item : ShownItems)
                 later.push_back(item.first);
             std::string text;
@@ -686,7 +735,7 @@ namespace ngosen {
                 // A phrase length saved here before the switch existed is this edition's own choice.
                 const bool chosenHere = std::string(key) == "PhraseSuggestions" && current.top.count("WordPhrases") != 0;
                 if (current.top.count(key) == 0 && !chosenHere)
-                    text = withSetting(text, key, wanted.top.at(key));
+                    text = withSetting(text, key, std::string(key) == "ShortcutLatex" && takesMenuKeyL(current) ? "" : wanted.top.at(key));
             }
             return text == before || write(paths.settingsFile(), text);
         }
@@ -760,6 +809,13 @@ namespace ngosen {
                 o.autoCapitalizeAfterPunctuation = true;
                 o.capitalizeStartOfText          = true;
             }
+            if (version < 8 && fcitx.top.count("ShortcutLatex") == 0 && takesMenuKeyL(fcitx))
+                settings.shortcutLatex.clear();
+            // Capitals became the default for new installs; people already typing keep what they had.
+            if (version < 9 && fcitx.top.count("AutoCapitalizeAfterPunctuation") == 0 && !(version < 6 && value("CapitalizeStartOfText") == "True")) {
+                o.autoCapitalizeAfterPunctuation = false;
+                o.capitalizeStartOfText          = false;
+            }
         }
 
         // fcitx5 keeps Sen or the underline in Mode; Off types with Sen while Vietnamese is on, and there is no
@@ -793,6 +849,7 @@ namespace ngosen {
                 {paths.fcitxConfigDir + "/ngosen-emoji-apps.conf", paths.emojiAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-teencode-apps.conf", paths.teencodeAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-suggest-apps.conf", paths.suggestAppsFile()},
+                {paths.fcitxConfigDir + "/ngosen-latex-apps.conf", paths.latexAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-web-terminal-apps.conf", paths.webTerminalAppsFile()},
             };
             for (const auto& [from, to] : copies) {

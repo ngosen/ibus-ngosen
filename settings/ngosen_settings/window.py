@@ -27,6 +27,7 @@ from . import (  # noqa: E402
     ini,
     keys,
     macro_file,
+    mode_page,
     options,
     pages,
     per_app_page,
@@ -72,6 +73,7 @@ class Window(Adw.ApplicationWindow):
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
         self.per_app = per_app_page.PerAppPage(store, self.notify, self._refresh_apps)
+        self.modes = mode_page.ModePage(store, self.rows, self.save, self.open_setting)
         self.check = check_page.CheckPage(
             sources,
             version,
@@ -106,6 +108,7 @@ class Window(Adw.ApplicationWindow):
                 "guessing": self.guessing.page.get_title(),
                 "convert": self.convert.page.get_title(),
                 "macros": self.macros.page.get_title(),
+                "modes": self.modes.page.get_title(),
                 "per-app": self.per_app.page.get_title(),
                 "check": self.check.page.get_title(),
             },
@@ -118,11 +121,20 @@ class Window(Adw.ApplicationWindow):
             "macros": self.macros.page,
             "dictionary": self.dictionary.page,
             "keymap": self.keymap.page,
+            "modes": self.modes.page,
             "per-app": self.per_app.page,
             "whats-new": self.whats_new.page,
             "check": self.check.page,
         }
+        # The Modes entry holds the per-app list as its second tab, as in the fcitx5 edition.
+        self.tab_holder = {}
+        modes = self._tabs(self.modes.page, self.per_app.page)
         for page in self.named_pages.values():
+            if page is self.per_app.page:
+                continue
+            if page is self.modes.page:
+                stack.add_titled_with_icon(modes, None, page.get_title(), page.get_icon_name())
+                continue
             tab = stack.add_titled_with_icon(page, None, page.get_title(), page.get_icon_name())
             if page is self.check.page:
                 self.check_tab = tab
@@ -132,6 +144,7 @@ class Window(Adw.ApplicationWindow):
             self.guessing.page,
             self.emoji.page,
             self.convert.page,
+            self.modes.page,
             self.macros.page,
             self.dictionary.page,
             self.keymap.page,
@@ -196,7 +209,7 @@ class Window(Adw.ApplicationWindow):
             result = Gtk.ListBoxRow()
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4, margin_bottom=4)
             box.append(Gtk.Label(label=title, xalign=0, wrap=True))
-            where = self.stack.get_page(page).get_title()
+            where = page.get_title()
             box.append(Gtk.Label(label=where, xalign=0, css_classes=["dim-label"]))
             result.set_child(box)
             result.found = (row, page)
@@ -228,9 +241,42 @@ class Window(Adw.ApplicationWindow):
         self.side_stack.set_visible_child_name("pages")
         self._show_row(page, row)
 
-    def _show_row(self, page, row):
+    def _tabs(self, *pages):
+        """Pages that share a sidebar entry, as tabs."""
+        self.mode_tabs = Adw.ViewStack(vexpand=True)
+        for page in pages:
+            self.mode_tabs.add_titled_with_icon(page, None, page.get_title(), page.get_icon_name())
+        switcher = Adw.ViewSwitcher(
+            stack=self.mode_tabs,
+            policy=Adw.ViewSwitcherPolicy.WIDE,
+            halign=Gtk.Align.CENTER,
+            margin_top=6,
+        )
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(switcher)
+        box.append(self.mode_tabs)
+        for page in pages:
+            self.tab_holder[page] = box
+        return box
+
+    def _open_page(self, page):
+        """Shows a page, opening its tab first when it is one."""
+        holder = self.tab_holder.get(page)
+        if holder is not None:
+            self.mode_tabs.set_visible_child(page)
+            page = holder
         self.stack.set_visible_child(page)
         self.split.set_show_content(True)
+
+    def visible_page(self):
+        """The page on screen, the tab when the entry holds tabs."""
+        shown = self.stack.get_visible_child()
+        if shown in self.tab_holder.values():
+            return self.mode_tabs.get_visible_child()
+        return shown
+
+    def _show_row(self, page, row):
+        self._open_page(page)
         search.focus_when_laid_out(row)
 
     def open_setting(self, key):
@@ -243,8 +289,7 @@ class Window(Adw.ApplicationWindow):
     def show_page(self, name):
         """Shows the named page; a name this window does not have is ignored."""
         if name in self.named_pages:
-            self.stack.set_visible_child(self.named_pages[name])
-            self.split.set_show_content(True)
+            self._open_page(self.named_pages[name])
 
     def show_tips(self):
         # Scrolling follows the focus, so focusing the first tip brings the list into view.
@@ -288,6 +333,8 @@ class Window(Adw.ApplicationWindow):
         self.teencode.refresh()
         self.guessing.refresh()
         self.per_app.refresh()
+        self.modes.refresh()
+        self.modes.refresh_apps()
         self.convert.refresh()
         # An undo or a restore may change the charset the Check page notes.
         facts = getattr(self.check, "facts", None)
@@ -299,6 +346,7 @@ class Window(Adw.ApplicationWindow):
         self.teencode.refresh()
         self.guessing.refresh()
         self.per_app.refresh()
+        self.modes.refresh_apps()
 
     def save(self, key, value):
         self._write(lambda: self.store.set(key, value), _(options.LABELS[key]))
@@ -308,6 +356,8 @@ class Window(Adw.ApplicationWindow):
             self.emoji.reload()
         elif key in (*options.EMOJI_SETTINGS, "ModeMenuKey", "ShortcutEmoji"):
             self.emoji.refresh()
+        # A switch leaves the mode menu while the settings it needs are off.
+        self.modes.refresh()
         if key in ("ModeMenuKey", "ShortcutTeencode"):
             self.teencode.refresh()
         if key in ("ModeMenuKey", "ShortcutSuggest"):

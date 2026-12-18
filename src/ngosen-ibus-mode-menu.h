@@ -16,8 +16,8 @@ typedef struct _IBusLookupTable IBusLookupTable;
 
 namespace ngosen {
 
-    // The modes the menu offers, kept for the app in use. Vim, Emoji, Suggest and Teencode are no modes but
-    // switch Vim mode, emoji suggestions, word suggestions and teencode for the app, as in fcitx5.
+    // The modes the menu offers, kept for the app in use. Vim, Emoji, Suggest, Teencode and Latex are no modes
+    // but switch Vim mode, emoji suggestions, word suggestions, teencode and LaTeX symbols for the app, as in fcitx5.
     enum class MenuMode {
         Sen,
         Preedit,
@@ -25,7 +25,8 @@ namespace ngosen {
         Vim,
         Emoji,
         Suggest,
-        Teencode
+        Teencode,
+        Latex
     };
 
     struct MenuItem {
@@ -43,6 +44,7 @@ namespace ngosen {
         bool emoji    = false;
         bool teencode = false;
         bool suggest  = false;
+        bool latex    = false;
     };
 
     std::vector<MenuItem> modeMenuItems(const IBusSettings& settings, const MenuSwitches& switches = {});
