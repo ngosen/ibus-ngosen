@@ -28,8 +28,10 @@ class SaveLogTest(unittest.TestCase):
                         os.remove(os.path.join(self.folder, name))
                         suffix = name.removeprefix(save_log.REQUEST_PREFIX)
                         reply = os.path.join(self.folder, save_log.REPLY_PREFIX + suffix)
-                        with open(reply, "w", encoding="utf-8") as f:
+                        # As the engine does: a reply seen half-written would read as empty.
+                        with open(reply + ".tmp", "w", encoding="utf-8") as f:
                             f.write(text)
+                        os.replace(reply + ".tmp", reply)
                         return
                 time.sleep(0.01)
 
