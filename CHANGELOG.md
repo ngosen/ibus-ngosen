@@ -8,7 +8,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
-### Sửa lỗi
+### Sửa
 
 - Cửa sổ cài đặt hiện logo cạnh chữ Ngó Sen ở đầu cột trái và có trang Giới thiệu ở cuối cột, như bản fcitx5 (#272).
 
