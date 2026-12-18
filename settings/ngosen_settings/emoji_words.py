@@ -18,6 +18,7 @@ WORDS = "Words"
 ON_APPS_HEADER = "# Apps where Ngó Sen offers emoji, one per line"
 TEENCODE_APPS_HEADER = "# Apps where Ngó Sen keeps teencode, one per line"
 SUGGEST_APPS_HEADER = "# Apps where Ngó Sen suggests words, one per line"
+LATEX_APPS_HEADER = "# Apps where Ngó Sen turns LaTeX commands into symbols, one per line"
 _BY_EMOJI = {row[0]: row for row in EMOJI}
 # The fcitx5 edition's file of shared words, so either edition imports the other's.
 SHARE_KIND = "ngosen-emoji-words"

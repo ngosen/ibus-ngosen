@@ -19,6 +19,7 @@ class PerAppTest(unittest.TestCase):
         self.write("ngosen-emoji-apps.conf", emoji_words.ON_APPS_HEADER + "\nfirefox\n")
         self.write("ngosen-suggest-apps.conf", emoji_words.SUGGEST_APPS_HEADER + "\ncode\n")
         self.write("ngosen-vim-apps.conf", per_app.VIM_APPS_HEADER + "\nkate.desktop\n")
+        self.write("ngosen-latex-apps.conf", emoji_words.LATEX_APPS_HEADER + "\ngedit\n")
 
     def write(self, name, text):
         with open(os.path.join(self.folder, name), "w", encoding="utf-8") as f:
@@ -37,7 +38,7 @@ class PerAppTest(unittest.TestCase):
                 # The last line for an app wins, as in the engine.
                 "code": {per_app.MODE: "Off", per_app.LANGUAGE: True, per_app.SUGGEST: True},
                 "firefox": {per_app.MODE: "Preedit", per_app.EMOJI: True},
-                "gedit": {per_app.LANGUAGE: False},
+                "gedit": {per_app.LANGUAGE: False, per_app.LATEX: True},
                 "kate": {per_app.MODE: "Off", per_app.VIM: True},
             },
         )
@@ -98,6 +99,12 @@ class PerAppTest(unittest.TestCase):
         self.assertNotIn(per_app.SUGGEST, self.apps()["code"])
         self.assertIs(undo(), True)
         self.assertTrue(self.apps()["code"][per_app.SUGGEST])
+
+    def test_turning_off_latex_keeps_the_engine_header(self):
+        undo = per_app.remove(self.folder, per_app.LATEX, "gedit")
+        self.assertEqual(self.read("ngosen-latex-apps.conf"), emoji_words.LATEX_APPS_HEADER + "\n")
+        self.assertIs(undo(), True)
+        self.assertTrue(self.apps()["gedit"][per_app.LATEX])
 
     def test_removing_what_is_gone_writes_nothing(self):
         before = self.read("ngosen-emoji-apps.conf")

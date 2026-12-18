@@ -42,14 +42,71 @@ CONVERT_CASES = [
 ]
 # Settings that offer the charsets the engine knows.
 CHARSET_KEYS = ("OutputCharset", "ConvertFrom", "ConvertTo")
-# fcitx5 drags the modes into any order; these are the common ones, and a saved order stays offered.
-MODE_ORDERS = [
-    ("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim", N_("Sen, Preedit, OFF")),
-    ("Preedit,Sen,Emoji,Suggest,Teencode,Off,Vim", N_("Preedit, Sen, OFF")),
-    ("Off,Sen,Preedit,Emoji,Suggest,Teencode,Vim", N_("OFF, Sen, Preedit")),
-]
-# The labels above name only these, the order of the switches around them aside.
-ORDERED_MODES = ("Sen", "Preedit", "Off")
+# An app picks one typing style; the switches are turned on for an app alongside it. The engine
+# lists the styles first, as in fcitx5.
+TYPING_STYLES = ("Sen", "Preedit", "Off")
+MODE_SWITCHES = ("Emoji", "Suggest", "Teencode", "Vim", "Latex")
+# The row of each mode on the Modes page, named as on the Per app page.
+MODE_TITLES = {
+    "Sen": N_("Sen"),
+    "Preedit": N_("Preedit"),
+    "Off": N_("OFF"),
+    "Emoji": N_("Emoji suggestions"),
+    "Suggest": N_("Word suggestions"),
+    "Teencode": N_("Teencode"),
+    "Vim": N_("Vim mode"),
+    "Latex": N_("LaTeX symbols"),
+}
+MODE_MENU_GROUP = N_("Mode menu")
+TYPING_STYLES_GROUP = N_("Typing styles")
+MODE_SWITCHES_GROUP = N_("Per-app switches")
+MODE_SWITCHES_HINT = N_("Each one is turned on for an app on its own; an app can have several.")
+# The engine leaves these switches out of the mode menu until one of the settings is on.
+HIDDEN_FROM_MENU = {
+    "Emoji": (
+        ("EmojiSuggestions",),
+        N_("Not in the mode menu while Suggest emoji while typing is off."),
+    ),
+    "Suggest": (
+        ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
+        N_(
+            "Not in the mode menu while adding marks, fixing mistyped words and learning are all off."
+        ),
+    ),
+    "Teencode": (
+        ("AutoNonVnRestore",),
+        N_("Not in the mode menu while Auto Restore Invalid Words is off."),
+    ),
+}
+
+
+def mode_group(name):
+    return TYPING_STYLES if name in TYPING_STYLES else MODE_SWITCHES
+
+
+def mode_order(saved):
+    """The mode menu order as the engine shows it: typing styles first, then the switches.
+
+    Each group keeps the saved order; a mode missing from it goes last in its group, and names no
+    longer known are left out.
+    """
+    saved = list(dict.fromkeys((saved or "").split(",")))
+    order = []
+    for group in (TYPING_STYLES, MODE_SWITCHES):
+        order += [n for n in saved if n in group] + [n for n in group if n not in saved]
+    return order
+
+
+def hidden_note(mode, values):
+    """(why, setting to open) when the engine leaves a switch out of its menu, else None."""
+    if mode not in HIDDEN_FROM_MENU:
+        return None
+    keys, text = HIDDEN_FROM_MENU[mode]
+    if any(values.get(key) == "True" for key in keys):
+        return None
+    return text, keys[0]
+
+
 # Named in their own language, as in fcitx5.
 UI_LANGUAGES = [("Vietnamese", "Tiếng Việt"), ("English", "English")]
 SHOW_MODES = [
@@ -60,6 +117,7 @@ SHOW_MODES = [
     "ShowModeTeencode",
     "ShowModeOff",
     "ShowModeVim",
+    "ShowModeLatex",
 ]
 SHOW_MENUS = [
     "ShowMenuInputMethod",
@@ -79,7 +137,10 @@ SHORTCUTS = [
     "ShortcutTeencode",
     "ShortcutOff",
     "ShortcutVim",
+    "ShortcutLatex",
 ]
+MODE_SHOWN = {name: f"ShowMode{name}" for name in MODE_TITLES}
+MODE_SHORTCUTS = {name: f"Shortcut{name}" for name in MODE_TITLES}
 # Stored by their English labels, as fcitx5 stores the enum.
 TOGGLE_SCOPES = [("All apps", N_("All apps")), ("Each app", N_("Each app"))]
 EMOJI_OFFER_AT = [
@@ -114,7 +175,7 @@ LABELS = {
     "ToggleKey": N_("Switch Between English and Vietnamese"),
     "ToggleScope": N_("Switch Applies To"),
     "ModeMenuKey": N_("Mode Menu Hotkey"),
-    "CycleModeKey": N_("Cycle Mode Hotkey"),
+    "CycleModeKey": N_("Next Typing Style Hotkey"),
     "ModeOrder": N_("Mode Order"),
     "ShowModeSen": N_("Show Sen"),
     "ShowModePreedit": N_("Show Preedit"),
@@ -123,6 +184,7 @@ LABELS = {
     "ShowModeEmoji": N_("Show emoji suggestions"),
     "ShowModeSuggest": N_("Show word suggestions"),
     "ShowModeTeencode": N_("Show teencode"),
+    "ShowModeLatex": N_("Show LaTeX symbols"),
     "UiLanguage": N_("Interface Language"),
     # Under a group title that says where they show, so each is named as in the menu.
     "ShowMenuInputMethod": N_("Input Method"),
@@ -139,6 +201,7 @@ LABELS = {
     "ShortcutEmoji": N_("Shortcut for emoji suggestions"),
     "ShortcutSuggest": N_("Shortcut for word suggestions"),
     "ShortcutTeencode": N_("Shortcut for teencode"),
+    "ShortcutLatex": N_("Shortcut for LaTeX symbols"),
     "EmojiSuggestions": N_("Suggest emoji while typing"),
     "EmojiPlacement": N_("Put a picked emoji"),
     "EmojiOfferAt": N_("Offer emoji"),
@@ -199,7 +262,7 @@ HINTS = {
     ),
     "UiLanguage": N_("The top bar menu changes at once, this window the next time it opens."),
     "CycleModeKey": N_(
-        "Moves the app in use to the next mode in the list below, and remembers it for that app."
+        "Moves the app in use to the next of the typing styles below, and remembers it for that app."
     ),
     "ModeOrder": N_(
         "With the mode menu open, press a mode's key to pick it for the app in use. Pick the app's usual mode again to make it follow the global setting."
@@ -329,8 +392,6 @@ TYPING_GROUPS = [
             "InputMethod",
             "ToggleKey",
             "ToggleScope",
-            "ModeMenuKey",
-            "CycleModeKey",
             "DirectTyping",
             "OutputCharset",
         ],
@@ -358,7 +419,6 @@ TYPING_GROUPS = [
             "RawWordAfterSlash",
         ],
     ),
-    (N_("Mode menu"), ["ModeOrder", *SHOW_MODES, *SHORTCUTS]),
     (N_("Show in the top bar menu"), SHOW_MENUS),
     (N_("Language"), ["UiLanguage"]),
 ]
@@ -416,7 +476,6 @@ CHOICES = {
     "ToggleScope": TOGGLE_SCOPES,
     "ModeMenuKey": MODE_MENU_KEYS,
     "CycleModeKey": CYCLE_MODE_KEYS,
-    "ModeOrder": MODE_ORDERS,
     "UiLanguage": UI_LANGUAGES,
     "W2U": POSITIONS,
     "BracketTransform": POSITIONS,

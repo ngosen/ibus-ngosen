@@ -114,6 +114,7 @@ class UserFiles:
             paths.emoji_apps,
             paths.teencode_apps,
             paths.suggest_apps,
+            paths.latex_apps,
             paths.english,
         )
         return {path: backup.read_bytes(path) for path in names}
@@ -567,6 +568,28 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertTrue(text.startswith(emoji_words.SUGGEST_APPS_HEADER))
         self.assertEqual(emoji_words.parse_apps(text), ["discord"])
 
+    def test_latex_apps_round_trip(self):
+        write_text(self.paths.latex_apps, emoji_words.apps_text(["texstudio"]))
+        target = os.path.join(self.home, "out.json")
+        backup.export(self.engine, self.paths, target)
+        exported = backup.load(target)
+        self.assertEqual(exported["latex_apps"], [{"App": "texstudio"}])
+        exported["latex_apps"] = [{"App": "obsidian"}, {"App": "# not an app"}]
+        self.restore(exported)
+        text = read_text(self.paths.latex_apps)
+        # The line the engine writes, so its next write changes nothing else.
+        self.assertTrue(
+            text.startswith(
+                "# Apps where Ngó Sen turns LaTeX commands into symbols, one per line\n"
+            )
+        )
+        self.assertEqual(emoji_words.parse_apps(text), ["obsidian"])
+
+    def test_a_backup_without_latex_apps_keeps_them(self):
+        write_text(self.paths.latex_apps, emoji_words.apps_text(["texstudio"]))
+        self.restore(fcitx5_backup())
+        self.assertEqual(emoji_words.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
+
     def test_damaged_suggest_apps_are_refused(self):
         path = os.path.join(self.home, "bad.json")
         write_text(path, json.dumps({"config": {}, "suggest_apps": [{"App": 1}]}))
@@ -578,6 +601,7 @@ class BackupTest(UserFiles, unittest.TestCase):
             ("emoji_words", [{"Keyword": 1, "Emoji": "😂"}]),
             ("emoji_apps", ["kate"]),
             ("teencode_apps", [{"App": 1}]),
+            ("latex_apps", [{"App": 1}]),
         ):
             with self.subTest(name=name):
                 data = fcitx5_backup()
@@ -606,6 +630,7 @@ class BackupTest(UserFiles, unittest.TestCase):
                 "emoji_apps",
                 "teencode_apps",
                 "suggest_apps",
+                "latex_apps",
                 "dictionary",
             ],
         )

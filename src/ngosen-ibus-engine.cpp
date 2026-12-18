@@ -66,6 +66,11 @@ namespace {
         return apps;
     }
 
+    ngosen::AppList& latexApps() {
+        static ngosen::AppList apps(resources().paths().latexAppsFile(), ngosen::LatexAppsHeader);
+        return apps;
+    }
+
     bool markExists(const std::string& path) {
         return g_file_test(path.c_str(), G_FILE_TEST_EXISTS);
     }
@@ -263,6 +268,7 @@ namespace {
         bool emojiOnHere  = false;
         bool teencodeHere = false;
         bool suggestHere  = false;
+        bool latexHere    = false;
         // Where this field's choices are kept when it loses focus.
         std::string context;
         guint       menuCursor = 0;
@@ -511,8 +517,14 @@ namespace {
         return app.empty() ? session.suggestHere : suggestApps().has(app);
     }
 
+    bool latexHere(const Session& session) {
+        const std::string app = currentApp(*session.host);
+        return app.empty() ? session.latexHere : latexApps().has(app);
+    }
+
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
-        auto items = ngosen::modeMenuItems(resources().settings(), ngosen::MenuSwitches{vimModeHere(session), emojiHere(session), teencodeHere(session), suggestHere(session)});
+        auto       items   = ngosen::modeMenuItems(resources().settings(),
+                                                   ngosen::MenuSwitches{vimModeHere(session), emojiHere(session), teencodeHere(session), suggestHere(session), latexHere(session)});
         const auto current = menuModeOf(realMode);
         for (auto& item : items)
             item.current = item.mode == current;
@@ -703,6 +715,22 @@ namespace {
         session.showsNotice = true;
     }
 
+    // Off by default: \alpha must stay as typed where people write LaTeX itself.
+    void switchLatex(IBusEngine* engine, Session& session) {
+        closeModeMenu(engine, session);
+        const bool        on  = !latexHere(session);
+        const std::string app = currentApp(*session.host);
+        if (app.empty())
+            session.latexHere = on;
+        else if (!latexApps().set(app, on))
+            NGOSEN_WARN("Cannot save LaTeX symbols for " + app);
+        session.state->setLatexOn(on);
+        const char* label = on ? _("LaTeX symbols: on") : _("LaTeX symbols: off");
+        NGOSEN_INFO(std::string("Mode menu: ") + label);
+        session.host->showNotice(label);
+        session.showsNotice = true;
+    }
+
     void pickMode(IBusEngine* engine, Session& session, const ngosen::MenuItem& item) {
         if (item.mode == ngosen::MenuMode::Vim) {
             switchVimMode(engine, session);
@@ -718,6 +746,10 @@ namespace {
         }
         if (item.mode == ngosen::MenuMode::Suggest) {
             switchSuggest(engine, session);
+            return;
+        }
+        if (item.mode == ngosen::MenuMode::Latex) {
+            switchLatex(engine, session);
             return;
         }
         closeModeMenu(engine, session);
@@ -879,6 +911,9 @@ namespace {
         session->state->setEmojiOn(emojiHere(*session));
         session->state->setTeencodeOn(teencodeHere(*session));
         session->state->setSuggestOn(suggestHere(*session));
+        // Setting it drops a command typed so far, so only a change is passed on.
+        if (const bool latex = latexHere(*session); latex != session->state->latexOn())
+            session->state->setLatexOn(latex);
         ngosen::IBusKeyPress key(keyval, keycode, state);
         session->state->keyEvent(key);
         announceShorthandIfUsed();
@@ -1073,7 +1108,7 @@ namespace {
     constexpr size_t KeptContexts = 64;
 
     struct KeptSwitches {
-        std::array<bool, 4> here{};
+        std::array<bool, 5> here{};
         uint64_t            lastUse = 0;
     };
 
@@ -1081,7 +1116,7 @@ namespace {
     std::map<std::string, KeptSwitches> keptHere;
     uint64_t                            keptUses = 0;
 
-    void                                keepFor(const std::string& context, const std::array<bool, 4>& here) {
+    void                                keepFor(const std::string& context, const std::array<bool, 5>& here) {
         if (keptHere.count(context) == 0 && keptHere.size() >= KeptContexts) {
             const auto oldest = std::min_element(keptHere.begin(), keptHere.end(), [](const auto& a, const auto& b) { return a.second.lastUse < b.second.lastUse; });
             keptHere.erase(oldest);
@@ -1091,9 +1126,9 @@ namespace {
 
     // GNOME Shell uses one input context for every app it relays, so there a choice ends with the focus.
     void keepFieldSwitches(Session& session) {
-        const std::array<bool, 4> here = {session.vimHere, session.emojiOnHere, session.teencodeHere, session.suggestHere};
+        const std::array<bool, 5> here = {session.vimHere, session.emojiOnHere, session.teencodeHere, session.suggestHere, session.latexHere};
         if (!session.context.empty() && session.host->client() != "gnome-shell") {
-            if (here == std::array<bool, 4>{})
+            if (here == std::array<bool, 5>{})
                 keptHere.erase(session.context);
             else
                 keepFor(session.context, here);
@@ -1103,6 +1138,7 @@ namespace {
         session.emojiOnHere  = false;
         session.teencodeHere = false;
         session.suggestHere  = false;
+        session.latexHere    = false;
     }
 
     void restoreFieldSwitches(Session& session, const std::string& context) {
@@ -1114,6 +1150,7 @@ namespace {
         session.emojiOnHere  = kept->second.here[1];
         session.teencodeHere = kept->second.here[2];
         session.suggestHere  = kept->second.here[3];
+        session.latexHere    = kept->second.here[4];
     }
 
     void focusOut(IBusEngine* engine) {

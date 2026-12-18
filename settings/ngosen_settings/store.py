@@ -127,6 +127,7 @@ class Store:
         self.teencode_apps = emoji_words.parse_apps(read_text(self.teencode_apps_file))
         self.suggest_apps_file = os.path.join(self.folder, "ngosen-suggest-apps.conf")
         self.suggest_apps = emoji_words.parse_apps(read_text(self.suggest_apps_file))
+        self.latex_apps_file = os.path.join(self.folder, "ngosen-latex-apps.conf")
         self._undo = None
 
     def set(self, key, value):

@@ -23,7 +23,9 @@ namespace ngosen {
 
     IniFile parseIni(const std::string& text);
     // The spaces fcitx5 strips around a line.
-    std::string              trimIni(const std::string& text);
+    std::string trimIni(const std::string& text);
+    // ModeOrder with the typing modes first, then the switches for an app, as fcitx5 orders the menu.
+    std::string              groupedModeOrder(const std::string& saved);
     std::string              escapeIniValue(const std::string& value);
 
     std::vector<KeymapEntry> iniList(const IniFile& ini, const std::string& name);
@@ -56,6 +58,7 @@ namespace ngosen {
         std::string shortcutEmoji    = "w";
         std::string shortcutTeencode = "t";
         std::string shortcutSuggest  = "g";
+        std::string shortcutLatex    = "l";
         // Which modes the menu shows, and in what order; fcitx5's names.
         bool        showModeSen      = true;
         bool        showModePreedit  = true;
@@ -64,7 +67,8 @@ namespace ngosen {
         bool        showModeEmoji    = true;
         bool        showModeTeencode = true;
         bool        showModeSuggest  = true;
-        std::string modeOrder        = "Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim";
+        bool        showModeLatex    = true;
+        std::string modeOrder        = "Sen,Preedit,Off,Emoji,Suggest,Teencode,Vim,Latex";
         // Which items the top bar menu shows, as fcitx5 hides items of its tray menu.
         bool showMenuInputMethod     = true;
         bool showMenuCharset         = true;
@@ -110,6 +114,7 @@ namespace ngosen {
         std::string          emojiAppsFile() const;
         std::string          teencodeAppsFile() const;
         std::string          suggestAppsFile() const;
+        std::string          latexAppsFile() const;
         std::string          webTerminalAppsFile() const;
         // Marks the import as done, so deleting ngosen.conf brings back the defaults.
         std::string importedMark() const;
