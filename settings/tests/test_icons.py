@@ -16,6 +16,7 @@ ADWAITA_EVERYWHERE = {
     "document-edit-symbolic",
     "edit-find-replace-symbolic",
     "go-next-symbolic",
+    "help-about-symbolic",
     "input-keyboard-symbolic",
     "object-select-symbolic",
     "open-menu-symbolic",

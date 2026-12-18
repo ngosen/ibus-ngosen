@@ -747,23 +747,49 @@ PROJECT_URL = "https://github.com/ngosen/ibus-ngosen"
 # The name and its link stay on one line: it is the only place this project may name it.
 FORK = ("fcitx5-lotus", "https://github.com/LotusInputMethod/fcitx5-lotus")
 VMK = ("VMK", "https://github.com/thanhpy2009/VMK")
+FEATURE_REQUEST_URL = PROJECT_URL + "/issues/new?template=feature_request.yml"
+LOGO = "io.github.ngosen.IBusNgoSen"
 
 
-def about_dialog(version):
-    dialog = Adw.AboutDialog(
-        application_name="Ngó Sen",
-        application_icon="io.github.ngosen.IBusNgoSen",
-        version=version,
-        comments=_("Vietnamese input method for IBus")
-        + "\n\n"
-        + _("Based on the code of {fork} and {vmk}.").format(fork=FORK[0], vmk=VMK[0]),
-        website=PROJECT_URL,
-        issue_url=PROJECT_URL + "/issues/new/choose",
-        license_type=Gtk.License.GPL_3_0,
+def _centered(text, *css, markup=False):
+    label = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=50)
+    if markup:
+        label.set_markup(text)
+    else:
+        label.set_text(text)
+    for name in css:
+        label.add_css_class(name)
+    return label
+
+
+def about_page(version):
+    """The About entry of the sidebar, laid out as in the fcitx5 edition."""
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    box.append(Gtk.Image(icon_name=LOGO, pixel_size=80))
+    box.append(_centered("Ngó Sen", "wordmark"))
+    box.append(_centered(_("Version {}").format(version), "dim-label"))
+    box.append(_centered(_("Vietnamese input method for IBus")))
+    link = GLib.markup_escape_text(PROJECT_URL)
+    box.append(_centered(f'<a href="{link}">{link}</a>', markup=True))
+    request = Gtk.Button(label=_("Request Feature"), css_classes=["pill"], halign=Gtk.Align.CENTER)
+    request.connect(
+        "clicked",
+        lambda b: Gtk.UriLauncher(uri=FEATURE_REQUEST_URL).launch(b.get_root(), None, None, None),
     )
-    for name, url in (FORK, VMK):
-        dialog.add_link(name, url)
-    return dialog
+    box.append(request)
+    box.append(Gtk.Separator())
+    box.append(_centered(_("Developed by Nguyen Phi")))
+    credit = _("Based on the code of {fork} and {vmk}.").format(
+        fork=f'<a href="{FORK[1]}">{FORK[0]}</a>', vmk=f'<a href="{VMK[1]}">{VMK[0]}</a>'
+    )
+    box.append(_centered(credit, "dim-label", markup=True))
+    box.append(Gtk.Separator())
+    box.append(_centered(_("Licensed under the GNU General Public License v3.0"), "dim-label"))
+    group = Adw.PreferencesGroup()
+    group.add(box)
+    page = Adw.PreferencesPage(title=_("About"), icon_name="help-about-symbolic")
+    page.add(group)
+    return page
 
 
 def teencode_hint(menu_key, teencode_key):
