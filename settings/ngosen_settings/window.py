@@ -199,7 +199,7 @@ class Window(Adw.ApplicationWindow):
         mark.append(Gtk.Image(icon_name=pages.LOGO, pixel_size=28))
         mark.append(Gtk.Label(label="Ngó Sen", css_classes=["wordmark"]))
         header.pack_start(mark)
-        header.pack_end(self._menu(version))
+        header.pack_end(self._menu())
         view = Adw.ToolbarView(content=self.side_stack)
         view.add_top_bar(header)
         view.add_top_bar(self.search_entry)
@@ -600,7 +600,7 @@ class Window(Adw.ApplicationWindow):
             self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
         self.refresh()
 
-    def _menu(self, version):
+    def _menu(self):
         backups = Gio.Menu()
         for section, label, name, run in (
             (backups, _("Back _Up…"), "backup", self.choose_backup_file),

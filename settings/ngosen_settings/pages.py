@@ -748,8 +748,6 @@ PROJECT_URL = "https://github.com/ngosen/ibus-ngosen"
 FORK = ("fcitx5-lotus", "https://github.com/LotusInputMethod/fcitx5-lotus")
 VMK = ("VMK", "https://github.com/thanhpy2009/VMK")
 FEATURE_REQUEST_URL = PROJECT_URL + "/issues/new?template=feature_request.yml"
-
-
 LOGO = "io.github.ngosen.IBusNgoSen"
 
 
