@@ -125,6 +125,7 @@ class Window(Adw.ApplicationWindow):
             "per-app": self.per_app.page,
             "whats-new": self.whats_new.page,
             "check": self.check.page,
+            "about": pages.about_page(version),
         }
         # The Modes entry holds the per-app list as its second tab, as in the fcitx5 edition.
         self.tab_holder = {}
@@ -192,8 +193,13 @@ class Window(Adw.ApplicationWindow):
             )
         )
         self.add_controller(find)
-        header = Adw.HeaderBar()
-        header.pack_end(self._menu(version))
+        # The marks stand where the fcitx5 edition has them; the title would repeat the name.
+        header = Adw.HeaderBar(show_title=False)
+        mark = Gtk.Box(spacing=8)
+        mark.append(Gtk.Image(icon_name=pages.LOGO, pixel_size=28))
+        mark.append(Gtk.Label(label="Ngó Sen", css_classes=["wordmark"]))
+        header.pack_start(mark)
+        header.pack_end(self._menu())
         view = Adw.ToolbarView(content=self.side_stack)
         view.add_top_bar(header)
         view.add_top_bar(self.search_entry)
@@ -594,13 +600,12 @@ class Window(Adw.ApplicationWindow):
             self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
         self.refresh()
 
-    def _menu(self, version):
-        backups, about = Gio.Menu(), Gio.Menu()
+    def _menu(self):
+        backups = Gio.Menu()
         for section, label, name, run in (
             (backups, _("Back _Up…"), "backup", self.choose_backup_file),
             (backups, _("_Restore…"), "restore-backup", self.choose_restore_file),
             (backups, _("Restore defaults…"), "restore-defaults", self.confirm_defaults),
-            (about, _("_About Ngó Sen"), "about", lambda: self.show_about(version)),
         ):
             section.append(label, f"win.{name}")
             action = Gio.SimpleAction.new(name, None)
@@ -608,15 +613,9 @@ class Window(Adw.ApplicationWindow):
             self.add_action(action)
         menu = Gio.Menu()
         menu.append_section(None, backups)
-        menu.append_section(None, about)
         return Gtk.MenuButton(
             icon_name="open-menu-symbolic", menu_model=menu, tooltip_text=_("Menu")
         )
-
-    def show_about(self, version):
-        dialog = pages.about_dialog(version)
-        dialog.present(self)
-        return dialog
 
     def choose_backup_file(self):
         dialog = self._file_dialog(_("Back Up Settings"))

@@ -1068,18 +1068,24 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(capture.dialog.get_response_enabled("save"))
         self.assertIn("menu bar", capture.note.get_label())
 
-    def test_about_is_in_the_menu_not_a_tab(self):
+    def test_about_is_the_last_sidebar_entry(self):
         tabs = self.window.stack.get_pages()
         titles = [tabs.get_item(i).get_title() for i in range(tabs.get_n_items())]
-        self.assertEqual(titles[-1], "Check")
-        self.assertNotIn("About", titles)
-        self.assertIsNotNone(self.window.lookup_action("about"))
-        dialog = self.window.show_about("1.0.0")
-        self.assertEqual(dialog.get_version(), "1.0.0")
-        self.assertEqual(dialog.get_license_type(), window.Gtk.License.GPL_3_0)
-        for name, _url in (window.pages.FORK, window.pages.VMK):
-            self.assertIn(name, dialog.get_comments())
-        dialog.close()
+        self.assertEqual(titles[-2:], ["Check", "About"])
+        self.assertIsNone(self.window.lookup_action("about"))
+        about = self.window.named_pages["about"]
+        texts = [label.get_label() for label in labels(about)]
+        self.assertIn("Version 1.0.0", texts)
+        for name, url in (window.pages.FORK, window.pages.VMK):
+            self.assertTrue(any(name in t and url in t for t in texts), name)
+        self.assertIn("Licensed under the GNU General Public License v3.0", texts)
+
+    def test_sidebar_header_shows_the_logo_and_name(self):
+        sidebar = self.window.split.get_sidebar()
+        header = next(w for w in descendants(sidebar) if isinstance(w, window.Adw.HeaderBar))
+        images = [w.get_icon_name() for w in descendants(header) if isinstance(w, window.Gtk.Image)]
+        self.assertIn(window.pages.LOGO, images)
+        self.assertIn("Ngó Sen", [label.get_label() for label in labels(header)])
 
     def test_pages_are_listed_in_a_sidebar(self):
         tabs = self.window.stack.get_pages()
@@ -1091,7 +1097,7 @@ class WindowTest(unittest.TestCase):
             names.append(row.get_child().get_last_child().get_prev_sibling().get_label())
             row = sidebar.get_row_at_index(len(names))
         self.assertEqual(names, titles)
-        sidebar.select_row(sidebar.get_row_at_index(len(titles) - 1))
+        sidebar.select_row(sidebar.get_row_at_index(titles.index("Check")))
         self.assertIs(self.window.stack.get_visible_child(), self.window.check.page)
         self.assertEqual(self.window.content.get_title(), "Check")
         # Shown another way, the page still names itself and its row follows.

@@ -10,8 +10,9 @@ typography:
 # Design: Ngó Sen for IBus settings window
 
 The window is a GNOME app first: stock libadwaita widgets, the system accent colour, light and dark
-from the system. Ngó Sen shows itself in two places only: the icon, and typed text in larger text, as
-in the fcitx5 edition's settings window (its `DESIGN.md`). Pages are listed in a sidebar, so their
+from the system. Ngó Sen shows itself in three places only: the icon, which stands with the name at the
+top of the sidebar, the About page, and typed text in larger text, as in the fcitx5 edition's settings
+window (its `DESIGN.md`). Pages are listed in a sidebar, so their
 Vietnamese names are never cut.
 
 ## Rules
@@ -44,8 +45,8 @@ Vietnamese names are never cut.
 - Gõ tắt: the switches and $TIME/$DATE formats; two entries and a Thêm button (Cập nhật when the
   abbreviation exists); a searchable list, click a row to edit it, the bin to remove it.
 - Kiểm tra: the setup steps, each with a fix where the window can do it, and the report to copy.
-- Giới thiệu Ngó Sen (from the menu): an `AdwAboutDialog` with the icon, version, bug report and
-  source links, the licence and the credit line.
+- Giới thiệu, the last sidebar entry: the large icon and name, the version, the source link, a
+  feature request button, the credit line and the licence, as the fcitx5 edition's About page.
 
 ## Opening the window
 

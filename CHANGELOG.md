@@ -8,6 +8,15 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.10.1-1] — 19/12/2026
+
+Cửa sổ cài đặt hiện logo cạnh tên và có trang Giới thiệu như bản fcitx5. Dùng lõi Ngó Sen `ngosen-1.18.0-1`. Tải gói
+ở [release ibus-ngosen-1.10.1-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.10.1-1).
+
+### Sửa
+
+- Cửa sổ cài đặt hiện logo cạnh chữ Ngó Sen ở đầu cột trái và có trang Giới thiệu ở cuối cột, như bản fcitx5 (#272).
+
 ## [1.10.0-1] — 18/12/2026
 
 Bật được Ký hiệu LaTeX theo từng app, cửa sổ cài đặt có trang Chế độ, và thanh trên cùng hiện `V•` khi gõ bằng bảng mã
