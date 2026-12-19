@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.10.0
+Version:        1.10.1
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -81,6 +81,11 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Sat Dec 19 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.10.1-1
+- The settings window shows the logo next to the name and has
+  an About page, as in the fcitx5 edition.
+- Core ngosen-1.18.0-1.
+
 * Fri Dec 18 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.10.0-1
 - LaTeX symbols can be turned on per app from the mode menu,
   such as \alpha for α.
