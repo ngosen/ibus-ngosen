@@ -69,7 +69,8 @@ SETTINGS = {
     "W2U": ("W2U", PLACES),
     "BracketTransform": ("BracketTransform", PLACES),
     "LockWordKey": ("LockWordModifier", {"ctrl": "Ctrl", "shift": "Shift", "off": "Disabled"}),
-    "TrayIcon": ("TrayIconKind", {"colour": "Colour icon", "letters": "V / E"}),
+    # The GNOME top bar has the one icon.
+    "TrayIcon": ("TrayIconKind", {"colour": "Colour icon"}),
     "ConvertCase": (
         "ConvertCase",
         {
@@ -80,8 +81,14 @@ SETTINGS = {
             "4": "Title Case",
         },
     ),
-    # The engine here takes Ctrl+Shift+F6 only, so the keys Windows offers have no place.
-    "ConvertHotkey": ("ConvertKey", {"off": {}}),
+    "ConvertHotkey": (
+        "ConvertKey",
+        {
+            "off": {},
+            "ctrl+shift+f9": {"0": "Control+Shift+F9"},
+            "ctrl+alt+f9": {"0": "Control+Alt+F9"},
+        },
+    ),
 }
 # Nothing here does what these do, so leaving them out needs no mention.
 WINDOWS_ONLY = ("UpdateCheck", "KeepAfter", "Log")
@@ -99,8 +106,10 @@ def translate(data):
     whether the file holds learned words, which this edition does not restore.
     """
     meta, part = data.get("meta"), data["windows"]
-    version = meta.get("version") if isinstance(meta, dict) else None
-    if not isinstance(part, dict) or type(version) is not int or version < 1:
+    if not isinstance(part, dict) or not isinstance(meta, dict) or meta.get("edition") != EDITION:
+        raise _damaged()
+    version = meta.get("version")
+    if type(version) is not int or version < 1:
         raise _damaged()
     if version > VERSION:
         raise ValueError(
@@ -193,7 +202,7 @@ def _macros(items):
     for item in items:
         key, text = item["key"], item["text"]
         # One line of the settings file holds each macro.
-        if not options.valid_macro_key(key) or _has_control(text, "\t"):
+        if not text or not options.valid_macro_key(key) or _has_control(text, "\t"):
             skipped += 1
         else:
             # The engine ignores case in keys; the last text wins.

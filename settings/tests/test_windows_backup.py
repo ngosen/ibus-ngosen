@@ -34,6 +34,10 @@ class WindowsBackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(self.settings()["EnableMacro"], "False")
         self.assertEqual(self.settings()["FreeMarking"], "True")
 
+    def test_the_convert_key_comes_along(self):
+        self.bring(windows(settings={"ConvertHotkey": "ctrl+shift+f9"}))
+        self.assertEqual(self.settings()["ConvertKey"], "Control+Shift+F9")
+
     def test_the_values_of_choices_are_ones_the_window_offers(self):
         offered = {
             "W2U": options.POSITIONS,
@@ -92,7 +96,7 @@ class WindowsBackupTest(UserFiles, unittest.TestCase):
     def test_what_has_no_place_here_is_told_before_restoring(self):
         notes = self.bring(
             windows(
-                settings={"InputMethod": "VNI", "ConvertHotkey": "ctrl+shift+f9", "Log": "1"},
+                settings={"InputMethod": "VNI", "TrayIcon": "letters", "Log": "1"},
                 macros=[{"key": "a b", "text": "x"}],
                 keptAbbreviations=["ko"],
                 learned="timsen-personal 1\n1\t3\tgemini\n",
@@ -109,6 +113,8 @@ class WindowsBackupTest(UserFiles, unittest.TestCase):
             {"windows": {"settings": {"InputMethod": "VNI"}}},
             windows(),
             windows(settings=[]),
+            {**windows(words=["tbong"]), "meta": {"edition": "ibus", "version": 1}},
+            windows(macros=[{"key": "kg", "text": ""}]),
             windows(macros=[{"key": "a"}]),
             windows(words=[5]),
             windows(words=["a\ud800"]),
