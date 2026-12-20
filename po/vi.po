@@ -2408,3 +2408,27 @@ msgstr "Ít sửa nhầm hơn"
 #: settings/ngosen_settings/whats_new.py
 msgid "Fixing mistyped words keeps app names such as zalo and ibus, chat words such as kk and vcl, and names such as cô An as typed. Chat abbreviations add onl, đh, ktx and stk."
 msgstr "Sửa chữ gõ sai giữ nguyên tên app như zalo và ibus, chữ chat như kk và vcl, và tên riêng như cô An. Bung chữ viết tắt khi chat có thêm onl, đh, ktx và stk."
+
+#: settings/ngosen_settings/windows_backup.py
+msgid "A newer Ngó Sen for Windows made this file; update Ngó Sen, then restore it again."
+msgstr "Tệp này do bản Ngó Sen cho Windows mới hơn tạo ra; cập nhật Ngó Sen rồi khôi phục lại."
+
+#: settings/ngosen_settings/windows_backup.py
+msgid "The file holds nothing to restore here."
+msgstr "Tệp không có gì để khôi phục ở đây."
+
+#: settings/ngosen_settings/windows_backup.py
+msgid "The backup from Windows is damaged."
+msgstr "Tệp sao lưu từ Windows đã hỏng."
+
+#: settings/ngosen_settings/backup.py
+msgid "The dictionary here is empty, so the words cannot be added."
+msgstr "Từ điển trên máy này đang trống nên không thêm chữ vào được."
+
+#: settings/ngosen_settings/backup.py
+msgid "{} entries of this backup from Windows have no place here and are left out."
+msgstr "Có {} mục trong tệp sao lưu của bản Windows mà bản này không dùng được nên sẽ bỏ qua."
+
+#: settings/ngosen_settings/backup.py
+msgid "This edition does not restore the learned words in a backup from Windows."
+msgstr "Bản này chưa khôi phục được chữ đã học trong tệp sao lưu của bản Windows."
