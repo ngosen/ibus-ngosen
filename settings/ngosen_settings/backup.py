@@ -283,7 +283,7 @@ def _with_words(added, paths):
     """The dictionary in use with the words it lacks, or None when it lacks none."""
     own = os.path.exists(paths.dictionary)
     words = read_words(paths.dictionary if own else paths.bundled_dictionary)
-    if not words:
+    if not words and not own:
         # A file of only these words would stand in for the whole dictionary.
         raise ValueError(_("The dictionary here is empty, so the words cannot be added."))
     known = set(words)

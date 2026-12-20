@@ -12,6 +12,8 @@ from .i18n import _
 EDITION = "windows"
 # The newest format this version reads.
 VERSION = 1
+# How the text of learned words starts.
+LEARNED_HEADER = "timsen-personal 1\n"
 
 BOTH = {"1": "True", "0": "False"}
 SWITCHES = (
@@ -122,7 +124,7 @@ def translate(data):
     if words:
         found["dictionary_added"] = words
     phrases = part.get("learned", "")
-    if not isinstance(phrases, str):
+    if not isinstance(phrases, str) or (phrases and not phrases.startswith(LEARNED_HEADER)):
         raise _damaged()
     if not found:
         raise ValueError(_("The file holds nothing to restore here."))
@@ -134,6 +136,10 @@ def translate(data):
         "learned": len(phrases.splitlines()) > 1,
     }
     return found
+
+
+def _has_control(text, allowed=""):
+    return any(ord(c) < 32 and c not in allowed for c in text)
 
 
 def _damaged():
@@ -187,7 +193,7 @@ def _macros(items):
     for item in items:
         key, text = item["key"], item["text"]
         # One line of the settings file holds each macro.
-        if not options.valid_macro_key(key) or any(ord(c) < 32 and c != "\t" for c in text):
+        if not options.valid_macro_key(key) or _has_control(text, "\t"):
             skipped += 1
         else:
             # The engine ignores case in keys; the last text wins.
@@ -198,5 +204,5 @@ def _macros(items):
 
 def _words(items):
     words = [word.strip() for word in items]
-    usable = [word for word in words if word and len(word.split()) == 1]
+    usable = [word for word in words if len(word.split()) == 1 and not _has_control(word)]
     return list(dict.fromkeys(usable)), len(words) - len(usable)

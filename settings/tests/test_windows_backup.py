@@ -77,6 +77,11 @@ class WindowsBackupTest(UserFiles, unittest.TestCase):
         self.bring(windows(words=["việt"]))
         self.assertFalse(os.path.exists(self.paths.dictionary))
 
+    def test_words_join_a_dictionary_the_user_emptied(self):
+        write_text(self.paths.dictionary, "")
+        self.bring(windows(words=["tbong"]))
+        self.assertEqual(read_words(self.paths.dictionary), ["tbong"])
+
     def test_without_the_packaged_words_nothing_is_written(self):
         os.remove(self.paths.bundled_dictionary)
         before = self.files()
@@ -108,6 +113,7 @@ class WindowsBackupTest(UserFiles, unittest.TestCase):
             windows(words=[5]),
             windows(words=["a\ud800"]),
             windows(learned={}),
+            windows(settings={"InputMethod": "VNI"}, learned="other 1\nbroken"),
         ):
             with self.subTest(data):
                 with self.assertRaises(ValueError):
