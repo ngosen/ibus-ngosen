@@ -8,7 +8,7 @@ import os
 import tempfile
 from datetime import datetime
 
-from . import emoji_words, ini, keys
+from . import emoji_words, ini, keys, windows_backup
 from .i18n import N_, _
 from .store import KEYMAP_LIST, MACRO_LIST, read_words
 
@@ -24,6 +24,7 @@ COMPONENTS = (
     "suggest_apps",
     "latex_apps",
     "dictionary",
+    "dictionary_added",
 )
 # The fcitx5 edition keeps these as Mode, VietnameseOn and indexed key lists.
 # Key lists fcitx5 writes as {"0": …}; the engine keeps them as one line split at spaces.
@@ -205,6 +206,11 @@ def export(engine, paths, target):
         dictionary = read_bytes(paths.bundled_dictionary)
     if dictionary is not None:
         backup["dictionary"] = dictionary.decode("utf-8")
+        bundled = set(read_words(paths.bundled_dictionary))
+        if bundled:
+            # For the Windows edition, whose list holds only the words the user added.
+            words = _words(backup["dictionary"])
+            backup["dictionary_added"] = [w for w in words if w not in bundled]
     backup["meta"] = {
         "version": 1,
         "edition": "ibus",
@@ -216,8 +222,10 @@ def export(engine, paths, target):
 
 def load(path):
     """The backup in path; raises OSError or ValueError when it is not one."""
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:
         backup = json.load(f)
+    if windows_backup.is_one(backup):
+        backup = windows_backup.translate(backup)
     if not isinstance(backup, dict) or not any(k in backup for k in COMPONENTS):
         raise ValueError(_("No settings found in the file."))
     # Restoring it would replace all of the user's emoji words with the shared ones.
@@ -256,12 +264,43 @@ def load(path):
                 raise ValueError(_("The lists in the file are damaged."))
     if not isinstance(backup.get("dictionary", ""), str):
         raise ValueError(_("The dictionary in the file is damaged."))
+    added = backup.get("dictionary_added", [])
+    if not isinstance(added, list) or not all(isinstance(word, str) for word in added):
+        raise ValueError(_("The dictionary in the file is damaged."))
     try:
         # JSON can hold half of a surrogate pair, which no UTF-8 file can.
         json.dumps(backup, ensure_ascii=False).encode("utf-8")
     except UnicodeEncodeError:
         raise ValueError(_("The file holds text that is not valid Unicode.")) from None
     return backup
+
+
+def _words(text):
+    return [w for w in (line.strip() for line in text.split("\n")) if w]
+
+
+def _with_words(added, paths):
+    """The dictionary in use with the words it lacks, or None when it lacks none."""
+    own = os.path.exists(paths.dictionary)
+    words = read_words(paths.dictionary if own else paths.bundled_dictionary)
+    if not words:
+        # A file of only these words would stand in for the whole dictionary.
+        raise ValueError(_("The dictionary here is empty, so the words cannot be added."))
+    known = set(words)
+    missing = [word for word in added if word not in known]
+    return "".join(f"{w}\n" for w in words + missing).encode("utf-8") if missing else None
+
+
+def _left_out(meta, notes):
+    """Says what a backup from Windows holds that this edition has no place for."""
+    if meta.get("skipped"):
+        notes.append(
+            _("{} entries of this backup from Windows have no place here and are left out.").format(
+                meta["skipped"]
+            )
+        )
+    if meta.get("learned"):
+        notes.append(_("This edition does not restore the learned words in a backup from Windows."))
 
 
 def _text(value):
@@ -482,8 +521,14 @@ def plan(backup, paths, engine, taken=frozenset()):
     notes = []
     changes = {}
     config = backup.get("config", {})
+    meta = backup.get("meta")
+    from_windows = isinstance(meta, dict) and meta.get("edition") == windows_backup.EDITION
+    if from_windows:
+        _left_out(meta, notes)
     if "config" in backup:
-        config = _upgraded(config)
+        # A backup from Windows leaves out what was never changed there; it is not an older one.
+        if not from_windows:
+            config = _upgraded(config)
         known = list(engine.settings())
         changes[paths.settings] = _settings(
             config, _current(paths.settings) or "", known, engine, taken, notes
@@ -499,10 +544,14 @@ def plan(backup, paths, engine, taken=frozenset()):
             changes[path] = None if current is None and not data else data
     if "dictionary" in backup:
         text = backup["dictionary"]
-        words = [w for w in (line.strip() for line in text.split("\n")) if w]
+        words = _words(text)
         # As Store.set_words: a copy of the packaged list would hide later updates to it.
         bundled = sorted(words) == sorted(read_words(paths.bundled_dictionary))
         changes[paths.dictionary] = None if bundled else text.encode("utf-8")
+    elif backup.get("dictionary_added"):
+        data = _with_words(backup["dictionary_added"], paths)
+        if data is not None:
+            changes[paths.dictionary] = data
     if "rules" in backup:
         changes[paths.app_modes] = _app_modes_file(
             _current(paths.app_modes), backup["rules"], notes

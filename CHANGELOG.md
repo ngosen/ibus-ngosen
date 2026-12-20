@@ -8,6 +8,14 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Khôi phục trong cửa sổ cài đặt nay nhận cả tệp sao lưu của Ngó Sen cho Windows: mang sang cài đặt, gõ tắt và chữ của
+  tôi. Mục chưa từng đổi trên Windows thì giữ như đang đặt ở Linux, riêng Tự viết hoa thì tắt như trên Windows. Chữ của
+  tôi được thêm vào từ điển đang có, không thay từ điển. Mục nào bản này không dùng được, kể cả chữ đã học, thì cửa sổ
+  báo trước khi khôi phục. Tệp sao lưu tạo ở đây nay ghi riêng những chữ bạn tự thêm vào từ điển. Chưa thử với tệp từ
+  máy Windows thật.
+
 ## [1.10.1-1] — 19/12/2026
 
 Cửa sổ cài đặt hiện logo cạnh tên và có trang Giới thiệu như bản fcitx5. Dùng lõi Ngó Sen `ngosen-1.18.0-1`. Tải gói

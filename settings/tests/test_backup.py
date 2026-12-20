@@ -632,6 +632,7 @@ class BackupTest(UserFiles, unittest.TestCase):
                 "suggest_apps",
                 "latex_apps",
                 "dictionary",
+                "dictionary_added",
             ],
         )
         # The fcitx5 edition keeps its own per-app switches when it restores this.
