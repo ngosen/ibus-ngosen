@@ -14,7 +14,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   tôi. Mục chưa từng đổi trên Windows thì giữ như đang đặt ở Linux, riêng Tự viết hoa thì tắt như trên Windows. Chữ của
   tôi được thêm vào từ điển đang có, không thay từ điển. Mục nào bản này không dùng được, kể cả chữ đã học, thì cửa sổ
   báo trước khi khôi phục. Tệp sao lưu tạo ở đây nay ghi riêng những chữ bạn tự thêm vào từ điển. Chưa thử với tệp từ
-  máy Windows thật.
+  máy Windows thật (#277).
 
 ## [1.10.1-1] — 19/12/2026
 
