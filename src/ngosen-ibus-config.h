@@ -46,10 +46,11 @@ namespace ngosen {
         bool toggleEachApp = false;
         // Opens the menu of typing modes; empty when the user turned it off.
         std::vector<std::string> modeMenuKeys;
-        // Which per-app switches the menu lists; one the app in use has on is listed anyway.
-        bool showModeVim      = true;
-        bool showModeTeencode = true;
-        bool showModeLatex    = true;
+        // Which per-app switches the menu lists; one the app in use has on is listed anyway. Hidden by
+        // default, as in fcitx5.
+        bool showModeVim      = false;
+        bool showModeTeencode = false;
+        bool showModeLatex    = false;
         // Menus and notices in English when "English"; Vietnamese otherwise, as in fcitx5.
         std::string uiLanguage = "Vietnamese";
         // Converts the selected text with the convert options; off by default, as in fcitx5.
@@ -65,6 +66,9 @@ namespace ngosen {
     // Sets one key and keeps the rest of the file as the user or the settings window wrote it.
     std::string withSetting(const std::string& text, const std::string& key, const std::string& value);
     std::string withoutSetting(const std::string& text, const std::string& key);
+    // fcitx5 upgrades its file only when it runs, so one it left at an older SettingsVersion gets the
+    // upgrades of fcitx5's upgradeSettings() for a saved file before it is imported.
+    IniFile upgradedFcitxSettings(IniFile fcitx);
 
     struct SettingsPaths {
         std::string          configDir;      // ~/.config/ngosen

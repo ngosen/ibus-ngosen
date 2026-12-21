@@ -1717,8 +1717,8 @@ msgstr "Không trả lại cho {}: bàn phím đã đặt lại."
 msgid "Marks for words typed without them"
 msgstr "Thêm dấu cho chữ gõ không dấu"
 
-msgid "Type without marks and Ngó Sen adds them when you press Space, and it learns the words you type, sharing what it learned with the fcitx5 edition. It is off by default, as it also changes words meant without marks; turn it on on the Word guessing page. Fixing slipped keys, such as xem phmi to xem phim, is on by default and has a switch of its own there."
-msgstr "Gõ không dấu, bấm dấu cách là Ngó Sen tự thêm dấu, và học chữ bạn gõ, dùng chung với bản fcitx5. Đoán dấu được tắt sẵn, vì nó đổi cả chữ bạn cố ý gõ không dấu; bật ở trang Đoán chữ. Sửa chữ gõ trượt phím, như xem phmi ra xem phim, được bật sẵn và có công tắc riêng ở đó."
+msgid "Type without marks and Ngó Sen adds them when you press Space, and it learns the words you type, sharing what it learned with the fcitx5 edition. It is off by default, as it also changes words meant without marks; turn it on on the Word guessing page. Fixing slipped keys, such as xem phmi to xem phim, has a switch of its own there."
+msgstr "Gõ không dấu, bấm dấu cách là Ngó Sen tự thêm dấu, và học chữ bạn gõ, dùng chung với bản fcitx5. Đoán dấu được tắt sẵn, vì nó đổi cả chữ bạn cố ý gõ không dấu; bật ở trang Đoán chữ. Sửa chữ gõ trượt phím, như xem phmi ra xem phim, có công tắc riêng ở đó."
 
 msgid "Common chat abbreviations become full words when you press Space. Press Backspace right after the Space to get back what you typed."
 msgstr "Chữ viết tắt hay gặp khi chat thành chữ đầy đủ khi bấm dấu cách. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."

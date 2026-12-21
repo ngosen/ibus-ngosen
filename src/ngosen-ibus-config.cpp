@@ -264,13 +264,22 @@ namespace ngosen {
         IBusSettings settings;
         settings.toggleKeys   = defaultToggleKeys();
         settings.modeMenuKeys = defaultModeMenuKeys();
-        // Defaults from before the core changed them; new installs move to the core's with the rules that keep
-        // them for users coming from fcitx5.
-        settings.options.fixTypos             = true;
-        settings.options.chatShorthand        = true;
+        // The default from before the core changed it, until new installs move to the core's.
         settings.options.enableMacroInOffMode = false;
         return settings;
     }
+
+    namespace {
+        // What a file from an earlier release meant by leaving out a key it did not have yet.
+        IBusSettings earlierDefaults() {
+            IBusSettings settings          = defaultSettings();
+            settings.options.fixTypos      = true;
+            settings.options.chatShorthand = true;
+            for (const auto& item : ShownItems)
+                settings.*item.second = true;
+            return settings;
+        }
+    } // namespace
 
     IBusSettings readSettings(const IniFile& ini) {
         IBusSettings settings = defaultSettings();
@@ -414,6 +423,34 @@ namespace ngosen {
         return out.str();
     }
 
+    IniFile upgradedFcitxSettings(IniFile fcitx) {
+        auto&      top     = fcitx.top;
+        const auto version = top.find("SettingsVersion");
+        const int  from    = version != top.end() ? std::atoi(version->second.c_str()) : 0;
+        // fcitx5 leaves a default out of its file, so a missing key holds the default of its version.
+        const auto keep = [&top](const char* key, const char* value) { top.emplace(key, value); };
+        if (from < 5) {
+            if (const auto guess = top.find("GuessDiacritics"); guess != top.end() && guess->second == "False")
+                top["FixTypos"] = "False";
+            top["GuessDiacritics"] = "False";
+        }
+        if (from < 6 && top.count("CapitalizeStartOfText") != 0 && top.at("CapitalizeStartOfText") == "True")
+            top["AutoCapitalizeAfterPunctuation"] = "True";
+        if (from == 9)
+            keep("AutoCapitalizeAfterPunctuation", "True");
+        if (from >= 2 && from < 11)
+            keep("ChatShorthand", "True");
+        if (from < 13)
+            keep("EnableMacroInOffMode", "False");
+        if (from < 14)
+            keep("FixTypos", "True");
+        if (from < 12) {
+            for (const auto& item : ShownItems)
+                keep(item.first, "True");
+        }
+        return fcitx;
+    }
+
     SettingsPaths SettingsPaths::fromEnvironment() {
         const std::string config = g_get_user_config_dir();
         const std::string data   = g_get_user_data_dir();
@@ -542,7 +579,8 @@ namespace ngosen {
 
     namespace {
         // Options this edition began to read after the first import, where fcitx5's choice still applies; a
-        // file without one never chose it here. Keys this edition sets its own way, such as ToggleKey, are not.
+        // file without one never chose it here, and without fcitx5 it takes the default of its own release.
+        // Keys this edition sets its own way, such as ToggleKey, are not.
         bool addLaterSettings(const SettingsPaths& paths, const FileWriter& write) {
             std::vector<const char*> later = {
                 "RetypeAfterSwitch", "DoubleSpaceToPeriod", "DoubleHyphenToEmDash", "EnableMacroInOffMode",   "UiLanguage",  "RawWordAfterSlash", ConvertKeyName,
@@ -553,11 +591,11 @@ namespace ngosen {
             std::string text;
             if (!readFile(paths.settingsFile(), text))
                 return true;
-            const IniFile current = parseIni(text);
-            std::string   fcitx;
-            readFile(paths.fcitxConfigDir + "/ngosen.conf", fcitx);
-            const IniFile     wanted = parseIni(settingsText(readSettings(parseIni(fcitx))));
-            const std::string before = text;
+            const IniFile     current = parseIni(text);
+            std::string       fcitx;
+            const bool        hasFcitx = readFile(paths.fcitxConfigDir + "/ngosen.conf", fcitx);
+            const IniFile     wanted   = parseIni(settingsText(hasFcitx ? readSettings(upgradedFcitxSettings(parseIni(fcitx))) : earlierDefaults()));
+            const std::string before   = text;
             for (const char* key : later) {
                 if (current.top.count(key) == 0)
                     text = withSetting(text, key, wanted.top.at(key));
@@ -614,29 +652,6 @@ namespace ngosen {
             return write(paths.settingsFile(), withSetting(text, "DirectTyping", "True"));
         }
 
-        // fcitx5 upgrades its file only when it runs, so one it left older gets the same upgrade here.
-        void upgradeFcitxImport(const IniFile& fcitx, IBusSettings& settings) {
-            const auto value = [&fcitx](const char* key) {
-                const auto it = fcitx.top.find(key);
-                return it == fcitx.top.end() ? std::string() : it->second;
-            };
-            const int version = std::atoi(value("SettingsVersion").c_str());
-            auto&     o       = settings.options;
-            if (version < 5) {
-                o.fixTypos        = value("GuessDiacritics") != "False";
-                o.guessDiacritics = false;
-            }
-            if (version < 6 && value("CapitalizeStartOfText") == "True") {
-                o.autoCapitalizeAfterPunctuation = true;
-                o.capitalizeStartOfText          = true;
-            }
-            // Version 9 had capitals on by default and left a default out of its file.
-            if (version == 9 && fcitx.top.count("AutoCapitalizeAfterPunctuation") == 0) {
-                o.autoCapitalizeAfterPunctuation = true;
-                o.capitalizeStartOfText          = true;
-            }
-        }
-
         // fcitx5 keeps Sen or the underline in Mode; Off types with Sen while Vietnamese is on, and there is no
         // emoji picker here, so it underlines.
         void readFcitxMode(const IniFile& fcitx, IBusSettings& settings) {
@@ -678,8 +693,7 @@ namespace ngosen {
             if (!imported && readFile(paths.fcitxConfigDir + "/ngosen.conf", content)) {
                 NGOSEN_INFO("Importing the settings of the fcitx5 edition");
                 const IniFile fcitx = parseIni(content);
-                settings            = readSettings(fcitx);
-                upgradeFcitxImport(fcitx, settings);
+                settings            = readSettings(upgradedFcitxSettings(fcitx));
                 readFcitxMode(fcitx, settings);
             }
             // A new file already holds the mode wanted, so it is never switched, and a new user has no
