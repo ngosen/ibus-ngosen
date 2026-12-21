@@ -619,6 +619,7 @@ class Window(Adw.ApplicationWindow):
             )
             toast = Adw.Toast(title=text.format(name), timeout=0)
         self._reload()
+        self.chat_shorthand.show()
         toast.set_button_label(_("_Undo"))
         toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes, kept))
         self._show(toast)
@@ -673,12 +674,22 @@ class Window(Adw.ApplicationWindow):
             if not backup.undo(before, restored):
                 text = _("The settings changed after the restore, so nothing was undone.")
                 self._show(Adw.Toast(title=text, timeout=0))
-            elif kept is not None and not backup.restore_kept({"kept_shorthand": kept}, self.ask):
-                text = _("Undone, except the chat abbreviations turned off.")
-                self._show(Adw.Toast(title=text, timeout=0))
+            elif kept is not None:
+                self.undo_kept(kept)
         except OSError as error:
             self._show(Adw.Toast(title=_("Cannot save: {}").format(reason(error)), timeout=0))
         self._reload()
+
+    def undo_kept(self, kept):
+        """Puts back the abbreviations turned off before a restore; the files are already back."""
+        if backup.restore_kept({"kept_shorthand": kept}, self.ask):
+            self.chat_shorthand.show()
+            return
+        # The engine may just be busy, and nothing else holds the list from before.
+        text = _("Undone, except the chat abbreviations turned off.")
+        toast = Adw.Toast(title=text, button_label=_("_Try Again"), timeout=0)
+        toast.connect("button-clicked", lambda _t: self.undo_kept(kept))
+        self._show(toast)
 
     def _cannot_restore(self, error):
         text = _("Cannot restore: {}. Nothing was changed.").format(reason(error).rstrip("."))

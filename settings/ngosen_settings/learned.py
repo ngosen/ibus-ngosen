@@ -124,6 +124,9 @@ class Asker:
             except FileNotFoundError:
                 time.sleep(0.02)
                 continue
+            except OSError:
+                # An answer that cannot be read tells nothing; callers already handle no answer.
+                break
             try:
                 os.remove(reply)
             except OSError:

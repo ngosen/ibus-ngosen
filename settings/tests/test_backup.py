@@ -948,6 +948,29 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(ask.kept, {"ae"})
         self.assertEqual(self.files(), files)
 
+    def test_an_undo_the_engine_did_not_take_can_be_tried_again(self):
+        ask, win = self.ask, self.window
+        ask.kept = {"ko"}
+        target = os.path.join(self.home, "out.json")
+        win.export_backup(target)
+        ask.kept = {"ae"}
+        win.restore_backup(target)
+        ask.refuses = "busy"
+        win.toast.emit("button-clicked")
+        self.assertIn("abbreviations", win.toast.get_title())
+        self.assertEqual(ask.kept, {"ko"})
+        ask.refuses = ""
+        win.toast.emit("button-clicked")
+        self.assertEqual(ask.kept, {"ae"})
+
+    def test_a_restore_shows_the_abbreviations_it_turned_off(self):
+        shown = []
+        self.window.chat_shorthand.show = lambda: shown.append(True)
+        data = fcitx5_backup()
+        data["kept_shorthand"] = ["ko"]
+        self.window.restore_backup(self.save(data))
+        self.assertTrue(shown)
+
     def test_abbreviations_the_engine_did_not_take_are_said(self):
         self.ask.refuses = "disk full"
         win = self.window

@@ -796,6 +796,10 @@ msgid "Undone, except the chat abbreviations turned off."
 msgstr "Đã hoàn tác, trừ các chữ viết tắt khi chat đã tắt."
 
 #: settings/ngosen_settings/window.py
+msgid "_Try Again"
+msgstr "_Thử lại"
+
+#: settings/ngosen_settings/window.py
 msgid "Cannot open the file dialog: {}"
 msgstr "Không mở được hộp chọn tệp: {}"
 
