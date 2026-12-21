@@ -2016,8 +2016,11 @@ if os.path.exists(os.path.join(config_dir, "ngosen-app-switch.conf")):
 
 
 # The mode menu: its key ends the word, then a key picks Sen, underline or Off for the app.
-# Word suggestions come from Đoán dấu, off by default, and are in the menu only with it on.
+# Đoán dấu on and a file that still asks for emoji: neither emoji nor word suggestions are items.
 set_setting("GuessDiacritics", "True")
+set_setting("EmojiSuggestions", "True")
+set_setting("ShowModeEmoji", "True")
+set_setting("ShowModeSuggest", "True")
 
 
 def menu_app(name, hints=0):
@@ -2101,8 +2104,6 @@ check(
         "Gõ Sen  ✓",
         "Gạch chân",
         "Tắt",
-        "Gợi ý emoji: tắt",
-        "Gợi ý chữ: tắt",
         "Teencode: tắt",
         "Vim mode: tắt",
         "Ký hiệu LaTeX: tắt",
@@ -2151,8 +2152,6 @@ check(
         "Gõ Sen",
         "Gạch chân  ✓",
         "Tắt",
-        "Gợi ý emoji: tắt",
-        "Gợi ý chữ: tắt",
         "Teencode: tắt",
         "Vim mode: tắt",
         "Ký hiệu LaTeX: tắt",
@@ -2393,8 +2392,6 @@ check(
     == [
         "Tắt",
         "Gõ Sen  ✓",
-        "Gợi ý emoji: tắt",
-        "Gợi ý chữ: tắt",
         "Teencode: tắt",
         "Vim mode: tắt",
         "Ký hiệu LaTeX: tắt",
@@ -2415,8 +2412,6 @@ for name in (
     "ShowModeSen",
     "ShowModeOff",
     "ShowModeVim",
-    "ShowModeEmoji",
-    "ShowModeSuggest",
     "ShowModeTeencode",
     "ShowModeLatex",
 ):
@@ -2432,13 +2427,11 @@ for name in (
     "ShowModePreedit",
     "ShowModeOff",
     "ShowModeVim",
-    "ShowModeEmoji",
-    "ShowModeSuggest",
     "ShowModeTeencode",
     "ShowModeLatex",
 ):
     set_setting(name, "True")
-set_setting("ModeOrder", "Sen,Preedit,Off,Emoji,Suggest,Teencode,Vim,Latex")
+set_setting("ModeOrder", "Sen,Preedit,Off,Teencode,Vim,Latex")
 
 # Vim mode is switched for the app in use and kept in the file the fcitx5 edition uses.
 vim_apps_path = os.path.join(config_dir, "ngosen-vim-apps.conf")
@@ -2505,11 +2498,11 @@ first.key(IBus.KEY_v)
 pump(300)
 first.key(IBus.KEY_grave)
 pump(200)
-first.key(IBus.KEY_w)
+first.key(IBus.KEY_t)
 pump(300)
 check(
-    not os.path.exists(os.path.join(config_dir, "ngosen-emoji-apps.conf")),
-    "menu: a field without a name keeps emoji suggestions out of the file",
+    not os.path.exists(os.path.join(config_dir, "ngosen-teencode-apps.conf")),
+    "menu: a field without a name keeps teencode out of the file",
     config_dir,
 )
 first.ic.focus_out()
@@ -2518,8 +2511,8 @@ second = menu_app("xim")
 second.key(IBus.KEY_grave)
 pump(200)
 check(
-    "Vim mode: tắt" in (second.menu or []) and "Gợi ý emoji: tắt" in (second.menu or []),
-    "menu: another field without a name starts without Vim mode or emoji",
+    "Vim mode: tắt" in (second.menu or []) and "Teencode: tắt" in (second.menu or []),
+    "menu: another field without a name starts without Vim mode or teencode",
     second.menu,
 )
 second.key(IBus.KEY_Escape)
@@ -2530,8 +2523,8 @@ pump(200)
 first.key(IBus.KEY_grave)
 pump(200)
 check(
-    "Vim mode: bật" in (first.menu or []) and "Gợi ý emoji: bật" in (first.menu or []),
-    "menu: a field without a name keeps Vim mode and emoji when it gets focus back",
+    "Vim mode: bật" in (first.menu or []) and "Teencode: bật" in (first.menu or []),
+    "menu: a field without a name keeps Vim mode and teencode when it gets focus back",
     first.menu,
 )
 first.key(IBus.KEY_Escape)
@@ -2633,116 +2626,40 @@ pump(300)
 check(latex_apps() == [], "menu: l again switches LaTeX symbols off", latex_apps())
 app.close()
 
-# Word suggestions are switched for the app in use and kept in the file the fcitx5 edition uses.
-suggest_apps_path = os.path.join(config_dir, "ngosen-suggest-apps.conf")
-
-
-def suggest_apps():
-    if not os.path.exists(suggest_apps_path):
-        return []
-    with open(suggest_apps_path) as f:
-        return [line for line in f.read().splitlines() if line and not line.startswith("#")]
-
-
-app = menu_app("suggest")
-app.key(IBus.KEY_grave)
-pump(200)
-app.key(IBus.KEY_g)
-pump(300)
-check(
-    app.menu is None and suggest_apps() == ["suggest"],
-    "menu: g switches word suggestions on for this app",
-    (app.menu, suggest_apps()),
-)
-app.key(IBus.KEY_grave)
-pump(200)
-check("Gợi ý chữ: bật" in (app.menu or []), "menu: the suggestion item says it is on", app.menu)
-app.key(IBus.KEY_g)
-pump(300)
-check(suggest_apps() == [], "menu: g again switches word suggestions off", suggest_apps())
-app.close()
-
-# Emoji suggestions show in the lookup table and are switched on for the app in use, as Vim mode is.
-emoji_apps_path = os.path.join(config_dir, "ngosen-emoji-apps.conf")
-
-
-def emoji_apps():
-    if not os.path.exists(emoji_apps_path):
-        return []
-    with open(emoji_apps_path) as f:
-        return [line for line in f.read().splitlines() if line and not line.startswith("#")]
-
-
-def switch_emoji(app):
-    app.key(IBus.KEY_grave)
-    pump(200)
-    app.key(IBus.KEY_w)
-    pump(300)
-
-
-# The offer after each word, which users can still pick; the end of a sentence is the default. The
-# keywords Ngó Sen ships are off for a new install.
+# Emoji and word suggestions are gone: what an earlier release left turns nothing on.
+old_lists = [
+    os.path.join(config_dir, n) for n in ("ngosen-emoji-apps.conf", "ngosen-suggest-apps.conf")
+]
+for path in old_lists:
+    write_file(path, "old-lists\n")
 set_setting("EmojiBuiltinWords", "True")
 set_setting("EmojiOfferAt", "After each word")
-app = menu_app("emoji")
-app.type("cuwowif")
-pump(300)
-check(app.menu is None, "emoji: no offer in an app that has not turned them on", app.menu)
-switch_emoji(app)
-check(emoji_apps() == ["emoji"], "menu: w switches emoji suggestions on for this app", emoji_apps())
-app.type(" cuwowif")
-pump(300)
-check(app.menu is not None, "emoji: a keyword offers its emoji", app.menu)
-app.key(IBus.KEY_semicolon)
-pump(300)
-check(
-    app.text == "cười cười 😂" and app.menu is None,
-    "emoji: ; adds the first emoji",
-    (app.text, app.menu),
-)
-switch_emoji(app)
-check(emoji_apps() == [], "menu: w again switches them off", emoji_apps())
-app.type(" cuwowif")
-pump(300)
-check(app.menu is None, "emoji: no offer once they are off", app.menu)
-app.close()
-set_setting("EmojiOfferAt", "At the end of a sentence")
-
-# At the end of a sentence the emoji show in a row while typing.
-horizontal = (IBus.Orientation.HORIZONTAL, False)
-app = menu_app("emoji-sentence")
-switch_emoji(app)
+app = menu_app("old-lists")
 app.type("cuwowif")
 pump(300)
 check(
-    app.menu == ["😂 🤣 😄 😆 😁"] and app.row == horizontal,
-    "emoji: the sentence's emoji show in a row while typing",
-    (app.menu, app.row),
+    app.menu is None,
+    "emoji: no offer, even in an app an earlier release turned them on in",
+    app.menu,
+)
+app.type(" ")
+app.key(IBus.KEY_grave)
+pump(200)
+check(
+    app.menu is not None and not any("emoji" in item or "Gợi ý chữ" in item for item in app.menu),
+    "menu: no emoji or word suggestions item",
+    app.menu,
+)
+app.key(IBus.KEY_g)
+pump(300)
+check(
+    app.menu is None and app.text == "cười g",
+    "menu: g closes it and types, as a key no item takes",
+    (app.menu, app.text),
 )
 app.close()
-
-# ; puts in the first emoji and Tab the second.
-# Backspace right after puts back what was there, with the ; that picked it.
-for key, want, back in (
-    (IBus.KEY_semicolon, "cười. 😂", "cười.;"),
-    (IBus.KEY_Tab, "cười. 🤣", "cười."),
-):
-    # A new app each time: w switches emoji suggestions per app, so it would turn them off again.
-    app = menu_app(f"emoji-key-{key}")
-    switch_emoji(app)
-    app.type("cuwowif.")
-    pump(300)
-    app.key(key)
-    pump(300)
-    check(
-        app.text == want and app.menu is None,
-        "emoji: one key picks by default: " + want,
-        (app.text, app.menu),
-    )
-    app.key(IBus.KEY_BackSpace)
-    pump(300)
-    check(app.text == back, "emoji: Backspace right after takes it back: " + back, app.text)
-    app.close()
+for path in old_lists:
+    os.remove(path)
 
 # As in fcitx5 the cycle key moves the app to the next mode in the menu's order and keeps it.
 set_setting("CycleModeKey", "Control+m")
@@ -3703,7 +3620,6 @@ for name in (
     "ShowModePreedit",
     "ShowModeOff",
     "ShowModeVim",
-    "ShowModeEmoji",
     "ShowModeTeencode",
     "ShowModeLatex",
 ):

@@ -90,9 +90,7 @@ namespace ngosen {
             {"ShowModePreedit", &IBusSettings::showModePreedit},
             {"ShowModeOff", &IBusSettings::showModeOff},
             {"ShowModeVim", &IBusSettings::showModeVim},
-            {"ShowModeEmoji", &IBusSettings::showModeEmoji},
             {"ShowModeTeencode", &IBusSettings::showModeTeencode},
-            {"ShowModeSuggest", &IBusSettings::showModeSuggest},
             {"ShowModeLatex", &IBusSettings::showModeLatex},
             {"ShowMenuInputMethod", &IBusSettings::showMenuInputMethod},
             {"ShowMenuCharset", &IBusSettings::showMenuCharset},
@@ -163,9 +161,7 @@ namespace ngosen {
         const char* const ModeNames[]        = {"Disabled", "Non-Start", "Everywhere"};
         const char* const LockWordKeyNames[] = {"Disabled", "Shift", "Ctrl", "Alt"};
         // fcitx5 stores the enum by its English label.
-        const char* const EmojiPlacementNames[] = {"After the word", "Instead of the word"};
-        const char* const EmojiOfferAtNames[]   = {"After each word", "At the end of a sentence"};
-        const char* const ToggleScopeNames[]    = {"All apps", "Each app"};
+        const char* const ToggleScopeNames[] = {"All apps", "Each app"};
         // In the order of ConvertText's letter case, named as fcitx5 stores them.
         const char* const ConvertCaseNames[] = {"Keep", "UPPER CASE", "lower case", "Sentence case", "Title Case"};
 
@@ -281,21 +277,6 @@ namespace ngosen {
         }
     }
 
-    std::vector<EmojiWordEdit> emojiWordEdits(const IniFile& ini) {
-        std::vector<EmojiWordEdit> edits;
-        for (size_t i = 0;; ++i) {
-            const auto it = ini.sections.find("Words/" + std::to_string(i));
-            if (it == ini.sections.end())
-                return edits;
-            const auto value = [&](const char* key) {
-                const auto found = it->second.find(key);
-                return found != it->second.end() ? found->second : std::string();
-            };
-            if (!value("Keyword").empty() && !value("Emoji").empty())
-                edits.push_back({value("Keyword"), value("Emoji"), value("On") != "False"});
-        }
-    }
-
     std::vector<std::string> iniKeyList(const IniFile& ini, const std::string& name) {
         std::vector<std::string> keys;
         const auto               section = ini.sections.find(name);
@@ -310,7 +291,7 @@ namespace ngosen {
     // As in fcitx5, the modes an app picks one of come first, then the switches it turns on alongside them;
     // each group keeps the user's order, a name missing from it goes last in its group, unknown names go.
     std::string groupedModeOrder(const std::string& saved) {
-        static const std::vector<std::vector<std::string>> groups = {{"Sen", "Preedit", "Off"}, {"Emoji", "Suggest", "Teencode", "Vim", "Latex"}};
+        static const std::vector<std::vector<std::string>> groups = {{"Sen", "Preedit", "Off"}, {"Teencode", "Vim", "Latex"}};
         std::vector<std::string>                           order;
         std::istringstream                                 names(saved);
         for (std::string name; std::getline(names, name, ',');)
@@ -338,10 +319,11 @@ namespace ngosen {
         IBusSettings settings;
         settings.toggleKeys   = defaultToggleKeys();
         settings.modeMenuKeys = defaultModeMenuKeys();
-        // fcitx5 offers emoji at the end of a sentence unless the user picked each word.
-        settings.options.emojiAtSentenceEnd = true;
-        // A new install starts without the built-in emoji keywords; an update keeps them.
-        settings.options.emojiBuiltinWords = false;
+        // This edition has no emoji suggestions, suggestion box or sayings; the core keeps them for others.
+        settings.options.emojiSuggestions = false;
+        settings.options.yahooEmoticons   = false;
+        settings.options.phraseWords      = 0;
+        settings.options.guessSayings     = false;
         return settings;
     }
 
@@ -371,29 +353,12 @@ namespace ngosen {
         read.boolean("DoubleHyphenToEmDash", o.doubleHyphenToEmDash);
         read.text("TimeFormat", o.timeFormat);
         read.text("DateFormat", o.dateFormat);
-        read.boolean("EmojiSuggestions", o.emojiSuggestions);
-        read.boolean("YahooEmoticons", o.yahooEmoticons);
-        int placement = o.emojiReplacesWord ? 1 : 0;
-        read.index("EmojiPlacement", placement, EmojiPlacementNames);
-        o.emojiReplacesWord = placement == 1;
-        read.boolean("EnglishEmojiKeywords", o.englishEmojiKeywords);
-        read.boolean("EmojiBuiltinWords", o.emojiBuiltinWords);
-        int offerAt = o.emojiAtSentenceEnd ? 1 : 0;
-        read.index("EmojiOfferAt", offerAt, EmojiOfferAtNames);
-        o.emojiAtSentenceEnd = offerAt == 1;
         read.boolean("ChatShorthand", o.chatShorthand);
         read.boolean("ChatShorthandInTerminals", o.chatShorthandInTerminals);
         read.boolean("GuessDiacritics", o.guessDiacritics);
         read.boolean("FixTypos", o.fixTypos);
         read.boolean("GuessInTerminals", o.guessInTerminals);
-        read.boolean("GuessSayings", o.guessSayings);
         read.boolean("LearnDiacritics", o.learnDiacritics);
-        // A phrase length saved before the switch existed sets it, as in fcitx5; a saved switch wins.
-        bool phrases = o.phraseWords >= 2;
-        if (const auto* length = read.find("WordPhrases"); length != nullptr)
-            phrases = *length != "Off";
-        read.boolean("PhraseSuggestions", phrases);
-        o.phraseWords = phrases ? 2 : 0;
         read.boolean("EnableDictionary", settings.enableDictionary);
         read.boolean("EnableCustomKeymap", settings.enableCustomKeymap);
         read.boolean("DirectTyping", settings.directTyping);
@@ -406,9 +371,7 @@ namespace ngosen {
         read.shortcut("ShortcutPreedit", settings.shortcutPreedit);
         read.shortcut("ShortcutOff", settings.shortcutOff);
         read.shortcut("ShortcutVim", settings.shortcutVim);
-        read.shortcut("ShortcutEmoji", settings.shortcutEmoji);
         read.shortcut("ShortcutTeencode", settings.shortcutTeencode);
-        read.shortcut("ShortcutSuggest", settings.shortcutSuggest);
         read.shortcut("ShortcutLatex", settings.shortcutLatex);
         // Empty when another item already had l, as fcitx5 writes it for those users.
         if (const auto latex = ini.top.find("ShortcutLatex"); latex != ini.top.end() && latex->second.empty())
@@ -452,20 +415,12 @@ namespace ngosen {
         line("DoubleHyphenToEmDash", boolText(o.doubleHyphenToEmDash));
         line("TimeFormat", o.timeFormat);
         line("DateFormat", o.dateFormat);
-        line("EmojiSuggestions", boolText(o.emojiSuggestions));
-        line("YahooEmoticons", boolText(o.yahooEmoticons));
-        line("EmojiPlacement", EmojiPlacementNames[o.emojiReplacesWord ? 1 : 0]);
-        line("EnglishEmojiKeywords", boolText(o.englishEmojiKeywords));
-        line("EmojiBuiltinWords", boolText(o.emojiBuiltinWords));
-        line("EmojiOfferAt", EmojiOfferAtNames[o.emojiAtSentenceEnd ? 1 : 0]);
         line("ChatShorthand", boolText(o.chatShorthand));
         line("ChatShorthandInTerminals", boolText(o.chatShorthandInTerminals));
         line("GuessDiacritics", boolText(o.guessDiacritics));
         line("FixTypos", boolText(o.fixTypos));
         line("GuessInTerminals", boolText(o.guessInTerminals));
-        line("GuessSayings", boolText(o.guessSayings));
         line("LearnDiacritics", boolText(o.learnDiacritics));
-        line("PhraseSuggestions", boolText(o.phraseWords >= 2));
         line("EnableDictionary", boolText(settings.enableDictionary));
         line("EnableCustomKeymap", boolText(settings.enableCustomKeymap));
         line("DirectTyping", boolText(settings.directTyping));
@@ -476,9 +431,7 @@ namespace ngosen {
         line("ShortcutPreedit", settings.shortcutPreedit);
         line("ShortcutOff", settings.shortcutOff);
         line("ShortcutVim", settings.shortcutVim);
-        line("ShortcutEmoji", settings.shortcutEmoji);
         line("ShortcutTeencode", settings.shortcutTeencode);
-        line("ShortcutSuggest", settings.shortcutSuggest);
         line("ShortcutLatex", settings.shortcutLatex);
         for (const auto& [key, shown] : ShownItems)
             line(key, boolText(settings.*shown));
@@ -566,18 +519,8 @@ namespace ngosen {
     std::string SettingsPaths::vimAppsFile() const {
         return configDir + "/ngosen-vim-apps.conf";
     }
-    std::string SettingsPaths::emojiWordsFile() const {
-        return configDir + "/ngosen-emoji-words.conf";
-    }
-    std::string SettingsPaths::emojiAppsFile() const {
-        return configDir + "/ngosen-emoji-apps.conf";
-    }
-
     std::string SettingsPaths::teencodeAppsFile() const {
         return configDir + "/ngosen-teencode-apps.conf";
-    }
-    std::string SettingsPaths::suggestAppsFile() const {
-        return configDir + "/ngosen-suggest-apps.conf";
     }
     std::string SettingsPaths::latexAppsFile() const {
         return configDir + "/ngosen-latex-apps.conf";
@@ -679,7 +622,7 @@ namespace ngosen {
         // file without one never chose it here. Keys this edition sets its own way, such as ToggleKey, are not.
         // The LaTeX item came with l as its key; a menu item the user already gave l keeps it.
         bool takesMenuKeyL(const IniFile& ini) {
-            for (const char* key : {"ShortcutSen", "ShortcutPreedit", "ShortcutEmoji", "ShortcutSuggest", "ShortcutTeencode", "ShortcutOff", "ShortcutVim"}) {
+            for (const char* key : {"ShortcutSen", "ShortcutPreedit", "ShortcutTeencode", "ShortcutOff", "ShortcutVim"}) {
                 const auto it = ini.top.find(key);
                 if (it != ini.top.end() && (it->second == "l" || it->second == "L"))
                     return true;
@@ -697,27 +640,18 @@ namespace ngosen {
                                               CycleModeKeyName,
                                               "ShortcutVim",
                                               "RawWordAfterSlash",
-                                              "EmojiSuggestions",
-                                              "YahooEmoticons",
-                                              "EmojiPlacement",
-                                              "ShortcutEmoji",
                                               ConvertKeyName,
                                               "ConvertFrom",
                                               "ConvertTo",
                                               "ConvertCase",
                                               "ConvertStripDiacritics",
-                                              "EnglishEmojiKeywords",
-                                              "EmojiOfferAt",
                                               "ShortcutTeencode",
                                               "ToggleScope",
                                               "ChatShorthand",
                                               "ChatShorthandInTerminals",
                                               "GuessDiacritics",
                                               "GuessInTerminals",
-                                              "GuessSayings",
                                               "LearnDiacritics",
-                                              "PhraseSuggestions",
-                                              "ShortcutSuggest",
                                               "ShortcutLatex"};
             for (const auto& item : ShownItems)
                 later.push_back(item.first);
@@ -730,9 +664,7 @@ namespace ngosen {
             const IniFile     wanted = parseIni(settingsText(readSettings(parseIni(fcitx))));
             const std::string before = text;
             for (const char* key : later) {
-                // A phrase length saved here before the switch existed is this edition's own choice.
-                const bool chosenHere = std::string(key) == "PhraseSuggestions" && current.top.count("WordPhrases") != 0;
-                if (current.top.count(key) == 0 && !chosenHere)
+                if (current.top.count(key) == 0)
                     text = withSetting(text, key, std::string(key) == "ShortcutLatex" && takesMenuKeyL(current) ? "" : wanted.top.at(key));
             }
             return text == before || write(paths.settingsFile(), text);
@@ -754,8 +686,6 @@ namespace ngosen {
             NGOSEN_INFO("Turning Đoán dấu off, now off by default");
             text = withSetting(text, "FixTypos", value("GuessDiacritics") == "False" ? "False" : "True");
             text = withSetting(text, "GuessDiacritics", "False");
-            // Those who had the built-in emoji keywords keep them; a new install starts without.
-            text = withSetting(text, "EmojiBuiltinWords", "True");
             return write(paths.settingsFile(), text);
         }
 
@@ -797,8 +727,6 @@ namespace ngosen {
             };
             const int version = std::atoi(value("SettingsVersion").c_str());
             auto&     o       = settings.options;
-            if (version < 3)
-                o.emojiBuiltinWords = true;
             if (version < 5) {
                 o.fixTypos        = value("GuessDiacritics") != "False";
                 o.guessDiacritics = false;
@@ -843,10 +771,7 @@ namespace ngosen {
                 {paths.fcitxConfigDir + "/ngosen-app-rules.conf", paths.appModesFile()},
                 {paths.fcitxConfigDir + "/ngosen-app-switch.conf", paths.appSwitchesFile()},
                 {paths.fcitxConfigDir + "/ngosen-vim-apps.conf", paths.vimAppsFile()},
-                {paths.fcitxConfigDir + "/ngosen-emoji-words.conf", paths.emojiWordsFile()},
-                {paths.fcitxConfigDir + "/ngosen-emoji-apps.conf", paths.emojiAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-teencode-apps.conf", paths.teencodeAppsFile()},
-                {paths.fcitxConfigDir + "/ngosen-suggest-apps.conf", paths.suggestAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-latex-apps.conf", paths.latexAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-web-terminal-apps.conf", paths.webTerminalAppsFile()},
             };

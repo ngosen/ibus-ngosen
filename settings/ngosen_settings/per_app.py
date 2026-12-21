@@ -7,16 +7,14 @@ and taking one thing off. The engine reads each file again when it changes."""
 import os
 from dataclasses import dataclass, field
 
-from . import app_lists, emoji_words, ini, store
+from . import app_lists, ini, store
 
 MODE = "mode"
 LANGUAGE = "language"
-EMOJI = "emoji"
 TEENCODE = "teencode"
-SUGGEST = "suggest"
 VIM = "vim"
 LATEX = "latex"
-ORDER = (MODE, LANGUAGE, EMOJI, TEENCODE, SUGGEST, VIM, LATEX)
+ORDER = (MODE, LANGUAGE, TEENCODE, VIM, LATEX)
 
 VIM_APPS_HEADER = "# Apps where Ngó Sen follows Vim's normal-mode keys, one per line"
 MODES_HEADER = "# The typing mode picked for each app: 0 = Off, 2 = Sen, 5 = Preedit\n"
@@ -24,16 +22,12 @@ SWITCHES = "Switches"
 FILES = {
     MODE: "ngosen-app-rules.conf",
     LANGUAGE: "ngosen-app-switch.conf",
-    EMOJI: "ngosen-emoji-apps.conf",
     TEENCODE: "ngosen-teencode-apps.conf",
-    SUGGEST: "ngosen-suggest-apps.conf",
     VIM: "ngosen-vim-apps.conf",
     LATEX: "ngosen-latex-apps.conf",
 }
 LIST_HEADERS = {
-    EMOJI: emoji_words.ON_APPS_HEADER,
     TEENCODE: app_lists.TEENCODE_APPS_HEADER,
-    SUGGEST: emoji_words.SUGGEST_APPS_HEADER,
     VIM: VIM_APPS_HEADER,
     LATEX: app_lists.LATEX_APPS_HEADER,
 }

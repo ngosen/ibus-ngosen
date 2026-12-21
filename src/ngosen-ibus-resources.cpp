@@ -48,7 +48,7 @@ namespace ngosen {
                 return false;
             gchar*     name  = g_file_get_basename(file);
             const bool known = g_strcmp0(name, "ngosen.conf") == 0 || g_strcmp0(name, "ngosen-macro-table.conf") == 0 || g_strcmp0(name, "ngosen-custom-keymap.conf") == 0 ||
-                g_strcmp0(name, "ngosen-emoji-words.conf") == 0 || g_strcmp0(name, "vietnamese.cm.dict") == 0;
+                g_strcmp0(name, "vietnamese.cm.dict") == 0;
             g_free(name);
             return known;
         }
@@ -255,8 +255,6 @@ namespace ngosen {
         std::string text;
         settings_ = readFile(paths_.settingsFile(), text) ? readSettings(parseIni(text)) : defaultSettings();
         keymap_   = readList(paths_.keymapFile(), "CustomKeymap");
-        if (readFile(paths_.emojiWordsFile(), text))
-            settings_.options.emojiWordEdits = emojiWordEdits(parseIni(text));
         // An engine keeps its own reference to the tables, so the old handles can go now.
         DeleteObject(macroTable_);
         DeleteObject(dictionary_);
@@ -282,7 +280,7 @@ namespace ngosen {
         if (!std::filesystem::exists(table, error))
             table = bundledDiacriticsFile();
         diacriticsTable_          = table;
-        const std::string extras  = extrasBesideTable(settings_.options.guessSayings);
+        const std::string extras  = extrasBesideTable();
         const std::string learned = paths_.dataDir + "/learned-diacritics";
         diacritics_               = DiacriticsOpen(table.c_str(), extras.c_str(), learned.c_str());
         if (diacritics_ == 0) {
@@ -309,20 +307,14 @@ namespace ngosen {
             DiacriticsSetLearning(diacritics_, o.learnsWords() ? 1 : 0);
             static constexpr uint8_t timesToKeep[] = {1, 2, 3};
             DiacriticsSetKeptAfter(diacritics_, timesToKeep[std::clamp(o.keepAfter, 0, 2)]);
-            const std::string extras = extrasBesideTable(o.guessSayings);
-            if (DiacriticsSetExtras(diacritics_, extras.c_str()) == 0) {
-                NGOSEN_WARN("Đoán dấu could not load " + extras);
-                DiacriticsSetExtras(diacritics_, extrasBesideTable(false).c_str());
-            }
         }
     }
 
-    std::string IBusResources::extrasBesideTable(bool sayings) const {
+    std::string IBusResources::extrasBesideTable() const {
         if (diacriticsTable_.empty())
             return "";
         // Only lists beside the table: a list made for another table can give marks it never had.
-        // The sayings file holds the names too.
-        return std::filesystem::path(diacriticsTable_).replace_filename(sayings ? "diacritics.sayings" : "diacritics.names").string();
+        return std::filesystem::path(diacriticsTable_).replace_filename("diacritics.names").string();
     }
 
     uintptr_t IBusResources::selectionDiacritics() {

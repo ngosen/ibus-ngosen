@@ -17,11 +17,17 @@ class ChoicesTest(unittest.TestCase):
         for key in ("KeepAfter", "EmojiPickKeys", "EmojiShown", "GuessFixStrength", "WordPhrases"):
             self.assertNotIn(key, options.CHOICES)
             self.assertNotIn(key, options.LABELS)
+        # This edition has no emoji suggestions, suggestion box or sayings.
+        for key in ("EmojiSuggestions", "EmojiOfferAt", "EmojiPlacement", "YahooEmoticons"):
+            self.assertNotIn(key, options.CHOICES)
+            self.assertNotIn(key, options.LABELS)
+        for key in ("PhraseSuggestions", "GuessSayings", "ShortcutEmoji", "ShowModeSuggest"):
+            self.assertNotIn(key, options.LABELS)
         for key in ("WideFixing", "DdFreeStyle", "CapitalizeStartOfText"):
             self.assertNotIn(key, options.LABELS)
 
     def test_new_switches(self):
-        for key in ("FixTypos", "EmojiBuiltinWords"):
+        for key in ("FixTypos",):
             self.assertTrue(options.is_switch(key), key)
             self.assertIn(key, options.LABELS)
 
@@ -32,23 +38,12 @@ class DependsTest(unittest.TestCase):
             set(options.controllers("GuessInTerminals")), {"GuessDiacritics", "FixTypos"}
         )
 
-    def test_phrases_need_any_switch_that_opens_the_table(self):
-        # The core suggests with fixing typos or learning alone too, as the fcitx5 window shows.
-        self.assertEqual(
-            set(options.controllers("PhraseSuggestions")),
-            {"GuessDiacritics", "FixTypos", "LearnDiacritics"},
-        )
-
     def test_learning_needs_neither_switch(self):
         self.assertEqual(tuple(options.controllers("LearnDiacritics")), ())
 
-    def test_extra_emoji_words_need_the_built_in_ones(self):
-        for key in ("YahooEmoticons", "EnglishEmojiKeywords"):
-            self.assertEqual(options.controllers(key), ("EmojiBuiltinWords",), key)
-
     def test_every_controller_is_shown(self):
         shown = {key for _title, keys in options.GUESSING_GROUPS for key in keys}
-        shown |= set(options.EMOJI_SETTINGS) | set(options.CHAT_SHORTHAND_SWITCHES)
+        shown |= set(options.CHAT_SHORTHAND_SWITCHES)
         for key in options.DEPENDS:
             for other in options.controllers(key):
                 self.assertIn(other, shown, key)
@@ -60,26 +55,20 @@ class ModeOrderTest(unittest.TestCase):
     def test_the_old_default_puts_off_with_the_styles(self):
         self.assertEqual(
             options.mode_order("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim"),
-            ["Sen", "Preedit", "Off", "Emoji", "Suggest", "Teencode", "Vim", "Latex"],
+            ["Sen", "Preedit", "Off", "Teencode", "Vim", "Latex"],
         )
 
     def test_missing_modes_go_last_in_their_group_and_unknown_ones_go(self):
         self.assertEqual(
             options.mode_order("Latex,Off,Bogus,Vim,Off"),
-            ["Off", "Sen", "Preedit", "Latex", "Vim", "Emoji", "Suggest", "Teencode"],
+            ["Off", "Sen", "Preedit", "Latex", "Vim", "Teencode"],
         )
         self.assertEqual(options.mode_order(""), list(options.MODE_TITLES))
 
     def test_hidden_switches_name_the_setting_to_open(self):
-        self.assertEqual(options.hidden_note("Emoji", {})[1], "EmojiSuggestions")
-        self.assertIsNone(options.hidden_note("Emoji", {"EmojiSuggestions": "True"}))
-        self.assertIsNone(options.hidden_note("Suggest", {"LearnDiacritics": "True"}))
+        self.assertEqual(options.hidden_note("Teencode", {})[1], "AutoNonVnRestore")
+        self.assertIsNone(options.hidden_note("Teencode", {"AutoNonVnRestore": "True"}))
         self.assertIsNone(options.hidden_note("Latex", {}))
-
-
-class PickExampleTest(unittest.TestCase):
-    def test_keys_then_digits(self):
-        self.assertEqual(options.emoji_pick_example(("😂", "🤣", "😄")), "; 😂  Tab 🤣  1. 😄")
 
 
 if __name__ == "__main__":

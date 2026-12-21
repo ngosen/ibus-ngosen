@@ -1247,22 +1247,6 @@ msgstr "Vim mode: bật"
 msgid "Vim mode: off"
 msgstr "Vim mode: tắt"
 
-#: src/ngosen-ibus-mode-menu.cpp src/ngosen-ibus-engine.cpp
-msgid "Emoji suggestions: on"
-msgstr "Gợi ý emoji: bật"
-
-#: src/ngosen-ibus-mode-menu.cpp src/ngosen-ibus-engine.cpp
-msgid "Emoji suggestions: off"
-msgstr "Gợi ý emoji: tắt"
-
-#: src/ngosen-ibus-mode-menu.cpp src/ngosen-ibus-engine.cpp
-msgid "Word suggestions: on"
-msgstr "Gợi ý chữ: bật"
-
-#: src/ngosen-ibus-mode-menu.cpp src/ngosen-ibus-engine.cpp
-msgid "Word suggestions: off"
-msgstr "Gợi ý chữ: tắt"
-
 #: src/ngosen-ibus-engine.cpp
 msgid "Ngó Sen learns the words you type"
 msgstr "Ngó Sen học những chữ bạn gõ"
@@ -1300,158 +1284,6 @@ msgstr "Gõ thô sau dấu / đầu từ (lệnh, đường dẫn)"
 #: settings/ngosen_settings/options.py
 msgid "/cost and /usr/share stay as typed, at the start of a line or after a space, so chat commands and file paths work. và/hoặc and @tên still get tones."
 msgstr "/cost và /usr/share giữ nguyên như đã gõ khi ở đầu dòng hoặc sau dấu cách, để lệnh chat và đường dẫn file chạy đúng. và/hoặc và @tên vẫn có dấu."
-
-#: settings/ngosen_settings/options.py
-msgid "Show emoji suggestions"
-msgstr "Hiển thị Gợi ý emoji"
-
-#: settings/ngosen_settings/options.py
-msgid "Shortcut for emoji suggestions"
-msgstr "Phím tắt cho Gợi ý emoji"
-
-#: settings/ngosen_settings/options.py
-msgid "Suggest emoji while typing"
-msgstr "Gợi ý emoji khi gõ"
-
-#: settings/ngosen_settings/options.py
-msgid "Put a picked emoji"
-msgstr "Khi chọn emoji"
-
-#: settings/ngosen_settings/options.py
-msgid "Yahoo Messenger emoticons"
-msgstr "Mã emoji Yahoo Messenger"
-
-#: settings/ngosen_settings/options.py
-msgid "cười shows ; 😂 Tab 🤣 … next to the cursor; press a key to put that emoji in, and Backspace right after to take it back. Esc keeps the word. haha and :) are replaced. Only where the hint is known to show."
-msgstr "Gõ cười là hiện ; 😂 Tab 🤣 … cạnh con trỏ; bấm phím của emoji nào là chèn emoji đó, bấm Backspace ngay sau để lấy lại. Esc giữ nguyên chữ. haha và :) được thay bằng emoji. Chỉ hiện ở nơi chắc chắn vẽ được gợi ý."
-
-#: settings/ngosen_settings/options.py
-msgid "=)) and :x offer 🤣 and 😍, like on Yahoo Messenger; picking one swaps the code for the emoji."
-msgstr "Gõ =)) hay :x là gợi ý 🤣 hay 😍 như hồi Yahoo Messenger; chọn emoji thì mã được thay bằng emoji."
-
-#: settings/ngosen_settings/options.py
-msgid "After the word: cười 😂. Instead of the word: 😂. haha and :) are always replaced."
-msgstr "Đặt sau từ: cười 😂. Thay luôn từ: 😂. Còn haha và :) thì luôn được thay."
-
-#: settings/ngosen_settings/options.py
-msgid "After the word"
-msgstr "Đặt sau từ"
-
-#: settings/ngosen_settings/options.py
-msgid "Instead of the word"
-msgstr "Thay luôn từ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Emoji"
-msgstr "Emoji"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Smileys"
-msgstr "Mặt cười"
-
-#: settings/ngosen_settings/emoji.py
-msgid "People & gestures"
-msgstr "Người, cử chỉ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Animals & plants"
-msgstr "Con vật, cây cỏ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Food & drink"
-msgstr "Ăn uống"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Travel & weather"
-msgstr "Đi lại, thời tiết"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Activities & events"
-msgstr "Hoạt động, lễ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Objects"
-msgstr "Đồ vật"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Symbols"
-msgstr "Ký hiệu"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Flags"
-msgstr "Cờ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Set a mode menu key and an emoji key on the Modes page to turn suggestions on for one app."
-msgstr "Đặt phím mở menu chế độ và phím emoji ở trang Chế độ để bật gợi ý cho riêng một app."
-
-#: settings/ngosen_settings/emoji.py
-msgid "Suggestions are off until you turn them on. In the app you are typing in, press {menu} then {key} to turn them on or off for that app. The app keeps its typing mode."
-msgstr "Gợi ý tắt sẵn cho tới khi bạn bật. Ở app đang gõ, bấm {menu} rồi {key} để bật hay tắt gợi ý cho riêng app đó. Kiểu gõ của app vẫn giữ nguyên."
-
-#: settings/ngosen_settings/emoji.py
-msgid "1. Type a word"
-msgstr "1. Gõ một từ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Apps with emoji"
-msgstr "App đã bật emoji"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Emoji and their words"
-msgstr "Emoji và từ gợi ý"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Click a word to turn it off or on. Dashed words are off; type a new word in the box next to them to add it. A word on for several emoji offers all of them. Turn all on or off sets every word of an emoji at once."
-msgstr "Bấm một từ để tắt hay bật nó. Từ gạch đứt đang tắt; gõ từ mới vào ô bên cạnh để thêm. Một từ bật ở nhiều emoji thì gợi ý cả các emoji đó. Nút Bật hết hay Tắt hết đổi mọi từ của một emoji cùng lúc."
-
-#: settings/ngosen_settings/emoji.py
-msgid "Find an emoji or a word, e.g. tiền"
-msgstr "Tìm emoji hoặc từ, vd. tiền"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Only emoji with a word on"
-msgstr "Chỉ emoji có từ đang bật"
-
-#: settings/ngosen_settings/emoji.py
-msgid "All"
-msgstr "Tất cả"
-
-#: settings/ngosen_settings/emoji.py
-msgid "No emoji match"
-msgstr "Không có emoji nào khớp"
-
-#: settings/ngosen_settings/emoji.py
-msgid "As before"
-msgstr "Như cũ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "+ word"
-msgstr "+ từ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Turn off {word} for {emoji}"
-msgstr "Tắt từ {word} cho {emoji}"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Turn on {word} for {emoji}"
-msgstr "Bật từ {word} cho {emoji}"
-
-#: settings/ngosen_settings/emoji.py
-msgid "{} emoji"
-msgstr "{} emoji"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Add a word for {}"
-msgstr "Thêm từ cho {}"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Turn emoji off in {}"
-msgstr "Tắt emoji trong {}"
-
-#: settings/ngosen_settings/window.py
-msgid "Emoji are off in {}."
-msgstr "Đã tắt emoji trong {}."
 
 msgid "Teencode is off in {}."
 msgstr "Đã tắt teencode trong {}."
@@ -1577,10 +1409,6 @@ msgid "Cannot run the engine to convert."
 msgstr "Không chạy được Ngó Sen để chuyển mã."
 
 #: settings/ngosen_settings/whats_new.py
-msgid "Emoji while typing"
-msgstr "Gợi ý emoji khi gõ"
-
-#: settings/ngosen_settings/whats_new.py
 msgid "Convert selected text"
 msgstr "Chuyển mã chữ bôi đen"
 
@@ -1595,10 +1423,6 @@ msgstr "Cứu dấu cho chữ đang bôi đen ở mọi app"
 #: settings/ngosen_settings/pages.py
 msgid "Converting selected text in LibreOffice"
 msgstr "Chuyển mã chữ bôi đen trong LibreOffice"
-
-#: settings/ngosen_settings/whats_new.py
-msgid "Turn emoji on for an app with w in the ` menu. Emoji for the words of a sentence then show in a row as you type; after . ! ? or a pause, press Tab, then a number to pick one. English words such as cat or thumbs up count too. The Emoji page lists every emoji with its words, which you can change, export and import."
-msgstr "Bật emoji cho từng app bằng phím w trong menu `. Khi đó emoji của các từ trong câu hiện thành một hàng ngay khi gõ; sau . ! ? hoặc khi dừng tay, bấm Tab rồi bấm số để chọn. Từ tiếng Anh như cat hay thumbs up cũng có emoji. Trang Emoji liệt kê mọi emoji kèm từ gợi ý; bạn đổi, xuất và nhập được các từ đó."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "One switch for every app"
@@ -1659,90 +1483,6 @@ msgstr "Ngó Sen không trả lời. Gõ vài chữ bằng Ngó Sen trong một 
 #: ngosen/src/core/ngosen-state-emoji-offer.cpp
 msgid "pick, or arrows then Enter, Esc: keep the word"
 msgstr "chọn · hoặc mũi tên rồi Enter · Esc: giữ chữ"
-
-#: settings/ngosen_settings/options.py
-msgid "Offer emoji"
-msgstr "Gợi ý emoji"
-
-#: settings/ngosen_settings/options.py
-msgid "English keywords"
-msgstr "Từ khoá tiếng Anh"
-
-#: settings/ngosen_settings/options.py
-msgid "cat and thumbs up also offer 🐈 and 👍, from the Unicode list of English words. Words that are also Vietnamese, like can, are left out."
-msgstr "Gõ cat hay thumbs up cũng gợi ý 🐈 hay 👍, theo danh sách từ tiếng Anh của Unicode. Từ trùng chữ Việt như can thì bỏ qua."
-
-#: settings/ngosen_settings/options.py
-msgid "At the end of a sentence: the emoji of the sentence show while you type. After . ! ? or a short pause, press the key of the one you want; it goes at the cursor. Esc hides them until the next sentence. After each word: the list shows as soon as a keyword is typed."
-msgstr "Cuối câu: emoji của câu hiện suốt lúc gõ. Sau dấu . ! ? hoặc khi dừng tay một chút, bấm phím của emoji muốn chọn; emoji thêm vào chỗ con trỏ. Esc ẩn chúng tới hết câu. Sau mỗi từ: danh sách hiện ngay khi gõ xong một từ khoá."
-
-#: settings/ngosen_settings/options.py
-msgid "At the end of a sentence"
-msgstr "Ở cuối câu"
-
-#: settings/ngosen_settings/options.py
-msgid "After each word"
-msgstr "Sau mỗi từ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Export…"
-msgstr "Xuất…"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Save the words you turned on, to share them"
-msgstr "Lưu các từ mình đã bật ra file để chia sẻ"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Import…"
-msgstr "Nhập…"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Add the words from a file someone shared"
-msgstr "Thêm các từ trong file người khác chia sẻ"
-
-#: settings/ngosen_settings/emoji_words.py
-msgid "This is not a file of emoji words exported from Ngó Sen."
-msgstr "Đây không phải file từ gợi ý emoji xuất từ Ngó Sen."
-
-#: settings/ngosen_settings/emoji_words.py
-msgid "The emoji words in the file are damaged."
-msgstr "Các từ gợi ý emoji trong file bị hỏng."
-
-#: settings/ngosen_settings/window.py
-msgid "Export Emoji Words"
-msgstr "Xuất từ gợi ý emoji"
-
-#: settings/ngosen_settings/window.py
-msgid "Emoji words"
-msgstr "Từ gợi ý emoji"
-
-#: settings/ngosen_settings/window.py
-msgid "Import Emoji Words"
-msgstr "Nhập từ gợi ý emoji"
-
-#: settings/ngosen_settings/window.py
-msgid "{} words from the file"
-msgstr "{} từ trong file"
-
-#: settings/ngosen_settings/window.py
-msgid "You already have every word in that file."
-msgstr "Mọi từ trong file đó mình đã có rồi."
-
-#: settings/ngosen_settings/window.py
-msgid "Saved {} words to {}."
-msgstr "Đã lưu {} từ vào {}."
-
-#: settings/ngosen_settings/window.py
-msgid "Could not export: {}"
-msgstr "Không xuất được: {}"
-
-#: settings/ngosen_settings/window.py
-msgid "Could not import: {}"
-msgstr "Không nhập được: {}"
-
-#: settings/ngosen_settings/backup.py:214
-msgid "This file holds emoji words; import it on the Emoji page."
-msgstr "Tệp này chứa từ gợi ý emoji; hãy nhập nó ở trang Emoji."
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Teencode: on"
@@ -1836,12 +1576,6 @@ msgstr "Nhờ AI giúp"
 msgid "When typing goes wrong, the ibus-ngosen-check command prints Check my machine in a terminal and ibus-ngosen-save-log saves the typing log, so an AI assistant can read them with you. Neither changes your settings."
 msgstr "Khi gõ sai, lệnh ibus-ngosen-check in kết quả Kiểm tra máy ra terminal, còn ibus-ngosen-save-log lưu nhật ký gõ, để AI đọc cùng bạn. Hai lệnh không đổi cài đặt của bạn."
 
-msgid "Set a mode menu key and a word suggestions key on the Modes page to turn word suggestions on."
-msgstr "Đặt phím mở menu chế độ và phím Gợi ý chữ ở trang Chế độ để bật Gợi ý chữ."
-
-msgid "With Đoán dấu on, a small list under the cursor shows words the word being typed may become. The ; key takes the first, Tab the second. In the app you are typing in, press {menu} then {key} to turn it on or off for that app."
-msgstr "Khi bật Đoán dấu, khung nhỏ dưới con trỏ hiện các chữ mà chữ đang gõ có thể thành. Phím ; lấy chữ đầu, Tab lấy chữ thứ hai. Ở app đang gõ, bấm {menu} rồi {key} để bật hay tắt Gợi ý chữ cho riêng app đó."
-
 msgid "Hide"
 msgstr "Ẩn"
 
@@ -1889,9 +1623,6 @@ msgstr "Danh sách"
 
 msgid "Stop changing {}"
 msgstr "Thôi thay {}"
-
-msgid "Turn word suggestions off in {}"
-msgstr "Tắt Gợi ý chữ trong {}"
 
 msgid "Ngó Sen is not running. Type something with it, then try again."
 msgstr "Ngó Sen chưa chạy. Gõ thử vài chữ bằng Ngó Sen rồi thử lại."
@@ -1989,15 +1720,6 @@ msgstr "Không đọc được danh sách chữ thay: {}"
 msgid "Learning"
 msgstr "Học"
 
-msgid "Word suggestions"
-msgstr "Gợi ý chữ"
-
-msgid "Show word suggestions"
-msgstr "Hiển thị Gợi ý chữ"
-
-msgid "Shortcut for word suggestions"
-msgstr "Phím tắt cho Gợi ý chữ"
-
 msgid "Expand chat abbreviations"
 msgstr "Bung chữ viết tắt khi chat"
 
@@ -2010,14 +1732,8 @@ msgstr "Thêm dấu cho chữ gõ không dấu (Đoán dấu)"
 msgid "Guess in terminals too"
 msgstr "Đoán cả trong terminal"
 
-msgid "Know sayings and old verse"
-msgstr "Biết ca dao, tục ngữ và thơ xưa"
-
 msgid "Learn from what you type"
 msgstr "Học từ chữ bạn gõ"
-
-msgid "Phrase suggestions"
-msgstr "Gợi ý cụm chữ"
 
 msgid "ko gives không, dc gives được. Backspace right after the space gives back what you typed."
 msgstr "ko thành không, dc thành được. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
@@ -2031,20 +1747,11 @@ msgstr "Thêm dấu cho chữ gõ không dấu: toi di hoc thành toi đi học,
 msgid "Adds marks and fixes typos in terminals too. A terminal does not let Ngó Sen read back what you typed, so changes there are wrong more often."
 msgstr "Thêm dấu và sửa chữ gõ sai cả trong terminal. Terminal không cho Ngó Sen đọc lại chữ đã gõ, nên ở đó chữ bị đổi sai nhiều hơn."
 
-msgid "Ca dao, tục ngữ and verse typed without marks get the marks of a list of about 43,000 lines once four words in a row match. Uses about 8 MB more memory, which stays taken until Ngó Sen restarts even after you turn this off."
-msgstr "Ca dao, tục ngữ và thơ gõ không dấu được đặt dấu theo một danh sách khoảng 43.000 câu, khi khớp từ bốn chữ liền nhau. Tốn thêm khoảng 8 MB bộ nhớ; tắt đi thì phần này vẫn bị giữ cho tới khi Ngó Sen khởi động lại."
-
 msgid "Words you type with marks are kept on this computer so guesses fit how you write, even while adding marks and fixing typos are off. Never in password fields, and never sent anywhere."
 msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán hợp cách bạn viết, kể cả khi đang tắt Đoán dấu và Sửa chữ gõ sai. Không học ô mật khẩu, không gửi đi đâu."
 
-msgid "Also offers the word being typed with the word that often follows it, such as công ty for cong."
-msgstr "Đưa thêm chữ đang gõ kèm chữ hay đi sau nó, như công ty khi gõ cong."
-
 msgid "Adding marks"
 msgstr "Thêm dấu"
-
-msgid "Word suggestions are off in {}."
-msgstr "Đã tắt Gợi ý chữ trong {}."
 
 msgid ""
 "Ngó Sen for fcitx5 is running and keeps what it learned. Quit fcitx5, then try again."
@@ -2060,23 +1767,14 @@ msgstr "Những gì mỗi app có riêng, đặt từ menu chế độ trong ch�
 msgid "Language by the switch key"
 msgstr "Ngôn ngữ phím chuyển nhớ"
 
-msgid "Emoji suggestions"
-msgstr "Gợi ý emoji"
-
 msgid "Remove own mode of {}"
 msgstr "Bỏ chế độ riêng của {}"
 
 msgid "Forget the language of {}"
 msgstr "Quên ngôn ngữ đã nhớ cho {}"
 
-msgid "Turn off emoji in {}"
-msgstr "Tắt emoji trong {}"
-
 msgid "Turn off teencode in {}"
 msgstr "Tắt teencode trong {}"
-
-msgid "Turn off word suggestions in {}"
-msgstr "Tắt Gợi ý chữ trong {}"
 
 msgid "Turn off Vim mode in {}"
 msgstr "Tắt chế độ Vim trong {}"
@@ -2090,14 +1788,14 @@ msgstr "Phím chuyển đã quên ngôn ngữ của {}."
 msgid "Vim mode is off in {}."
 msgstr "Đã tắt chế độ Vim trong {}."
 
-msgid "No app has anything of its own yet. Set a mode menu key on the Modes page, then press it in an app while typing Vietnamese to give that app its own mode or turn Emoji, Teencode or word suggestions on there."
-msgstr "Chưa app nào có gì riêng. Đặt phím menu chế độ ở trang Chế độ, rồi bấm phím đó trong một app khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Emoji, Teencode hay Gợi ý chữ ở đó."
+msgid "No app has anything of its own yet. Set a mode menu key on the Modes page, then press it in an app while typing Vietnamese to give that app its own mode or turn Teencode, Vim mode or LaTeX symbols on there."
+msgstr "Chưa app nào có gì riêng. Đặt phím menu chế độ ở trang Chế độ, rồi bấm phím đó trong một app khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Teencode, Vim mode hay Ký hiệu LaTeX ở đó."
 
 msgid "An app without its own mode still gets the language the switch key remembered for it."
 msgstr "App không có chế độ riêng vẫn dùng ngôn ngữ phím chuyển đã nhớ cho nó."
 
-msgid "No app has anything of its own yet. In the app you are typing in, press {} while typing Vietnamese to give it its own mode or turn Emoji, Teencode or word suggestions on there."
-msgstr "Chưa app nào có gì riêng. Trong app đang gõ, bấm {} khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Emoji, Teencode hay Gợi ý chữ ở đó."
+msgid "No app has anything of its own yet. In the app you are typing in, press {} while typing Vietnamese to give it its own mode or turn Teencode, Vim mode or LaTeX symbols on there."
+msgstr "Chưa app nào có gì riêng. Trong app đang gõ, bấm {} khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Teencode, Vim mode hay Ký hiệu LaTeX ở đó."
 
 msgid "Remove own mode"
 msgstr "Bỏ chế độ riêng"
@@ -2123,9 +1821,6 @@ msgstr "Gõ không dấu, bấm dấu cách là Ngó Sen tự thêm dấu, và h
 msgid "Common chat abbreviations become full words when you press Space. Press Backspace right after the Space to get back what you typed."
 msgstr "Chữ viết tắt hay gặp khi chat thành chữ đầy đủ khi bấm dấu cách. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
 
-msgid "With Đoán dấu on, turn them on for an app with g in the mode menu: a small list under the cursor shows the words that usually come next."
-msgstr "Khi bật Đoán dấu, bật cho một app bằng phím g trong menu chế độ: khung nhỏ dưới con trỏ hiện những chữ hay đi tiếp."
-
 msgid "See what each app has of its own"
 msgstr "Xem mỗi app có gì riêng"
 
@@ -2144,8 +1839,8 @@ msgstr "Mặc định"
 msgid "Defaults restored."
 msgstr "Đã đưa về mặc định."
 
-msgid "Macros, words added to the dictionary, custom keys, emoji words and what is remembered for each app, except Vim mode and LaTeX symbols, are cleared too. You can undo this right after."
-msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt, từ gợi ý emoji và những gì đã nhớ cho từng app, trừ Vim mode và Ký hiệu LaTeX, cũng bị xoá. Có thể hoàn tác ngay sau đó."
+msgid "Macros, words added to the dictionary, custom keys and what is remembered for each app, except Vim mode and LaTeX symbols, are cleared too. You can undo this right after."
+msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt và những gì đã nhớ cho từng app, trừ Vim mode và Ký hiệu LaTeX, cũng bị xoá. Có thể hoàn tác ngay sau đó."
 
 msgid "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Word guessing page clears it."
 msgstr "Những gì Đoán dấu đã học vẫn được giữ, cùng công tắc học; muốn xoá thì bấm Quên hết ở trang Đoán chữ."
@@ -2163,34 +1858,6 @@ msgstr "Sửa chữ gõ sai"
 #: settings/ngosen_settings/options.py
 msgid "Fixing typos"
 msgstr "Sửa lỗi gõ"
-
-#: settings/ngosen_settings/options.py
-msgid "Built-in keywords"
-msgstr "Từ khoá có sẵn"
-
-#: settings/ngosen_settings/options.py
-msgid "Off: only the words you turn on below offer emoji. Click a word to turn it on, or Turn all on for every word of that emoji."
-msgstr "Tắt: chỉ những từ bạn bật bên dưới mới gợi ý emoji. Bấm một từ để bật nó, hoặc Bật hết để bật mọi từ của emoji đó."
-
-#: settings/ngosen_settings/emoji.py
-msgid "Turn all on"
-msgstr "Bật hết"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Turn all off"
-msgstr "Tắt hết"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Turn on the words of {}"
-msgstr "Bật các từ của {}"
-
-#: settings/ngosen_settings/emoji.py
-msgid "Turn off every word of {}"
-msgstr "Tắt mọi từ của {}"
-
-#: settings/ngosen_settings/emoji.py
-msgid "2. Press the key of {}"
-msgstr "2. Bấm phím của {}"
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Ngó Sen fixes slipped keys as you type"
@@ -2324,14 +1991,6 @@ msgid "Each one is turned on for an app on its own; an app can have several."
 msgstr "Mỗi mục được bật riêng cho từng app; một app có thể bật nhiều mục."
 
 #: settings/ngosen_settings/options.py
-msgid "Not in the mode menu while Suggest emoji while typing is off."
-msgstr "Không có trong menu chế độ khi Gợi ý emoji khi gõ đang tắt."
-
-#: settings/ngosen_settings/options.py
-msgid "Not in the mode menu while adding marks, fixing mistyped words and learning are all off."
-msgstr "Không có trong menu chế độ khi Đoán dấu, Sửa chữ gõ sai và Học từ chữ bạn gõ đều tắt."
-
-#: settings/ngosen_settings/options.py
 msgid "Not in the mode menu while Auto Restore Invalid Words is off."
 msgstr "Không có trong menu chế độ khi Tự khôi phục từ gõ sai đang tắt."
 
@@ -2432,3 +2091,39 @@ msgstr "Có {} mục trong tệp sao lưu của bản Windows mà bản này kh�
 #: settings/ngosen_settings/backup.py
 msgid "This edition does not restore the learned words in a backup from Windows."
 msgstr "Bản này chưa khôi phục được chữ đã học trong tệp sao lưu của bản Windows."
+
+#: settings/ngosen_settings/backup.py
+msgid "emoji words"
+msgstr "từ gợi ý emoji"
+
+#: settings/ngosen_settings/backup.py
+msgid "apps with emoji"
+msgstr "app bật gợi ý emoji"
+
+#: settings/ngosen_settings/backup.py
+msgid "apps with word suggestions"
+msgstr "app bật gợi ý chữ"
+
+#: settings/ngosen_settings/backup.py
+msgid "This file holds emoji words, not settings."
+msgstr "Tệp này chứa từ gợi ý emoji, không phải tệp sao lưu."
+
+#: settings/ngosen_settings/backup.py
+msgid "This edition no longer has these, so they are left out: {}."
+msgstr "Bản này không còn những phần sau nên bỏ qua: {}."
+
+#: settings/ngosen_settings/backup.py
+msgid "emoji suggestions"
+msgstr "gợi ý emoji"
+
+#: settings/ngosen_settings/backup.py
+msgid "emoticons"
+msgstr "mặt cười kiểu Yahoo"
+
+#: settings/ngosen_settings/backup.py
+msgid "word suggestions"
+msgstr "gợi ý chữ"
+
+#: settings/ngosen_settings/backup.py
+msgid "sayings"
+msgstr "ca dao"

@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from ngosen_settings import app_lists, emoji_words, per_app, store
+from ngosen_settings import app_lists, per_app, store
 
 MODES = "# The typing mode picked for each app: 0 = Off, 2 = Sen, 5 = Preedit\ncode=2\nfirefox.desktop=5\nodd=7\ngtk3-im:kate=0\ncode=0\n"
 SWITCHES = "[Switches]\n[Switches/0]\nApp=gedit\nVietnamese=False\n\n[Switches/1]\nApp=code\nVietnamese=True\n\n"
@@ -16,8 +16,14 @@ class PerAppTest(unittest.TestCase):
         self.folder = tempfile.mkdtemp()
         self.write("ngosen-app-rules.conf", MODES)
         self.write("ngosen-app-switch.conf", SWITCHES)
-        self.write("ngosen-emoji-apps.conf", emoji_words.ON_APPS_HEADER + "\nfirefox\n")
-        self.write("ngosen-suggest-apps.conf", emoji_words.SUGGEST_APPS_HEADER + "\ncode\n")
+        # Lists of earlier releases, for features this edition does not have.
+        self.write(
+            "ngosen-emoji-apps.conf", "# Apps where Ngó Sen offers emoji, one per line\nfirefox\n"
+        )
+        self.write(
+            "ngosen-suggest-apps.conf", "# Apps where Ngó Sen suggests words, one per line\nkate\n"
+        )
+        self.write("ngosen-teencode-apps.conf", app_lists.TEENCODE_APPS_HEADER + "\ncode\n")
         self.write("ngosen-vim-apps.conf", per_app.VIM_APPS_HEADER + "\nkate.desktop\n")
         self.write("ngosen-latex-apps.conf", app_lists.LATEX_APPS_HEADER + "\ngedit\n")
 
@@ -36,8 +42,8 @@ class PerAppTest(unittest.TestCase):
             self.apps(),
             {
                 # The last line for an app wins, as in the engine.
-                "code": {per_app.MODE: "Off", per_app.LANGUAGE: True, per_app.SUGGEST: True},
-                "firefox": {per_app.MODE: "Preedit", per_app.EMOJI: True},
+                "code": {per_app.MODE: "Off", per_app.LANGUAGE: True, per_app.TEENCODE: True},
+                "firefox": {per_app.MODE: "Preedit"},
                 "gedit": {per_app.LANGUAGE: False, per_app.LATEX: True},
                 "kate": {per_app.MODE: "Off", per_app.VIM: True},
             },
@@ -95,10 +101,10 @@ class PerAppTest(unittest.TestCase):
     def test_turning_off_vim_and_lists(self):
         per_app.remove(self.folder, per_app.VIM, "kate")
         self.assertEqual(self.read("ngosen-vim-apps.conf"), per_app.VIM_APPS_HEADER + "\n")
-        undo = per_app.remove(self.folder, per_app.SUGGEST, "code")
-        self.assertNotIn(per_app.SUGGEST, self.apps()["code"])
+        undo = per_app.remove(self.folder, per_app.TEENCODE, "code")
+        self.assertNotIn(per_app.TEENCODE, self.apps()["code"])
         self.assertIs(undo(), True)
-        self.assertTrue(self.apps()["code"][per_app.SUGGEST])
+        self.assertTrue(self.apps()["code"][per_app.TEENCODE])
 
     def test_turning_off_latex_keeps_the_engine_header(self):
         undo = per_app.remove(self.folder, per_app.LATEX, "gedit")
@@ -107,13 +113,14 @@ class PerAppTest(unittest.TestCase):
         self.assertTrue(self.apps()["gedit"][per_app.LATEX])
 
     def test_removing_what_is_gone_writes_nothing(self):
-        before = self.read("ngosen-emoji-apps.conf")
-        self.assertIsNone(per_app.remove(self.folder, per_app.EMOJI, "code"))
-        self.assertEqual(self.read("ngosen-emoji-apps.conf"), before)
+        before = self.read("ngosen-latex-apps.conf")
+        self.assertIsNone(per_app.remove(self.folder, per_app.LATEX, "code"))
+        self.assertEqual(self.read("ngosen-latex-apps.conf"), before)
 
     def test_an_unreadable_file_is_never_written(self):
         # A folder in place of the file cannot be read; it must not be taken for an empty list.
         path = os.path.join(self.folder, "ngosen-teencode-apps.conf")
+        os.unlink(path)
         os.mkdir(path)
         with self.assertRaises(OSError):
             per_app.read(self.folder)
@@ -129,7 +136,7 @@ class StoreListTest(unittest.TestCase):
             "E", (), {"settings": lambda s: {}, "dictionary_paths": lambda s: ("/none", "/none")}
         )()
         data = store.Store(engine, folder)
-        os.mkdir(data.suggest_apps_file)
+        os.mkdir(data.teencode_apps_file)
         with self.assertRaises(OSError):
-            data.suggest_off_in("code")
-        self.assertTrue(os.path.isdir(data.suggest_apps_file))
+            data.teencode_off_in("code")
+        self.assertTrue(os.path.isdir(data.teencode_apps_file))

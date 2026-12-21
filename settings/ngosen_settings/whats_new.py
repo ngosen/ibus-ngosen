@@ -164,16 +164,6 @@ FEATURES = [
     },
     {
         "version": "1.7",
-        "title": N_("Word suggestions"),
-        "how": N_(
-            "With Đoán dấu on, turn them on for an app with g in the mode menu: a small list under "
-            "the cursor shows the words that usually come next."
-        ),
-        "example": "",
-        "target": ("page", "guessing"),
-    },
-    {
-        "version": "1.7",
         "title": N_("See what each app has of its own"),
         "how": N_(
             "The Per app page lists the mode picked for each app and its other settings, with a "
@@ -224,18 +214,6 @@ FEATURES = [
         ),
         "example": "",
         "target": ("setting", "ToggleScope"),
-    },
-    {
-        "version": "1.5",
-        "title": N_("Emoji while typing"),
-        "how": N_(
-            "Turn emoji on for an app with w in the ` menu. Emoji for the words of a sentence then "
-            "show in a row as you type; after . ! ? or a pause, press Tab, then a number to pick "
-            "one. English words such as cat or thumbs up count too. The Emoji page lists every "
-            "emoji with its words, which you can change, export and import."
-        ),
-        "example": "",
-        "target": ("page", "emoji"),
     },
     {
         "version": "1.5",

@@ -6,7 +6,7 @@ import os
 import tempfile
 import unittest
 
-from ngosen_settings import app_lists, backup, emoji_words, ini, keys
+from ngosen_settings import app_lists, backup, ini, keys
 from ngosen_settings.store import Engine, Store, read_text, write_text
 
 from .test_window import CAN_RUN, FakeSources, Vietnamese, window
@@ -50,11 +50,11 @@ class FileEngine:
 
 
 class UpgradingEngine(FileEngine):
-    """An engine that also reads the settings added with fixing typos and the built-in emoji words."""
+    """An engine that also reads the settings added with fixing typos."""
 
     def settings(self):
         top = ini.parse(read_text(os.path.join(self.folder, "ngosen.conf")) or "")[0]
-        added = {"GuessDiacritics": "False", "FixTypos": "True", "EmojiBuiltinWords": "False"}
+        added = {"GuessDiacritics": "False", "FixTypos": "True"}
         return {**super().settings(), **{key: top.get(key, v) for key, v in added.items()}}
 
 
@@ -84,6 +84,25 @@ def fcitx5_backup(**config):
     }
 
 
+def old_backup():
+    """A backup of IBus 1.10, which still had emoji and word suggestions."""
+    data = fcitx5_backup(
+        EmojiSuggestions="True",
+        YahooEmoticons="True",
+        GuessSayings="True",
+        PhraseSuggestions="True",
+        ShortcutEmoji="w",
+        ShowModeSuggest="True",
+    )
+    data["meta"]["edition"] = "ibus"
+    data["emoji_words"] = [{"Keyword": "sếp", "Emoji": "👔", "On": "True"}]
+    data["emoji_apps"] = [{"App": "zalo"}]
+    data["teencode_apps"] = [{"App": "discord"}]
+    data["suggest_apps"] = [{"App": "kate"}]
+    data["latex_apps"] = [{"App": "texstudio"}]
+    return data
+
+
 class UserFiles:
     """A user's files in a temporary home, the English marker included."""
 
@@ -110,12 +129,12 @@ class UserFiles:
             paths.dictionary,
             paths.app_modes,
             paths.app_switches,
-            paths.emoji_words,
-            paths.emoji_apps,
             paths.teencode_apps,
-            paths.suggest_apps,
             paths.latex_apps,
             paths.english,
+            os.path.join(self.folder, "ngosen-emoji-words.conf"),
+            os.path.join(self.folder, "ngosen-emoji-apps.conf"),
+            os.path.join(self.folder, "ngosen-suggest-apps.conf"),
         )
         return {path: backup.read_bytes(path) for path in names}
 
@@ -160,18 +179,14 @@ class BackupTest(UserFiles, unittest.TestCase):
         settings = self.settings()
         self.assertEqual(settings["FixTypos"], "True")
         self.assertEqual(settings["GuessDiacritics"], "False")
-        # It was saved by someone who had the built-in emoji words.
-        self.assertEqual(settings["EmojiBuiltinWords"], "True")
+        self.assertNotIn("EmojiBuiltinWords", settings)
 
     def test_a_backup_with_fix_typos_is_restored_as_saved(self):
         self.engine = UpgradingEngine(self.folder)
-        self.restore(
-            fcitx5_backup(GuessDiacritics="True", FixTypos="False", EmojiBuiltinWords="False")
-        )
+        self.restore(fcitx5_backup(GuessDiacritics="True", FixTypos="False"))
         settings = self.settings()
         self.assertEqual(settings["GuessDiacritics"], "True")
         self.assertEqual(settings["FixTypos"], "False")
-        self.assertEqual(settings["EmojiBuiltinWords"], "False")
 
     def test_modes(self):
         for mode, direct in (
@@ -466,11 +481,8 @@ class BackupTest(UserFiles, unittest.TestCase):
             self.paths.app_switches, "[Switches]\n[Switches/0]\nApp=kate\nVietnamese=False\n\n"
         )
         write_text(
-            self.paths.emoji_words,
-            "[Words/0]\nKeyword=cười\nEmoji=😂\nOn=False\n\n"
-            "[Words/1]\nKeyword=sếp\nEmoji=👔\nOn=True\n\n",
+            self.paths.teencode_apps, app_lists.apps_text(["kate"], app_lists.TEENCODE_APPS_HEADER)
         )
-        write_text(self.paths.emoji_apps, app_lists.apps_text(["kate"], emoji_words.ON_APPS_HEADER))
         backup.put(self.paths.english, b"")
         before = self.files()
         target = os.path.join(self.home, "out.json")
@@ -480,14 +492,9 @@ class BackupTest(UserFiles, unittest.TestCase):
             exported["rules"], [{"App": "firefox", "Mode": "5"}, {"App": "code", "Mode": "0"}]
         )
         self.assertEqual(exported["switches"], [{"App": "kate", "Vietnamese": "False"}])
-        self.assertEqual(
-            exported["emoji_words"],
-            [
-                {"Keyword": "cười", "Emoji": "😂", "On": "False"},
-                {"Keyword": "sếp", "Emoji": "👔", "On": "True"},
-            ],
-        )
-        self.assertEqual(exported["emoji_apps"], [{"App": "kate"}])
+        self.assertEqual(exported["teencode_apps"], [{"App": "kate"}])
+        for name in backup.LEFT_OUT:
+            self.assertNotIn(name, exported)
         self.assertEqual(exported["config"]["Mode"], "Sen")
         self.assertEqual(exported["config"]["ToggleKey"], {"0": "Alt+z"})
         self.assertEqual(exported["config"]["ModeMenuKey"], {"0": "Shift+asciitilde"})
@@ -505,44 +512,16 @@ class BackupTest(UserFiles, unittest.TestCase):
         del exported["meta"]["timestamp"], second["meta"]["timestamp"]
         self.assertEqual(second, exported)
 
-    def test_fcitx5_emoji_lists_are_restored(self):
-        data = fcitx5_backup()
-        data["emoji_words"] = [
-            {"Keyword": "Cười", "Emoji": "😂", "On": "False"},
-            {"Keyword": "", "Emoji": "😂", "On": "True"},
-        ]
-        data["emoji_apps"] = [{"App": "firefox"}, {"App": "# not an app"}, {"App": "firefox"}]
-        self.restore(data)
-        self.store.reload(self.engine)
-        self.assertEqual(self.store.emoji_edits, {("😂", "Cười"): False})
-        self.assertEqual(self.store.emoji_apps, ["firefox"])
-
-    def test_restored_emoji_words_keep_what_the_engine_reads(self):
-        data = fcitx5_backup()
-        data["emoji_words"] = [
-            {"Keyword": "cười", "Emoji": "😂", "On": "True"},
-            {"Keyword": "cười", "Emoji": "😂", "On": "False"},
-            {"Keyword": " sếp ", "Emoji": "👔", "On": "False"},
-        ]
-        self.restore(data)
-        self.store.reload(self.engine)
-        self.assertEqual(self.store.emoji_edits, {("😂", "cười"): True, ("👔", " sếp "): False})
-
-    def test_empty_emoji_lists_clear_them(self):
-        write_text(self.paths.emoji_words, "[Words/0]\nKeyword=sếp\nEmoji=👔\nOn=True\n")
-        write_text(self.paths.emoji_apps, app_lists.apps_text(["kate"], emoji_words.ON_APPS_HEADER))
-        data = fcitx5_backup()
-        data["emoji_words"] = []
-        data["emoji_apps"] = []
-        self.restore(data)
-        self.assertFalse(os.path.exists(self.paths.emoji_words))
-        self.assertEqual(app_lists.parse_apps(read_text(self.paths.emoji_apps)), [])
-
     def test_shared_emoji_words_are_not_a_backup(self):
-        path = os.path.join(self.home, "shared.json")
-        emoji_words.export_words({("😂", "sếp"): True}, path)
-        with self.assertRaisesRegex(ValueError, "Emoji page"):
-            backup.load(path)
+        # As the Emoji page of earlier releases and the fcitx5 edition export them.
+        shared = {
+            "meta": {"kind": "ngosen-emoji-words", "version": 1},
+            "emoji_words": [{"Keyword": "sếp", "Emoji": "😂"}],
+        }
+        with self.assertRaises(ValueError) as caught:
+            backup.load(self.save(shared))
+        self.assertIn("emoji words", str(caught.exception))
+        self.assertNotIn("Emoji page", str(caught.exception))
 
     def test_teencode_apps_round_trip(self):
         write_text(
@@ -558,20 +537,6 @@ class BackupTest(UserFiles, unittest.TestCase):
         text = read_text(self.paths.teencode_apps)
         self.assertTrue(text.startswith(app_lists.TEENCODE_APPS_HEADER))
         self.assertEqual(app_lists.parse_apps(text), ["zalo"])
-
-    def test_suggest_apps_round_trip(self):
-        write_text(
-            self.paths.suggest_apps, app_lists.apps_text(["zalo"], emoji_words.SUGGEST_APPS_HEADER)
-        )
-        target = os.path.join(self.home, "out.json")
-        backup.export(self.engine, self.paths, target)
-        exported = backup.load(target)
-        self.assertEqual(exported["suggest_apps"], [{"App": "zalo"}])
-        exported["suggest_apps"] = [{"App": "discord"}, {"App": "# not an app"}]
-        self.restore(exported)
-        text = read_text(self.paths.suggest_apps)
-        self.assertTrue(text.startswith(emoji_words.SUGGEST_APPS_HEADER))
-        self.assertEqual(app_lists.parse_apps(text), ["discord"])
 
     def test_latex_apps_round_trip(self):
         write_text(
@@ -599,16 +564,8 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.restore(fcitx5_backup())
         self.assertEqual(app_lists.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
 
-    def test_damaged_suggest_apps_are_refused(self):
-        path = os.path.join(self.home, "bad.json")
-        write_text(path, json.dumps({"config": {}, "suggest_apps": [{"App": 1}]}))
-        with self.assertRaises(ValueError):
-            backup.load(path)
-
-    def test_damaged_emoji_lists_are_refused(self):
+    def test_damaged_app_lists_are_refused(self):
         for name, items in (
-            ("emoji_words", [{"Keyword": 1, "Emoji": "😂"}]),
-            ("emoji_apps", ["kate"]),
             ("teencode_apps", [{"App": 1}]),
             ("latex_apps", [{"App": 1}]),
         ):
@@ -635,10 +592,7 @@ class BackupTest(UserFiles, unittest.TestCase):
                 "macros",
                 "keymaps",
                 "switches",
-                "emoji_words",
-                "emoji_apps",
                 "teencode_apps",
-                "suggest_apps",
                 "latex_apps",
                 "dictionary",
                 "dictionary_added",
@@ -686,6 +640,61 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertTrue(backup.undo(snapshot, changes))
         self.assertEqual(app_lists.parse_apps(read_text(self.paths.teencode_apps)), ["discord"])
 
+    def test_a_backup_with_emoji_and_word_suggestions_restores_the_rest(self):
+        folder = self.folder
+        removed = [
+            os.path.join(folder, name)
+            for name in (
+                "ngosen-emoji-words.conf",
+                "ngosen-emoji-apps.conf",
+                "ngosen-suggest-apps.conf",
+            )
+        ]
+        before = self.files()
+        data = old_backup()
+        changes, notes = backup.plan(backup.load(self.save(data)), self.paths, self.engine)
+        self.assertEqual(len(notes), 1)
+        for part in ("emoji words", "apps with emoji", "apps with word suggestions"):
+            self.assertIn(part, notes[0])
+        snapshot = backup.replace(changes)
+        self.assertEqual(self.settings()["InputMethod"], "VNI")
+        self.assertEqual(self.settings()["FutureKey"], "kept")
+        self.assertNotIn("EmojiSuggestions", self.settings())
+        self.store.reload(self.engine)
+        self.assertEqual(self.store.macros, [("kg", "khô gà")])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.teencode_apps)), ["discord"])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
+        for path in removed:
+            self.assertFalse(os.path.exists(path), path)
+        self.assertTrue(backup.undo(snapshot, changes))
+        self.assertEqual(self.files(), before)
+
+    def test_a_removed_feature_turned_on_is_named(self):
+        data = old_backup()
+        for key in ("emoji_words", "emoji_apps", "suggest_apps"):
+            data.pop(key, None)
+        data["config"].update(
+            EmojiSuggestions="False", YahooEmoticons="False", PhraseSuggestions="False"
+        )
+        _, notes = backup.plan(backup.load(self.save(data)), self.paths, self.engine)
+        self.assertEqual(len(notes), 1, notes)
+        self.assertIn("sayings", notes[0])
+        self.assertNotIn("word suggestions", notes[0])
+
+    def test_damaged_removed_parts_do_not_stop_a_restore(self):
+        data = fcitx5_backup()
+        data["emoji_words"] = [{"Keyword": 1, "Emoji": "😂"}]
+        data["emoji_apps"] = ["kate"]
+        data["suggest_apps"] = "zalo"
+        changes, _notes = backup.plan(backup.load(self.save(data)), self.paths, self.engine)
+        backup.replace(changes)
+        self.assertEqual(self.settings()["InputMethod"], "VNI")
+
+    def test_empty_removed_parts_are_not_mentioned(self):
+        data = fcitx5_backup()
+        data.update(emoji_words=[], emoji_apps=[], suggest_apps=[])
+        self.assertEqual(backup.plan(data, self.paths, self.engine)[1], [])
+
     def test_undo_only_while_the_files_hold_the_restore(self):
         before = self.files()
         changes, _ = backup.plan(fcitx5_backup(VietnameseOn="False"), self.paths, self.engine)
@@ -702,12 +711,6 @@ class BackupTest(UserFiles, unittest.TestCase):
 
 class UpgradeTest(unittest.TestCase):
     """A backup of an older fcitx5 edition restores as that edition upgrades its own settings."""
-
-    def test_a_phrase_length_sets_the_switch(self):
-        self.assertEqual(backup._upgraded({"WordPhrases": "Off"})["PhraseSuggestions"], "False")
-        self.assertEqual(backup._upgraded({"WordPhrases": "2 words"})["PhraseSuggestions"], "True")
-        saved = {"WordPhrases": "Off", "PhraseSuggestions": "True"}
-        self.assertEqual(backup._upgraded(saved)["PhraseSuggestions"], "True")
 
     def test_start_of_text_capitals_turn_auto_capitalize_on(self):
         old = {"CapitalizeStartOfText": True, "AutoCapitalizeAfterPunctuation": "False"}
@@ -787,6 +790,17 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
         before = self.files()
         self.window.restore_backup(self.save('{"config": [1]}'))
         self.assertIn("Nothing was changed", self.window.toast.get_title())
+        self.assertEqual(self.files(), before)
+
+    def test_a_backup_with_removed_parts_names_them_and_undoes(self):
+        before = self.files()
+        dialog = self.window.restore_backup(self.save(old_backup()))
+        self.assertIn("apps with emoji", dialog.get_body())
+        self.assertEqual(self.files(), before)
+        dialog.emit("response", "restore")
+        self.assertEqual(self.window.toast.get_title(), "Restored from backup.json.")
+        self.assertEqual(self.store.macros, [("kg", "khô gà")])
+        self.window.toast.emit("button-clicked")
         self.assertEqual(self.files(), before)
 
     def test_back_up(self):

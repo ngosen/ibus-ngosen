@@ -8,7 +8,7 @@ import os
 import tempfile
 from datetime import datetime
 
-from . import app_lists, emoji_words, ini, keys, windows_backup
+from . import app_lists, ini, keys, windows_backup
 from .i18n import N_, _
 from .store import KEYMAP_LIST, MACRO_LIST, read_words
 
@@ -18,20 +18,33 @@ COMPONENTS = (
     "keymaps",
     "rules",
     "switches",
-    "emoji_words",
-    "emoji_apps",
     "teencode_apps",
-    "suggest_apps",
     "latex_apps",
     "dictionary",
     "dictionary_added",
 )
+# Parts that earlier releases and the fcitx5 edition back up, for features this edition does not have.
+LEFT_OUT = {
+    "emoji_words": N_("emoji words"),
+    "emoji_apps": N_("apps with emoji"),
+    "suggest_apps": N_("apps with word suggestions"),
+}
+# Switches of those features; one turned on in a backup is named too.
+LEFT_OUT_SWITCHES = {
+    "EmojiSuggestions": N_("emoji suggestions"),
+    "YahooEmoticons": N_("emoticons"),
+    "PhraseSuggestions": N_("word suggestions"),
+    "WordPhrases": N_("word suggestions"),
+    "GuessSayings": N_("sayings"),
+}
+# The fcitx5 edition's file of shared emoji words, which is no backup.
+SHARE_KIND = "ngosen-emoji-words"
 # The fcitx5 edition keeps these as Mode, VietnameseOn and indexed key lists.
 # Key lists fcitx5 writes as {"0": …}; the engine keeps them as one line split at spaces.
 KEY_LISTS = ("ModeMenuKey", "CycleModeKey", "ConvertKey")
 IBUS_ONLY = ("DirectTyping", "ToggleKey", *KEY_LISTS)
 # fcitx5 names its modes OFF, Sen, Preedit and Emoji Picker; OFF types with Sen when Vietnamese is on.
-# fcitx5 reads its former Emoji Picker mode as Sen, where emoji are offered as you type.
+# fcitx5 reads its former Emoji Picker mode as Sen.
 DIRECT_TYPING = {"off": "True", "sen": "True", "preedit": "False", "emoji picker": "True"}
 # The engine types English for 0, with Sen for 1, 2, 3, 4, 6 and 8 and underlined for 5, as fcitx5 reads them.
 APP_MODES = {"0", "1", "2", "3", "4", "5", "6", "8"}
@@ -65,10 +78,7 @@ class Paths:
         folder = os.path.dirname(store.settings_file)
         self.app_modes = os.path.join(folder, "ngosen-app-rules.conf")
         self.app_switches = os.path.join(folder, "ngosen-app-switch.conf")
-        self.emoji_words = store.emoji_words_file
-        self.emoji_apps = store.emoji_apps_file
         self.teencode_apps = store.teencode_apps_file
-        self.suggest_apps = store.suggest_apps_file
         self.latex_apps = store.latex_apps_file
         self.english = english_mark()
 
@@ -187,17 +197,8 @@ def export(engine, paths, target):
     # Always, as fcitx5 does, so a restore there drops the switches its rules would lose to.
     backup["switches"] = _app_switches(paths.app_switches)
     # As fcitx5 lists them, so either edition restores the other's.
-    edits = emoji_words.parse_edits(_current(paths.emoji_words))
-    backup["emoji_words"] = [
-        {"Keyword": word, "Emoji": emoji, "On": "True" if on else "False"}
-        for (emoji, word), on in edits.items()
-    ]
-    apps = app_lists.parse_apps(_current(paths.emoji_apps))
-    backup["emoji_apps"] = [{"App": app} for app in apps]
     apps = app_lists.parse_apps(_current(paths.teencode_apps))
     backup["teencode_apps"] = [{"App": app} for app in apps]
-    apps = app_lists.parse_apps(_current(paths.suggest_apps))
-    backup["suggest_apps"] = [{"App": app} for app in apps]
     apps = app_lists.parse_apps(_current(paths.latex_apps))
     backup["latex_apps"] = [{"App": app} for app in apps]
     # The list in effect, so restoring brings back the packaged one over a later own list.
@@ -226,12 +227,11 @@ def load(path):
         backup = json.load(f)
     if windows_backup.is_one(backup):
         backup = windows_backup.translate(backup)
+    meta = backup.get("meta") if isinstance(backup, dict) else None
+    if isinstance(meta, dict) and meta.get("kind") == SHARE_KIND:
+        raise ValueError(_("This file holds emoji words, not settings."))
     if not isinstance(backup, dict) or not any(k in backup for k in COMPONENTS):
         raise ValueError(_("No settings found in the file."))
-    # Restoring it would replace all of the user's emoji words with the shared ones.
-    meta = backup.get("meta")
-    if isinstance(meta, dict) and meta.get("kind") == emoji_words.SHARE_KIND:
-        raise ValueError(_("This file holds emoji words; import it on the Emoji page."))
     if not isinstance(backup.get("config", {}), dict):
         raise ValueError(_("The settings in the file are damaged."))
     for name in (
@@ -239,10 +239,7 @@ def load(path):
         "keymaps",
         "rules",
         "switches",
-        "emoji_words",
-        "emoji_apps",
         "teencode_apps",
-        "suggest_apps",
         "latex_apps",
     ):
         items = backup.get(name, [])
@@ -253,10 +250,7 @@ def load(path):
         ("keymaps", ("Key", "Value")),
         ("rules", ("App", "Mode")),
         ("switches", ("App",)),
-        ("emoji_words", ("Keyword", "Emoji")),
-        ("emoji_apps", ("App",)),
         ("teencode_apps", ("App",)),
-        ("suggest_apps", ("App",)),
         ("latex_apps", ("App",)),
     ):
         for item in backup.get(name, []):
@@ -301,6 +295,21 @@ def _left_out(meta, notes):
         )
     if meta.get("learned"):
         notes.append(_("This edition does not restore the learned words in a backup from Windows."))
+
+
+def _left_out_parts(backup, notes):
+    """Names the parts kept for features this edition does not have; an empty list holds nothing."""
+    parts = [_(name) for key, name in LEFT_OUT.items() if backup.get(key)]
+    config = backup.get("config", {})
+    for key, name in LEFT_OUT_SWITCHES.items():
+        if str(config.get(key, "")).lower() == "true" and _(name) not in parts:
+            parts.append(_(name))
+    if parts:
+        notes.append(
+            _("This edition no longer has these, so they are left out: {}.").format(
+                ", ".join(parts)
+            )
+        )
 
 
 def _text(value):
@@ -378,16 +387,11 @@ def _direct_typing(mode, notes):
 def _upgraded(config):
     """config as the engine's upgrade leaves saved settings, as the fcitx5 edition restores it."""
     config = dict(config)
-    # A backup made before the switch was saved by someone who had the built-in emoji words.
-    if config:
-        config.setdefault("EmojiBuiltinWords", "True")
     # One made before fixing had a switch of its own upgrades as saved settings do.
     if "GuessDiacritics" in config and "FixTypos" not in config:
         config["FixTypos"] = config["GuessDiacritics"]
         config["GuessDiacritics"] = "False"
     # Settings that became part of another one, as the fcitx5 edition upgrades them.
-    if "WordPhrases" in config and "PhraseSuggestions" not in config:
-        config["PhraseSuggestions"] = str(_text(config["WordPhrases"]) != "Off")
     if _text(config.get("CapitalizeStartOfText", "")) == "True":
         config["AutoCapitalizeAfterPunctuation"] = "True"
     return config
@@ -472,19 +476,7 @@ def _app_switches_file(current, switches):
     return f"[{SWITCHES}]\n{sections}".encode("utf-8", "surrogateescape")
 
 
-def _emoji_words_file(items):
-    """The word changes as the engine reads them; none at all needs no file."""
-    edits = {}
-    for item in items:
-        on = item.get("On", "True")
-        key = (item.get("Emoji", ""), item.get("Keyword", ""))
-        if all(key) and not any(c in key[0] for c in "\n\r[]"):
-            on = _text(on) != "False" if isinstance(on, (str, bool)) else True
-            emoji_words.add_edit(edits, key, on)
-    return emoji_words.edits_text(edits).encode("utf-8") if edits else None
-
-
-def _apps_file(current, items, header=emoji_words.ON_APPS_HEADER):
+def _apps_file(current, items, header):
     """The apps file as the engine writes it; a name that would read as a comment is left out."""
     apps = []
     for item in items:
@@ -525,6 +517,7 @@ def plan(backup, paths, engine, taken=frozenset()):
     from_windows = isinstance(meta, dict) and meta.get("edition") == windows_backup.EDITION
     if from_windows:
         _left_out(meta, notes)
+    _left_out_parts(backup, notes)
     if "config" in backup:
         # A backup from Windows leaves out what was never changed there; it is not an older one.
         if not from_windows:
@@ -560,21 +553,11 @@ def plan(backup, paths, engine, taken=frozenset()):
     switches = backup.get("switches", [] if "rules" in backup else None)
     if switches is not None:
         changes[paths.app_switches] = _app_switches_file(_current(paths.app_switches), switches)
-    if "emoji_words" in backup:
-        changes[paths.emoji_words] = _emoji_words_file(backup["emoji_words"])
-    if "emoji_apps" in backup:
-        changes[paths.emoji_apps] = _apps_file(_current(paths.emoji_apps), backup["emoji_apps"])
     if "teencode_apps" in backup:
         changes[paths.teencode_apps] = _apps_file(
             _current(paths.teencode_apps),
             backup["teencode_apps"],
             app_lists.TEENCODE_APPS_HEADER,
-        )
-    if "suggest_apps" in backup:
-        changes[paths.suggest_apps] = _apps_file(
-            _current(paths.suggest_apps),
-            backup["suggest_apps"],
-            emoji_words.SUGGEST_APPS_HEADER,
         )
     if "latex_apps" in backup:
         changes[paths.latex_apps] = _apps_file(

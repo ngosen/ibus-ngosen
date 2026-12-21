@@ -45,14 +45,12 @@ CHARSET_KEYS = ("OutputCharset", "ConvertFrom", "ConvertTo")
 # An app picks one typing style; the switches are turned on for an app alongside it. The engine
 # lists the styles first, as in fcitx5.
 TYPING_STYLES = ("Sen", "Preedit", "Off")
-MODE_SWITCHES = ("Emoji", "Suggest", "Teencode", "Vim", "Latex")
+MODE_SWITCHES = ("Teencode", "Vim", "Latex")
 # The row of each mode on the Modes page, named as on the Per app page.
 MODE_TITLES = {
     "Sen": N_("Sen"),
     "Preedit": N_("Preedit"),
     "Off": N_("OFF"),
-    "Emoji": N_("Emoji suggestions"),
-    "Suggest": N_("Word suggestions"),
     "Teencode": N_("Teencode"),
     "Vim": N_("Vim mode"),
     "Latex": N_("LaTeX symbols"),
@@ -63,16 +61,6 @@ MODE_SWITCHES_GROUP = N_("Per-app switches")
 MODE_SWITCHES_HINT = N_("Each one is turned on for an app on its own; an app can have several.")
 # The engine leaves these switches out of the mode menu until one of the settings is on.
 HIDDEN_FROM_MENU = {
-    "Emoji": (
-        ("EmojiSuggestions",),
-        N_("Not in the mode menu while Suggest emoji while typing is off."),
-    ),
-    "Suggest": (
-        ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
-        N_(
-            "Not in the mode menu while adding marks, fixing mistyped words and learning are all off."
-        ),
-    ),
     "Teencode": (
         ("AutoNonVnRestore",),
         N_("Not in the mode menu while Auto Restore Invalid Words is off."),
@@ -112,8 +100,6 @@ UI_LANGUAGES = [("Vietnamese", "Tiếng Việt"), ("English", "English")]
 SHOW_MODES = [
     "ShowModeSen",
     "ShowModePreedit",
-    "ShowModeEmoji",
-    "ShowModeSuggest",
     "ShowModeTeencode",
     "ShowModeOff",
     "ShowModeVim",
@@ -132,8 +118,6 @@ SHOW_MENUS = [
 SHORTCUTS = [
     "ShortcutSen",
     "ShortcutPreedit",
-    "ShortcutEmoji",
-    "ShortcutSuggest",
     "ShortcutTeencode",
     "ShortcutOff",
     "ShortcutVim",
@@ -143,16 +127,6 @@ MODE_SHOWN = {name: f"ShowMode{name}" for name in MODE_TITLES}
 MODE_SHORTCUTS = {name: f"Shortcut{name}" for name in MODE_TITLES}
 # Stored by their English labels, as fcitx5 stores the enum.
 TOGGLE_SCOPES = [("All apps", N_("All apps")), ("Each app", N_("Each app"))]
-EMOJI_OFFER_AT = [
-    ("At the end of a sentence", N_("At the end of a sentence")),
-    ("After each word", N_("After each word")),
-]
-# The keys the core gives the offer: ; the first, Tab the second, then digits.
-_EMOJI_KEYS = (";", "Tab")
-EMOJI_PLACEMENTS = [
-    ("After the word", N_("After the word")),
-    ("Instead of the word", N_("Instead of the word")),
-]
 LOCK_KEYS = [("Disabled", N_("Disabled")), ("Shift", "Shift"), ("Ctrl", "Ctrl"), ("Alt", "Alt")]
 TIME_FORMATS = [
     ("%H:%M", "15:04 (24h)"),
@@ -181,8 +155,6 @@ LABELS = {
     "ShowModePreedit": N_("Show Preedit"),
     "ShowModeOff": N_("Show OFF"),
     "ShowModeVim": N_("Show Vim mode"),
-    "ShowModeEmoji": N_("Show emoji suggestions"),
-    "ShowModeSuggest": N_("Show word suggestions"),
     "ShowModeTeencode": N_("Show teencode"),
     "ShowModeLatex": N_("Show LaTeX symbols"),
     "UiLanguage": N_("Interface Language"),
@@ -198,21 +170,13 @@ LABELS = {
     "ShortcutPreedit": N_("Shortcut for Preedit"),
     "ShortcutOff": N_("Shortcut for OFF"),
     "ShortcutVim": N_("Shortcut for Vim mode"),
-    "ShortcutEmoji": N_("Shortcut for emoji suggestions"),
-    "ShortcutSuggest": N_("Shortcut for word suggestions"),
     "ShortcutTeencode": N_("Shortcut for teencode"),
     "ShortcutLatex": N_("Shortcut for LaTeX symbols"),
-    "EmojiSuggestions": N_("Suggest emoji while typing"),
-    "EmojiPlacement": N_("Put a picked emoji"),
-    "EmojiOfferAt": N_("Offer emoji"),
-    "EnglishEmojiKeywords": N_("English keywords"),
-    "EmojiBuiltinWords": N_("Built-in keywords"),
     "ConvertKey": N_("Convert Selected Text Hotkey"),
     "ConvertFrom": N_("Convert From"),
     "ConvertTo": N_("Convert To"),
     "ConvertCase": N_("Letter Case"),
     "ConvertStripDiacritics": N_("Remove Diacritics"),
-    "YahooEmoticons": N_("Yahoo Messenger emoticons"),
     "DirectTyping": N_("Mode"),
     "OutputCharset": N_("Output Charset"),
     "EnableCustomKeymap": N_("Custom Keymap"),
@@ -240,9 +204,7 @@ LABELS = {
     "GuessDiacritics": N_("Add marks to words typed without them"),
     "FixTypos": N_("Fix mistyped words"),
     "GuessInTerminals": N_("Guess in terminals too"),
-    "GuessSayings": N_("Know sayings and old verse"),
     "LearnDiacritics": N_("Learn from what you type"),
-    "PhraseSuggestions": N_("Phrase suggestions"),
 }
 
 HINTS = {
@@ -334,44 +296,10 @@ HINTS = {
         "Adds marks and fixes typos in terminals too. A terminal does not let Ngó Sen read back"
         " what you typed, so changes there are wrong more often."
     ),
-    "GuessSayings": N_(
-        "Ca dao, tục ngữ and verse typed without marks get the marks of a list of about 43,000"
-        " lines once four words in a row match. Uses about 8 MB more memory, which stays taken"
-        " until Ngó Sen restarts even after you turn this off."
-    ),
     "LearnDiacritics": N_(
         "Words you type with marks are kept on this computer so guesses fit how you write, even"
         " while adding marks and fixing typos are off. Never in password fields, and never sent"
         " anywhere."
-    ),
-    "PhraseSuggestions": N_(
-        "Also offers the word being typed with the word that often follows it, such as công ty for"
-        " cong."
-    ),
-    "EmojiSuggestions": N_(
-        "cười shows ; 😂 Tab 🤣 … next to the cursor; press a key to put that emoji in, and Backspace"
-        " right after to take it back. Esc keeps the word. haha and :) are replaced. Only where the"
-        " hint is known to show."
-    ),
-    "EmojiBuiltinWords": N_(
-        "Off: only the words you turn on below offer emoji. Click a word to turn it on, or Turn all"
-        " on for every word of that emoji."
-    ),
-    "YahooEmoticons": N_(
-        "=)) and :x offer 🤣 and 😍, like on Yahoo Messenger; picking one swaps the code for the emoji."
-    ),
-    "EmojiPlacement": N_(
-        "After the word: cười 😂. Instead of the word: 😂. haha and :) are always replaced."
-    ),
-    "EnglishEmojiKeywords": N_(
-        "cat and thumbs up also offer 🐈 and 👍, from the Unicode list of English words. Words that"
-        " are also Vietnamese, like can, are left out."
-    ),
-    "EmojiOfferAt": N_(
-        "At the end of a sentence: the emoji of the sentence show while you type. After . ! ? or a"
-        " short pause, press the key of the one you want; it goes at the cursor. Esc hides them until"
-        " the next sentence."
-        " After each word: the list shows as soon as a keyword is typed."
     ),
 }
 
@@ -429,35 +357,20 @@ CONVERT_GROUPS = [
     (CONVERT_CHARSETS, ["ConvertFrom", "ConvertTo"]),
     (N_("After converting"), ["ConvertStripDiacritics", "ConvertCase"]),
 ]
-# The Emoji page, as in fcitx5.
-EMOJI_SETTINGS = [
-    "EmojiSuggestions",
-    "EmojiOfferAt",
-    "EmojiPlacement",
-    "EmojiBuiltinWords",
-    "YahooEmoticons",
-    "EnglishEmojiKeywords",
-]
 MACRO_SWITCHES = ["EnableMacro", "CapitalizeMacro", "EnableMacroInOffMode"]
 CHAT_SHORTHAND_SWITCHES = ["ChatShorthand", "ChatShorthandInTerminals"]
 # The Word guessing page, as in fcitx5.
 LEARNING_GROUP = N_("Learning")
-SUGGESTIONS_GROUP = N_("Word suggestions")
 GUESSING_GROUPS = [
-    (N_("Adding marks"), ["GuessDiacritics", "GuessSayings"]),
+    (N_("Adding marks"), ["GuessDiacritics"]),
     (N_("Fixing typos"), ["FixTypos", "GuessInTerminals"]),
     (LEARNING_GROUP, ["LearnDiacritics"]),
-    (SUGGESTIONS_GROUP, ["PhraseSuggestions"]),
 ]
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
 # A tuple names settings of which any one will do: fixing typos and learning read Đoán dấu's table.
 DEPENDS = {
     "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
-    "GuessSayings": "GuessDiacritics",
-    "PhraseSuggestions": ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
     "ChatShorthandInTerminals": "ChatShorthand",
-    "YahooEmoticons": "EmojiBuiltinWords",
-    "EnglishEmojiKeywords": "EmojiBuiltinWords",
 }
 # The mode of apps not set on their own, shown as the fcitx5 edition shows its Mode: (saved value, label, hint).
 TYPING_MODES = [
@@ -482,8 +395,6 @@ CHOICES = {
     "LockWordModifier": LOCK_KEYS,
     "TimeFormat": TIME_FORMATS,
     "DateFormat": DATE_FORMATS,
-    "EmojiPlacement": EMOJI_PLACEMENTS,
-    "EmojiOfferAt": EMOJI_OFFER_AT,
     "ConvertKey": CONVERT_KEYS,
     "ConvertCase": CONVERT_CASES,
 }
@@ -497,12 +408,6 @@ def controllers(key):
     """The settings key needs one of to do anything; none when it needs no other."""
     needed = DEPENDS.get(key, ())
     return (needed,) if isinstance(needed, str) else needed
-
-
-def emoji_pick_example(emoji):
-    """The offer as it shows, such as "; 😂  Tab 🤣  1. 😄"."""
-    labels = [*_EMOJI_KEYS, *(f"{i}." for i in range(1, len(emoji) - len(_EMOJI_KEYS) + 1))]
-    return "  ".join(f"{k} {e}" for k, e in zip(labels, emoji))
 
 
 def shortcut_problem(key, value, values):
