@@ -70,7 +70,7 @@ Copyright: Vietnamese Wikiquote contributors
 License: CC-BY-SA-4.0 and CC0-1.0
 Comment: Ca dao, tục ngữ, idioms and verse from Wikiquote and Wiktionary (CC BY-SA 4.0) and from
  Wikisource texts in the public domain by age, with the names of ngosen/data/diacritics.names (CC0 1.0).
- Sources: ibus-ngosen/diacritics.sayings.license.
+ Sources: ngosen/data/diacritics.sayings.license.
 
 Files: ngosen/bamboo-rs/vendor/timsen/*
 Copyright: 2026 Ngó Sen contributors
@@ -83,8 +83,7 @@ Comment: The words were counted in FineWeb-2 (https://huggingface.co/datasets/Hu
  made available by Hugging Face under the Open Data Commons Attribution License (ODC-By) v1.0.
  ngosen/data/keep-words.txt also includes these words.
 
-Files: settings/ngosen_settings/emoji_table.py*
-       ngosen/settings-gui/core/emoji_table.py*
+Files: ngosen/settings-gui/core/emoji_table.py*
        ngosen/src/core/ngosen-emoji-keywords.inc*
 Copyright: 2004-2026 Unicode, Inc.
            2026 Ngó Sen contributors

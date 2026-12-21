@@ -54,14 +54,6 @@ namespace ngosen {
                 {"Sen", {MenuMode::Sen, _("Sen"), key(settings.shortcutSen)}, settings.showModeSen},
                 {"Preedit", {MenuMode::Preedit, _("Preedit"), key(settings.shortcutPreedit)}, settings.showModePreedit},
                 {"Off", {MenuMode::Off, _("OFF"), key(settings.shortcutOff)}, settings.showModeOff},
-                // Turning suggestions off in the settings takes the item away, as in fcitx5.
-                {"Emoji",
-                 {MenuMode::Emoji, on.emoji ? _("Emoji suggestions: on") : _("Emoji suggestions: off"), key(settings.shortcutEmoji)},
-                 settings.showModeEmoji && settings.options.emojiSuggestions},
-                // The words come from Đoán dấu's table, which fixing typos and learning load too, as in fcitx5.
-                {"Suggest",
-                 {MenuMode::Suggest, on.suggest ? _("Word suggestions: on") : _("Word suggestions: off"), key(settings.shortcutSuggest)},
-                 settings.showModeSuggest && settings.options.opensDiacritics()},
                 // Teencode only changes which words go back to their keys, so it needs that setting on.
                 {"Teencode",
                  {MenuMode::Teencode, on.teencode ? _("Teencode: on") : _("Teencode: off"), key(settings.shortcutTeencode)},

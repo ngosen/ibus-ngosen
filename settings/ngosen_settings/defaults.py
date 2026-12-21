@@ -36,10 +36,7 @@ def plan(paths, engine):
         paths.dictionary,
         paths.app_modes,
         paths.app_switches,
-        paths.emoji_words,
-        paths.emoji_apps,
         paths.teencode_apps,
-        paths.suggest_apps,
     ):
         changes[path] = None
     return changes
@@ -48,9 +45,8 @@ def plan(paths, engine):
 def warning(current, defaults):
     """What a reset does beyond the settings the pages show."""
     cleared = _(
-        "Macros, words added to the dictionary, custom keys, emoji words and what is"
-        " remembered for each app, except Vim mode and LaTeX symbols, are cleared too. You can"
-        " undo this right after."
+        "Macros, words added to the dictionary, custom keys and what is remembered for each app,"
+        " except Vim mode and LaTeX symbols, are cleared too. You can undo this right after."
     )
     kept = _(
         "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Word"

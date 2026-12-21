@@ -61,11 +61,6 @@ namespace {
         return apps;
     }
 
-    ngosen::AppList& suggestApps() {
-        static ngosen::AppList apps(resources().paths().suggestAppsFile(), ngosen::SuggestAppsHeader);
-        return apps;
-    }
-
     ngosen::AppList& latexApps() {
         static ngosen::AppList apps(resources().paths().latexAppsFile(), ngosen::LatexAppsHeader);
         return apps;
@@ -146,11 +141,6 @@ namespace {
                 if (sent)
                     writeMark(mark);
             });
-    }
-
-    ngosen::AppList& emojiApps() {
-        static ngosen::AppList apps(resources().paths().emojiAppsFile(), ngosen::EmojiAppsHeader);
-        return apps;
     }
 
     // The client of the field typed in last. With use-global-engine on, the default, one engine serves
@@ -260,14 +250,12 @@ namespace {
         ToggleTap                            tap;
         bool                                 showsNotice = false;
         bool                                 menuOpen    = false;
-        // Vim mode and emoji suggestions for the field in focus when its app has no name to keep them under, as
+        // Vim mode, teencode and LaTeX symbols for the field in focus when its app has no name to keep them under, as
         // fcitx5 keeps them for the field.
         // Between enable and disable, while Ngó Sen is the input method of this context.
         bool enabled      = true;
         bool vimHere      = false;
-        bool emojiOnHere  = false;
         bool teencodeHere = false;
-        bool suggestHere  = false;
         bool latexHere    = false;
         // Where this field's choices are kept when it loses focus.
         std::string context;
@@ -502,19 +490,9 @@ namespace {
         return app.empty() ? session.vimHere : vimApps().has(app);
     }
 
-    bool emojiHere(const Session& session) {
-        const std::string app = currentApp(*session.host);
-        return app.empty() ? session.emojiOnHere : emojiApps().has(app);
-    }
-
     bool teencodeHere(const Session& session) {
         const std::string app = currentApp(*session.host);
         return app.empty() ? session.teencodeHere : teencodeApps().has(app);
-    }
-
-    bool suggestHere(const Session& session) {
-        const std::string app = currentApp(*session.host);
-        return app.empty() ? session.suggestHere : suggestApps().has(app);
     }
 
     bool latexHere(const Session& session) {
@@ -523,8 +501,7 @@ namespace {
     }
 
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
-        auto       items   = ngosen::modeMenuItems(resources().settings(),
-                                                   ngosen::MenuSwitches{vimModeHere(session), emojiHere(session), teencodeHere(session), suggestHere(session), latexHere(session)});
+        auto       items   = ngosen::modeMenuItems(resources().settings(), ngosen::MenuSwitches{vimModeHere(session), teencodeHere(session), latexHere(session)});
         const auto current = menuModeOf(realMode);
         for (auto& item : items)
             item.current = item.mode == current;
@@ -670,21 +647,6 @@ namespace {
         session.showsNotice = true;
     }
 
-    void switchEmoji(IBusEngine* engine, Session& session) {
-        closeModeMenu(engine, session);
-        const bool        on  = !emojiHere(session);
-        const std::string app = currentApp(*session.host);
-        if (app.empty())
-            session.emojiOnHere = on;
-        else if (!emojiApps().set(app, on))
-            NGOSEN_WARN("Cannot save emoji suggestions for " + app);
-        session.state->setEmojiOn(on);
-        const char* label = on ? _("Emoji suggestions: on") : _("Emoji suggestions: off");
-        NGOSEN_INFO(std::string("Mode menu: ") + label);
-        session.host->showNotice(label);
-        session.showsNotice = true;
-    }
-
     void switchTeencode(IBusEngine* engine, Session& session) {
         closeModeMenu(engine, session);
         const bool        on  = !teencodeHere(session);
@@ -695,21 +657,6 @@ namespace {
             NGOSEN_WARN("Cannot save teencode for " + app);
         session.state->setTeencodeOn(on);
         const char* label = on ? _("Teencode: on") : _("Teencode: off");
-        NGOSEN_INFO(std::string("Mode menu: ") + label);
-        session.host->showNotice(label);
-        session.showsNotice = true;
-    }
-
-    void switchSuggest(IBusEngine* engine, Session& session) {
-        closeModeMenu(engine, session);
-        const bool        on  = !suggestHere(session);
-        const std::string app = currentApp(*session.host);
-        if (app.empty())
-            session.suggestHere = on;
-        else if (!suggestApps().set(app, on))
-            NGOSEN_WARN("Cannot save word suggestions for " + app);
-        session.state->setSuggestOn(on);
-        const char* label = on ? _("Word suggestions: on") : _("Word suggestions: off");
         NGOSEN_INFO(std::string("Mode menu: ") + label);
         session.host->showNotice(label);
         session.showsNotice = true;
@@ -736,16 +683,8 @@ namespace {
             switchVimMode(engine, session);
             return;
         }
-        if (item.mode == ngosen::MenuMode::Emoji) {
-            switchEmoji(engine, session);
-            return;
-        }
         if (item.mode == ngosen::MenuMode::Teencode) {
             switchTeencode(engine, session);
-            return;
-        }
-        if (item.mode == ngosen::MenuMode::Suggest) {
-            switchSuggest(engine, session);
             return;
         }
         if (item.mode == ngosen::MenuMode::Latex) {
@@ -908,9 +847,7 @@ namespace {
             session->state->commitBuffer();
         // The portal may name the app after focus-in, so its switches are looked up at each key.
         session->state->setVimKeys(vimModeHere(*session));
-        session->state->setEmojiOn(emojiHere(*session));
         session->state->setTeencodeOn(teencodeHere(*session));
-        session->state->setSuggestOn(suggestHere(*session));
         // Setting it drops a command typed so far, so only a change is passed on.
         if (const bool latex = latexHere(*session); latex != session->state->latexOn())
             session->state->setLatexOn(latex);
@@ -1108,7 +1045,7 @@ namespace {
     constexpr size_t KeptContexts = 64;
 
     struct KeptSwitches {
-        std::array<bool, 5> here{};
+        std::array<bool, 3> here{};
         uint64_t            lastUse = 0;
     };
 
@@ -1116,7 +1053,7 @@ namespace {
     std::map<std::string, KeptSwitches> keptHere;
     uint64_t                            keptUses = 0;
 
-    void                                keepFor(const std::string& context, const std::array<bool, 5>& here) {
+    void                                keepFor(const std::string& context, const std::array<bool, 3>& here) {
         if (keptHere.count(context) == 0 && keptHere.size() >= KeptContexts) {
             const auto oldest = std::min_element(keptHere.begin(), keptHere.end(), [](const auto& a, const auto& b) { return a.second.lastUse < b.second.lastUse; });
             keptHere.erase(oldest);
@@ -1126,18 +1063,16 @@ namespace {
 
     // GNOME Shell uses one input context for every app it relays, so there a choice ends with the focus.
     void keepFieldSwitches(Session& session) {
-        const std::array<bool, 5> here = {session.vimHere, session.emojiOnHere, session.teencodeHere, session.suggestHere, session.latexHere};
+        const std::array<bool, 3> here = {session.vimHere, session.teencodeHere, session.latexHere};
         if (!session.context.empty() && session.host->client() != "gnome-shell") {
-            if (here == std::array<bool, 5>{})
+            if (here == std::array<bool, 3>{})
                 keptHere.erase(session.context);
             else
                 keepFor(session.context, here);
         }
         session.context.clear();
         session.vimHere      = false;
-        session.emojiOnHere  = false;
         session.teencodeHere = false;
-        session.suggestHere  = false;
         session.latexHere    = false;
     }
 
@@ -1147,10 +1082,8 @@ namespace {
         if (kept == keptHere.end() || session.host->client() == "gnome-shell")
             return;
         session.vimHere      = kept->second.here[0];
-        session.emojiOnHere  = kept->second.here[1];
-        session.teencodeHere = kept->second.here[2];
-        session.suggestHere  = kept->second.here[3];
-        session.latexHere    = kept->second.here[4];
+        session.teencodeHere = kept->second.here[1];
+        session.latexHere    = kept->second.here[2];
     }
 
     void focusOut(IBusEngine* engine) {
@@ -1321,10 +1254,12 @@ static void ngosen_engine_class_init(NgoSenEngineClass* klass) {
 }
 
 static void ngosen_engine_init(NgoSenEngine* self) {
-    auto  host          = std::make_unique<ngosen::IBusHost>(IBUS_ENGINE(self));
-    auto* session       = new Session;
-    session->host       = host.get();
-    session->state      = std::make_unique<ngosen::TypingState>(&resources(), std::move(host));
+    auto  host     = std::make_unique<ngosen::IBusHost>(IBUS_ENGINE(self));
+    auto* session  = new Session;
+    session->host  = host.get();
+    session->state = std::make_unique<ngosen::TypingState>(&resources(), std::move(host));
+    // The core offers emoji unless told not to; this edition has no emoji suggestions.
+    session->state->setEmojiOn(false);
     session->generation = resources().generation();
     // A settings change seen by no engine yet still reaches the new one.
     applyTypingMode(*session->host);

@@ -262,18 +262,18 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(settings["InputMethod"], "VNI")
         self.assertEqual(settings["W2U"], "Everywhere")
 
-    def test_defaults_of_the_fixing_and_emoji_settings(self):
+    def test_defaults_of_the_fixing_settings(self):
         defaults = self.engine.default_settings()
         self.assertEqual(defaults["GuessDiacritics"], "False")
         self.assertEqual(defaults["FixTypos"], "True")
-        self.assertEqual(defaults["PhraseSuggestions"], "True")
-        self.assertEqual(defaults["EmojiBuiltinWords"], "False")
+        for removed in ("PhraseSuggestions", "GuessSayings", "EmojiSuggestions", "ShowModeEmoji"):
+            self.assertNotIn(removed, defaults)
 
     def test_defaults_of_the_mode_menu_and_capitals(self):
         defaults = self.engine.default_settings()
         self.assertEqual(
             options.mode_order(defaults["ModeOrder"]),
-            ["Sen", "Preedit", "Off", "Emoji", "Suggest", "Teencode", "Vim", "Latex"],
+            ["Sen", "Preedit", "Off", "Teencode", "Vim", "Latex"],
         )
         self.assertEqual(defaults["ModeOrder"], ",".join(options.mode_order("")))
         self.assertEqual(defaults["ShowModeLatex"], "True")
@@ -282,7 +282,7 @@ class EngineTest(unittest.TestCase):
 
     def test_engine_reads_every_choice_the_window_offers(self):
         store = Store(self.engine)
-        for key in ("EmojiOfferAt", "EmojiPlacement"):
+        for key in ("ToggleScope", "ConvertCase", "W2U"):
             for value, _label in options.CHOICES[key]:
                 store.set(key, value)
                 self.assertEqual(self.engine.settings()[key], value, key)

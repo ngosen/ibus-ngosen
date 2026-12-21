@@ -20,8 +20,6 @@ from . import (  # noqa: E402
     check_page,
     convert,
     defaults,
-    emoji,
-    emoji_words,
     guessing,
     i18n,
     ini,
@@ -91,20 +89,12 @@ class Window(Adw.ApplicationWindow):
         self.teencode = pages.TeencodeGroup(store, self.teencode_off)
         typing.add(self.teencode.group)
         typing.add(pages.fcitx5_group(self._show, self.choose_backup_file))
-        self.emoji = emoji.EmojiPage(
-            store,
-            self.rows,
-            self.save_emoji_words,
-            self.disable_emoji,
-            (self.choose_emoji_export, self.choose_emoji_import),
-        )
         self.convert = convert.ConvertPage(self.rows, self.convert_text, self.swap_charsets)
-        self.guessing = guessing.GuessingPage(store, self.rows, ask, self.say, self.suggest_off)
+        self.guessing = guessing.GuessingPage(self.rows, ask, self.say)
         self.whats_new = whats_new.WhatsNewPage(
             self.open_setting,
             self.show_page,
             {
-                "emoji": self.emoji.page.get_title(),
                 "guessing": self.guessing.page.get_title(),
                 "convert": self.convert.page.get_title(),
                 "macros": self.macros.page.get_title(),
@@ -116,7 +106,6 @@ class Window(Adw.ApplicationWindow):
         self.named_pages = {
             "typing": typing,
             "guessing": self.guessing.page,
-            "emoji": self.emoji.page,
             "convert": self.convert.page,
             "macros": self.macros.page,
             "dictionary": self.dictionary.page,
@@ -143,7 +132,6 @@ class Window(Adw.ApplicationWindow):
         self.search_pages = [
             typing,
             self.guessing.page,
-            self.emoji.page,
             self.convert.page,
             self.modes.page,
             self.macros.page,
@@ -163,7 +151,7 @@ class Window(Adw.ApplicationWindow):
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 700sp"))
         narrow.add_setter(self.split, "collapsed", True)
         self.add_breakpoint(narrow)
-        # The engine's menu can switch emoji or teencode for an app while another window has the focus.
+        # The engine's menu can switch teencode for an app while another window has the focus.
         self.connect("notify::is-active", lambda w, _p: w.is_active() and w._refresh_apps())
         self.refresh()
 
@@ -335,9 +323,7 @@ class Window(Adw.ApplicationWindow):
         self.macros.refresh()
         self.dictionary.refresh()
         self.keymap.refresh()
-        self.emoji.reload()
         self.teencode.refresh()
-        self.guessing.refresh()
         self.per_app.refresh()
         self.modes.refresh()
         self.modes.refresh_apps()
@@ -348,26 +334,18 @@ class Window(Adw.ApplicationWindow):
             self.check.run()
 
     def _refresh_apps(self):
-        self.emoji.refresh_apps()
+        self.store.reload_app_lists()
         self.teencode.refresh()
-        self.guessing.refresh()
         self.per_app.refresh()
         self.modes.refresh_apps()
 
     def save(self, key, value):
         self._write(lambda: self.store.set(key, value), _(options.LABELS[key]))
-        # The example and the hint show these settings.
-        if key in ("EnglishEmojiKeywords", "EmojiBuiltinWords"):
-            # These words decide which emoji have a word on.
-            self.emoji.reload()
-        elif key in (*options.EMOJI_SETTINGS, "ModeMenuKey", "ShortcutEmoji"):
-            self.emoji.refresh()
         # A switch leaves the mode menu while the settings it needs are off.
         self.modes.refresh()
+        # The hint shows these settings.
         if key in ("ModeMenuKey", "ShortcutTeencode"):
             self.teencode.refresh()
-        if key in ("ModeMenuKey", "ShortcutSuggest"):
-            self.guessing.refresh()
         if key in ("DirectTyping", "OutputCharset"):
             self.check.run()
         if key in convert.SETTING_KEYS:
@@ -478,41 +456,6 @@ class Window(Adw.ApplicationWindow):
         self.keymap.refresh()
         return saved
 
-    def choose_emoji_export(self):
-        dialog = self._file_dialog(_("Export Emoji Words"), _("Emoji words"))
-        dialog.set_initial_name("ngosen-emoji-words.json")
-        dialog.save(self, None, self._on_file, dialog.save_finish, self.export_emoji_words)
-
-    def choose_emoji_import(self):
-        dialog = self._file_dialog(_("Import Emoji Words"), _("Emoji words"))
-        dialog.open(self, None, self._on_file, dialog.open_finish, self.import_emoji_words)
-
-    def export_emoji_words(self, path):
-        try:
-            count = emoji_words.export_words(self.store.emoji_edits, path)
-        except OSError as error:
-            self._show(Adw.Toast(title=_("Could not export: {}").format(reason(error)), timeout=0))
-            return
-        self._show(Adw.Toast(title=_("Saved {} words to {}.").format(count, path)))
-
-    def import_emoji_words(self, path):
-        try:
-            pairs = emoji_words.read_shared(path)
-        except (OSError, ValueError) as error:
-            self._show(Adw.Toast(title=_("Could not import: {}").format(reason(error)), timeout=0))
-            return
-        edits, added = self.emoji.words.merged(pairs)
-        if not added:
-            self._show(Adw.Toast(title=_("You already have every word in that file.")))
-            return
-        self.save_emoji_words(edits, _("{} words from the file").format(added))
-        self.emoji.reload()
-
-    def save_emoji_words(self, edits, label):
-        saved = self._write(lambda: self.store.set_emoji_edits(edits), label)
-        self.emoji.refresh()
-        return saved
-
     def teencode_off(self, app):
         try:
             changed = self.store.teencode_off_in(app)
@@ -526,35 +469,8 @@ class Window(Adw.ApplicationWindow):
         toast.connect("button-clicked", lambda _t: self.undo())
         self._show(toast)
 
-    def suggest_off(self, app):
-        try:
-            changed = self.store.suggest_off_in(app)
-        except OSError as error:
-            self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
-            changed = False
-        self.guessing.refresh()
-        if not changed:
-            return
-        toast = Adw.Toast(
-            title=_("Word suggestions are off in {}.").format(app), button_label=_("_Undo")
-        )
-        toast.connect("button-clicked", lambda _t: self.undo())
-        self._show(toast)
-
     def say(self, text):
         self._show(Adw.Toast(title=text))
-
-    def disable_emoji(self, app):
-        try:
-            if not self.store.disable_emoji_in(app):
-                return
-        except OSError as error:
-            self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
-            self.refresh()
-            return
-        toast = Adw.Toast(title=_("Emoji are off in {}.").format(app), button_label=_("_Undo"))
-        toast.connect("button-clicked", lambda _t: self.undo())
-        self._show(toast)
 
     def _write(self, write, label):
         try:

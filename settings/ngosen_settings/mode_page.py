@@ -13,8 +13,6 @@ from .per_app_page import shown_name
 ICON = "view-list-symbolic"
 # The file of each switch, to say which apps have it on.
 SWITCH_TABLES = {
-    "Emoji": per_app.EMOJI,
-    "Suggest": per_app.SUGGEST,
     "Teencode": per_app.TEENCODE,
     "Vim": per_app.VIM,
     "Latex": per_app.LATEX,

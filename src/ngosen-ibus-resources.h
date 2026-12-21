@@ -124,7 +124,7 @@ namespace ngosen {
         uintptr_t                               openDictionary() const;
         void                                    openDiacritics(bool evenIfOff);
         void                                    applyDiacriticsOptions();
-        std::string                             extrasBesideTable(bool sayings) const;
+        std::string                             extrasBesideTable() const;
 
         SettingsPaths                           paths_;
         IBusSettings                            settings_;

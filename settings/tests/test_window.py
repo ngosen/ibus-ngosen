@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Ngó Sen contributors
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-import json
 import os
 import tempfile
 import time
@@ -15,15 +14,9 @@ try:
     from ngosen_settings import window  # Picks the GTK and libadwaita versions first.
 
     Adw, GLib = window.Adw, window.GLib
-    from gi.repository import Gtk, Pango
+    from gi.repository import Pango
 except (ImportError, ValueError):
     window = None
-
-
-def flow_box(spacing):
-    return Gtk.FlowBox(
-        selection_mode=Gtk.SelectionMode.NONE, column_spacing=spacing, row_spacing=spacing
-    )
 
 
 class Vietnamese:
@@ -65,13 +58,9 @@ class FakeEngine:
             "ConvertTo": "Unicode",
             "ConvertCase": "Keep",
             "ConvertStripDiacritics": "False",
-            "EnglishEmojiKeywords": "True",
-            "EmojiBuiltinWords": "True",
-            "EmojiOfferAt": "At the end of a sentence",
             "GuessDiacritics": "True",
             "FixTypos": "True",
             "LearnDiacritics": "True",
-            "PhraseSuggestions": "True",
             "ChatShorthand": "True",
         }
 
@@ -269,25 +258,22 @@ class WindowTest(unittest.TestCase):
         ]
 
     def test_modes_show_typing_styles_first(self):
+        # Emoji and Suggest, saved by earlier releases, are left out.
         win = self.mode_window("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim")
         self.assertEqual(
-            self.shown_modes(win),
-            [["Sen", "Preedit", "Off"], ["Emoji", "Suggest", "Teencode", "Vim", "Latex"]],
+            self.shown_modes(win), [["Sen", "Preedit", "Off"], ["Teencode", "Vim", "Latex"]]
         )
         win = self.mode_window("Off,Vim,Sen,Bogus,Emoji")
         self.assertEqual(
-            self.shown_modes(win),
-            [["Off", "Sen", "Preedit"], ["Vim", "Emoji", "Suggest", "Teencode", "Latex"]],
+            self.shown_modes(win), [["Off", "Sen", "Preedit"], ["Vim", "Teencode", "Latex"]]
         )
 
     def test_a_mode_moves_only_within_its_group(self):
         modes = self.window.modes
-        self.assertFalse(modes.move("Off", "Emoji"))
+        self.assertFalse(modes.move("Off", "Teencode"))
         self.assertNotIn("ModeOrder", self.settings())
-        self.assertTrue(modes.move("Latex", "Emoji"))
-        self.assertEqual(
-            self.settings()["ModeOrder"], "Sen,Preedit,Off,Latex,Emoji,Suggest,Teencode,Vim"
-        )
+        self.assertTrue(modes.move("Latex", "Teencode"))
+        self.assertEqual(self.settings()["ModeOrder"], "Sen,Preedit,Off,Latex,Teencode,Vim")
         self.assertEqual(self.shown_modes(self.window)[1][0], "Latex")
         # Dragged down, a mode lands below the row it is dropped on.
         self.assertTrue(modes.move("Sen", "Preedit"))
@@ -303,14 +289,10 @@ class WindowTest(unittest.TestCase):
         focus = self.window.get_focus()
         self.assertTrue(focus is not None and focus.is_ancestor(rows["ShortcutVim"]))
         self.assertTrue(modes.on_key("Vim", Gdk.KEY_Up, Gdk.ModifierType.ALT_MASK))
-        self.assertEqual(
-            self.shown_modes(self.window)[1], ["Emoji", "Suggest", "Vim", "Teencode", "Latex"]
-        )
+        self.assertEqual(self.shown_modes(self.window)[1], ["Vim", "Teencode", "Latex"])
         self.assertIs(self.window.get_focus(), focus)
         modes.on_key("Vim", Gdk.KEY_Down, Gdk.ModifierType.ALT_MASK)
-        self.assertEqual(
-            self.shown_modes(self.window)[1], ["Emoji", "Suggest", "Teencode", "Vim", "Latex"]
-        )
+        self.assertEqual(self.shown_modes(self.window)[1], ["Teencode", "Vim", "Latex"])
         # The first of a list goes no higher, and never into the other list.
         self.assertFalse(modes.step("Sen", -1))
         self.assertFalse(modes.step("Off", 1))
@@ -346,22 +328,21 @@ class WindowTest(unittest.TestCase):
     def test_a_switch_row_names_the_apps_it_is_on_in(self):
         latex = os.path.join(self.folder, "ngosen-latex-apps.conf")
         write_text(latex, "texstudio\n")
-        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "a\nb\nc\nd\n")
+        write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "a\nb\nc\nd\n")
+        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
         self.window._refresh_apps()
         rows = self.window.modes.mode_rows
         self.assertEqual(rows["Latex"].get_subtitle(), "On in texstudio")
-        self.assertEqual(rows["Emoji"].get_subtitle(), "On in 4 apps")
+        self.assertEqual(rows["Teencode"].get_subtitle(), "On in 4 apps")
+        self.assertNotIn("Emoji", rows)
         self.assertEqual(rows["Vim"].get_subtitle(), "Not on in any app.")
         self.assertEqual(rows["Sen"].get_subtitle() or "", "")
 
     def test_a_switch_left_out_of_the_menu_says_why(self):
         notes = self.window.modes.notes
-        # FakeEngine leaves Auto Restore off and Emoji suggestions unset, so both are left out.
-        self.assertTrue(notes["Emoji"].get_visible())
-        self.assertIn("Suggest emoji while typing", notes["Emoji"].text.get_label())
-        self.assertFalse(notes["Suggest"].get_visible())
-        self.window.rows.rows["EmojiSuggestions"].set_active(True)
-        self.assertFalse(notes["Emoji"].get_visible())
+        # FakeEngine leaves Auto Restore off, so teencode is left out.
+        self.assertEqual(set(notes), {"Teencode"})
+        self.assertTrue(notes["Teencode"].get_visible())
         notes["Teencode"].button.emit("clicked")
         self.assertIs(self.window.visible_page(), self.window.typing)
         focus = self.window.get_focus()
@@ -405,21 +386,20 @@ class WindowTest(unittest.TestCase):
 
     def test_settings_that_need_guessing_grey_out(self):
         rows = self.window.rows.rows
-        rows["GuessDiacritics"].set_active(True)
-        self.assertTrue(rows["PhraseSuggestions"].get_sensitive())
         rows["GuessDiacritics"].set_active(False)
         self.assertEqual(self.settings()["GuessDiacritics"], "False")
-        self.assertFalse(rows["GuessSayings"].get_sensitive())
-        # Fixing typos works, learns and suggests with Đoán dấu off.
-        for key in ("GuessInTerminals", "LearnDiacritics", "PhraseSuggestions"):
+        # Fixing typos works and learns with Đoán dấu off.
+        for key in ("GuessInTerminals", "LearnDiacritics"):
             self.assertTrue(rows[key].get_sensitive(), key)
+        rows["FixTypos"].set_active(False)
+        self.assertFalse(rows["GuessInTerminals"].get_sensitive())
         # Undo puts the switch back, and what needs it with it.
         self.window.undo()
-        self.assertTrue(rows["GuessSayings"].get_sensitive())
+        self.assertTrue(rows["GuessInTerminals"].get_sensitive())
         rows["ChatShorthand"].set_active(False)
         self.assertFalse(rows["ChatShorthandInTerminals"].get_sensitive())
 
-    def test_terminals_and_phrases_follow_the_switches_they_need(self):
+    def test_terminals_follow_the_switches_they_need(self):
         rows = self.window.rows.rows
         rows["FixTypos"].set_active(False)
         self.assertEqual(self.settings()["FixTypos"], "False")
@@ -427,21 +407,30 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(rows["GuessInTerminals"].get_sensitive())
         rows["GuessDiacritics"].set_active(False)
         self.assertFalse(rows["GuessInTerminals"].get_sensitive())
-        # Learning runs with both off, and suggests the words it learned.
-        for key in ("LearnDiacritics", "PhraseSuggestions"):
-            self.assertTrue(rows[key].get_sensitive(), key)
-        rows["LearnDiacritics"].set_active(False)
-        self.assertFalse(rows["PhraseSuggestions"].get_sensitive())
-        rows["LearnDiacritics"].set_active(True)
+        # Learning runs with both off.
+        self.assertTrue(rows["LearnDiacritics"].get_sensitive())
         rows["FixTypos"].set_active(True)
         for key in ("GuessInTerminals", "LearnDiacritics"):
             self.assertTrue(rows[key].get_sensitive(), key)
-        self.assertFalse(rows["GuessSayings"].get_sensitive())
 
-    def test_phrase_suggestions_are_a_switch(self):
-        row = self.window.rows.rows["PhraseSuggestions"]
-        row.set_active(False)
-        self.assertEqual(self.settings()["PhraseSuggestions"], "False")
+    def test_no_emoji_suggestion_box_or_sayings(self):
+        for key in (
+            "EmojiSuggestions",
+            "EmojiOfferAt",
+            "EmojiPlacement",
+            "EmojiBuiltinWords",
+            "YahooEmoticons",
+            "EnglishEmojiKeywords",
+            "ShowModeEmoji",
+            "ShortcutEmoji",
+            "ShowModeSuggest",
+            "ShortcutSuggest",
+            "PhraseSuggestions",
+            "GuessSayings",
+        ):
+            self.assertNotIn(key, self.window.rows.rows)
+        self.assertNotIn("emoji", self.window.named_pages)
+        self.assertEqual(window.search.find(self.window.search_pages, "emoji"), [])
 
     def test_fix_typos_sits_with_the_fixing_settings(self):
         rows = self.window.rows.rows
@@ -474,21 +463,6 @@ class WindowTest(unittest.TestCase):
         self.assertIn(("ForgetLearned", ""), self.asked)
         self.assertEqual(self.window.toast.get_title(), "Forgot everything Đoán dấu learned.")
 
-    def test_suggest_off_in_an_app_and_undo(self):
-        path = os.path.join(self.folder, "ngosen-suggest-apps.conf")
-        write_text(path, "# Apps where Ngó Sen suggests words, one per line\nzalo\n")
-        page = self.window.guessing
-        self.window._refresh_apps()
-        self.assertEqual(page.apps.get_row_at_index(0).get_title(), "zalo")
-        self.window.rows.rows["ShortcutSuggest"].set_text("g")
-        self.assertIn("` then g", page.suggest_hint.get_title())
-        page.on_suggest_off("zalo")
-        self.assertNotIn("zalo", read_text(path))
-        self.assertEqual(page.apps.get_row_at_index(0).get_title(), "Not on in any app.")
-        self.window.undo()
-        self.assertIn("zalo", read_text(path))
-        self.assertEqual(page.apps.get_row_at_index(0).get_title(), "zalo")
-
     def per_app_rows(self):
         rows, child = [], self.window.per_app.rows.get_first_child()
         while child is not None:
@@ -503,7 +477,7 @@ class WindowTest(unittest.TestCase):
             os.path.join(self.folder, "ngosen-app-switch.conf"),
             "[Switches]\n[Switches/0]\nApp=gedit\nVietnamese=False\n\n",
         )
-        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
+        write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "zalo\n")
         page = self.window.per_app
         page.refresh()
         # The language is left out while the switch applies to all apps.
@@ -522,16 +496,16 @@ class WindowTest(unittest.TestCase):
         self.assertIn("firefox=5", read_text(rules))
         self.assertIn(("firefox", "mode"), page.buttons)
 
-    def test_per_app_turning_off_emoji_updates_the_emoji_page(self):
+    def test_per_app_leaves_out_emoji_and_word_suggestions(self):
         write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
-        self.window._refresh_apps()
-        self.assertEqual(self.window.store.emoji_apps, ["zalo"])
-        self.window.per_app.buttons[("zalo", "emoji")].emit("clicked")
-        self.assertEqual(self.window.store.emoji_apps, [])
+        write_text(os.path.join(self.folder, "ngosen-suggest-apps.conf"), "kate\n")
+        self.window.per_app.refresh()
+        self.assertEqual(self.window.per_app.buttons, {})
+        self.assertIn("No app has anything", self.per_app_rows()[0].get_title())
 
     def test_per_app_shows_an_unreadable_file_and_no_buttons(self):
         os.mkdir(os.path.join(self.folder, "ngosen-vim-apps.conf"))
-        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
+        write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "zalo\n")
         page = self.window.per_app
         page.refresh()
         self.assertEqual(page.buttons, {})
@@ -614,127 +588,6 @@ class WindowTest(unittest.TestCase):
         row = self.window.rows.rows["TimeFormat"]
         self.assertEqual(row.get_model().get_string(row.get_selected()), "%H:%M:%S %Z")
         self.assertNotIn("TimeFormat", self.settings())
-
-    def test_emoji_words_export_and_import_with_undo(self):
-        page = self.window.emoji
-        page.toggle("😂", "cười")
-        path = os.path.join(self.folder, "shared.json")
-        self.window.export_emoji_words(path)
-        self.assertEqual(json.load(open(path, encoding="utf-8"))["emoji_words"], [])
-        write_text(
-            path,
-            json.dumps(
-                {
-                    "meta": {"kind": "ngosen-emoji-words"},
-                    "emoji_words": [
-                        {"Keyword": "sếp", "Emoji": "😂"},
-                        {"Keyword": "cười", "Emoji": "😂"},
-                    ],
-                }
-            ),
-        )
-        self.window.import_emoji_words(path)
-        chips = dict(page.words.chips("😂"))
-        self.assertTrue(chips["sếp"])
-        self.assertFalse(chips["cười"])
-        self.window.undo()
-        self.assertNotIn("sếp", dict(page.words.chips("😂")))
-
-    def test_emoji_word_saves_and_undoes(self):
-        page = self.window.emoji
-        page.toggle("😂", "cười")
-        path = os.path.join(self.folder, "ngosen-emoji-words.conf")
-        self.assertIn("Keyword=cười\nEmoji=😂\nOn=False", read_text(path))
-        self.window.undo()
-        self.assertFalse(os.path.exists(path))
-        self.assertTrue(dict(page.words.chips("😂"))["cười"])
-
-    def test_emoji_off_in_an_app_and_undo(self):
-        path = os.path.join(self.folder, "ngosen-emoji-apps.conf")
-        write_text(path, "# Apps where Ngó Sen offers emoji, one per line\nfirefox\n")
-        self.window.emoji.refresh_apps()
-        self.assertEqual(self.window.emoji.apps.get_row_at_index(0).get_title(), "firefox")
-        self.window.emoji.disable_app("firefox")
-        self.assertNotIn("firefox", read_text(path))
-        self.assertIsNotNone(self.window.toast)
-        self.window.undo()
-        self.assertIn("firefox", read_text(path))
-        self.assertEqual(self.window.emoji.apps.get_row_at_index(0).get_title(), "firefox")
-
-    def test_emoji_word_editor_moves_between_rows_without_wrap_box(self):
-        # libadwaita 1.5 has no WrapBox, so the rows hold their words in a FlowBox.
-        with mock.patch.object(window.emoji, "_wrap_box", flow_box):
-            page = self.window.emoji
-            first, second = window.emoji._EmojiRow(page), window.emoji._EmojiRow(page)
-        first.show("😂")
-        second.show("🤣")
-        page.editor.open(first)
-        # As a GTK wrapper still referenced elsewhere would hold it.
-        held = page.editor.get_parent()
-        page.editor.open(second)
-        self.assertIsNot(page.editor.get_parent(), held)
-        self.assertTrue(page.editor.is_ancestor(second.words))
-
-    def test_emoji_filter_follows_an_undo(self):
-        page = self.window.emoji
-        # Almost every emoji has an English word on.
-        self.window.rows.rows["EnglishEmojiKeywords"].set_active(False)
-        page.only_on.set_active(True)
-        self.assertNotIn("📱", page.shown)
-        page.toggle("📱", "điện thoại")
-        self.window.undo()
-        self.assertNotIn("📱", page.shown)
-        self.store.set_emoji_edits({("📱", "điện thoại"): True})
-        self.window.refresh()
-        self.assertIn("📱", page.shown)
-
-    def test_emoji_example_shows_the_keys_that_pick(self):
-        for removed in ("EmojiPickKeys", "EmojiShown"):
-            self.assertNotIn(removed, self.window.rows.rows)
-        self.assertIn(
-            "; 😂  Tab 🤣  1. 😄", [label.get_label() for label in labels(self.window.emoji.page)]
-        )
-
-    def test_builtin_keywords_off_leaves_only_the_users_words(self):
-        page = self.window.emoji
-        rows = self.window.rows.rows
-        self.assertTrue(page.words.is_on("😂", "cười"))
-        rows["EmojiBuiltinWords"].set_active(False)
-        self.assertEqual(self.settings()["EmojiBuiltinWords"], "False")
-        self.assertFalse(page.words.is_on("😂", "cười"))
-        # They only add to the built-in words.
-        for key in ("YahooEmoticons", "EnglishEmojiKeywords"):
-            self.assertFalse(rows[key].get_sensitive(), key)
-        page.only_on.set_active(True)
-        self.assertNotIn("😂", page.shown)
-
-    def test_turn_all_sets_every_word_of_the_emoji(self):
-        page = self.window.emoji
-        row = window.emoji._EmojiRow(page)
-        row.show("😂")
-        self.assertEqual(row.every.get_label(), "Turn all off")
-        row.every.emit("clicked")
-        self.assertFalse(page.words.any_on("😂"))
-        row.show("😂")
-        self.assertEqual(row.every.get_label(), "Turn all on")
-        row.every.emit("clicked")
-        self.assertTrue(page.words.is_on("😂", "cười"))
-        self.assertEqual(self.store.emoji_edits, {})
-
-    def test_emoji_example_follows_the_switch(self):
-        self.window.rows.rows["EmojiSuggestions"].set_active(True)
-        self.assertTrue(self.window.emoji.example.get_visible())
-        self.window.rows.rows["EmojiSuggestions"].set_active(False)
-        self.assertFalse(self.window.emoji.example.get_visible())
-        self.assertEqual(self.settings()["EmojiSuggestions"], "False")
-
-    def test_emoji_settings_are_found_by_search(self):
-        titles = [
-            t
-            for t, _row, page in window.search.find(self.window.search_pages, "emoji")
-            if page is self.window.emoji.page
-        ]
-        self.assertIn("Suggest emoji while typing", titles)
 
     def test_macro_add_and_remove(self):
         macros = self.window.macros
