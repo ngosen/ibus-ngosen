@@ -342,8 +342,6 @@ namespace ngosen {
         settings.options.emojiAtSentenceEnd = true;
         // A new install starts without the built-in emoji keywords; an update keeps them.
         settings.options.emojiBuiltinWords = false;
-        // As in fcitx5, on for new installs only; the core keeps it off so each front end chooses.
-        settings.options.autoCapitalizeAfterPunctuation = true;
         return settings;
     }
 
@@ -811,10 +809,10 @@ namespace ngosen {
             }
             if (version < 8 && fcitx.top.count("ShortcutLatex") == 0 && takesMenuKeyL(fcitx))
                 settings.shortcutLatex.clear();
-            // Capitals became the default for new installs; people already typing keep what they had.
-            if (version < 9 && fcitx.top.count("AutoCapitalizeAfterPunctuation") == 0 && !(version < 6 && value("CapitalizeStartOfText") == "True")) {
-                o.autoCapitalizeAfterPunctuation = false;
-                o.capitalizeStartOfText          = false;
+            // Version 9 had capitals on by default and left a default out of its file.
+            if (version == 9 && fcitx.top.count("AutoCapitalizeAfterPunctuation") == 0) {
+                o.autoCapitalizeAfterPunctuation = true;
+                o.capitalizeStartOfText          = true;
             }
         }
 

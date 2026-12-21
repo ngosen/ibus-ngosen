@@ -278,7 +278,7 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(defaults["ModeOrder"], ",".join(options.mode_order("")))
         self.assertEqual(defaults["ShowModeLatex"], "True")
         self.assertEqual(defaults["ShortcutLatex"], "l")
-        self.assertEqual(defaults["AutoCapitalizeAfterPunctuation"], "True")
+        self.assertEqual(defaults["AutoCapitalizeAfterPunctuation"], "False")
 
     def test_engine_reads_every_choice_the_window_offers(self):
         store = Store(self.engine)

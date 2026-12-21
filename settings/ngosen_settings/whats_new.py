@@ -65,11 +65,10 @@ FEATURES = [
     },
     {
         "version": "1.10",
-        "title": N_("Capitals on for new installs"),
+        "title": N_("Capitals leave terminal commands alone"),
         "how": N_(
-            "Capitalize the start of a sentence or line is now on when Ngó Sen is first installed, and"
-            " it leaves commands typed in a terminal as they are. If you already use Ngó Sen, your"
-            " choice stays."
+            "Capitalize the start of a sentence or line now leaves commands typed in a terminal as"
+            " they are."
         ),
         "example": "ban. tooi → ban. Tôi",
         "target": ("setting", "AutoCapitalizeAfterPunctuation"),
@@ -437,7 +436,7 @@ TIPS = [
     },
     {
         "text": N_(
-            "A capital letter after . ! ? and Enter. On for new installs; the top bar menu's Auto "
+            "A capital letter after . ! ? and Enter. Off by default; the top bar menu's Auto "
             "Capitalize pauses it."
         ),
         "target": ("setting", "AutoCapitalizeAfterPunctuation"),

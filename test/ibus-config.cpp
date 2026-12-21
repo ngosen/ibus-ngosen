@@ -94,9 +94,6 @@ namespace {
         expected.options.emojiAtSentenceEnd = true;
         // A new install starts without the built-in emoji keywords, as in fcitx5.
         expected.options.emojiBuiltinWords = false;
-        // A new install capitalizes, as in fcitx5; the core leaves it off for other front ends.
-        expected.options.autoCapitalizeAfterPunctuation = true;
-        expected.options.capitalizeStartOfText          = true;
         check(sameOptions(defaults, expected), "the defaults are the fcitx5 edition's");
         check(defaults.options.retypeAfterSwitch, "Cứu chữ is on by default, as in fcitx5");
         check(defaults.options.retoneSelection, "RetoneSelection is on by default, as in fcitx5");
@@ -264,7 +261,7 @@ namespace {
         check(rt.shortcutTeencode == "k" && !rt.showModeTeencode, "the teencode item's settings round trip");
         check(rt.shortcutLatex.empty() && !rt.showModeLatex, "the LaTeX item's settings round trip, an empty key as no key");
         check(defaults.shortcutLatex == "l" && defaults.showModeLatex, "LaTeX symbols are in the menu on l by default, as in fcitx5");
-        check(defaults.options.autoCapitalizeAfterPunctuation && defaults.options.capitalizeStartOfText, "a new install capitalizes, as in fcitx5");
+        check(!defaults.options.autoCapitalizeAfterPunctuation && !defaults.options.capitalizeStartOfText, "a new install does not capitalize, as in fcitx5");
         check(rt.toggleEachApp && parseIni(settingsText(changed)).top.at("ToggleScope") == "Each app", "ToggleScope round trip by fcitx5's label");
         check(!defaultSettings().toggleEachApp, "the toggle key switches every app by default, as in fcitx5");
         check(defaults.shortcutVim == "v" && defaults.showModeVim, "Vim mode is in the menu on v by default, as in fcitx5");
@@ -690,9 +687,9 @@ namespace {
         ini = parseIni(read(fresh.settingsFile()));
         check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "True" && valueOf(ini, "EmojiBuiltinWords") == "False",
               "a new install starts with fixing on, Đoán dấu off and no built-in emoji keywords");
-        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True" && valueOf(ini, "ShortcutLatex") == "l", "a new install capitalizes and has LaTeX on l");
+        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "False" && valueOf(ini, "ShortcutLatex") == "l", "a new install leaves capitals off and has LaTeX on l");
 
-        // fcitx5 writes only what differs from its defaults, and capitals became its default at version 9.
+        // fcitx5 writes only what differs from its defaults, and capitals were its default at version 9 only.
         const auto imported = [&root](const char* dir, const char* fcitx) {
             const SettingsPaths at = pathsIn(root / dir);
             write(at.fcitxConfigDir + "/ngosen.conf", fcitx);
@@ -700,7 +697,10 @@ namespace {
             return parseIni(read(at.settingsFile()));
         };
         check(valueOf(imported("caps-old", "SettingsVersion=7\n"), "AutoCapitalizeAfterPunctuation") == "False", "an fcitx5 user from before keeps capitals off");
-        check(valueOf(imported("caps-new", "SettingsVersion=9\n"), "AutoCapitalizeAfterPunctuation") == "True", "a current fcitx5 user has the new default");
+        check(valueOf(imported("caps-on", "SettingsVersion=9\n"), "AutoCapitalizeAfterPunctuation") == "True", "an fcitx5 user who started with capitals on keeps them");
+        check(valueOf(imported("caps-off", "SettingsVersion=9\nAutoCapitalizeAfterPunctuation=False\n"), "AutoCapitalizeAfterPunctuation") == "False",
+              "one who turned them off keeps them off");
+        check(valueOf(imported("caps-new", "SettingsVersion=10\n"), "AutoCapitalizeAfterPunctuation") == "False", "a current fcitx5 user has the new default");
         check(valueOf(imported("caps-start", "SettingsVersion=5\nCapitalizeStartOfText=True\n"), "AutoCapitalizeAfterPunctuation") == "True",
               "capitalizing the start of the text still turns capitals on");
         check(valueOf(imported("latex-l-taken", "SettingsVersion=7\nShortcutVim=l\n"), "ShortcutLatex").empty(), "an fcitx5 item already on l keeps it, LaTeX gets no key");

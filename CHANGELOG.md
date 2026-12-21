@@ -16,6 +16,11 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   báo trước khi khôi phục. Tệp sao lưu tạo ở đây nay ghi riêng những chữ bạn tự thêm vào từ điển. Chưa thử với tệp từ
   máy Windows thật (#277).
 
+### Thay đổi
+
+- **Tự viết hoa đầu câu và đầu dòng** nay tắt sẵn khi mới cài. Ai đang dùng Ngó Sen vẫn giữ như cũ, kể cả người cài từ
+  bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt hoặc menu thanh trên cùng (#278).
+
 ## [1.10.1-1] — 19/12/2026
 
 Cửa sổ cài đặt hiện logo cạnh tên và có trang Giới thiệu như bản fcitx5. Dùng lõi Ngó Sen `ngosen-1.18.0-1`. Tải gói
