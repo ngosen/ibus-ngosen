@@ -669,6 +669,18 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertTrue(backup.undo(snapshot, changes))
         self.assertEqual(self.files(), before)
 
+    def test_a_removed_feature_turned_on_is_named(self):
+        data = old_backup()
+        for key in ("emoji_words", "emoji_apps", "suggest_apps"):
+            data.pop(key, None)
+        data["config"].update(
+            EmojiSuggestions="False", YahooEmoticons="False", PhraseSuggestions="False"
+        )
+        _, notes = backup.plan(backup.load(self.save(data)), self.paths, self.engine)
+        self.assertEqual(len(notes), 1, notes)
+        self.assertIn("sayings", notes[0])
+        self.assertNotIn("word suggestions", notes[0])
+
     def test_damaged_removed_parts_do_not_stop_a_restore(self):
         data = fcitx5_backup()
         data["emoji_words"] = [{"Keyword": 1, "Emoji": "😂"}]

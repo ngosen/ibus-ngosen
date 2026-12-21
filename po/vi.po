@@ -2109,5 +2109,21 @@ msgid "This file holds emoji words, not settings."
 msgstr "Tệp này chứa từ gợi ý emoji, không phải tệp sao lưu."
 
 #: settings/ngosen_settings/backup.py
-msgid "This edition has no emoji or word suggestions, so these are left out: {}."
-msgstr "Bản này không có gợi ý emoji hay gợi ý chữ nên bỏ qua: {}."
+msgid "This edition no longer has these, so they are left out: {}."
+msgstr "Bản này không còn những phần sau nên bỏ qua: {}."
+
+#: settings/ngosen_settings/backup.py
+msgid "emoji suggestions"
+msgstr "gợi ý emoji"
+
+#: settings/ngosen_settings/backup.py
+msgid "emoticons"
+msgstr "mặt cười kiểu Yahoo"
+
+#: settings/ngosen_settings/backup.py
+msgid "word suggestions"
+msgstr "gợi ý chữ"
+
+#: settings/ngosen_settings/backup.py
+msgid "sayings"
+msgstr "ca dao"

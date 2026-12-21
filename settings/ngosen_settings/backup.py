@@ -29,6 +29,14 @@ LEFT_OUT = {
     "emoji_apps": N_("apps with emoji"),
     "suggest_apps": N_("apps with word suggestions"),
 }
+# Switches of those features; one turned on in a backup is named too.
+LEFT_OUT_SWITCHES = {
+    "EmojiSuggestions": N_("emoji suggestions"),
+    "YahooEmoticons": N_("emoticons"),
+    "PhraseSuggestions": N_("word suggestions"),
+    "WordPhrases": N_("word suggestions"),
+    "GuessSayings": N_("sayings"),
+}
 # The fcitx5 edition's file of shared emoji words, which is no backup.
 SHARE_KIND = "ngosen-emoji-words"
 # The fcitx5 edition keeps these as Mode, VietnameseOn and indexed key lists.
@@ -292,9 +300,13 @@ def _left_out(meta, notes):
 def _left_out_parts(backup, notes):
     """Names the parts kept for features this edition does not have; an empty list holds nothing."""
     parts = [_(name) for key, name in LEFT_OUT.items() if backup.get(key)]
+    config = backup.get("config", {})
+    for key, name in LEFT_OUT_SWITCHES.items():
+        if str(config.get(key, "")).lower() == "true" and _(name) not in parts:
+            parts.append(_(name))
     if parts:
         notes.append(
-            _("This edition has no emoji or word suggestions, so these are left out: {}.").format(
+            _("This edition no longer has these, so they are left out: {}.").format(
                 ", ".join(parts)
             )
         )
