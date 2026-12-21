@@ -32,7 +32,7 @@ namespace ngosen {
     std::string modeAppName(const std::string& program);
 
     // The fcitx5 edition's ngosen-app-rules.conf format: "app=number", 0 for Off, 2 for Sen and 5 for
-    // Preedit. Emoji (6) has no meaning here and is skipped.
+    // Preedit; the other numbers fcitx5 once used read as Sen, as fcitx5 reads them.
     AppModeMap  parseAppModes(const std::string& text);
     std::string appModesText(const AppModeMap& modes);
 

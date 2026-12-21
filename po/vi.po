@@ -2106,7 +2106,7 @@ msgstr "app bật gợi ý chữ"
 
 #: settings/ngosen_settings/backup.py
 msgid "This file holds emoji words, not settings."
-msgstr "Tệp này chứa từ gợi ý emoji, không phải thiết lập."
+msgstr "Tệp này chứa từ gợi ý emoji, không phải tệp sao lưu."
 
 #: settings/ngosen_settings/backup.py
 msgid "This edition has no emoji or word suggestions, so these are left out: {}."
