@@ -8,7 +8,7 @@ import os
 import tempfile
 from datetime import datetime
 
-from . import emoji_words, ini, keys, windows_backup
+from . import app_lists, emoji_words, ini, keys, windows_backup
 from .i18n import N_, _
 from .store import KEYMAP_LIST, MACRO_LIST, read_words
 
@@ -192,13 +192,13 @@ def export(engine, paths, target):
         {"Keyword": word, "Emoji": emoji, "On": "True" if on else "False"}
         for (emoji, word), on in edits.items()
     ]
-    apps = emoji_words.parse_apps(_current(paths.emoji_apps))
+    apps = app_lists.parse_apps(_current(paths.emoji_apps))
     backup["emoji_apps"] = [{"App": app} for app in apps]
-    apps = emoji_words.parse_apps(_current(paths.teencode_apps))
+    apps = app_lists.parse_apps(_current(paths.teencode_apps))
     backup["teencode_apps"] = [{"App": app} for app in apps]
-    apps = emoji_words.parse_apps(_current(paths.suggest_apps))
+    apps = app_lists.parse_apps(_current(paths.suggest_apps))
     backup["suggest_apps"] = [{"App": app} for app in apps]
-    apps = emoji_words.parse_apps(_current(paths.latex_apps))
+    apps = app_lists.parse_apps(_current(paths.latex_apps))
     backup["latex_apps"] = [{"App": app} for app in apps]
     # The list in effect, so restoring brings back the packaged one over a later own list.
     dictionary = read_bytes(paths.dictionary)
@@ -491,12 +491,12 @@ def _apps_file(current, items, header=emoji_words.ON_APPS_HEADER):
         app = item.get("App", "")
         if app.lstrip().startswith("#") or any(c in app for c in "\n\r"):
             continue
-        app = emoji_words.app_name(app)
+        app = app_lists.app_name(app)
         if app and app not in apps:
             apps.append(app)
     if current is None and not apps:
         return None
-    return emoji_words.apps_text(apps, header).encode("utf-8", "surrogateescape")
+    return app_lists.apps_text(apps, header).encode("utf-8", "surrogateescape")
 
 
 def _keymap_file(text, items):
@@ -568,7 +568,7 @@ def plan(backup, paths, engine, taken=frozenset()):
         changes[paths.teencode_apps] = _apps_file(
             _current(paths.teencode_apps),
             backup["teencode_apps"],
-            emoji_words.TEENCODE_APPS_HEADER,
+            app_lists.TEENCODE_APPS_HEADER,
         )
     if "suggest_apps" in backup:
         changes[paths.suggest_apps] = _apps_file(
@@ -578,7 +578,7 @@ def plan(backup, paths, engine, taken=frozenset()):
         )
     if "latex_apps" in backup:
         changes[paths.latex_apps] = _apps_file(
-            _current(paths.latex_apps), backup["latex_apps"], emoji_words.LATEX_APPS_HEADER
+            _current(paths.latex_apps), backup["latex_apps"], app_lists.LATEX_APPS_HEADER
         )
     # Last, so the running engine switches language only once the rest is written.
     if "VietnameseOn" in config:

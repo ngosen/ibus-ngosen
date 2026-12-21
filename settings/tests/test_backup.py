@@ -6,7 +6,7 @@ import os
 import tempfile
 import unittest
 
-from ngosen_settings import backup, emoji_words, ini, keys
+from ngosen_settings import app_lists, backup, emoji_words, ini, keys
 from ngosen_settings.store import Engine, Store, read_text, write_text
 
 from .test_window import CAN_RUN, FakeSources, Vietnamese, window
@@ -470,7 +470,7 @@ class BackupTest(UserFiles, unittest.TestCase):
             "[Words/0]\nKeyword=cười\nEmoji=😂\nOn=False\n\n"
             "[Words/1]\nKeyword=sếp\nEmoji=👔\nOn=True\n\n",
         )
-        write_text(self.paths.emoji_apps, emoji_words.apps_text(["kate"]))
+        write_text(self.paths.emoji_apps, app_lists.apps_text(["kate"], emoji_words.ON_APPS_HEADER))
         backup.put(self.paths.english, b"")
         before = self.files()
         target = os.path.join(self.home, "out.json")
@@ -530,13 +530,13 @@ class BackupTest(UserFiles, unittest.TestCase):
 
     def test_empty_emoji_lists_clear_them(self):
         write_text(self.paths.emoji_words, "[Words/0]\nKeyword=sếp\nEmoji=👔\nOn=True\n")
-        write_text(self.paths.emoji_apps, emoji_words.apps_text(["kate"]))
+        write_text(self.paths.emoji_apps, app_lists.apps_text(["kate"], emoji_words.ON_APPS_HEADER))
         data = fcitx5_backup()
         data["emoji_words"] = []
         data["emoji_apps"] = []
         self.restore(data)
         self.assertFalse(os.path.exists(self.paths.emoji_words))
-        self.assertEqual(emoji_words.parse_apps(read_text(self.paths.emoji_apps)), [])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.emoji_apps)), [])
 
     def test_shared_emoji_words_are_not_a_backup(self):
         path = os.path.join(self.home, "shared.json")
@@ -545,7 +545,10 @@ class BackupTest(UserFiles, unittest.TestCase):
             backup.load(path)
 
     def test_teencode_apps_round_trip(self):
-        write_text(self.paths.teencode_apps, emoji_words.apps_text(["discord"]))
+        write_text(
+            self.paths.teencode_apps,
+            app_lists.apps_text(["discord"], app_lists.TEENCODE_APPS_HEADER),
+        )
         target = os.path.join(self.home, "out.json")
         backup.export(self.engine, self.paths, target)
         exported = backup.load(target)
@@ -553,11 +556,13 @@ class BackupTest(UserFiles, unittest.TestCase):
         exported["teencode_apps"] = [{"App": "zalo"}, {"App": "# not an app"}]
         self.restore(exported)
         text = read_text(self.paths.teencode_apps)
-        self.assertTrue(text.startswith(emoji_words.TEENCODE_APPS_HEADER))
-        self.assertEqual(emoji_words.parse_apps(text), ["zalo"])
+        self.assertTrue(text.startswith(app_lists.TEENCODE_APPS_HEADER))
+        self.assertEqual(app_lists.parse_apps(text), ["zalo"])
 
     def test_suggest_apps_round_trip(self):
-        write_text(self.paths.suggest_apps, emoji_words.apps_text(["zalo"]))
+        write_text(
+            self.paths.suggest_apps, app_lists.apps_text(["zalo"], emoji_words.SUGGEST_APPS_HEADER)
+        )
         target = os.path.join(self.home, "out.json")
         backup.export(self.engine, self.paths, target)
         exported = backup.load(target)
@@ -566,10 +571,12 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.restore(exported)
         text = read_text(self.paths.suggest_apps)
         self.assertTrue(text.startswith(emoji_words.SUGGEST_APPS_HEADER))
-        self.assertEqual(emoji_words.parse_apps(text), ["discord"])
+        self.assertEqual(app_lists.parse_apps(text), ["discord"])
 
     def test_latex_apps_round_trip(self):
-        write_text(self.paths.latex_apps, emoji_words.apps_text(["texstudio"]))
+        write_text(
+            self.paths.latex_apps, app_lists.apps_text(["texstudio"], app_lists.LATEX_APPS_HEADER)
+        )
         target = os.path.join(self.home, "out.json")
         backup.export(self.engine, self.paths, target)
         exported = backup.load(target)
@@ -583,12 +590,14 @@ class BackupTest(UserFiles, unittest.TestCase):
                 "# Apps where Ngó Sen turns LaTeX commands into symbols, one per line\n"
             )
         )
-        self.assertEqual(emoji_words.parse_apps(text), ["obsidian"])
+        self.assertEqual(app_lists.parse_apps(text), ["obsidian"])
 
     def test_a_backup_without_latex_apps_keeps_them(self):
-        write_text(self.paths.latex_apps, emoji_words.apps_text(["texstudio"]))
+        write_text(
+            self.paths.latex_apps, app_lists.apps_text(["texstudio"], app_lists.LATEX_APPS_HEADER)
+        )
         self.restore(fcitx5_backup())
-        self.assertEqual(emoji_words.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
 
     def test_damaged_suggest_apps_are_refused(self):
         path = os.path.join(self.home, "bad.json")
@@ -665,14 +674,17 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(read_text(self.paths.dictionary), "nam\nkhô\n")
 
     def test_undo_puts_the_teencode_apps_back(self):
-        write_text(self.paths.teencode_apps, emoji_words.apps_text(["discord"]))
+        write_text(
+            self.paths.teencode_apps,
+            app_lists.apps_text(["discord"], app_lists.TEENCODE_APPS_HEADER),
+        )
         data = fcitx5_backup()
         data["teencode_apps"] = [{"App": "zalo"}]
         changes, _ = backup.plan(data, self.paths, self.engine)
         snapshot = backup.replace(changes)
-        self.assertEqual(emoji_words.parse_apps(read_text(self.paths.teencode_apps)), ["zalo"])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.teencode_apps)), ["zalo"])
         self.assertTrue(backup.undo(snapshot, changes))
-        self.assertEqual(emoji_words.parse_apps(read_text(self.paths.teencode_apps)), ["discord"])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.teencode_apps)), ["discord"])
 
     def test_undo_only_while_the_files_hold_the_restore(self):
         before = self.files()

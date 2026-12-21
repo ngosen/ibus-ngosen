@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from ngosen_settings import emoji_words, per_app, store
+from ngosen_settings import app_lists, emoji_words, per_app, store
 
 MODES = "# The typing mode picked for each app: 0 = Off, 2 = Sen, 5 = Preedit\ncode=2\nfirefox.desktop=5\nodd=7\ngtk3-im:kate=0\ncode=0\n"
 SWITCHES = "[Switches]\n[Switches/0]\nApp=gedit\nVietnamese=False\n\n[Switches/1]\nApp=code\nVietnamese=True\n\n"
@@ -19,7 +19,7 @@ class PerAppTest(unittest.TestCase):
         self.write("ngosen-emoji-apps.conf", emoji_words.ON_APPS_HEADER + "\nfirefox\n")
         self.write("ngosen-suggest-apps.conf", emoji_words.SUGGEST_APPS_HEADER + "\ncode\n")
         self.write("ngosen-vim-apps.conf", per_app.VIM_APPS_HEADER + "\nkate.desktop\n")
-        self.write("ngosen-latex-apps.conf", emoji_words.LATEX_APPS_HEADER + "\ngedit\n")
+        self.write("ngosen-latex-apps.conf", app_lists.LATEX_APPS_HEADER + "\ngedit\n")
 
     def write(self, name, text):
         with open(os.path.join(self.folder, name), "w", encoding="utf-8") as f:
@@ -102,7 +102,7 @@ class PerAppTest(unittest.TestCase):
 
     def test_turning_off_latex_keeps_the_engine_header(self):
         undo = per_app.remove(self.folder, per_app.LATEX, "gedit")
-        self.assertEqual(self.read("ngosen-latex-apps.conf"), emoji_words.LATEX_APPS_HEADER + "\n")
+        self.assertEqual(self.read("ngosen-latex-apps.conf"), app_lists.LATEX_APPS_HEADER + "\n")
         self.assertIs(undo(), True)
         self.assertTrue(self.apps()["gedit"][per_app.LATEX])
 

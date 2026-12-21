@@ -6,7 +6,7 @@ import os
 import tempfile
 import unittest
 
-from ngosen_settings import emoji_words
+from ngosen_settings import app_lists, emoji_words
 from ngosen_settings.emoji_words import EmojiWords
 from ngosen_settings.store import Store, read_text, write_text
 
@@ -230,10 +230,13 @@ class TurnAllTest(Folder):
 
 class OnAppsTest(Folder):
     def apps_file(self, *apps):
-        write_text(self.path("ngosen-emoji-apps.conf"), emoji_words.apps_text(apps))
+        write_text(
+            self.path("ngosen-emoji-apps.conf"),
+            app_lists.apps_text(apps, emoji_words.ON_APPS_HEADER),
+        )
 
     def saved_apps(self):
-        return emoji_words.parse_apps(read_text(self.path("ngosen-emoji-apps.conf")))
+        return app_lists.parse_apps(read_text(self.path("ngosen-emoji-apps.conf")))
 
     def test_turning_emoji_off_and_undo(self):
         self.apps_file("firefox", "kate")
