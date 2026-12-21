@@ -65,6 +65,7 @@ class Window(Adw.ApplicationWindow):
         )
         # Asks the running engine what it learned; the tests pass their own.
         ask = ask or Asker()
+        self.ask = ask
         self.chat_shorthand = guessing.ChatShorthandGroup(self.rows, ask, self.say)
         self.macros.page.add(self.chat_shorthand.group)
         self.macros.page.connect("map", lambda _page: self.chat_shorthand.show())
@@ -562,7 +563,7 @@ class Window(Adw.ApplicationWindow):
 
     def export_backup(self, path):
         try:
-            backup.export(self.engine, backup.Paths(self.store), path)
+            backup.export(self.engine, backup.Paths(self.store), path, self.ask)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             self._show(Adw.Toast(title=_("Cannot back up: {}").format(reason(error)), timeout=0))
             return
@@ -599,6 +600,8 @@ class Window(Adw.ApplicationWindow):
             changes, _notes = backup.plan(
                 data, backup.Paths(self.store), self.engine, self.rows.taken_keys()
             )
+            # Asked first, so an engine that does not answer stops the restore before any write.
+            kept = backup.kept_shorthand(data, self.ask)
             before = backup.replace(changes)
         except backup.RestoreError as error:
             self._show(Adw.Toast(title=str(error), timeout=0))
@@ -607,9 +610,17 @@ class Window(Adw.ApplicationWindow):
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             self._cannot_restore(error)
             return
+        if backup.restore_kept(data, self.ask):
+            toast = Adw.Toast(title=_("Restored from {}.").format(name))
+        else:
+            text = _(
+                "Restored from {}, except the chat abbreviations turned off. Type something with"
+                " Ngó Sen, then restore again."
+            )
+            toast = Adw.Toast(title=text.format(name), timeout=0)
         self._reload()
-        toast = Adw.Toast(title=_("Restored from {}.").format(name), button_label=_("_Undo"))
-        toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes))
+        toast.set_button_label(_("_Undo"))
+        toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes, kept))
         self._show(toast)
 
     def confirm_defaults(self):
@@ -656,10 +667,14 @@ class Window(Adw.ApplicationWindow):
             self._show(Adw.Toast(title=text, timeout=0))
         self._reload()
 
-    def undo_restore(self, before, restored):
+    def undo_restore(self, before, restored, kept=None):
+        """kept holds the chat abbreviations turned off before a restore that replaced them."""
         try:
             if not backup.undo(before, restored):
                 text = _("The settings changed after the restore, so nothing was undone.")
+                self._show(Adw.Toast(title=text, timeout=0))
+            elif kept is not None and not backup.restore_kept({"kept_shorthand": kept}, self.ask):
+                text = _("Undone, except the chat abbreviations turned off.")
                 self._show(Adw.Toast(title=text, timeout=0))
         except OSError as error:
             self._show(Adw.Toast(title=_("Cannot save: {}").format(reason(error)), timeout=0))

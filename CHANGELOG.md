@@ -15,6 +15,9 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   tôi được thêm vào từ điển đang có, không thay từ điển. Mục nào bản này không dùng được, kể cả chữ đã học, thì cửa sổ
   báo trước khi khôi phục. Tệp sao lưu tạo ở đây nay ghi riêng những chữ bạn tự thêm vào từ điển. Chưa thử với tệp từ
   máy Windows thật (#277).
+- Tệp sao lưu nay lưu cả những chữ viết tắt khi chat bạn đã tắt riêng, như `ko`. Khôi phục thì những chữ đó lại tắt,
+  bấm **Hoàn tác** thì trở về như trước. Tệp cũ không có danh sách này thì những chữ đang tắt trên máy giữ nguyên. Tệp
+  của bản fcitx5 và của Ngó Sen cho Windows cũng mang theo danh sách này (#PR4).
 
 ### Thay đổi
 

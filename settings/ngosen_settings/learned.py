@@ -496,6 +496,33 @@ class ChatShorthand:
             return None, self._why(answer)
         return parse_shorthand(answer[1]), None
 
+    def kept(self):
+        """The keys kept as typed, or None when no running engine has a list to give; raises
+        TimeoutError when the engine did not answer."""
+        answer = self.ask("ChatShorthandList")
+        if answer is None and self.ask.ran:
+            raise TimeoutError(no_reply_line())
+        if answer is None or _unknown(answer):
+            return None
+        entries = parse_shorthand(answer[1])
+        # An empty listing means the table could not be read, not that none is turned off.
+        return [entry.key for entry in entries if entry.kept] if entries else None
+
+    def keep_only(self, keys):
+        """Keeps exactly these keys as typed; False when one could not be changed. A key the
+        engine has no abbreviation for is passed over."""
+        entries, _why_not = self.entries()
+        if not entries:
+            return False
+        wanted = {key.lower() for key in keys}
+        # Keeping first: an engine that cannot keep one must not lose the keys kept so far. One
+        # listed as kept is kept again, since a save that failed leaves it in memory only.
+        keep = [(entry.key, False) for entry in entries if entry.key in wanted]
+        expand = [(entry.key, True) for entry in entries if entry.kept and entry.key not in wanted]
+        # With none to keep, keeping one it already keeps shows that Undo can put them back.
+        keep = keep or [(key, False) for key, _expands in expand[:1]]
+        return all(self.set_expands(key, expands)[0] for key, expands in keep + expand)
+
     def set_expands(self, key, expands):
         """(whether it was saved, a line saying so or why not)."""
         answer = self.ask("ExpandShorthandAgain" if expands else "KeepShorthandAsTyped", key)

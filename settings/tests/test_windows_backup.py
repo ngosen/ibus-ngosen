@@ -8,7 +8,7 @@ import unittest
 from ngosen_settings import backup, ini, options, windows_backup
 from ngosen_settings.store import read_text, read_words, write_text
 
-from .test_backup import FileEngine, UpgradingEngine, UserFiles
+from .test_backup import ChatAsk, FileEngine, UpgradingEngine, UserFiles
 
 CAPITALS = "AutoCapitalizeAfterPunctuation"
 
@@ -103,7 +103,20 @@ class WindowsBackupTest(UserFiles, unittest.TestCase):
             )
         )
         self.assertEqual(len(notes), 2)
-        self.assertIn("3", notes[0])
+        self.assertIn("2", notes[0])
+
+    def test_abbreviations_turned_off_there_are_off_here(self):
+        data = backup.load(self.save(windows(keptAbbreviations=["KO", "gone"])))
+        self.assertEqual(data["meta"]["skipped"], 0)
+        target = ChatAsk(kept=["ae"])
+        self.assertTrue(backup.restore_kept(data, target))
+        self.assertEqual(target.kept, {"ko"})
+
+    def test_a_file_without_them_leaves_the_ones_here(self):
+        data = backup.load(self.save(windows(settings={"ModernStyle": "1"})))
+        target = ChatAsk(kept=["ae"])
+        self.assertTrue(backup.restore_kept(data, target))
+        self.assertEqual(target.kept, {"ae"})
 
     def test_damaged_and_newer_files_are_refused(self):
         newer = windows(settings={"InputMethod": "VNI"})
