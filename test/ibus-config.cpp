@@ -125,7 +125,7 @@ namespace {
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
         check(readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
-        check(parseIni(text).top.size() == 59, "the file has every key");
+        check(parseIni(text).top.size() == 40, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -202,37 +202,26 @@ namespace {
     void testModeMenuSettings() {
         const IBusSettings defaults = readSettings(parseIni(""));
         check(defaults.modeMenuKeys == std::vector<std::string>{"grave"}, "the mode menu opens with ` by default, as in fcitx5");
-        check(defaults.shortcutSen == "1" && defaults.shortcutPreedit == "q" && defaults.shortcutOff == "e", "menu shortcuts default to fcitx5's");
         check(readSettings(parseIni("ModeMenuKey=Shift+asciitilde\n")).modeMenuKeys == std::vector<std::string>{"Shift+asciitilde"}, "Shift+~ opens the menu");
         check(readSettings(parseIni("ModeMenuKey=\n")).modeMenuKeys.empty(), "an empty menu key turns the menu off");
         check(readSettings(parseIni("ModeMenuKey=Shift_L Nope\n")).modeMenuKeys == std::vector<std::string>{"grave"}, "a lone modifier falls back to `");
         check(readSettings(parseIni(std::string(FcitxSettings) + "[ModeMenuKey]\n0=apostrophe\n")).modeMenuKeys == std::vector<std::string>{"apostrophe"},
               "the fcitx5 edition's menu key list is imported");
-        const IBusSettings shortcuts = readSettings(parseIni("ShortcutSen=a\nShortcutPreedit=semicolon\nShortcutOff=\n"));
-        check(shortcuts.shortcutSen == "a" && shortcuts.shortcutPreedit == "q" && shortcuts.shortcutOff == "e", "a shortcut is one letter or digit");
-        check(readSettings(parseIni("ShortcutOff=X\n")).shortcutOff == "x", "a shortcut written in capitals is read in lowercase");
         IBusSettings changed     = defaults;
         changed.modeMenuKeys     = {};
-        changed.shortcutOff      = "x";
-        changed.shortcutVim      = "m";
         changed.showModeVim      = false;
         changed.toggleEachApp    = true;
-        changed.shortcutTeencode = "k";
         changed.showModeTeencode = false;
-        changed.shortcutLatex    = "";
         changed.showModeLatex    = false;
         const IBusSettings rt    = readSettings(parseIni(settingsText(changed)));
-        check(rt.modeMenuKeys.empty() && rt.shortcutOff == "x", "menu settings round trip");
-        check(rt.shortcutVim == "m" && !rt.showModeVim, "the Vim item's settings round trip");
-        check(rt.shortcutTeencode == "k" && !rt.showModeTeencode, "the teencode item's settings round trip");
-        check(rt.shortcutLatex.empty() && !rt.showModeLatex, "the LaTeX item's settings round trip, an empty key as no key");
-        check(defaults.shortcutLatex == "l" && defaults.showModeLatex, "LaTeX symbols are in the menu on l by default, as in fcitx5");
+        check(rt.modeMenuKeys.empty(), "an empty menu key round trips");
+        check(!rt.showModeVim && !rt.showModeTeencode && !rt.showModeLatex, "the switches shown in the menu round trip");
+        check(defaults.showModeLatex && defaults.showModeVim && defaults.showModeTeencode, "the switches are in the menu by default");
         check(!defaults.options.autoCapitalizeAfterPunctuation && !defaults.options.capitalizeStartOfText, "a new install does not capitalize, as in fcitx5");
         check(rt.toggleEachApp && parseIni(settingsText(changed)).top.at("ToggleScope") == "Each app", "ToggleScope round trip by fcitx5's label");
         check(!defaultSettings().toggleEachApp, "the toggle key switches every app by default, as in fcitx5");
-        check(defaults.shortcutVim == "v" && defaults.showModeVim, "Vim mode is in the menu on v by default, as in fcitx5");
         const IBusSettings old = readSettings(parseIni("ShortcutDefault=r\nShowModeDefault=False\nModeOrder=Sen,Preedit,Emoji,Off,Default\n"));
-        check(old.modeOrder == "Sen,Preedit,Off,Teencode,Vim,Latex" && old.showModeSen && old.shortcutSen == "1", "a config saved with Default Typing still reads");
+        check(sameOptions(old, defaults), "a config saved with Default Typing still reads");
         check(settingsText(old).find("Default") == std::string::npos, "and is saved without it");
     }
 
@@ -261,31 +250,12 @@ namespace {
         IBusSettings                settings = defaultSettings();
         const std::vector<MenuMode> all{M::Sen, M::Preedit, M::Off, M::Teencode, M::Vim, M::Latex};
         check(menuModes(settings) == all, "the typing modes come first, then the switches for an app, as in fcitx5");
-        settings.modeOrder = "Off,Default,Sen,Nope";
-        check(menuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen, M::Preedit, M::Teencode, M::Vim, M::Latex},
-              "ModeOrder sorts each group, the modes it leaves out come last in their group");
-        settings.modeOrder = "Vim,Off,Latex,Sen";
-        check(menuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen, M::Preedit, M::Vim, M::Latex, M::Teencode},
-              "a switch saved among the typing modes stays in its own group, in its saved order");
-        check(groupedModeOrder("Sen,Preedit,Teencode,Off,Vim") == "Sen,Preedit,Off,Teencode,Vim,Latex",
-              "the order saved before puts Off with the typing modes and adds LaTeX last");
-        settings.modeOrder       = "Sen,Preedit,Off";
-        settings.showModePreedit = false;
-        check(menuModes(settings) == std::vector<MenuMode>{M::Sen, M::Off, M::Teencode, M::Vim, M::Latex}, "a hidden mode is left out");
-        check(menuKey(settings, IBUS_KEY_q, 0).kind == MenuKey::Pass, "the key of a hidden mode closes the menu and types");
-        check(menuKey(settings, IBUS_KEY_d, 0).kind == MenuKey::Pass, "a key no item takes closes the menu and types");
-        settings.showModePreedit = true;
-        settings.modeOrder       = "Off,Sen";
-        check(cycleMenuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen}, "the cycle key skips the modes ModeOrder leaves out");
-        for (const char* order : {"Vim,Off,Sen", "Teencode,Off,Sen", "Latex,Off,Sen"}) {
-            settings.modeOrder = order;
-            check(cycleMenuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen}, std::string("the cycle key never flips a switch: ") + order);
-        }
         check(labelOf(modeMenuItems(settings, {false, true}), M::Teencode) == "Teencode: on" && labelOf(modeMenuItems(settings, {}), M::Teencode) == "Teencode: off",
               "the teencode item says whether the app keeps teencode");
         check(menuKey(settings, IBUS_KEY_t, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_t, 0).mode == M::Teencode, "t picks the teencode item, as in fcitx5");
         settings.options.autoNonVnRestore = false;
         check(!hasMode(settings, M::Teencode), "teencode needs words to go back to their keys, so it leaves the menu without it");
+        check(!hasMode(settings, M::Teencode) && labelOf(modeMenuItems(settings, {false, true}), M::Teencode).empty(), "even for an app that has it on");
         settings.options.autoNonVnRestore = true;
         check(labelOf(modeMenuItems(settings, {false}), M::Vim) == "Vim mode: off" && labelOf(modeMenuItems(settings, {true}), M::Vim) == "Vim mode: on",
               "the Vim item says whether the app has Vim mode");
@@ -294,24 +264,10 @@ namespace {
         check(menuKey(settings, IBUS_KEY_l, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_l, 0).mode == M::Latex, "l picks the LaTeX item, as in fcitx5");
         settings.showModeLatex = false;
         check(!hasMode(settings, M::Latex) && menuKey(settings, IBUS_KEY_l, 0).kind == MenuKey::Pass, "the LaTeX item can be hidden");
-        settings.showModeLatex = true;
-        settings.modeOrder     = "Sen,Preedit,Off";
-        settings.shortcutOff   = settings.shortcutSen;
+        check(menuKey(settings, IBUS_KEY_l, 0, {false, false, true}).mode == M::Latex, "l still turns LaTeX symbols off in an app that has them on");
         IBusLookupTable* table = newModeMenuTable(modeMenuItems(settings), 0);
-        check(std::string(ibus_text_get_text(ibus_lookup_table_get_label(table, 2))).empty(), "an item whose key an earlier one took shows no key");
+        check(std::string(ibus_text_get_text(ibus_lookup_table_get_label(table, 2))) == "e.", "each item shows its key");
         g_object_unref(g_object_ref_sink(table));
-        settings.shortcutOff = defaultSettings().shortcutOff;
-        settings.showModeSen = settings.showModePreedit = settings.showModeOff = settings.showModeVim = settings.showModeTeencode = settings.showModeLatex = false;
-        check(modeMenuItems(settings).empty(), "every mode can be hidden");
-
-        const IBusSettings read = readSettings(parseIni("ShowModeOff=False\nModeOrder=Default,Off\nCycleModeKey=Control+grave Shift_L\n"));
-        check(!read.showModeOff && read.showModeSen && read.modeOrder == "Off,Sen,Preedit,Teencode,Vim,Latex",
-              "ShowMode and ModeOrder are read, Default Typing dropped and the order grouped");
-        check(read.cycleModeKeys == std::vector<std::string>{"Control+grave"}, "the cycle key is read, a lone modifier left out");
-        check(defaultSettings().cycleModeKeys.empty(), "the cycle key is off by default, as in fcitx5");
-        check(readSettings(parseIni("[CycleModeKey]\n0=Alt+m\n")).cycleModeKeys == std::vector<std::string>{"Alt+m"}, "fcitx5's key list is read");
-        const IBusSettings again = readSettings(parseIni(settingsText(read)));
-        check(!again.showModeOff && again.modeOrder == read.modeOrder && again.cycleModeKeys == read.cycleModeKeys, "they round trip");
     }
 
     void testConvertSettings() {
@@ -340,11 +296,17 @@ namespace {
         check(menuKey(settings, IBUS_KEY_e, 0).mode == MenuMode::Off && menuKey(settings, IBUS_KEY_1, 0).mode == MenuMode::Sen, "e and 1 pick their modes");
         check(menuKey(settings, IBUS_KEY_q, IBUS_CONTROL_MASK).kind == MenuKey::Pass, "Ctrl+q picks nothing and goes to the app");
         check(menuKey(settings, IBUS_KEY_grave, 0).kind == MenuKey::TypeMenuKey, "` again types itself");
+        {
+            IBusSettings q      = settings;
+            q.modeMenuKeys      = {"q"};
+            const MenuKey typed = menuKey(q, IBUS_KEY_f, 0);
+            check(typed.kind == MenuKey::TypeMenuKey && typed.typed == IBUS_KEY_q, "with q as the menu key, f types q, as in fcitx5");
+            check(menuKey(q, IBUS_KEY_q, 0).mode == MenuMode::Preedit, "q still picks underlined typing");
+            check(menuKey(settings, IBUS_KEY_f, 0).kind == MenuKey::Pass, "f types itself when the menu key is not taken by an item");
+        }
         check(menuKey(settings, IBUS_KEY_Escape, 0).kind == MenuKey::Close && menuKey(settings, IBUS_KEY_Return, 0).kind == MenuKey::PickCursor, "Esc closes, Enter picks");
         settings.modeMenuKeys = {"Shift+asciitilde"};
-        settings.shortcutOff  = "x";
         check(opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK) && !opensModeMenu(settings, {}, IBUS_KEY_grave, 0), "Shift+~ opens the menu instead of `");
-        check(menuKey(settings, IBUS_KEY_x, 0).mode == MenuMode::Off && menuKey(settings, IBUS_KEY_e, 0).kind == MenuKey::Pass, "a changed shortcut picks its mode");
         check(menuKey(settings, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK).kind == MenuKey::TypeMenuKey, "Shift+~ again types ~");
         settings.options.inputMethod = "VIQR";
         check(!opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "VIQR keeps ~ for its tone");
@@ -398,26 +360,20 @@ namespace {
     }
 
     void testMenu() {
-        IBusSettings settings                           = defaultSettings();
-        settings.options.inputMethod                    = "VNI";
-        settings.options.capitalizeMacro                = false;
-        settings.options.autoCapitalizeAfterPunctuation = true;
-        IBusPropList* menu                              = newSettingsMenu(settings);
+        IBusSettings settings        = defaultSettings();
+        settings.options.inputMethod = "VNI";
+        settings.options.enableMacro = false;
+        IBusPropList* menu           = newSettingsMenu(settings);
         g_object_ref_sink(menu);
         check(isChecked(menu, "InputMethod/VNI") && !isChecked(menu, "InputMethod/Telex"), "the menu checks the input method in use");
         check(isChecked(menu, "OutputCharset/Unicode"), "the menu checks the charset in use");
-        check(!isChecked(menu, "CapitalizeMacro") && findItem(menu, "CapitalizeMacro") != nullptr, "the menu shows capitalized macros off");
-        check(isChecked(menu, "AutoCapitalizeAfterPunctuation") && findItem(menu, "CapitalizeStartOfText") == nullptr,
-              "one Auto Capitalize item covers sentences and the start of the text, as in fcitx5");
+        check(!isChecked(menu, "EnableMacro") && findItem(menu, "EnableMacro") != nullptr, "the menu shows macros off");
         check(findItem(menu, SettingsWindowItem) != nullptr, "the menu opens the settings window");
         check(findItem(menu, "SpellCheck") == nullptr, "the menu has no Spell Check item");
         // GNOME Shell closes the menu on some switch clicks and not others; plain items always close it.
-        IBusProperty* capitalize  = findItem(menu, "CapitalizeMacro");
-        IBusProperty* startOfText = findItem(menu, "AutoCapitalizeAfterPunctuation");
-        check(ibus_property_get_prop_type(capitalize) == PROP_TYPE_NORMAL && ibus_property_get_prop_type(startOfText) == PROP_TYPE_NORMAL,
-              "on/off settings are plain items, not switches");
-        check(g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(capitalize)), "✖ ") && g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(startOfText)), "✔ "),
-              "a plain item shows its setting with ✔ or ✖");
+        IBusProperty* macro = findItem(menu, "EnableMacro");
+        check(ibus_property_get_prop_type(macro) == PROP_TYPE_NORMAL, "an on/off setting is a plain item, not a switch");
+        check(g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(macro)), "✖ "), "a plain item shows its setting with ✔ or ✖");
         IBusProperty* vietnamese = findItem(menu, InputModeItem);
         check(ibus_property_get_prop_type(vietnamese) == PROP_TYPE_NORMAL && g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(vietnamese)), "✔ ") &&
                   isChecked(menu, InputModeItem),
@@ -450,16 +406,6 @@ namespace {
         g_object_ref_sink(combiningMenu);
         check(g_strcmp0(ibus_text_get_text(ibus_property_get_symbol(findItem(combiningMenu, InputModeItem))), "V") == 0, "combining Unicode has no dot");
         g_object_unref(combiningMenu);
-        IBusSettings hiding    = settings;
-        hiding.showMenuCharset = hiding.showMenuAutoCapitalize = false;
-        IBusPropList* hidden                                   = newSettingsMenu(hiding);
-        g_object_ref_sink(hidden);
-        check(!ibus_property_get_visible(findItem(hidden, "OutputCharset")) && !ibus_property_get_visible(findItem(hidden, "AutoCapitalizeAfterPunctuation")) &&
-                  ibus_property_get_visible(findItem(hidden, "CapitalizeMacro")),
-              "a hidden item stays in the menu, marked hidden, since GNOME Shell updates items only by key");
-        g_object_unref(hidden);
-        const IBusSettings read = readSettings(parseIni("ShowMenuMacro=False\n"));
-        check(!read.showMenuMacro && read.showMenuDictionary && !readSettings(parseIni(settingsText(read))).showMenuMacro, "ShowMenu settings are read and written");
 
         std::string key;
         std::string value;
@@ -469,12 +415,7 @@ namespace {
         check(settingForClick("OutputCharset/TCVN3 (ABC)", true, settings, key, value) && key == "OutputCharset" && value == "TCVN3 (ABC)", "choosing a charset");
         check(!settingForClick("OutputCharset/Nope", true, settings, key, value), "an unknown charset");
         // The state sent with a plain item is whatever the panel showed, so the saved setting decides.
-        check(settingForClick("CapitalizeMacro", false, settings, key, value) && key == "CapitalizeMacro" && value == "True", "turning capitalized macros on");
-        check(settingForClick("AutoCapitalizeAfterPunctuation", true, settings, key, value) && value == "False", "turning Auto Capitalize off");
-        settings.enableDictionary = false;
-        check(settingForClick("EnableDictionary", false, settings, key, value) && value == "True", "turning the dictionary on");
-        settings.directTyping = true;
-        check(settingForClick("DirectTyping", false, settings, key, value) && key == "DirectTyping" && value == "False", "turning Sen off");
+        check(settingForClick("EnableMacro", true, settings, key, value) && key == "EnableMacro" && value == "True", "turning macros on");
         check(!settingForClick("Mode", true, settings, key, value) && !settingForClick(SettingsWindowItem, true, settings, key, value), "items that are not settings");
     }
 
@@ -486,12 +427,10 @@ namespace {
                                         "PhraseSuggestions", "WordPhrases",    "ShortcutEmoji",  "ShortcutSuggest",      "ShowModeEmoji",     "ShowModeSuggest"};
 
     void              testRemovedSettings(const fs::path& root) {
-        const std::string old = std::string("InputMethod=VNI\nFreeMarking=False\nGuessDiacritics=True\nFixTypos=True\nShortcutTeencode=k\nShowModeVim=False\n") + RemovedKeys +
-            "ModeOrder=Emoji,Suggest,Off,Sen,Preedit,Teencode,Vim,Latex\n";
+        const std::string  old    = std::string("InputMethod=VNI\nFreeMarking=False\nGuessDiacritics=True\nFixTypos=True\nShowModeVim=False\n") + RemovedKeys;
         const IBusSettings loaded = readSettings(parseIni(old));
-        check(loaded.options.inputMethod == "VNI" && !loaded.options.freeMarking && loaded.options.guessDiacritics && loaded.shortcutTeencode == "k" && !loaded.showModeVim,
+        check(loaded.options.inputMethod == "VNI" && !loaded.options.freeMarking && loaded.options.guessDiacritics && !loaded.showModeVim,
                            "a file with removed keys keeps every other value");
-        check(loaded.modeOrder == "Off,Sen,Preedit,Teencode,Vim,Latex", "removed items leave the menu order");
         const IniFile written = parseIni(settingsText(loaded));
         for (const char* removed : RemovedNames)
             check(written.top.count(removed) == 0, std::string(removed) + " is no longer written");
@@ -533,14 +472,109 @@ namespace {
 
     // A file that still shows these items, with Đoán dấu on, gets neither of them.
     void testMenuWithoutRemovedItems() {
-        const IBusSettings settings = readSettings(parseIni(std::string("GuessDiacritics=True\nModeOrder=Emoji,Suggest,Sen,Preedit,Off\n") + RemovedKeys));
+        const IBusSettings settings = readSettings(parseIni(std::string("GuessDiacritics=True\n") + RemovedKeys));
         const auto         items    = modeMenuItems(settings);
         for (const auto& item : items)
             check(item.label.find("Emoji") == std::string::npos && item.label.find("Word suggestions") == std::string::npos, "no removed item in the menu: " + item.label);
         check(items.size() == 6, "the menu has the typing modes, teencode, Vim mode and LaTeX symbols");
         check(menuKey(settings, IBUS_KEY_w, 0).kind == MenuKey::Pass && menuKey(settings, IBUS_KEY_g, 0).kind == MenuKey::Pass,
               "w and g pick nothing, so they close the menu and type");
-        check(groupedModeOrder("Sen,Emoji,Suggest,Off") == "Sen,Off,Preedit,Teencode,Vim,Latex", "the saved order loses the removed items");
+    }
+
+    // Settings that chose what the menus show, their keys and order, and BackspaceRemovesTone, as an older release wrote them.
+    const char* const        DroppedKeys    = "ShortcutSen=a\nShortcutPreedit=b\nShortcutOff=x\nShortcutVim=m\nShortcutTeencode=k\nShortcutLatex=\n"
+                                              "ShowModeSen=False\nShowModePreedit=False\nShowModeOff=False\nModeOrder=Off,Preedit,Sen,Latex,Vim,Teencode\n"
+                                              "CycleModeKey=Control+grave\nBackspaceRemovesTone=True\nShowMenuInputMethod=False\nShowMenuCharset=False\n"
+                                              "ShowMenuMacro=False\nShowMenuCapitalizeMacro=False\nShowMenuAutoCapitalize=False\nShowMenuAutoRestore=False\n"
+                                              "ShowMenuDictionary=False\n";
+    const char* const        DroppedNames[] = {"ShortcutSen",
+                                               "ShortcutPreedit",
+                                               "ShortcutOff",
+                                               "ShortcutVim",
+                                               "ShortcutTeencode",
+                                               "ShortcutLatex",
+                                               "ShowModeSen",
+                                               "ShowModePreedit",
+                                               "ShowModeOff",
+                                               "ModeOrder",
+                                               "CycleModeKey",
+                                               "BackspaceRemovesTone",
+                                               "ShowMenuInputMethod",
+                                               "ShowMenuCharset",
+                                               "ShowMenuMacro",
+                                               "ShowMenuCapitalizeMacro",
+                                               "ShowMenuAutoCapitalize",
+                                               "ShowMenuAutoRestore",
+                                               "ShowMenuDictionary"};
+
+    std::vector<std::string> topItems(IBusPropList* menu) {
+        std::vector<std::string> keys;
+        for (guint i = 0; IBusProperty* item = ibus_prop_list_get(menu, i); ++i)
+            keys.emplace_back(ibus_property_get_key(item));
+        return keys;
+    }
+
+    // The tray menu and the ` menu are the same for everyone, as in the fcitx5 edition.
+    void testFixedMenus(const fs::path& root) {
+        const IBusSettings old  = readSettings(parseIni(std::string("InputMethod=VNI\nFreeMarking=False\nShowModeVim=False\nLockWordModifier=Alt\n") + DroppedKeys));
+        IBusPropList*      tray = newSettingsMenu(old);
+        g_object_ref_sink(tray);
+        check(topItems(tray) == std::vector<std::string>{InputModeItem, "InputMethod", "OutputCharset", "EnableMacro", SaveTypingLogItem, SettingsWindowItem},
+              "the tray menu has its six items in order");
+        bool allShown = true;
+        for (guint i = 0; IBusProperty* item = ibus_prop_list_get(tray, i); ++i)
+            allShown = allShown && ibus_property_get_visible(item);
+        check(allShown, "an item hidden by an older release shows again");
+        g_object_unref(tray);
+        std::string key;
+        std::string value;
+        for (const char* gone : {"DirectTyping", "CapitalizeMacro", "AutoCapitalizeAfterPunctuation", "AutoNonVnRestore", "EnableDictionary"})
+            check(!settingForClick(gone, false, old, key, value), std::string("a click on a former tray item changes nothing: ") + gone);
+
+        using M = MenuMode;
+        check(menuModes(old) == std::vector<MenuMode>{M::Sen, M::Preedit, M::Off, M::Teencode, M::Latex}, "the ` menu keeps its order and always has the typing modes");
+        check(menuKey(old, IBUS_KEY_x, 0).kind == MenuKey::Pass && menuKey(old, IBUS_KEY_e, 0).mode == M::Off && menuKey(old, IBUS_KEY_1, 0).mode == M::Sen &&
+                  menuKey(old, IBUS_KEY_q, 0).mode == M::Preedit && menuKey(old, IBUS_KEY_l, 0).mode == M::Latex,
+              "the ` menu keys are fixed");
+        const auto withVim = modeMenuItems(old, {true, false, false});
+        check(std::any_of(withVim.begin(), withVim.end(), [](const MenuItem& item) { return item.mode == M::Vim && item.label == "Vim mode: on"; }),
+              "an app with Vim mode on gets the Vim item while it is hidden, to turn it off");
+        IBusSettings hidden     = defaultSettings();
+        hidden.showModeVim      = false;
+        hidden.showModeTeencode = false;
+        hidden.showModeLatex    = false;
+        check(menuModes(hidden) == std::vector<MenuMode>{M::Sen, M::Preedit, M::Off}, "hidden switches leave the ` menu");
+        const auto allOn = modeMenuItems(hidden, {true, true, true});
+        check(allOn.size() == 6 && allOn[3].mode == M::Teencode && allOn[4].mode == M::Vim && allOn[5].mode == M::Latex,
+              "every switch an app has on is listed, in the fixed order");
+
+        check(old.options.inputMethod == "VNI" && !old.options.freeMarking && !old.showModeVim && old.options.lockWordKey == LockWordKey::Alt,
+              "an old file with removed keys keeps every other value");
+        check(!old.options.backspaceRemovesTone, "Backspace always deletes the letter, whatever an old file says");
+        const IniFile written = parseIni(settingsText(old));
+        for (const char* dropped : DroppedNames)
+            check(written.top.count(dropped) == 0, std::string(dropped) + " is no longer written");
+        for (const char* kept : {"ModernStyle", "FreeMarking", "CapitalizeMacro", "RawWordAfterSlash", "LockWordModifier", "ShowModeVim", "DirectTyping"})
+            check(written.top.count(kept) != 0, std::string(kept) + " is still written");
+
+        // The engine edits single lines, so the removed ones stay where they are and none is added.
+        SettingsPaths paths = pathsIn(root / "kept");
+        write(paths.settingsFile(), std::string("InputMethod=VNI\n") + DroppedKeys);
+        write(paths.importedMark(), "");
+        write(paths.senDefaultMark(), "");
+        check(prepareSettings(paths), "prepare a file with removed keys");
+        const IniFile kept = parseIni(read(paths.settingsFile()));
+        check(valueOf(kept, "ShortcutOff") == "x" && valueOf(kept, "ModeOrder") == "Off,Preedit,Sen,Latex,Vim,Teencode" && valueOf(kept, "InputMethod") == "VNI",
+              "the removed lines stay in the file as they were");
+        paths = pathsIn(root / "not-added");
+        write(paths.settingsFile(), "InputMethod=VNI\n");
+        write(paths.importedMark(), "");
+        write(paths.senDefaultMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", std::string("SettingsVersion=7\n") + DroppedKeys);
+        check(prepareSettings(paths), "update a file from before the removed keys");
+        const IniFile updated = parseIni(read(paths.settingsFile()));
+        for (const char* dropped : DroppedNames)
+            check(updated.top.count(dropped) == 0, std::string(dropped) + " is not added to an older file");
     }
 
     const char* const FcitxSwitches = "[Switches]\n[Switches/0]\nApp=kate\nVietnamese=False\n\n";
@@ -677,7 +711,7 @@ namespace {
         check(prepareSettings(fresh), "a new install");
         ini = parseIni(read(fresh.settingsFile()));
         check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "True", "a new install starts with fixing on and Đoán dấu off");
-        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "False" && valueOf(ini, "ShortcutLatex") == "l", "a new install leaves capitals off and has LaTeX on l");
+        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "False", "a new install leaves capitals off");
 
         // fcitx5 writes only what differs from its defaults, and capitals were its default at version 9 only.
         const auto imported = [&root](const char* dir, const char* fcitx) {
@@ -693,8 +727,6 @@ namespace {
         check(valueOf(imported("caps-new", "SettingsVersion=10\n"), "AutoCapitalizeAfterPunctuation") == "False", "a current fcitx5 user has the new default");
         check(valueOf(imported("caps-start", "SettingsVersion=5\nCapitalizeStartOfText=True\n"), "AutoCapitalizeAfterPunctuation") == "True",
               "capitalizing the start of the text still turns capitals on");
-        check(valueOf(imported("latex-l-taken", "SettingsVersion=7\nShortcutVim=l\n"), "ShortcutLatex").empty(), "an fcitx5 item already on l keeps it, LaTeX gets no key");
-        check(valueOf(imported("latex-l-free", "SettingsVersion=7\n"), "ShortcutLatex") == "l", "otherwise LaTeX takes l");
     }
 
     // A settings file without an option added later: fcitx5's choice comes over once, else the default.
@@ -732,22 +764,11 @@ namespace {
 
         paths = pathsIn(root / "mode-menu");
         earlier(paths, "InputMethod=VNI\n");
-        write(paths.fcitxConfigDir + "/ngosen.conf", "ShowModeOff=False\nShowMenuCharset=False\nUiLanguage=English\nModeOrder=Off,Sen\n[CycleModeKey]\n0=Control+grave\n");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "ShowModeVim=False\nUiLanguage=English\n");
         check(prepareSettings(paths), "mode menu settings added after the import are carried over");
         const IBusSettings menu = readSettings(parseIni(read(paths.settingsFile())));
-        check(!menu.showModeOff && menu.modeOrder == "Off,Sen,Preedit,Teencode,Vim,Latex" && menu.cycleModeKeys == std::vector<std::string>{"Control+grave"},
-              "the mode menu set up in fcitx5 comes over");
-        check(!menu.showMenuCharset && menu.showMenuCapitalizeMacro, "items hidden from the fcitx5 tray menu stay hidden");
+        check(!menu.showModeVim && menu.showModeLatex, "the switches hidden from the fcitx5 mode menu stay hidden");
         check(menu.uiLanguage == "English", "the interface language picked in fcitx5 comes over");
-
-        paths = pathsIn(root / "latex-l-taken-here");
-        earlier(paths, "ShortcutOff=l\n");
-        check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "ShortcutLatex").empty() &&
-                  readSettings(parseIni(read(paths.settingsFile()))).shortcutOff == "l",
-              "an item already on l keeps it after the update, LaTeX gets no key");
-        paths = pathsIn(root / "latex-l-free-here");
-        earlier(paths, "ShortcutOff=e\n");
-        check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "ShortcutLatex") == "l", "otherwise the update puts LaTeX on l");
 
         paths = pathsIn(root / "toggle-scope");
         earlier(paths, "InputMethod=VNI\n");
@@ -898,6 +919,7 @@ int main() {
     testDuplicateLayout(root / "sources");
     testRemovedSettings(root / "removed");
     testMenuWithoutRemovedItems();
+    testFixedMenus(root / "fixed");
     fs::remove_all(root);
     if (failures == 0)
         std::cout << "all settings checks passed\n";

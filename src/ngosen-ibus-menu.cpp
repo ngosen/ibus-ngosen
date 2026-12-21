@@ -20,14 +20,9 @@ namespace ngosen {
             bool (*isOn)(const IBusSettings&);
         };
 
-        const Toggle DirectTyping    = {"DirectTyping", N_("Type with Sen"), [](const IBusSettings& s) { return s.directTyping; }};
-        const Toggle Macro           = {"EnableMacro", N_("Macro"), [](const IBusSettings& s) { return s.options.enableMacro; }};
-        const Toggle CapitalizeMacro = {"CapitalizeMacro", N_("Capitalize Macro"), [](const IBusSettings& s) { return s.options.capitalizeMacro; }};
-        const Toggle AutoCapitalize  = {"AutoCapitalizeAfterPunctuation", N_("Auto Capitalize"), [](const IBusSettings& s) { return s.options.autoCapitalizeAfterPunctuation; }};
-        const Toggle Restore         = {"AutoNonVnRestore", N_("Auto Restore Invalid Words"), [](const IBusSettings& s) { return s.options.autoNonVnRestore; }};
-        const Toggle Dictionary      = {"EnableDictionary", N_("Custom Dictionary"), [](const IBusSettings& s) { return s.enableDictionary; }};
+        const Toggle        Macro = {"EnableMacro", N_("Macro"), [](const IBusSettings& s) { return s.options.enableMacro; }};
 
-        const Toggle* const Toggles[] = {&DirectTyping, &Macro, &CapitalizeMacro, &AutoCapitalize, &Restore, &Dictionary};
+        const Toggle* const Toggles[] = {&Macro};
 
         // The two methods most people switch between, as in the fcitx5 edition; the rest stay in
         // the settings window.
@@ -55,13 +50,6 @@ namespace ngosen {
             return newItem(key, PROP_TYPE_MENU, label, false, items);
         }
 
-        // GNOME Shell keeps the items it was first given and updates them by key, so a hidden item
-        // stays in the list.
-        IBusProperty* shownIf(bool shown, IBusProperty* item) {
-            ibus_property_set_visible(item, shown);
-            return item;
-        }
-
         bool contains(const std::vector<std::string>& list, const std::string& value) {
             return std::find(list.begin(), list.end(), value) != list.end();
         }
@@ -76,14 +64,9 @@ namespace ngosen {
         const bool legacy = settings.options.outputCharset != "Unicode" && settings.options.outputCharset != "Unicode tổ hợp";
         ibus_property_set_symbol(inputMode, ibus_text_new_from_static_string(english ? "E" : legacy ? "V•" : "V"));
         ibus_prop_list_append(menu, inputMode);
-        ibus_prop_list_append(menu, shownIf(settings.showMenuInputMethod, newChoice("InputMethod", _("Input Method"), MenuInputMethods, settings.options.inputMethod)));
-        ibus_prop_list_append(menu, newToggle(DirectTyping, settings));
-        ibus_prop_list_append(menu, shownIf(settings.showMenuCharset, newChoice("OutputCharset", _("Charset"), charsetNames(), settings.options.outputCharset)));
-        ibus_prop_list_append(menu, shownIf(settings.showMenuMacro, newToggle(Macro, settings)));
-        ibus_prop_list_append(menu, shownIf(settings.showMenuCapitalizeMacro, newToggle(CapitalizeMacro, settings)));
-        ibus_prop_list_append(menu, shownIf(settings.showMenuAutoCapitalize, newToggle(AutoCapitalize, settings)));
-        ibus_prop_list_append(menu, shownIf(settings.showMenuAutoRestore, newToggle(Restore, settings)));
-        ibus_prop_list_append(menu, shownIf(settings.showMenuDictionary, newToggle(Dictionary, settings)));
+        ibus_prop_list_append(menu, newChoice("InputMethod", _("Input Method"), MenuInputMethods, settings.options.inputMethod));
+        ibus_prop_list_append(menu, newChoice("OutputCharset", _("Charset"), charsetNames(), settings.options.outputCharset));
+        ibus_prop_list_append(menu, newToggle(Macro, settings));
         ibus_prop_list_append(menu, newItem(SaveTypingLogItem, PROP_TYPE_NORMAL, _("Save typing log")));
         ibus_prop_list_append(menu, newItem(SettingsWindowItem, PROP_TYPE_NORMAL, _("Settings")));
         return menu;

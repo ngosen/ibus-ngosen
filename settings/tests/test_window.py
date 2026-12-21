@@ -48,10 +48,6 @@ class FakeEngine:
             "EnableMacro": "True",
             "EnableDictionary": "True",
             "ModeMenuKey": "grave",
-            "ShortcutSen": "1",
-            "ShortcutPreedit": "q",
-            "ShortcutOff": "e",
-            "ShortcutTeencode": "t",
             "UiLanguage": "Vietnamese",
             "ConvertKey": "",
             "ConvertFrom": "TCVN3 (ABC)",
@@ -191,12 +187,14 @@ class WindowTest(unittest.TestCase):
         self.assertNotIn("ConvertFrom", self.settings())
 
     def test_switch_saves_and_undoes(self):
-        self.window.rows.rows["FreeMarking"].set_active(False)
-        self.assertEqual(self.settings(), {"FreeMarking": "False", "FutureKey": "kept"})
+        self.window.rows.rows["EnableMacro"].set_active(False)
+        self.assertEqual(
+            self.settings(), {"FreeMarking": "True", "FutureKey": "kept", "EnableMacro": "False"}
+        )
         self.assertIsNotNone(self.window.toast)
         self.window.undo()
-        self.assertEqual(self.settings()["FreeMarking"], "True")
-        self.assertTrue(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertNotIn("EnableMacro", self.settings())
+        self.assertTrue(self.window.rows.rows["EnableMacro"].get_active())
 
     def test_mode_buttons_save_sen_or_preedit(self):
         buttons = self.window.rows.mode_buttons
@@ -243,120 +241,45 @@ class WindowTest(unittest.TestCase):
         self.window.check.run()
         self.assertEqual(self.window.check.facts.output_charset, "VNI Windows")
 
-    def mode_window(self, order):
-        engine = FakeEngine(self.folder)
-        saved = engine.settings()
-        saved["ModeOrder"] = order
-        engine.settings = lambda: saved
-        names = {"InputMethod": ["Telex"], "OutputCharset": ["Unicode"]}
-        return window.Window(None, Store(engine, self.folder), names, "1.0.0", FakeSources())
-
-    def shown_modes(self, win):
-        return [
-            [modes.get_row_at_index(i).mode for i in range(len(modes.names))]
-            for modes in win.modes.lists
-        ]
-
-    def test_modes_show_typing_styles_first(self):
-        # Emoji and Suggest, saved by earlier releases, are left out.
-        win = self.mode_window("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim")
-        self.assertEqual(
-            self.shown_modes(win), [["Sen", "Preedit", "Off"], ["Teencode", "Vim", "Latex"]]
-        )
-        win = self.mode_window("Off,Vim,Sen,Bogus,Emoji")
-        self.assertEqual(
-            self.shown_modes(win), [["Off", "Sen", "Preedit"], ["Vim", "Teencode", "Latex"]]
-        )
-
-    def test_a_mode_moves_only_within_its_group(self):
-        modes = self.window.modes
-        self.assertFalse(modes.move("Off", "Teencode"))
-        self.assertNotIn("ModeOrder", self.settings())
-        self.assertTrue(modes.move("Latex", "Teencode"))
-        self.assertEqual(self.settings()["ModeOrder"], "Sen,Preedit,Off,Latex,Teencode,Vim")
-        self.assertEqual(self.shown_modes(self.window)[1][0], "Latex")
-        # Dragged down, a mode lands below the row it is dropped on.
-        self.assertTrue(modes.move("Sen", "Preedit"))
-        self.assertEqual(self.shown_modes(self.window)[0], ["Preedit", "Sen", "Off"])
-        self.window.undo()
-        self.assertEqual(self.shown_modes(self.window)[0], ["Sen", "Preedit", "Off"])
-
-    def test_alt_up_and_down_move_a_mode_and_keep_the_focus(self):
-        modes, rows = self.window.modes, self.window.rows.rows
-        Gdk = window.mode_page.Gdk
-        self.window.present()
-        rows["ShortcutVim"].grab_focus()
-        focus = self.window.get_focus()
-        self.assertTrue(focus is not None and focus.is_ancestor(rows["ShortcutVim"]))
-        self.assertTrue(modes.on_key("Vim", Gdk.KEY_Up, Gdk.ModifierType.ALT_MASK))
-        self.assertEqual(self.shown_modes(self.window)[1], ["Vim", "Teencode", "Latex"])
-        self.assertIs(self.window.get_focus(), focus)
-        modes.on_key("Vim", Gdk.KEY_Down, Gdk.ModifierType.ALT_MASK)
-        self.assertEqual(self.shown_modes(self.window)[1], ["Teencode", "Vim", "Latex"])
-        # The first of a list goes no higher, and never into the other list.
-        self.assertFalse(modes.step("Sen", -1))
-        self.assertFalse(modes.step("Off", 1))
-        self.assertFalse(modes.on_key("Vim", Gdk.KEY_Up, 0))
-        self.assertEqual(self.shown_modes(self.window)[0], ["Sen", "Preedit", "Off"])
-
-    def test_the_row_menu_moves_a_mode(self):
-        menu = self.window.modes.row_menu("Sen")
-        self.assertFalse(menu.up.get_sensitive())
-        self.assertTrue(menu.down.get_sensitive())
-        menu.down.emit("clicked")
-        self.assertEqual(self.shown_modes(self.window)[0], ["Preedit", "Sen", "Off"])
-        menu = self.window.modes.row_menu("Latex")
-        self.assertFalse(menu.down.get_sensitive())
-        menu.up.emit("clicked")
-        self.assertEqual(self.shown_modes(self.window)[1][-2:], ["Latex", "Vim"])
-
-    def test_mode_rows_save_whether_shown_and_their_key(self):
+    def test_the_switch_rows_save_whether_the_menu_shows_them(self):
         rows = self.window.rows.rows
-        self.assertIs(
-            rows["ShowModeLatex"].get_ancestor(Adw.ActionRow), self.window.modes.mode_rows["Latex"]
-        )
         rows["ShowModeLatex"].set_active(True)
         rows["ShowModeLatex"].set_active(False)
         self.assertEqual(self.settings()["ShowModeLatex"], "False")
-        rows["ShortcutLatex"].set_text("L")
-        self.assertEqual(self.settings()["ShortcutLatex"], "l")
-        # The menu keys moved to the Modes page.
         page = self.window.modes.page
-        for key in ("ModeMenuKey", "CycleModeKey", "ShortcutSen", "ShowModeVim"):
+        for key in ("ModeMenuKey", *options.MODE_SWITCHES):
             self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
 
     def test_a_switch_row_names_the_apps_it_is_on_in(self):
         latex = os.path.join(self.folder, "ngosen-latex-apps.conf")
         write_text(latex, "texstudio\n")
         write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "a\nb\nc\nd\n")
-        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
         self.window._refresh_apps()
-        rows = self.window.modes.mode_rows
-        self.assertEqual(rows["Latex"].get_subtitle(), "On in texstudio")
-        self.assertEqual(rows["Teencode"].get_subtitle(), "On in 4 apps")
-        self.assertNotIn("Emoji", rows)
-        self.assertEqual(rows["Vim"].get_subtitle(), "Not on in any app.")
-        self.assertEqual(rows["Sen"].get_subtitle() or "", "")
+        rows = self.window.modes.switch_rows
+        self.assertTrue(rows["ShowModeLatex"].get_subtitle().endswith("\nOn in texstudio"))
+        self.assertTrue(rows["ShowModeTeencode"].get_subtitle().endswith("\nOn in 4 apps"))
+        self.assertTrue(rows["ShowModeVim"].get_subtitle().endswith("\nNot on in any app."))
 
-    def test_a_switch_left_out_of_the_menu_says_why(self):
-        notes = self.window.modes.notes
+    def test_teencode_left_out_of_the_menu_says_why(self):
+        note = self.window.modes.teencode_note
         # FakeEngine leaves Auto Restore off, so teencode is left out.
-        self.assertEqual(set(notes), {"Teencode"})
-        self.assertTrue(notes["Teencode"].get_visible())
-        notes["Teencode"].button.emit("clicked")
+        self.assertTrue(note.get_visible())
+        note.button.emit("clicked")
         self.assertIs(self.window.visible_page(), self.window.typing)
         focus = self.window.get_focus()
         self.assertTrue(
             focus.is_ancestor(self.window.rows.rows["AutoNonVnRestore"])
             or focus is self.window.rows.rows["AutoNonVnRestore"]
         )
+        self.window.save("AutoNonVnRestore", "True")
+        self.assertFalse(note.get_visible())
 
     def test_per_app_is_a_tab_of_the_modes_page(self):
         self.window.show_page("per-app")
         self.assertIs(self.window.visible_page(), self.window.per_app.page)
         self.window.show_page("modes")
         self.assertIs(self.window.visible_page(), self.window.modes.page)
-        self.assertTrue(self.window.open_setting("ShortcutLatex"))
+        self.assertTrue(self.window.open_setting("ShowModeLatex"))
         self.assertIs(self.window.visible_page(), self.window.modes.page)
 
     def test_teencode_off_in_an_app_and_undo(self):
@@ -569,20 +492,6 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(
             [model.get_string(i) for i in range(model.get_n_items())], ["Tiếng Việt", "English"]
         )
-
-    def test_mode_menu_shortcut_must_be_free(self):
-        row = self.window.rows.rows["ShortcutOff"]
-        self.assertEqual(row.get_text(), "e")
-        row.set_text("q")
-        self.assertNotIn("ShortcutOff", self.settings())
-        self.assertTrue(row.has_css_class("error"))
-        row.set_text(";")
-        self.assertNotIn("ShortcutOff", self.settings())
-        row.set_text("x")
-        self.assertEqual(self.settings()["ShortcutOff"], "x")
-        self.assertFalse(row.has_css_class("error"))
-        row.set_text("Z")
-        self.assertEqual(self.settings()["ShortcutOff"], "z")
 
     def test_hand_written_value_is_kept(self):
         row = self.window.rows.rows["TimeFormat"]
@@ -972,8 +881,8 @@ class WindowTest(unittest.TestCase):
         return results
 
     def test_a_found_setting_opens_on_its_page_with_the_focus(self):
-        free = self.window.rows.rows["FreeMarking"]
-        results = self.search("more freedom")
+        free = self.window.rows.rows["DoubleHyphenToEmDash"]
+        results = self.search("hyphen to em")
         self.assertEqual([r.found[0] for r in results if hasattr(r, "found")], [free])
         self.assertEqual(self.window.side_stack.get_visible_child_name(), "results")
         self.window.stack.set_visible_child(self.window.check.page)
@@ -985,19 +894,74 @@ class WindowTest(unittest.TestCase):
 
     def test_search_ignores_tone_marks_and_case(self):
         self.assertEqual(window.search.fold("Chính TẢ Đúng"), "chinh ta dung")
-        self.assertTrue(any(hasattr(r, "found") for r in self.search("FREEDOM")))
+        self.assertTrue(any(hasattr(r, "found") for r in self.search("HYPHEN TO EM")))
+
+    def lock_window(self, value):
+        engine = FakeEngine(self.folder)
+        saved = engine.settings()
+        saved["LockWordModifier"] = value
+        engine.settings = lambda: saved
+        names = {"InputMethod": ["Telex"], "OutputCharset": ["Unicode"]}
+        return window.Window(None, Store(engine, self.folder), names, "1.0.0", FakeSources())
+
+    def test_menu_choices_and_rare_switches_are_not_rows(self):
+        for key in (
+            *(f"Shortcut{m}" for m in ("Sen", "Preedit", "Off", "Teencode", "Vim", "Latex")),
+            *(f"ShowMode{m}" for m in ("Sen", "Preedit", "Off")),
+            *(
+                f"ShowMenu{m}"
+                for m in (
+                    "InputMethod",
+                    "Charset",
+                    "Macro",
+                    "CapitalizeMacro",
+                    "AutoCapitalize",
+                    "AutoRestore",
+                    "Dictionary",
+                )
+            ),
+            "ModeOrder",
+            "CycleModeKey",
+            "BackspaceRemovesTone",
+            *options.HIDDEN_SETTINGS,
+        ):
+            self.assertNotIn(key, self.window.rows.rows, key)
+
+    def test_the_modes_page_shows_the_menu_key_and_the_switches(self):
+        rows, page = self.window.rows.rows, self.window.modes.page
+        for key in ("ModeMenuKey", "ShowModeTeencode", "ShowModeVim", "ShowModeLatex"):
+            self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
+        rows["ShowModeVim"].set_active(True)
+        self.assertEqual(self.settings()["ShowModeVim"], "True")
+
+    def test_the_lock_word_key_is_a_check_box_for_ctrl(self):
+        row = self.window.rows.rows["LockWordModifier"]
+        self.assertIsInstance(row, Adw.SwitchRow)
+        self.assertTrue(row.get_active())
+        self.assertEqual(row.get_title(), "Tap Ctrl to keep the word as typed")
+        row.set_active(False)
+        self.assertEqual(self.settings()["LockWordModifier"], "Disabled")
+        row.set_active(True)
+        self.assertEqual(self.settings()["LockWordModifier"], "Ctrl")
+
+    def test_shift_or_alt_set_before_is_kept(self):
+        win = self.lock_window("Alt")
+        row = win.rows.rows["LockWordModifier"]
+        self.assertTrue(row.get_active())
+        self.assertEqual(row.get_title(), "Tap Alt to keep the word as typed")
+        self.assertNotIn("LockWordModifier", self.settings())
+        self.assertFalse(self.lock_window("Disabled").rows.rows["LockWordModifier"].get_active())
 
     def test_spell_check_is_not_a_setting(self):
         self.assertIn("AutoNonVnRestore", self.window.rows.rows)
-        self.assertIn("ShowMenuAutoRestore", self.window.rows.rows)
         self.assertNotIn("SpellCheck", self.window.rows.rows)
         self.assertNotIn("ShowMenuSpellCheck", self.window.rows.rows)
 
     def test_enter_right_after_typing_opens_what_was_typed(self):
         self.search("macro")
-        self.window.search_entry.set_text("more freedom")
+        self.window.search_entry.set_text("hyphen to em")
         self.window.search_entry.emit("activate")
-        self.assertIs(self.window.get_focus(), self.window.rows.rows["FreeMarking"])
+        self.assertIs(self.window.get_focus(), self.window.rows.rows["DoubleHyphenToEmDash"])
 
     def test_the_users_own_entries_are_not_settings(self):
         # A macro row's title is its abbreviation.
@@ -1116,6 +1080,31 @@ class WindowTest(unittest.TestCase):
         context = GLib.MainContext.default()
         while context.pending():
             context.iteration(False)
+
+
+@unittest.skipUnless(
+    CAN_RUN and os.environ.get("NGOSEN_IBUS_ENGINE"), "needs the built engine and a display"
+)
+class EngineWindowTest(unittest.TestCase):
+    """The window with the real engine behind it."""
+
+    def setUp(self):
+        Adw.init()
+        self.home = tempfile.mkdtemp()
+        for name in ("CONFIG", "DATA", "STATE"):
+            os.environ[f"XDG_{name}_HOME"] = os.path.join(self.home, name.lower())
+        engine = window.Engine(os.environ["NGOSEN_IBUS_ENGINE"])
+        store, names, error = window.load(engine)
+        self.assertIsNone(error)
+        self.engine = engine
+        self.window = window.Window(None, store, names, "1.0.0", FakeSources(), engine=engine)
+
+    def test_every_written_setting_is_shown_or_listed_as_hidden(self):
+        rows = self.window.rows.rows
+        for key in self.engine.default_settings():
+            self.assertTrue(key in rows or key in options.HIDDEN_SETTINGS, key)
+        for key in options.HIDDEN_SETTINGS:
+            self.assertNotIn(key, rows)
 
 
 if __name__ == "__main__":

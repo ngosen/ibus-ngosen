@@ -80,25 +80,14 @@ namespace ngosen {
         // in its own section, which is read when importing its settings.
         const char* const ToggleKeyName        = "ToggleKey";
         const char* const ModeMenuKeyName      = "ModeMenuKey";
-        const char* const CycleModeKeyName     = "CycleModeKey";
         const char* const ConvertKeyName       = "ConvertKey";
         const char* const AnnouncedVersionName = "AnnouncedVersion";
 
-        // The items each menu shows, as fcitx5 names their switches.
+        // The per-app switches the mode menu lists, as fcitx5 names them.
         const std::pair<const char*, bool IBusSettings::*> ShownItems[] = {
-            {"ShowModeSen", &IBusSettings::showModeSen},
-            {"ShowModePreedit", &IBusSettings::showModePreedit},
-            {"ShowModeOff", &IBusSettings::showModeOff},
             {"ShowModeVim", &IBusSettings::showModeVim},
             {"ShowModeTeencode", &IBusSettings::showModeTeencode},
             {"ShowModeLatex", &IBusSettings::showModeLatex},
-            {"ShowMenuInputMethod", &IBusSettings::showMenuInputMethod},
-            {"ShowMenuCharset", &IBusSettings::showMenuCharset},
-            {"ShowMenuMacro", &IBusSettings::showMenuMacro},
-            {"ShowMenuCapitalizeMacro", &IBusSettings::showMenuCapitalizeMacro},
-            {"ShowMenuAutoCapitalize", &IBusSettings::showMenuAutoCapitalize},
-            {"ShowMenuAutoRestore", &IBusSettings::showMenuAutoRestore},
-            {"ShowMenuDictionary", &IBusSettings::showMenuDictionary},
         };
 
         std::vector<std::string> splitWords(const std::string& text) {
@@ -147,17 +136,6 @@ namespace ngosen {
             return line;
         }
 
-        // Default Typing is no longer a mode, but configs that name it must still load.
-        std::string withoutDefaultTyping(const std::string& order) {
-            std::string        kept;
-            std::istringstream names(order);
-            for (std::string name; std::getline(names, name, ',');) {
-                if (trimIni(name) != "Default")
-                    kept += (kept.empty() ? "" : ",") + name;
-            }
-            return kept;
-        }
-
         const char* const ModeNames[]        = {"Disabled", "Non-Start", "Everywhere"};
         const char* const LockWordKeyNames[] = {"Disabled", "Shift", "Ctrl", "Alt"};
         // fcitx5 stores the enum by its English label.
@@ -179,12 +157,6 @@ namespace ngosen {
             void text(const char* key, std::string& out) const {
                 if (const auto* value = find(key))
                     out = *value;
-            }
-            // A key whose name is its own letter or digit, so the menu shows what to press.
-            void shortcut(const char* key, std::string& out) const {
-                // Lowercase, since the engine matches the key as typed without Shift.
-                if (const auto* value = find(key); value != nullptr && value->size() == 1 && std::isalnum(static_cast<unsigned char>((*value)[0])) != 0)
-                    out = std::string(1, static_cast<char>(std::tolower(static_cast<unsigned char>((*value)[0]))));
             }
             void choice(const char* key, std::string& out, const std::vector<std::string>& allowed) const {
                 if (const auto* value = find(key); value != nullptr && contains(allowed, *value))
@@ -288,33 +260,6 @@ namespace ngosen {
         return keys;
     }
 
-    // As in fcitx5, the modes an app picks one of come first, then the switches it turns on alongside them;
-    // each group keeps the user's order, a name missing from it goes last in its group, unknown names go.
-    std::string groupedModeOrder(const std::string& saved) {
-        static const std::vector<std::vector<std::string>> groups = {{"Sen", "Preedit", "Off"}, {"Teencode", "Vim", "Latex"}};
-        std::vector<std::string>                           order;
-        std::istringstream                                 names(saved);
-        for (std::string name; std::getline(names, name, ',');)
-            order.push_back(trimIni(name));
-        std::vector<std::string> grouped;
-        const auto               add = [&grouped](const std::string& name) {
-            if (std::find(grouped.begin(), grouped.end(), name) == grouped.end())
-                grouped.push_back(name);
-        };
-        for (const auto& group : groups) {
-            for (const auto& name : order) {
-                if (std::find(group.begin(), group.end(), name) != group.end())
-                    add(name);
-            }
-            for (const auto& name : group)
-                add(name);
-        }
-        std::string text;
-        for (const auto& name : grouped)
-            text += (text.empty() ? "" : ",") + name;
-        return text;
-    }
-
     IBusSettings defaultSettings() {
         IBusSettings settings;
         settings.toggleKeys   = defaultToggleKeys();
@@ -338,7 +283,6 @@ namespace ngosen {
         read.index("W2U", o.w2u, ModeNames);
         read.index("BracketTransform", o.bracketTransform, ModeNames);
         read.boolean("AutoNonVnRestore", o.autoNonVnRestore);
-        read.boolean("BackspaceRemovesTone", o.backspaceRemovesTone);
         read.boolean("RetoneSelection", o.retoneSelection);
         read.boolean("RawWordAfterSlash", o.rawWordAfterSlash);
         read.boolean("RetypeAfterSwitch", o.retypeAfterSwitch);
@@ -367,22 +311,10 @@ namespace ngosen {
         read.index("ToggleScope", scope, ToggleScopeNames);
         settings.toggleEachApp = scope == 1;
         settings.modeMenuKeys  = readModeMenuKeys(ini);
-        read.shortcut("ShortcutSen", settings.shortcutSen);
-        read.shortcut("ShortcutPreedit", settings.shortcutPreedit);
-        read.shortcut("ShortcutOff", settings.shortcutOff);
-        read.shortcut("ShortcutVim", settings.shortcutVim);
-        read.shortcut("ShortcutTeencode", settings.shortcutTeencode);
-        read.shortcut("ShortcutLatex", settings.shortcutLatex);
-        // Empty when another item already had l, as fcitx5 writes it for those users.
-        if (const auto latex = ini.top.find("ShortcutLatex"); latex != ini.top.end() && latex->second.empty())
-            settings.shortcutLatex.clear();
         for (const auto& [key, shown] : ShownItems)
             read.boolean(key, settings.*shown);
-        read.text("ModeOrder", settings.modeOrder);
-        settings.modeOrder = groupedModeOrder(withoutDefaultTyping(settings.modeOrder));
         read.text("UiLanguage", settings.uiLanguage);
-        settings.cycleModeKeys = readKeys(ini, CycleModeKeyName, {}, parseMenuKey);
-        settings.convertKeys   = readKeys(ini, ConvertKeyName, {}, parseMenuKey);
+        settings.convertKeys = readKeys(ini, ConvertKeyName, {}, parseMenuKey);
         read.choice("ConvertFrom", o.convertFrom, charsetNames());
         read.choice("ConvertTo", o.convertTo, charsetNames());
         read.index("ConvertCase", o.convertCase, ConvertCaseNames);
@@ -402,7 +334,6 @@ namespace ngosen {
         line("W2U", ModeNames[o.w2u]);
         line("BracketTransform", ModeNames[o.bracketTransform]);
         line("AutoNonVnRestore", boolText(o.autoNonVnRestore));
-        line("BackspaceRemovesTone", boolText(o.backspaceRemovesTone));
         line("RetoneSelection", boolText(o.retoneSelection));
         line("RawWordAfterSlash", boolText(o.rawWordAfterSlash));
         line("RetypeAfterSwitch", boolText(o.retypeAfterSwitch));
@@ -427,17 +358,9 @@ namespace ngosen {
         line(ToggleKeyName, joinWords(settings.toggleKeys));
         line("ToggleScope", ToggleScopeNames[settings.toggleEachApp ? 1 : 0]);
         line(ModeMenuKeyName, joinWords(settings.modeMenuKeys));
-        line("ShortcutSen", settings.shortcutSen);
-        line("ShortcutPreedit", settings.shortcutPreedit);
-        line("ShortcutOff", settings.shortcutOff);
-        line("ShortcutVim", settings.shortcutVim);
-        line("ShortcutTeencode", settings.shortcutTeencode);
-        line("ShortcutLatex", settings.shortcutLatex);
         for (const auto& [key, shown] : ShownItems)
             line(key, boolText(settings.*shown));
-        line("ModeOrder", settings.modeOrder);
         line("UiLanguage", settings.uiLanguage);
-        line(CycleModeKeyName, joinWords(settings.cycleModeKeys));
         line(ConvertKeyName, joinWords(settings.convertKeys));
         line("ConvertFrom", o.convertFrom);
         line("ConvertTo", o.convertTo);
@@ -620,39 +543,11 @@ namespace ngosen {
     namespace {
         // Options this edition began to read after the first import, where fcitx5's choice still applies; a
         // file without one never chose it here. Keys this edition sets its own way, such as ToggleKey, are not.
-        // The LaTeX item came with l as its key; a menu item the user already gave l keeps it.
-        bool takesMenuKeyL(const IniFile& ini) {
-            for (const char* key : {"ShortcutSen", "ShortcutPreedit", "ShortcutTeencode", "ShortcutOff", "ShortcutVim"}) {
-                const auto it = ini.top.find(key);
-                if (it != ini.top.end() && (it->second == "l" || it->second == "L"))
-                    return true;
-            }
-            return false;
-        }
-
         bool addLaterSettings(const SettingsPaths& paths, const FileWriter& write) {
-            std::vector<const char*> later = {"RetypeAfterSwitch",
-                                              "DoubleSpaceToPeriod",
-                                              "DoubleHyphenToEmDash",
-                                              "EnableMacroInOffMode",
-                                              "ModeOrder",
-                                              "UiLanguage",
-                                              CycleModeKeyName,
-                                              "ShortcutVim",
-                                              "RawWordAfterSlash",
-                                              ConvertKeyName,
-                                              "ConvertFrom",
-                                              "ConvertTo",
-                                              "ConvertCase",
-                                              "ConvertStripDiacritics",
-                                              "ShortcutTeencode",
-                                              "ToggleScope",
-                                              "ChatShorthand",
-                                              "ChatShorthandInTerminals",
-                                              "GuessDiacritics",
-                                              "GuessInTerminals",
-                                              "LearnDiacritics",
-                                              "ShortcutLatex"};
+            std::vector<const char*> later = {
+                "RetypeAfterSwitch", "DoubleSpaceToPeriod", "DoubleHyphenToEmDash", "EnableMacroInOffMode",   "UiLanguage",  "RawWordAfterSlash", ConvertKeyName,
+                "ConvertFrom",       "ConvertTo",           "ConvertCase",          "ConvertStripDiacritics", "ToggleScope", "ChatShorthand",     "ChatShorthandInTerminals",
+                "GuessDiacritics",   "GuessInTerminals",    "LearnDiacritics"};
             for (const auto& item : ShownItems)
                 later.push_back(item.first);
             std::string text;
@@ -665,7 +560,7 @@ namespace ngosen {
             const std::string before = text;
             for (const char* key : later) {
                 if (current.top.count(key) == 0)
-                    text = withSetting(text, key, std::string(key) == "ShortcutLatex" && takesMenuKeyL(current) ? "" : wanted.top.at(key));
+                    text = withSetting(text, key, wanted.top.at(key));
             }
             return text == before || write(paths.settingsFile(), text);
         }
@@ -735,8 +630,6 @@ namespace ngosen {
                 o.autoCapitalizeAfterPunctuation = true;
                 o.capitalizeStartOfText          = true;
             }
-            if (version < 8 && fcitx.top.count("ShortcutLatex") == 0 && takesMenuKeyL(fcitx))
-                settings.shortcutLatex.clear();
             // Version 9 had capitals on by default and left a default out of its file.
             if (version == 9 && fcitx.top.count("AutoCapitalizeAfterPunctuation") == 0) {
                 o.autoCapitalizeAfterPunctuation = true;

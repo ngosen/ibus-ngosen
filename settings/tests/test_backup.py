@@ -21,7 +21,6 @@ DEFAULTS = {
     "DirectTyping": "True",
     "ToggleKey": DEFAULT_TOGGLE,
     "ModeMenuKey": "grave",
-    "CycleModeKey": "",
     "ConvertKey": "",
 }
 
@@ -449,17 +448,6 @@ class BackupTest(UserFiles, unittest.TestCase):
         backup.replace(snapshot)
         self.assertEqual(self.files(), before)
 
-    def test_cycle_key_list_from_fcitx5_is_restored(self):
-        _, notes = self.restore(fcitx5_backup(CycleModeKey={"0": "Control+grave", "1": "Alt+m"}))
-        self.assertEqual(notes, [])
-        self.assertEqual(self.settings()["CycleModeKey"], "Control+grave Alt+m")
-
-    def test_cycle_key_exports_as_fcitx5_key_list(self):
-        write_text(self.paths.settings, "CycleModeKey=Control+grave\n")
-        target = os.path.join(self.home, "out.json")
-        backup.export(self.engine, self.paths, target)
-        self.assertEqual(backup.load(target)["config"]["CycleModeKey"], {"0": "Control+grave"})
-
     def test_convert_key_list_goes_both_ways_as_in_fcitx5(self):
         self.restore(fcitx5_backup(ConvertKey={"0": "Control+Shift+F6"}))
         self.assertEqual(self.settings()["ConvertKey"], "Control+Shift+F6")
@@ -730,16 +718,16 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
 
     def test_restore_then_undo(self):
         before = self.files()
-        self.assertTrue(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertFalse(self.window.rows.rows["EnableCustomKeymap"].get_active())
         self.assertIsNone(self.window.restore_backup(self.save(fcitx5_backup())))
         self.assertEqual(self.window.toast.get_title(), "Restored from backup.json.")
-        self.assertFalse(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertTrue(self.window.rows.rows["EnableCustomKeymap"].get_active())
         self.assertEqual(self.store.macros, [("kg", "khô gà")])
         self.assertEqual(self.store.keymap, [("z", "Tone0")])
         self.assertIsNotNone(self.window.keymap.list.get_row_at_index(0))
         self.window.toast.emit("button-clicked")
         self.assertEqual(self.files(), before)
-        self.assertTrue(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertFalse(self.window.rows.rows["EnableCustomKeymap"].get_active())
         self.assertEqual(self.store.macros, [("dt", "điện thoại")])
         self.assertEqual(self.store.keymap, [])
         self.assertIsNone(self.window.keymap.list.get_row_at_index(0))
@@ -759,7 +747,7 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
     def test_undo_skipped_after_a_later_change(self):
         self.window.restore_backup(self.save(fcitx5_backup()))
         undo = self.window.toast
-        self.window.save("FreeMarking", "True")
+        self.window.save("EnableMacro", "False")
         changed = self.files()
         undo.emit("button-clicked")
         self.assertEqual(self.files(), changed)
@@ -836,6 +824,27 @@ class EngineBackupTest(unittest.TestCase):
         self.assertEqual(settings["ToggleKey"], "Alt+z")
         self.assertEqual(settings["InputMethod"], "VNI")
         self.assertEqual(settings["EnableCustomKeymap"], "True")
+
+    def test_a_backup_with_removed_menu_settings_still_restores(self):
+        removed = {
+            "ShortcutOff": "x",
+            "ShowModeSen": "False",
+            "ModeOrder": "Off,Sen",
+            "CycleModeKey": {"0": "Control+grave"},
+            "BackspaceRemovesTone": "True",
+            "ShowMenuCharset": "False",
+        }
+        data = fcitx5_backup(ShowModeVim="False", FreeMarking="False", **removed)
+        changes, notes = backup.plan(data, self.paths, self.engine)
+        backup.replace(changes)
+        self.assertEqual(notes, [])
+        written = ini.parse(read_text(self.paths.settings))[0]
+        for key in removed:
+            self.assertNotIn(key, written)
+        settings = self.engine.settings()
+        self.assertEqual(settings["InputMethod"], "VNI")
+        self.assertEqual(settings["ShowModeVim"], "False")
+        self.assertEqual(settings["FreeMarking"], "False")
 
     def test_export_round_trip_through_the_engine(self):
         backup.replace(backup.plan(fcitx5_backup(), self.paths, self.engine)[0])

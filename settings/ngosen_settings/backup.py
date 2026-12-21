@@ -41,7 +41,7 @@ LEFT_OUT_SWITCHES = {
 SHARE_KIND = "ngosen-emoji-words"
 # The fcitx5 edition keeps these as Mode, VietnameseOn and indexed key lists.
 # Key lists fcitx5 writes as {"0": …}; the engine keeps them as one line split at spaces.
-KEY_LISTS = ("ModeMenuKey", "CycleModeKey", "ConvertKey")
+KEY_LISTS = ("ModeMenuKey", "ConvertKey")
 IBUS_ONLY = ("DirectTyping", "ToggleKey", *KEY_LISTS)
 # fcitx5 names its modes OFF, Sen, Preedit and Emoji Picker; OFF types with Sen when Vietnamese is on.
 # fcitx5 reads its former Emoji Picker mode as Sen.

@@ -247,7 +247,9 @@ class EngineTest(unittest.TestCase):
         self.engine = Engine(os.environ["NGOSEN_IBUS_ENGINE"])
 
     def test_window_shows_every_setting_the_engine_reads(self):
-        self.assertEqual(set(self.engine.settings()), set(options.LABELS))
+        self.assertEqual(
+            set(self.engine.settings()), set(options.LABELS) | set(options.HIDDEN_SETTINGS)
+        )
 
     def test_engine_reads_what_the_window_writes(self):
         store = Store(self.engine)
@@ -271,13 +273,9 @@ class EngineTest(unittest.TestCase):
 
     def test_defaults_of_the_mode_menu_and_capitals(self):
         defaults = self.engine.default_settings()
-        self.assertEqual(
-            options.mode_order(defaults["ModeOrder"]),
-            ["Sen", "Preedit", "Off", "Teencode", "Vim", "Latex"],
-        )
-        self.assertEqual(defaults["ModeOrder"], ",".join(options.mode_order("")))
         self.assertEqual(defaults["ShowModeLatex"], "True")
-        self.assertEqual(defaults["ShortcutLatex"], "l")
+        for removed in ("ModeOrder", "CycleModeKey", "ShortcutLatex", "ShowModeSen"):
+            self.assertNotIn(removed, defaults)
         self.assertEqual(defaults["AutoCapitalizeAfterPunctuation"], "False")
 
     def test_engine_reads_every_choice_the_window_offers(self):
