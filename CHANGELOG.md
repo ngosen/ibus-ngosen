@@ -17,7 +17,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   máy Windows thật (#277).
 - Tệp sao lưu nay lưu cả những chữ viết tắt khi chat bạn đã tắt riêng, như `ko`. Khôi phục thì những chữ đó lại tắt,
   bấm **Hoàn tác** thì trở về như trước. Tệp cũ không có danh sách này thì những chữ đang tắt trên máy giữ nguyên. Tệp
-  của bản fcitx5 và của Ngó Sen cho Windows cũng mang theo danh sách này (#PR4).
+  của bản fcitx5 và của Ngó Sen cho Windows cũng mang theo danh sách này (#285).
 
 ### Thay đổi
 
