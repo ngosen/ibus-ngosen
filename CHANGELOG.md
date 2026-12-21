@@ -21,6 +21,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - **Tự viết hoa đầu câu và đầu dòng** nay tắt sẵn khi mới cài. Ai đang dùng Ngó Sen vẫn giữ như cũ, kể cả người cài từ
   bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt hoặc menu thanh trên cùng (#278).
 
+- Cập nhật lõi Ngó Sen `ngosen-1.20.0-1`: Đoán dấu giữ chữ tiếng Anh như `it`, `that`; gõ nhầm một phím giữa chữ không còn mất đuôi chữ; Cứu chữ trên GNOME không lấy nhầm chữ ở app trước. Cài đặt đang có giữ nguyên (#282).
+
 ### Bỏ
 
 - Bỏ gợi ý emoji, khung gợi ý chữ và ca dao trong Đoán dấu. Bản sao lưu cũ vẫn khôi phục được; phần không còn dùng

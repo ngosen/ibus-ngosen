@@ -1165,7 +1165,7 @@ msgstr "Cho biết điều gì khiến máy này gõ tiếng Việt chưa đư�
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Press ` to pick Sen, Preedit or OFF for the app in use."
-msgstr "Bấm ` để chọn Gõ Sen, Gạch chân hay Tắt cho app đang dùng."
+msgstr "Bấm ` để chọn Sen, Preedit hoặc Tắt cho app đang dùng."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Tap Ctrl alone to keep the word as typed: tunx, Ctrl, Space keeps tũn."

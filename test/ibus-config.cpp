@@ -80,12 +80,12 @@ namespace {
     void testSettings() {
         const IBusSettings defaults = defaultSettings();
         check(sameOptions(readSettings(parseIni("")), defaults), "an empty file reads as the defaults");
-        IBusSettings expected             = defaults;
-        expected.options                  = defaultOptions;
-        expected.options.emojiSuggestions = false;
-        expected.options.yahooEmoticons   = false;
-        expected.options.phraseWords      = 0;
-        check(sameOptions(defaults, expected), "the defaults are the fcitx5 edition's");
+        IBusSettings expected                 = defaults;
+        expected.options                      = defaultOptions;
+        expected.options.fixTypos             = true;
+        expected.options.chatShorthand        = true;
+        expected.options.enableMacroInOffMode = false;
+        check(sameOptions(defaults, expected), "the defaults are the core's, but three hold their earlier values");
         check(defaults.options.retypeAfterSwitch, "Cứu chữ is on by default, as in fcitx5");
         check(defaults.options.retoneSelection, "RetoneSelection is on by default, as in fcitx5");
         check(defaults.options.rawWordAfterSlash, "RawWordAfterSlash is on by default, as in fcitx5");
@@ -143,12 +143,9 @@ namespace {
             const IBusSettings fresh = defaultSettings();
             check(!fresh.options.guessDiacritics && fresh.options.fixTypos && fresh.options.learnDiacritics && fresh.options.chatShorthand,
                   "fixing, learning and chat abbreviations are on by default, Đoán dấu off, as in the fcitx5 edition");
-            check(!fresh.options.emojiSuggestions && fresh.options.phraseWords == 0 && !fresh.options.guessSayings, "no emoji, suggestion box or sayings");
             // Choices fcitx5 took away keep the core's fixed values, whatever an old file says.
-            const IBusSettings old =
-                readSettings(parseIni("GuessFixStrength=Cautious\nWideFixing=False\nKeepAfter=Once\nEmojiShown=2\nEmojiPickKeys=Tab the first\nDdFreeStyle=False\n"));
-            check(old.options.guessFixStrength == 2 && old.options.wideFixing && old.options.keepAfter == 1 && old.options.emojiShown == 5 &&
-                      old.options.emojiPickKeys == EmojiPickKeys::SemicolonThenTab && old.options.ddFreeStyle,
+            const IBusSettings old = readSettings(parseIni("GuessFixStrength=Cautious\nWideFixing=False\nKeepAfter=Once\nDdFreeStyle=False\n"));
+            check(old.options.guessFixStrength == 2 && old.options.wideFixing && old.options.keepAfter == 1 && old.options.ddFreeStyle,
                   "removed choices take the fixed values, as in fcitx5");
             check(readSettings(parseIni("AutoCapitalizeAfterPunctuation=True\n")).options.capitalizeStartOfText &&
                       !readSettings(parseIni("AutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n")).options.capitalizeStartOfText,
@@ -494,7 +491,6 @@ namespace {
         const IBusSettings loaded = readSettings(parseIni(old));
         check(loaded.options.inputMethod == "VNI" && !loaded.options.freeMarking && loaded.options.guessDiacritics && loaded.shortcutTeencode == "k" && !loaded.showModeVim,
                            "a file with removed keys keeps every other value");
-        check(!loaded.options.emojiSuggestions && !loaded.options.yahooEmoticons && loaded.options.phraseWords < 2 && !loaded.options.guessSayings, "removed keys turn nothing on");
         check(loaded.modeOrder == "Off,Sen,Preedit,Teencode,Vim,Latex", "removed items leave the menu order");
         const IniFile written = parseIni(settingsText(loaded));
         for (const char* removed : RemovedNames)

@@ -1254,12 +1254,10 @@ static void ngosen_engine_class_init(NgoSenEngineClass* klass) {
 }
 
 static void ngosen_engine_init(NgoSenEngine* self) {
-    auto  host     = std::make_unique<ngosen::IBusHost>(IBUS_ENGINE(self));
-    auto* session  = new Session;
-    session->host  = host.get();
-    session->state = std::make_unique<ngosen::TypingState>(&resources(), std::move(host));
-    // The core offers emoji unless told not to; this edition has no emoji suggestions.
-    session->state->setEmojiOn(false);
+    auto  host          = std::make_unique<ngosen::IBusHost>(IBUS_ENGINE(self));
+    auto* session       = new Session;
+    session->host       = host.get();
+    session->state      = std::make_unique<ngosen::TypingState>(&resources(), std::move(host));
     session->generation = resources().generation();
     // A settings change seen by no engine yet still reaches the new one.
     applyTypingMode(*session->host);

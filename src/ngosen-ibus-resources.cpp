@@ -317,10 +317,10 @@ namespace ngosen {
         return std::filesystem::path(diacriticsTable_).replace_filename("diacritics.names").string();
     }
 
-    uintptr_t IBusResources::selectionDiacritics() {
+    uintptr_t IBusResources::shellDiacritics() {
         // Tried once, so a missing table is not read again at every selection.
-        if (diacritics_ == 0 && !selectionTableTried_) {
-            selectionTableTried_ = true;
+        if (diacritics_ == 0 && !shellTableTried_) {
+            shellTableTried_ = true;
             openDiacritics(true);
             // Opened for a selection while Đoán dấu is off: it learns nothing until it is on.
             if (diacritics_ != 0)

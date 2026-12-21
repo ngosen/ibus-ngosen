@@ -319,11 +319,11 @@ namespace ngosen {
         IBusSettings settings;
         settings.toggleKeys   = defaultToggleKeys();
         settings.modeMenuKeys = defaultModeMenuKeys();
-        // This edition has no emoji suggestions, suggestion box or sayings; the core keeps them for others.
-        settings.options.emojiSuggestions = false;
-        settings.options.yahooEmoticons   = false;
-        settings.options.phraseWords      = 0;
-        settings.options.guessSayings     = false;
+        // Defaults from before the core changed them; new installs move to the core's with the rules that keep
+        // them for users coming from fcitx5.
+        settings.options.fixTypos             = true;
+        settings.options.chatShorthand        = true;
+        settings.options.enableMacroInOffMode = false;
         return settings;
     }
 
