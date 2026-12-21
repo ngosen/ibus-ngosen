@@ -24,7 +24,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Bỏ
 
 - Bỏ gợi ý emoji, khung gợi ý chữ và ca dao trong Đoán dấu. Bản sao lưu cũ vẫn khôi phục được; phần không còn dùng
-  thì bỏ qua và báo trước (#PR).
+  thì bỏ qua và báo trước (#281).
 
 ## [1.10.1-1] — 19/12/2026
 
