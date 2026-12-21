@@ -27,7 +27,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   Cài đặt; không còn ẩn hay thêm mục (#283).
 
 - Menu `` ` `` nay có phím cố định: `1` Gõ Sen, `q` Gạch chân, `e` Tắt, `t` Teencode, `v` Vim mode, `l` Ký hiệu LaTeX.
-  App đang bật Teencode, Vim mode hay LaTeX vẫn thấy mục đó dù đã ẩn (#283).
+  App đang bật Teencode, Vim mode hay LaTeX vẫn thấy mục đó dù đã ẩn. Phím mở menu trùng một phím trên thì bấm `f` để gõ ra nó (#283).
 
 - **Phím chốt chữ** nay là ô **Nhấp Ctrl để giữ nguyên chữ**. Ai đã chọn Shift hay Alt vẫn giữ phím đó (#283).
 

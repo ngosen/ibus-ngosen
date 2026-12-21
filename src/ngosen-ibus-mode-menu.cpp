@@ -40,6 +40,27 @@ namespace ngosen {
             return false;
         }
 
+        // Every item's key, hidden ones too, so the key that types the menu key does not depend on the app.
+        bool isItemKey(guint key) {
+            switch (key) {
+                case IBUS_KEY_1:
+                case IBUS_KEY_q:
+                case IBUS_KEY_e:
+                case IBUS_KEY_t:
+                case IBUS_KEY_v:
+                case IBUS_KEY_l: return true;
+                default: return false;
+            }
+        }
+
+        // The menu key when it is one key without modifiers, which is the only kind a press can type.
+        guint plainMenuKey(const IBusSettings& settings) {
+            if (settings.modeMenuKeys.size() != 1)
+                return 0;
+            const guint key = ibus_keyval_from_name(settings.modeMenuKeys[0].c_str());
+            return key == IBUS_KEY_VoidSymbol ? 0 : ibus_keyval_to_lower(key);
+        }
+
     } // namespace
 
     std::vector<MenuItem> modeMenuItems(const IBusSettings& settings, const MenuSwitches& on) {
@@ -84,6 +105,9 @@ namespace ngosen {
                 if (ibus_keyval_to_lower(keyval) == item.key)
                     return {MenuKey::Pick, item.mode};
             }
+            // As in the fcitx5 edition: a menu key an item takes is typed with f instead.
+            if (const guint menuKey = plainMenuKey(settings); keyval == IBUS_KEY_f && isItemKey(menuKey))
+                return {MenuKey::TypeMenuKey, MenuMode::Sen, menuKey};
         }
         // As in the fcitx5 edition: the menu key again types itself, since ` is common in code.
         if (matchesAny(settings.modeMenuKeys, keyval, state))

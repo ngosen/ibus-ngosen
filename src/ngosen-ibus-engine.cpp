@@ -713,7 +713,7 @@ namespace {
             case ngosen::MenuKey::TypeMenuKey: {
                 closeModeMenu(engine, session);
                 gchar text[8] = {};
-                if (const gunichar c = ibus_keyval_to_unicode(keyval); c != 0) {
+                if (const gunichar c = ibus_keyval_to_unicode(key.typed != 0 ? key.typed : keyval); c != 0) {
                     g_unichar_to_utf8(c, text);
                     session.host->commitText(text);
                 }

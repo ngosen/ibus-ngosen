@@ -64,6 +64,8 @@ namespace ngosen {
             TypeMenuKey
         } kind        = Pass;
         MenuMode mode = MenuMode::Sen;
+        // The key TypeMenuKey types, which is not the key pressed when an item took the menu key.
+        guint typed = 0;
     };
 
     MenuKey          menuKey(const IBusSettings& settings, guint keyval, guint state, const MenuSwitches& switches = {});

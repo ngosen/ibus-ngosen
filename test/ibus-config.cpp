@@ -296,6 +296,14 @@ namespace {
         check(menuKey(settings, IBUS_KEY_e, 0).mode == MenuMode::Off && menuKey(settings, IBUS_KEY_1, 0).mode == MenuMode::Sen, "e and 1 pick their modes");
         check(menuKey(settings, IBUS_KEY_q, IBUS_CONTROL_MASK).kind == MenuKey::Pass, "Ctrl+q picks nothing and goes to the app");
         check(menuKey(settings, IBUS_KEY_grave, 0).kind == MenuKey::TypeMenuKey, "` again types itself");
+        {
+            IBusSettings q      = settings;
+            q.modeMenuKeys      = {"q"};
+            const MenuKey typed = menuKey(q, IBUS_KEY_f, 0);
+            check(typed.kind == MenuKey::TypeMenuKey && typed.typed == IBUS_KEY_q, "with q as the menu key, f types q, as in fcitx5");
+            check(menuKey(q, IBUS_KEY_q, 0).mode == MenuMode::Preedit, "q still picks underlined typing");
+            check(menuKey(settings, IBUS_KEY_f, 0).kind == MenuKey::Pass, "f types itself when the menu key is not taken by an item");
+        }
         check(menuKey(settings, IBUS_KEY_Escape, 0).kind == MenuKey::Close && menuKey(settings, IBUS_KEY_Return, 0).kind == MenuKey::PickCursor, "Esc closes, Enter picks");
         settings.modeMenuKeys = {"Shift+asciitilde"};
         check(opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK) && !opensModeMenu(settings, {}, IBUS_KEY_grave, 0), "Shift+~ opens the menu instead of `");
