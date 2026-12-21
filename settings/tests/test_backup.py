@@ -545,7 +545,10 @@ class BackupTest(UserFiles, unittest.TestCase):
             backup.load(path)
 
     def test_teencode_apps_round_trip(self):
-        write_text(self.paths.teencode_apps, app_lists.apps_text(["discord"]))
+        write_text(
+            self.paths.teencode_apps,
+            app_lists.apps_text(["discord"], app_lists.TEENCODE_APPS_HEADER),
+        )
         target = os.path.join(self.home, "out.json")
         backup.export(self.engine, self.paths, target)
         exported = backup.load(target)
@@ -557,7 +560,9 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(app_lists.parse_apps(text), ["zalo"])
 
     def test_suggest_apps_round_trip(self):
-        write_text(self.paths.suggest_apps, app_lists.apps_text(["zalo"]))
+        write_text(
+            self.paths.suggest_apps, app_lists.apps_text(["zalo"], emoji_words.SUGGEST_APPS_HEADER)
+        )
         target = os.path.join(self.home, "out.json")
         backup.export(self.engine, self.paths, target)
         exported = backup.load(target)
@@ -569,7 +574,9 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(app_lists.parse_apps(text), ["discord"])
 
     def test_latex_apps_round_trip(self):
-        write_text(self.paths.latex_apps, app_lists.apps_text(["texstudio"]))
+        write_text(
+            self.paths.latex_apps, app_lists.apps_text(["texstudio"], app_lists.LATEX_APPS_HEADER)
+        )
         target = os.path.join(self.home, "out.json")
         backup.export(self.engine, self.paths, target)
         exported = backup.load(target)
@@ -586,7 +593,9 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(app_lists.parse_apps(text), ["obsidian"])
 
     def test_a_backup_without_latex_apps_keeps_them(self):
-        write_text(self.paths.latex_apps, app_lists.apps_text(["texstudio"]))
+        write_text(
+            self.paths.latex_apps, app_lists.apps_text(["texstudio"], app_lists.LATEX_APPS_HEADER)
+        )
         self.restore(fcitx5_backup())
         self.assertEqual(app_lists.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
 
@@ -665,7 +674,10 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(read_text(self.paths.dictionary), "nam\nkhô\n")
 
     def test_undo_puts_the_teencode_apps_back(self):
-        write_text(self.paths.teencode_apps, app_lists.apps_text(["discord"]))
+        write_text(
+            self.paths.teencode_apps,
+            app_lists.apps_text(["discord"], app_lists.TEENCODE_APPS_HEADER),
+        )
         data = fcitx5_backup()
         data["teencode_apps"] = [{"App": "zalo"}]
         changes, _ = backup.plan(data, self.paths, self.engine)
