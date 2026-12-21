@@ -82,10 +82,8 @@ namespace {
         check(sameOptions(readSettings(parseIni("")), defaults), "an empty file reads as the defaults");
         IBusSettings expected                 = defaults;
         expected.options                      = defaultOptions;
-        expected.options.fixTypos             = true;
-        expected.options.chatShorthand        = true;
         expected.options.enableMacroInOffMode = false;
-        check(sameOptions(defaults, expected), "the defaults are the core's, but three hold their earlier values");
+        check(sameOptions(defaults, expected), "the defaults are the core's, but one holds its earlier value");
         check(defaults.options.retypeAfterSwitch, "Cứu chữ is on by default, as in fcitx5");
         check(defaults.options.retoneSelection, "RetoneSelection is on by default, as in fcitx5");
         check(defaults.options.rawWordAfterSlash, "RawWordAfterSlash is on by default, as in fcitx5");
@@ -141,8 +139,8 @@ namespace {
             for (const char* removed : {"GuessFixStrength", "WideFixing", "KeepAfter", "WordPhrases", "EmojiPickKeys", "EmojiShown", "CapitalizeStartOfText", "DdFreeStyle"})
                 check(ini.top.count(removed) == 0, std::string(removed) + " is no longer a setting, as in fcitx5");
             const IBusSettings fresh = defaultSettings();
-            check(!fresh.options.guessDiacritics && fresh.options.fixTypos && fresh.options.learnDiacritics && fresh.options.chatShorthand,
-                  "fixing, learning and chat abbreviations are on by default, Đoán dấu off, as in the fcitx5 edition");
+            check(!fresh.options.guessDiacritics && !fresh.options.fixTypos && fresh.options.learnDiacritics && !fresh.options.chatShorthand,
+                  "learning is on by default, Đoán dấu, fixing and chat abbreviations off, as in the fcitx5 edition");
             // Choices fcitx5 took away keep the core's fixed values, whatever an old file says.
             const IBusSettings old = readSettings(parseIni("GuessFixStrength=Cautious\nWideFixing=False\nKeepAfter=Once\nDdFreeStyle=False\n"));
             check(old.options.guessFixStrength == 2 && old.options.wideFixing && old.options.keepAfter == 1 && old.options.ddFreeStyle,
@@ -209,14 +207,14 @@ namespace {
               "the fcitx5 edition's menu key list is imported");
         IBusSettings changed     = defaults;
         changed.modeMenuKeys     = {};
-        changed.showModeVim      = false;
+        changed.showModeVim      = true;
         changed.toggleEachApp    = true;
-        changed.showModeTeencode = false;
-        changed.showModeLatex    = false;
+        changed.showModeTeencode = true;
+        changed.showModeLatex    = true;
         const IBusSettings rt    = readSettings(parseIni(settingsText(changed)));
         check(rt.modeMenuKeys.empty(), "an empty menu key round trips");
-        check(!rt.showModeVim && !rt.showModeTeencode && !rt.showModeLatex, "the switches shown in the menu round trip");
-        check(defaults.showModeLatex && defaults.showModeVim && defaults.showModeTeencode, "the switches are in the menu by default");
+        check(rt.showModeVim && rt.showModeTeencode && rt.showModeLatex, "the switches shown in the menu round trip");
+        check(!defaults.showModeLatex && !defaults.showModeVim && !defaults.showModeTeencode, "the switches are hidden from the menu by default, as in fcitx5");
         check(!defaults.options.autoCapitalizeAfterPunctuation && !defaults.options.capitalizeStartOfText, "a new install does not capitalize, as in fcitx5");
         check(rt.toggleEachApp && parseIni(settingsText(changed)).top.at("ToggleScope") == "Each app", "ToggleScope round trip by fcitx5's label");
         check(!defaultSettings().toggleEachApp, "the toggle key switches every app by default, as in fcitx5");
@@ -246,8 +244,11 @@ namespace {
     }
 
     void testModeMenuOrder() {
-        using M                              = MenuMode;
-        IBusSettings                settings = defaultSettings();
+        using M                   = MenuMode;
+        IBusSettings settings     = defaultSettings();
+        settings.showModeTeencode = true;
+        settings.showModeVim      = true;
+        settings.showModeLatex    = true;
         const std::vector<MenuMode> all{M::Sen, M::Preedit, M::Off, M::Teencode, M::Vim, M::Latex};
         check(menuModes(settings) == all, "the typing modes come first, then the switches for an app, as in fcitx5");
         check(labelOf(modeMenuItems(settings, {false, true}), M::Teencode) == "Teencode: on" && labelOf(modeMenuItems(settings, {}), M::Teencode) == "Teencode: off",
@@ -289,6 +290,7 @@ namespace {
 
     void testModeMenuKeys() {
         IBusSettings settings = defaultSettings();
+        settings.showModeVim  = true;
         check(opensModeMenu(settings, {}, IBUS_KEY_grave, 0), "` opens the menu");
         check(!opensModeMenu(settings, {}, IBUS_KEY_grave, IBUS_RELEASE_MASK), "its release does not");
         check(!opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "~ does not open the default menu");
@@ -472,7 +474,7 @@ namespace {
 
     // A file that still shows these items, with Đoán dấu on, gets neither of them.
     void testMenuWithoutRemovedItems() {
-        const IBusSettings settings = readSettings(parseIni(std::string("GuessDiacritics=True\n") + RemovedKeys));
+        const IBusSettings settings = readSettings(parseIni(std::string("GuessDiacritics=True\nShowModeTeencode=True\nShowModeVim=True\nShowModeLatex=True\n") + RemovedKeys));
         const auto         items    = modeMenuItems(settings);
         for (const auto& item : items)
             check(item.label.find("Emoji") == std::string::npos && item.label.find("Word suggestions") == std::string::npos, "no removed item in the menu: " + item.label);
@@ -516,8 +518,9 @@ namespace {
 
     // The tray menu and the ` menu are the same for everyone, as in the fcitx5 edition.
     void testFixedMenus(const fs::path& root) {
-        const IBusSettings old  = readSettings(parseIni(std::string("InputMethod=VNI\nFreeMarking=False\nShowModeVim=False\nLockWordModifier=Alt\n") + DroppedKeys));
-        IBusPropList*      tray = newSettingsMenu(old);
+        const IBusSettings old = readSettings(
+            parseIni(std::string("InputMethod=VNI\nFreeMarking=False\nShowModeVim=False\nShowModeTeencode=True\nShowModeLatex=True\nLockWordModifier=Alt\n") + DroppedKeys));
+        IBusPropList* tray = newSettingsMenu(old);
         g_object_ref_sink(tray);
         check(topItems(tray) == std::vector<std::string>{InputModeItem, "InputMethod", "OutputCharset", "EnableMacro", SaveTypingLogItem, SettingsWindowItem},
               "the tray menu has its six items in order");
@@ -710,7 +713,7 @@ namespace {
         const SettingsPaths fresh = pathsIn(root / "fresh");
         check(prepareSettings(fresh), "a new install");
         ini = parseIni(read(fresh.settingsFile()));
-        check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "True", "a new install starts with fixing on and Đoán dấu off");
+        check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "False", "a new install starts with fixing and Đoán dấu off");
         check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "False", "a new install leaves capitals off");
 
         // fcitx5 writes only what differs from its defaults, and capitals were its default at version 9 only.
@@ -795,6 +798,66 @@ namespace {
         write(paths.fcitxConfigDir + "/ngosen.conf", "ToggleKey=Shift+Alt_L Shift+Alt_R Alt+Shift_L Alt+Shift_R\n");
         check(prepareSettings(paths) && readSettings(parseIni(read(paths.settingsFile()))).toggleKeys == defaultToggleKeys(),
               "fcitx5's switch key does not replace this edition's");
+    }
+
+    // Each step of fcitx5's upgradeSettings() for a saved file, on both sides of its version.
+    void testFcitxUpgradeSteps() {
+        const auto upgraded = [](const std::string& version, const std::string& rest = "") {
+            return upgradedFcitxSettings(parseIni((version.empty() ? "" : "SettingsVersion=" + version + "\n") + rest));
+        };
+        check(valueOf(upgraded("8"), "AutoCapitalizeAfterPunctuation") == "<missing>" && valueOf(upgraded("9"), "AutoCapitalizeAfterPunctuation") == "True" &&
+                  valueOf(upgraded("10"), "AutoCapitalizeAfterPunctuation") == "<missing>",
+              "version 9 alone keeps capitals on");
+        check(valueOf(upgraded("1"), "ChatShorthand") == "<missing>" && valueOf(upgraded("2"), "ChatShorthand") == "True" && valueOf(upgraded("10"), "ChatShorthand") == "True" &&
+                  valueOf(upgraded("11"), "ChatShorthand") == "<missing>",
+              "versions 2 to 10 keep chat abbreviations on");
+        for (const char* key : {"ShowModeTeencode", "ShowModeVim", "ShowModeLatex"})
+            check(valueOf(upgraded("11"), key) == "True" && valueOf(upgraded("12"), key) == "<missing>", std::string("versions before 12 keep ") + key + " on");
+        check(valueOf(upgraded("12"), "EnableMacroInOffMode") == "False" && valueOf(upgraded("13"), "EnableMacroInOffMode") == "<missing>",
+              "versions before 13 keep macros in English off");
+        check(valueOf(upgraded("13"), "FixTypos") == "True" && valueOf(upgraded("14"), "FixTypos") == "<missing>", "versions before 14 keep fixing on");
+        check(valueOf(upgraded("4", "GuessDiacritics=False\n"), "FixTypos") == "False" && valueOf(upgraded("4", "GuessDiacritics=True\n"), "FixTypos") == "True",
+              "Đoán dấu turned off before version 5 still turns fixing off");
+        check(valueOf(upgraded("10", "ChatShorthand=False\nShowModeVim=False\nFixTypos=False\nEnableMacroInOffMode=True\n"), "ChatShorthand") == "False" &&
+                  valueOf(upgraded("10", "ShowModeVim=False\n"), "ShowModeVim") == "False" && valueOf(upgraded("10", "FixTypos=False\n"), "FixTypos") == "False" &&
+                  valueOf(upgraded("10", "EnableMacroInOffMode=True\n"), "EnableMacroInOffMode") == "True",
+              "a value in the file is kept");
+        const IniFile none = upgraded("");
+        check(valueOf(none, "ChatShorthand") == "<missing>" && valueOf(none, "ShowModeVim") == "True" && valueOf(none, "FixTypos") == "True",
+              "a file without SettingsVersion is version 0, as fcitx5 reads it");
+        check(upgraded("14").top.size() == 1, "a current file is left as it is");
+    }
+
+    // New installs get the new defaults; a file written before them keeps what it meant.
+    void testNewDefaults(const fs::path& root) {
+        const auto prepared = [&root](const char* dir, const char* settings, const char* fcitx) {
+            const SettingsPaths paths = pathsIn(root / dir);
+            if (settings != nullptr) {
+                write(paths.settingsFile(), settings);
+                write(paths.importedMark(), "");
+            }
+            if (fcitx != nullptr)
+                write(paths.fcitxConfigDir + "/ngosen.conf", fcitx);
+            check(prepareSettings(paths), std::string("prepare ") + dir);
+            return readSettings(parseIni(read(paths.settingsFile())));
+        };
+        const auto allOff = [](const IBusSettings& s) { return !s.options.fixTypos && !s.options.chatShorthand && !s.showModeTeencode && !s.showModeVim && !s.showModeLatex; };
+        const auto allOn  = [](const IBusSettings& s) { return s.options.fixTypos && s.options.chatShorthand && s.showModeTeencode && s.showModeVim && s.showModeLatex; };
+        check(allOff(prepared("fresh", nullptr, nullptr)), "a new install has fixing, chat abbreviations and the hidden menu items off");
+        check(allOn(prepared("earlier", "InputMethod=VNI\n", nullptr)), "a file from an earlier release keeps them on");
+        IBusSettings chosen          = defaultSettings();
+        chosen.options.fixTypos      = true;
+        chosen.options.chatShorthand = true;
+        chosen.showModeVim           = true;
+        check(sameOptions(prepared("chosen-on", settingsText(chosen).c_str(), nullptr), chosen), "values in the file are kept");
+        check(sameOptions(prepared("chosen-off", settingsText(defaultSettings()).c_str(), "SettingsVersion=10\n"), defaultSettings()), "values in the file are kept over fcitx5's");
+
+        check(allOn(prepared("import-10", nullptr, "SettingsVersion=10\n")), "an fcitx5 file from version 10 keeps them on");
+        check(allOff(prepared("import-14", nullptr, "SettingsVersion=14\n")), "a current fcitx5 file has the new defaults");
+        check(!prepared("import-4", nullptr, "SettingsVersion=4\nGuessDiacritics=False\n").options.fixTypos, "Đoán dấu off in an old fcitx5 file turns fixing off");
+        check(allOn(prepared("later-10", "InputMethod=VNI\n", "SettingsVersion=10\n")), "a key added later comes from a version 10 fcitx5 file upgraded");
+        const IBusSettings later = prepared("later-14", "InputMethod=VNI\nFixTypos=True\n", "SettingsVersion=14\n");
+        check(!later.options.chatShorthand && !later.showModeVim && later.options.fixTypos, "a key added later comes from a current fcitx5 file as it is");
     }
 
     // A run killed after any write leaves files the next run finishes into the same result.
@@ -915,6 +978,8 @@ int main() {
     testKilledHalfway(root / "killed");
     testLaterSettingsCarriedOver(root / "later");
     testGuessingUpgrade(root / "guessing");
+    testFcitxUpgradeSteps();
+    testNewDefaults(root / "new-defaults");
     testSenDefault(root / "sen");
     testDuplicateLayout(root / "sources");
     testRemovedSettings(root / "removed");

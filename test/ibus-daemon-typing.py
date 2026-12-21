@@ -585,6 +585,17 @@ with open(settings_path) as f:
         "settings: a new install leaves capitals off, as in fcitx5",
         settings_path,
     )
+# Off for a new install, as in fcitx5; the checks below were written with them on.
+NEW_DEFAULTS_OFF = ("FixTypos", "ChatShorthand", "ShowModeTeencode", "ShowModeVim", "ShowModeLatex")
+with open(settings_path) as f:
+    first_run = f.read()
+check(
+    all(f"{key}=False" in first_run for key in NEW_DEFAULTS_OFF),
+    "settings: a new install has fixing, chat abbreviations and the menu switches off",
+    settings_path,
+)
+for key in NEW_DEFAULTS_OFF:
+    set_setting(key, "True")
 
 
 def ask_engine(command, argument=""):
@@ -604,10 +615,10 @@ def ask_engine(command, argument=""):
 
 # Đoán dấu and the chat abbreviations need their tables, which only this run of the test loads.
 if os.environ.get("NGOSEN_TEST_GUESS"):
-    # Fixing slipped keys is on by default and leaves words typed without marks as they are.
+    # Fixing slipped keys leaves words typed without marks as they are.
     app = App("gedit")
     app.type("toi di hoc xem phmi ")
-    check(app.text == "toi di hoc xem phim ", "fixing: on by default, without Đoán dấu", app.text)
+    check(app.text == "toi di hoc xem phim ", "fixing: on, without Đoán dấu", app.text)
     app.key(IBus.KEY_BackSpace)
     pump(200)
     check(

@@ -267,13 +267,15 @@ class EngineTest(unittest.TestCase):
     def test_defaults_of_the_fixing_settings(self):
         defaults = self.engine.default_settings()
         self.assertEqual(defaults["GuessDiacritics"], "False")
-        self.assertEqual(defaults["FixTypos"], "True")
+        self.assertEqual(defaults["FixTypos"], "False")
+        self.assertEqual(defaults["ChatShorthand"], "False")
         for removed in ("PhraseSuggestions", "GuessSayings", "EmojiSuggestions", "ShowModeEmoji"):
             self.assertNotIn(removed, defaults)
 
     def test_defaults_of_the_mode_menu_and_capitals(self):
         defaults = self.engine.default_settings()
-        self.assertEqual(defaults["ShowModeLatex"], "True")
+        for key in ("ShowModeTeencode", "ShowModeVim", "ShowModeLatex"):
+            self.assertEqual(defaults[key], "False", key)
         for removed in ("ModeOrder", "CycleModeKey", "ShortcutLatex", "ShowModeSen"):
             self.assertNotIn(removed, defaults)
         self.assertEqual(defaults["AutoCapitalizeAfterPunctuation"], "False")

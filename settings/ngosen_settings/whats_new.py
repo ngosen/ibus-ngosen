@@ -144,8 +144,7 @@ FEATURES = [
             "Type without marks and Ngó Sen adds them when you press Space, and it learns the words "
             "you type, sharing what it learned with the fcitx5 edition. It is off by default, as it "
             "also changes words meant without marks; turn it on on the Word guessing page. Fixing "
-            "slipped keys, such as xem phmi to xem phim, is on by default and has a switch of its "
-            "own there."
+            "slipped keys, such as xem phmi to xem phim, has a switch of its own there."
         ),
         "example": "toi di hoc → toi đi học",
         "target": ("setting", "GuessDiacritics"),
