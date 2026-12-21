@@ -26,7 +26,9 @@ add_subdirectory(src)
 add_subdirectory(data)
 add_subdirectory(settings)
 add_subdirectory(po)
-add_subdirectory(test)
+if (NOT DEFINED BUILD_TESTING OR BUILD_TESTING)
+    add_subdirectory(test)
+endif()
 
 # GNOME 50.0-50.3 drop keys an engine forwards; the engine enables this extension there. The fcitx5
 # edition installs the same extension, so distributions that ship both editions leave it out here.
