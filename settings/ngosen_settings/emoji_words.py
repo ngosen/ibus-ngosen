@@ -16,9 +16,7 @@ from .emoji_table import EMOJI, GROUPS
 WORDS = "Words"
 # The engine writes the same line when it switches an app from its menu.
 ON_APPS_HEADER = "# Apps where Ngó Sen offers emoji, one per line"
-TEENCODE_APPS_HEADER = "# Apps where Ngó Sen keeps teencode, one per line"
 SUGGEST_APPS_HEADER = "# Apps where Ngó Sen suggests words, one per line"
-LATEX_APPS_HEADER = "# Apps where Ngó Sen turns LaTeX commands into symbols, one per line"
 _BY_EMOJI = {row[0]: row for row in EMOJI}
 # The fcitx5 edition's file of shared words, so either edition imports the other's.
 SHARE_KIND = "ngosen-emoji-words"
@@ -106,36 +104,6 @@ def edits_text(edits):
         f"On={'True' if on else 'False'}\n\n"
         for i, ((emoji, word), on) in enumerate(edits.items())
     )
-
-
-def app_name(name):
-    """An app as the engine names it, so names fcitx5 saved for the same app count as one."""
-    # As the engine trims: other spaces, such as U+00A0, are part of the name.
-    name = name.strip(" \t\r\f\v")
-    if len(name) > len(".desktop") and name.endswith(".desktop"):
-        name = name[: -len(".desktop")]
-    head, colon, rest = name.partition(":")
-    if colon and head.endswith("-im"):
-        name = rest
-    head, underscore, rest = name.partition("_")
-    if underscore and head == rest:
-        name = head
-    return "" if name in ("gnome-shell", "QIBusInputContext", "xim", "wayland") else name
-
-
-def parse_apps(text):
-    apps = []
-    for line in ini.lines(text or ""):
-        if line.startswith("#"):
-            continue
-        app = app_name(line)
-        if app and app not in apps:
-            apps.append(app)
-    return apps
-
-
-def apps_text(apps, header=ON_APPS_HEADER):
-    return header + "\n" + "".join(app + "\n" for app in apps)
 
 
 class EmojiWords:
