@@ -581,12 +581,10 @@ with open(settings_path) as f:
     check("DirectTyping=True" in f.read(), "settings: Sen is the default", settings_path)
 with open(settings_path) as f:
     check(
-        "AutoCapitalizeAfterPunctuation=True" in f.read(),
-        "settings: a new install capitalizes, as in fcitx5",
+        "AutoCapitalizeAfterPunctuation=False" in f.read(),
+        "settings: a new install leaves capitals off, as in fcitx5",
         settings_path,
     )
-# The checks below type lowercase words.
-set_setting("AutoCapitalizeAfterPunctuation", "False")
 
 
 def ask_engine(command, argument=""):
