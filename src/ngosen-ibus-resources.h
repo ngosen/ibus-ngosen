@@ -53,7 +53,7 @@ namespace ngosen {
         uintptr_t diacritics() const override {
             return settings_.options.opensDiacritics() ? diacritics_ : 0;
         }
-        uintptr_t selectionDiacritics() override;
+        uintptr_t shellDiacritics() override;
         Recorder& recorder() override {
             return recorder_;
         }
@@ -136,14 +136,14 @@ namespace ngosen {
         uintptr_t                               chatShorthand_ = 0;
         uintptr_t                               diacritics_    = 0;
         std::string                             diacriticsTable_;
-        bool                                    selectionTableTried_ = false;
-        guint                                   saveTimer_           = 0;
-        unsigned                                generation_          = 0;
-        bool                                    changed_             = false;
-        bool                                    englishChanged_      = false;
-        GFileMonitor*                           monitor_             = nullptr;
-        GFileMonitor*                           dataMonitor_         = nullptr;
-        GFileMonitor*                           stateMonitor_        = nullptr;
+        bool                                    shellTableTried_ = false;
+        guint                                   saveTimer_       = 0;
+        unsigned                                generation_      = 0;
+        bool                                    changed_         = false;
+        bool                                    englishChanged_  = false;
+        GFileMonitor*                           monitor_         = nullptr;
+        GFileMonitor*                           dataMonitor_     = nullptr;
+        GFileMonitor*                           stateMonitor_    = nullptr;
         Recorder                                recorder_;
         std::function<void()>                   onChange_;
         std::function<void(const std::string&)> onToggleRequest_;
