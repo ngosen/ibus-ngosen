@@ -49,27 +49,5 @@ class DependsTest(unittest.TestCase):
                 self.assertIn(other, shown, key)
 
 
-class ModeOrderTest(unittest.TestCase):
-    """As fcitx5's groupedModeOrder: typing styles first, each group in its saved order."""
-
-    def test_the_old_default_puts_off_with_the_styles(self):
-        self.assertEqual(
-            options.mode_order("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim"),
-            ["Sen", "Preedit", "Off", "Teencode", "Vim", "Latex"],
-        )
-
-    def test_missing_modes_go_last_in_their_group_and_unknown_ones_go(self):
-        self.assertEqual(
-            options.mode_order("Latex,Off,Bogus,Vim,Off"),
-            ["Off", "Sen", "Preedit", "Latex", "Vim", "Teencode"],
-        )
-        self.assertEqual(options.mode_order(""), list(options.MODE_TITLES))
-
-    def test_hidden_switches_name_the_setting_to_open(self):
-        self.assertEqual(options.hidden_note("Teencode", {})[1], "AutoNonVnRestore")
-        self.assertIsNone(options.hidden_note("Teencode", {"AutoNonVnRestore": "True"}))
-        self.assertIsNone(options.hidden_note("Latex", {}))
-
-
 if __name__ == "__main__":
     unittest.main()

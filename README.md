@@ -47,7 +47,7 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 ## ✨ Tính năng nổi bật
 
 - **Gõ thẳng không gạch chân (Gõ Sen):** bật mặc định ở mọi app như bản fcitx5, chữ vào thẳng ô gõ.
-- **Menu chế độ riêng cho từng app:** bấm `` ` `` để mở menu cạnh con trỏ, chọn **Gõ Sen**, **Gạch chân** hoặc **Tắt** riêng cho app đang dùng; Ngó Sen sẽ tự nhớ lựa chọn đó. Gặp app gõ sai thì chuyển app sang Gạch chân và báo lỗi giúp nhé. Trong cài đặt có thể đổi thứ tự/ẩn chế độ, đặt phím chuyển nhanh chế độ kế tiếp, hoặc đổi chế độ mặc định sang Gạch chân.
+- **Menu chế độ riêng cho từng app:** bấm `` ` `` để mở menu cạnh con trỏ, chọn **Gõ Sen (1)**, **Gạch chân (q)** hoặc **Tắt (e)** riêng cho app đang dùng; Ngó Sen sẽ tự nhớ lựa chọn đó. Gặp app gõ sai thì chuyển app sang Gạch chân và báo lỗi giúp nhé. Menu còn bật **Teencode (t)**, **Vim mode (v)** và **Ký hiệu LaTeX (l)** cho từng app; ẩn mục nào thì tắt ở trang **Chế độ**. Chế độ mặc định đổi được sang Gạch chân trong cài đặt.
 - **Phím chuyển Anh/Việt riêng (`Ctrl + Shift`):** nhấn để đổi Anh/Việt như UniKey (biểu tượng hiện chữ `V` hoặc `E`). Mặc định đổi mọi app cùng lúc (trừ app đã Tắt trong menu `` ` ``); có thể chỉnh sang "Từng app", đổi thành `Shift + Alt`, hoặc tắt đi. Muốn đổi cả khi chưa bấm vào ô nhập (như `Alt + Z` của UniKey), gán lệnh `ibus-ngosen-toggle` vào phím tắt tự chọn của desktop. `Super + Space` vẫn đổi nguồn nhập như bình thường của GNOME.
 - **Cứu chữ:** quên bật tiếng Việt mà gõ `vieetj`? Chuyển sang tiếng Việt, Cứu chữ sẽ sửa thành `việt`; nhấn `Tab` hoặc `Esc` để lấy lại chữ gốc.
 - **Cứu dấu:** ở chế độ Gõ Sen, bấm chuột ngay sau một từ rồi gõ phím dấu thanh để thêm, đổi hoặc bỏ dấu. Trên app X11, có thể bôi đen chữ rồi gõ phím dấu.
@@ -170,7 +170,7 @@ Tab Kiểm tra đọc biến bộ gõ (`GTK_IM_MODULE`, `QT_IM_MODULE`, `XMODIFI
 
 ### Cấu hình và thiết lập
 
-Cài đặt nằm trong `~/.config/ngosen/`, cùng định dạng và tên khoá với `ngosen.conf` của Ngó Sen đầy đủ. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím thì có hiệu lực từ chữ gõ tiếp theo. Muốn về mặc định thì chọn **Đưa về mặc định…** trong menu ở góc trên cửa sổ cài đặt; xoá `ngosen.conf` chỉ đưa các cài đặt về mặc định, gõ tắt và các danh sách khác vẫn giữ.
+Cài đặt nằm trong `~/.config/ngosen/`, cùng định dạng và tên khoá với `ngosen.conf` của Ngó Sen đầy đủ. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím thì có hiệu lực từ chữ gõ tiếp theo. Vài cài đặt ít dùng không có trong cửa sổ cài đặt mà chỉ sửa trong `ngosen.conf`: `ModernStyle` (bỏ dấu kiểu mới `oà`, `uý`), `FreeMarking` (gõ dấu ở cuối chữ), `CapitalizeMacro` (gõ tắt chữ hoa) và `RawWordAfterSlash` (giữ nguyên chữ bắt đầu bằng `/`), ví dụ `ModernStyle=False`. Muốn về mặc định thì chọn **Đưa về mặc định…** trong menu ở góc trên cửa sổ cài đặt; xoá `ngosen.conf` chỉ đưa các cài đặt về mặc định, gõ tắt và các danh sách khác vẫn giữ.
 
 ### Báo lỗi
 

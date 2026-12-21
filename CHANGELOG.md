@@ -19,14 +19,29 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Thay đổi
 
 - **Tự viết hoa đầu câu và đầu dòng** nay tắt sẵn khi mới cài. Ai đang dùng Ngó Sen vẫn giữ như cũ, kể cả người cài từ
-  bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt hoặc menu thanh trên cùng (#278).
+  bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt (#278).
 
 - Cập nhật lõi Ngó Sen `ngosen-1.20.0-1`: Đoán dấu giữ chữ tiếng Anh như `it`, `that`; gõ nhầm một phím giữa chữ không còn mất đuôi chữ. Cài đặt đang có giữ nguyên (#282).
+
+- Menu nguồn nhập nay có đúng sáu mục như bản fcitx5: Tiếng Việt, kiểu gõ, bảng mã, **Gõ tắt**, **Lưu nhật ký gõ** và
+  Cài đặt; không còn ẩn hay thêm mục (#PR2).
+
+- Menu `` ` `` nay có phím cố định: `1` Gõ Sen, `q` Gạch chân, `e` Tắt, `t` Teencode, `v` Vim mode, `l` Ký hiệu LaTeX.
+  App đang bật Teencode, Vim mode hay LaTeX vẫn thấy mục đó dù đã ẩn (#PR2).
+
+- **Phím chốt chữ** nay là ô **Nhấp Ctrl để giữ nguyên chữ**. Ai đã chọn Shift hay Alt vẫn giữ phím đó (#PR2).
+
+- Cửa sổ cài đặt không còn hiện **Bỏ dấu kiểu mới (oà, uý)**, **Gõ tự do**, **Gõ tắt chữ hoa** và **Gõ thô sau dấu /
+  đầu từ**. Các mục này vẫn chạy như đang đặt và sửa được trong `~/.config/ngosen/ngosen.conf` (#PR2).
 
 ### Bỏ
 
 - Bỏ gợi ý emoji, khung gợi ý chữ và ca dao trong Đoán dấu. Bản sao lưu cũ vẫn khôi phục được; phần không còn dùng
   thì bỏ qua và báo trước (#281).
+
+- Bỏ đổi thứ tự và ẩn chế độ trong menu `` ` ``, phím riêng cho từng chế độ, phím chuyển chế độ kế tiếp và **Backspace
+  xoá dấu thanh**. Ai gõ VIQR hay bảng phím riêng có dùng `` ` `` thì không mở được menu này; đổi Gõ Sen trong cửa sổ cài
+  đặt (#PR2).
 
 ## [1.10.1-1] — 19/12/2026
 

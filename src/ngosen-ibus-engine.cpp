@@ -500,8 +500,12 @@ namespace {
         return app.empty() ? session.latexHere : latexApps().has(app);
     }
 
+    ngosen::MenuSwitches switchesHere(const Session& session) {
+        return {vimModeHere(session), teencodeHere(session), latexHere(session)};
+    }
+
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
-        auto       items   = ngosen::modeMenuItems(resources().settings(), ngosen::MenuSwitches{vimModeHere(session), teencodeHere(session), latexHere(session)});
+        auto       items   = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
         const auto current = menuModeOf(realMode);
         for (auto& item : items)
             item.current = item.mode == current;
@@ -609,27 +613,6 @@ namespace {
         // Applied at once, since the next key may come before the file monitor reports the write.
         if (resources().settings().directTyping != direct && resources().saveSetting("DirectTyping", direct ? "True" : "False", saved))
             resources().noticeChange();
-    }
-
-    const char* modeLabel(ngosen::Mode mode) {
-        return mode == ngosen::Mode::Off ? _("OFF") : mode == ngosen::Mode::Sen ? _("Sen") : _("Preedit");
-    }
-
-    // As in fcitx5: the next mode the menu shows, kept for the app like a pick in the menu.
-    void cycleMode(IBusEngine* engine, Session& session) {
-        std::vector<ngosen::Mode> modes;
-        for (const ngosen::MenuMode item : ngosen::cycleMenuModes(resources().settings()))
-            modes.push_back(modeOfMenu(item));
-        if (modes.empty())
-            return;
-        const auto         it   = std::find(modes.begin(), modes.end(), typingMode(*session.host));
-        const ngosen::Mode next = it == modes.end() || it + 1 == modes.end() ? modes.front() : *(it + 1);
-        keepMode(*session.host, menuModeOf(next));
-        if (session.applyMode())
-            showLanguageItem(engine);
-        NGOSEN_INFO(std::string("Cycle mode key: ") + modeName(realMode));
-        session.host->showNotice(modeLabel(realMode));
-        session.showsNotice = true;
     }
 
     void switchVimMode(IBusEngine* engine, Session& session) {
@@ -773,9 +756,7 @@ namespace {
             return false;
         // A key the open menu passes on closes it, and goes on as if the menu had been closed.
         const bool wasOpen = session.menuOpen;
-        if (wasOpen && applyMenuKey(engine, session, ngosen::menuKey(resources().settings(), keyval, state), keyval)) {
-        } else if (ngosen::cyclesMode(resources().settings(), keyval, state)) {
-            cycleMode(engine, session);
+        if (wasOpen && applyMenuKey(engine, session, ngosen::menuKey(resources().settings(), keyval, state, switchesHere(session)), keyval)) {
         } else if (ngosen::convertsSelection(resources().settings(), keyval, state)) {
             // Before the menu key, as in fcitx5, so a key both settings name converts.
             if (!convertSelection(session))
@@ -783,9 +764,9 @@ namespace {
         } else if (wasOpen) {
             return false;
         } else {
-            // In English the key types as usual, as in the fcitx5 edition, and so it does with every mode hidden.
+            // In English the key types as usual, as in the fcitx5 edition.
             const auto keymap = resources().settings().options.inputMethod == "Custom" ? resources().customKeymap() : std::vector<ngosen::KeymapEntry>{};
-            if (typesEnglish() || !ngosen::opensModeMenu(resources().settings(), keymap, keyval, state) || ngosen::modeMenuItems(resources().settings()).empty())
+            if (typesEnglish() || !ngosen::opensModeMenu(resources().settings(), keymap, keyval, state))
                 return false;
             openModeMenu(engine, session);
         }

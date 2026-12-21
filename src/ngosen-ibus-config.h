@@ -23,9 +23,7 @@ namespace ngosen {
 
     IniFile parseIni(const std::string& text);
     // The spaces fcitx5 strips around a line.
-    std::string trimIni(const std::string& text);
-    // ModeOrder with the typing modes first, then the switches for an app, as fcitx5 orders the menu.
-    std::string              groupedModeOrder(const std::string& saved);
+    std::string              trimIni(const std::string& text);
     std::string              escapeIniValue(const std::string& value);
 
     std::vector<KeymapEntry> iniList(const IniFile& ini, const std::string& name);
@@ -48,33 +46,12 @@ namespace ngosen {
         bool toggleEachApp = false;
         // Opens the menu of typing modes; empty when the user turned it off.
         std::vector<std::string> modeMenuKeys;
-        // The keys that pick each mode in that menu: one letter or digit.
-        std::string shortcutSen      = "1";
-        std::string shortcutPreedit  = "q";
-        std::string shortcutOff      = "e";
-        std::string shortcutVim      = "v";
-        std::string shortcutTeencode = "t";
-        std::string shortcutLatex    = "l";
-        // Which modes the menu shows, and in what order; fcitx5's names.
-        bool        showModeSen      = true;
-        bool        showModePreedit  = true;
-        bool        showModeOff      = true;
-        bool        showModeVim      = true;
-        bool        showModeTeencode = true;
-        bool        showModeLatex    = true;
-        std::string modeOrder        = "Sen,Preedit,Off,Teencode,Vim,Latex";
-        // Which items the top bar menu shows, as fcitx5 hides items of its tray menu.
-        bool showMenuInputMethod     = true;
-        bool showMenuCharset         = true;
-        bool showMenuMacro           = true;
-        bool showMenuCapitalizeMacro = true;
-        bool showMenuAutoCapitalize  = true;
-        bool showMenuAutoRestore     = true;
-        bool showMenuDictionary      = true;
+        // Which per-app switches the menu lists; one the app in use has on is listed anyway.
+        bool showModeVim      = true;
+        bool showModeTeencode = true;
+        bool showModeLatex    = true;
         // Menus and notices in English when "English"; Vietnamese otherwise, as in fcitx5.
         std::string uiLanguage = "Vietnamese";
-        // Moves the app to the next mode in that order; off by default, as in fcitx5.
-        std::vector<std::string> cycleModeKeys;
         // Converts the selected text with the convert options; off by default, as in fcitx5.
         std::vector<std::string> convertKeys;
     };

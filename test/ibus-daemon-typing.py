@@ -2382,56 +2382,28 @@ app.close()
 # Later checks reuse app names and expect the shared mode.
 os.remove(app_modes_path)
 
+# Settings of the menu an older release wrote no longer change it; only the switches can be hidden.
 set_setting("ShowModePreedit", "False")
 set_setting("ModeOrder", "Off,Sen,Emoji,Preedit")
+set_setting("ShortcutOff", "x")
+set_setting("ShowModeVim", "False")
 app = menu_app("menu-order")
 app.key(IBus.KEY_grave)
 pump(200)
 check(
-    app.menu
-    == [
-        "Tắt",
-        "Gõ Sen  ✓",
-        "Teencode: tắt",
-        "Vim mode: tắt",
-        "Ký hiệu LaTeX: tắt",
-    ],
-    "menu: ModeOrder sorts each group and ShowModePreedit hides the underline",
+    app.menu == ["Gõ Sen  ✓", "Gạch chân", "Tắt", "Teencode: tắt", "Ký hiệu LaTeX: tắt"],
+    "menu: fixed order, the typing modes always there and a hidden switch left out",
     app.menu,
 )
-app.key(IBus.KEY_q)
+app.key(IBus.KEY_x)
 pump(300)
 check(
-    app.menu is None and app.text == "q" and app_mode("menu-order") == "",
-    "menu: q of a hidden mode closes it and types q",
+    app.menu is None and app.text == "x" and app_mode("menu-order") == "",
+    "menu: a key an older release gave OFF closes it and types",
     (app.menu, app.text),
 )
-# Settings apply between words, so the word q ends first.
-app.type(" ")
-for name in (
-    "ShowModeSen",
-    "ShowModeOff",
-    "ShowModeVim",
-    "ShowModeTeencode",
-    "ShowModeLatex",
-):
-    set_setting(name, "False")
-app.key(IBus.KEY_grave)
-pump(200)
-check(
-    app.menu is None and app.text == "q `", "menu: with every mode hidden ` types itself", app.text
-)
 app.close()
-for name in (
-    "ShowModeSen",
-    "ShowModePreedit",
-    "ShowModeOff",
-    "ShowModeVim",
-    "ShowModeTeencode",
-    "ShowModeLatex",
-):
-    set_setting(name, "True")
-set_setting("ModeOrder", "Sen,Preedit,Off,Teencode,Vim,Latex")
+set_setting("ShowModeVim", "True")
 
 # Vim mode is switched for the app in use and kept in the file the fcitx5 edition uses.
 vim_apps_path = os.path.join(config_dir, "ngosen-vim-apps.conf")
@@ -2661,73 +2633,17 @@ app.close()
 for path in old_lists:
     os.remove(path)
 
-# As in fcitx5 the cycle key moves the app to the next mode in the menu's order and keeps it.
+# The cycle key is gone, as in fcitx5; a key an older release saved for it reaches the app.
 set_setting("CycleModeKey", "Control+m")
 app = menu_app("cycle")
-seen = []
-for _ in range(4):
-    app.key(IBus.KEY_m, IBus.ModifierType.CONTROL_MASK)
-    pump(300)
-    seen.append(app_mode("cycle"))
-check(
-    seen == ["cycle=5", "cycle=0", "", "cycle=5"],
-    "cycle: from the shared Sen to underline, Off, back to the shared Sen and underline again",
-    seen,
-)
-check(app.text == "", "cycle: the app sees neither the press nor the release", app.text)
 app.key(IBus.KEY_m, IBus.ModifierType.CONTROL_MASK)
 pump(300)
-app.type("vieetj ")
-check(app.text == "vieetj ", "cycle: Off types English", app.text)
-app.key(IBus.KEY_m, IBus.ModifierType.CONTROL_MASK)
-pump(300)
-app.type("vieetj ")
 check(
-    app_mode("cycle") == "" and app.text == "vieetj việt ",
-    "cycle: the key still works while Off and brings back the shared Sen",
-    (app_mode("cycle"), app.text),
+    app.passed == ["m"] and app_mode("cycle") == "",
+    "cycle: an old cycle key goes to the app and changes no mode",
+    (app.passed, app_mode("cycle")),
 )
 app.close()
-# Switching every app, Sen picked while English is on means Vietnamese again everywhere.
-app = menu_app("cycle-all")
-tap_ctrl_shift(app)
-english = os.path.exists(english_mark)
-app.key(IBus.KEY_m, IBus.ModifierType.CONTROL_MASK)
-pump(300)
-app.type("vieetj ")
-check(
-    english
-    and not os.path.exists(english_mark)
-    and app_mode("cycle-all") == ""
-    and app.text == "việt ",
-    "cycle: switching every app, Sen while English is on turns Vietnamese on",
-    (english, os.path.exists(english_mark), app_mode("cycle-all"), app.text),
-)
-app.close()
-if os.path.exists(english_mark):
-    os.remove(english_mark)
-# Switching each app, the shared mode would leave the app in English, so Sen is kept for it.
-set_setting("ToggleScope", "Each app")
-app = menu_app("cycle-english")
-tap_ctrl_shift(app)
-app.key(IBus.KEY_m, IBus.ModifierType.CONTROL_MASK)
-pump(300)
-app.type("vieetj ")
-check(
-    os.path.exists(english_mark)
-    and app_mode("cycle-english") == "cycle-english=2"
-    and app.text == "việt ",
-    "cycle: from Off to Sen while English is on everywhere keeps Sen for the app",
-    (os.path.exists(english_mark), app_mode("cycle-english"), app.text),
-)
-app.close()
-app = menu_app("cycle-vietnamese")
-tap_ctrl_shift(app)
-app.close()
-os.remove(os.path.join(config_dir, "ngosen-app-switch.conf"))
-set_setting("ToggleScope", "All apps")
-set_setting("CycleModeKey", "")
-os.remove(app_modes_path)
 
 # Switching each app, as in fcitx5 each app keeps the language the toggle key last chose in it; an app
 # never switched follows the last switch.
@@ -3113,9 +3029,9 @@ with open(settings_path) as f:
     saved = f.read()
 check("InputMethod=VNI" in saved, "menu: the choice is saved", saved)
 check(
-    menu_labels.get("CapitalizeMacro") == "✔ Gõ tắt chữ hoa",
+    menu_labels.get("EnableMacro") == "✔ Gõ tắt",
     "menu: in Vietnamese whatever the desktop language",
-    menu_labels.get("CapitalizeMacro"),
+    menu_labels.get("EnableMacro"),
 )
 check(
     bool(menus) and "InputMethod/VNI" in menus[-1] and "InputMethod/Telex" not in menus[-1],
@@ -3130,69 +3046,65 @@ check(
 app.type("vie65t ")
 check(app.commits == ["việt "], "menu: the next word uses the new choice", app.commits)
 # GNOME Shell sends the state a plain item shows, so a click on "✔ ..." comes as checked.
-app.ic.property_activate("CapitalizeMacro", IBus.PropState.CHECKED)
+app.ic.property_activate("EnableMacro", IBus.PropState.CHECKED)
 pump_until(
     lambda: (
-        file_has(settings_path, "CapitalizeMacro=False")
-        and gnome.labels.get("CapitalizeMacro") == "✖ Gõ tắt chữ hoa"
+        file_has(settings_path, "EnableMacro=False")
+        and gnome.labels.get("EnableMacro") == "✖ Gõ tắt"
     ),
     5000,
 )
 with open(settings_path) as f:
-    check("CapitalizeMacro=False" in f.read(), "menu: a click turns an on item off", settings_path)
+    check("EnableMacro=False" in f.read(), "menu: a click turns an on item off", settings_path)
 check(
-    gnome.labels.get("CapitalizeMacro") == "✖ Gõ tắt chữ hoa",
+    gnome.labels.get("EnableMacro") == "✖ Gõ tắt",
     "menu: GNOME shows the new setting",
-    gnome.labels.get("CapitalizeMacro"),
+    gnome.labels.get("EnableMacro"),
 )
 # The engine reloads settings only between words, while clicks and the menu go by the file.
 app.type("vie")
 check(app.preedit == "vie", "menu: a word is underlined before the click", app.preedit)
-app.ic.property_activate("CapitalizeMacro", IBus.PropState.UNCHECKED)
-pump_until(lambda: gnome.labels.get("CapitalizeMacro") == "✔ Gõ tắt chữ hoa", 5000)
+app.ic.property_activate("EnableMacro", IBus.PropState.UNCHECKED)
+pump_until(lambda: gnome.labels.get("EnableMacro") == "✔ Gõ tắt", 5000)
 check(
-    gnome.labels.get("CapitalizeMacro") == "✔ Gõ tắt chữ hoa",
+    gnome.labels.get("EnableMacro") == "✔ Gõ tắt",
     "menu: a click while a word is underlined shows the new setting",
-    gnome.labels.get("CapitalizeMacro"),
+    gnome.labels.get("EnableMacro"),
 )
-app.ic.property_activate("CapitalizeMacro", IBus.PropState.CHECKED)
-pump_until(lambda: file_has(settings_path, "CapitalizeMacro=False"), 5000)
+app.ic.property_activate("EnableMacro", IBus.PropState.CHECKED)
+pump_until(lambda: file_has(settings_path, "EnableMacro=False"), 5000)
 with open(settings_path) as f:
     check(
-        "CapitalizeMacro=False" in f.read(),
+        "EnableMacro=False" in f.read(),
         "menu: two clicks while a word is underlined put the setting back",
         settings_path,
     )
 app.type(" ")
 # As when the settings window changes it while the field keeps focus and no key is typed.
-set_setting("EnableMacro", "False")
+set_setting("EnableMacro", "True")
 pump(1000)
 check(
-    "EnableMacro" not in gnome.checked(),
+    "EnableMacro" in gnome.checked(),
     "menu: a change in the settings file shows at once",
     gnome.checked(),
 )
-set_setting("EnableMacro", "True")
-pump(500)
-set_setting("ShowMenuCapitalizeMacro", "False")
+# The tray menu is the same for everyone; a line an older release wrote to hide an item does nothing.
+set_setting("ShowMenuCharset", "False")
 pump(1000)
-check("CapitalizeMacro" in gnome.hidden, "menu: hiding an item reaches GNOME at once", gnome.hidden)
-set_setting("ShowMenuCapitalizeMacro", "True")
-pump(1000)
-check("CapitalizeMacro" not in gnome.hidden, "menu: showing it again reaches GNOME", gnome.hidden)
+check(gnome.hidden == set(), "menu: no item can be hidden", gnome.hidden)
 set_setting("UiLanguage", "English")
 pump(1000)
 check(
-    (gnome.labels.get("CapitalizeMacro") or "").endswith(" Capitalize Macro"),
+    (gnome.labels.get("EnableMacro") or "").endswith(" Macro"),
     "menu: an English interface reaches GNOME at once",
-    gnome.labels.get("CapitalizeMacro"),
+    gnome.labels.get("EnableMacro"),
 )
 set_setting("UiLanguage", "Vietnamese")
 pump(1000)
 check(
-    (gnome.labels.get("CapitalizeMacro") or "").endswith(" Gõ tắt chữ hoa"),
+    (gnome.labels.get("EnableMacro") or "").endswith(" Gõ tắt"),
     "menu: and Vietnamese again",
-    gnome.labels.get("CapitalizeMacro"),
+    gnome.labels.get("EnableMacro"),
 )
 updates.clear()
 tap_ctrl_shift(app)
@@ -3591,22 +3503,6 @@ check(
     (app.text, app.title),
 )
 app.close()
-# As with the menu closed, the cycle key comes before the convert key when both name the same key.
-set_setting("CycleModeKey", "Control+Shift+F6")
-app = menu_app("convert-cycle-key")
-app.text = "về việt nam"
-app.report()
-app.select(3, 11)
-app.key(IBus.KEY_grave)
-pump(200)
-press_convert(app)
-check(
-    app.text == "về việt nam",
-    "convert: the cycle key wins over the same convert key with the menu open",
-    (app.text, app.title),
-)
-app.close()
-set_setting("CycleModeKey", "")
 set_setting("ConvertKey", "")
 set_setting("ConvertCase", "Keep")
 
@@ -3615,21 +3511,21 @@ set_setting("ConvertCase", "Keep")
 app = menu_app("menu-shrinks")
 app.key(IBus.KEY_grave)
 pump(200)
-for name in (
-    "ShowModeSen",
-    "ShowModePreedit",
-    "ShowModeOff",
-    "ShowModeVim",
-    "ShowModeTeencode",
-    "ShowModeLatex",
-):
+for name in ("ShowModeVim", "ShowModeTeencode", "ShowModeLatex"):
     set_setting(name, "False")
 app.key(IBus.KEY_Down)
+pump(300)
+check(
+    app.menu == ["Gõ Sen", "Gạch chân  ✓", "Tắt"],
+    "menu: hiding the switches while it is open leaves the three modes",
+    app.menu,
+)
+app.key(IBus.KEY_Escape)
 pump(300)
 app.type("vie65t ")  # the checks above left VNI on
 check(
     app.menu is None and app.text.endswith("việt "),
-    "menu: hiding every mode while it is open closes it",
+    "menu: the engine keeps typing after the menu shrank",
     (app.menu, app.text),
 )
 app.close()

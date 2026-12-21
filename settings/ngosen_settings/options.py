@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Labels and hints, worded as in the fcitx5 edition so a setting has one name in both."""
 
-from .i18n import N_
+from .i18n import N_, _
 
 POSITIONS = [
     ("Disabled", N_("Disabled")),
@@ -22,11 +22,6 @@ MODE_MENU_KEYS = [
     ("Shift+asciitilde", "Shift+~"),
     ("", N_("Disabled")),
 ]
-# Off by default, as in fcitx5; the menu key stays on ` without Ctrl.
-CYCLE_MODE_KEYS = [
-    ("", N_("Disabled")),
-    ("Control+grave", "Ctrl+`"),
-]
 # Off by default, as in fcitx5; a key saved there stays offered.
 CONVERT_KEYS = [
     ("", N_("Disabled")),
@@ -42,92 +37,23 @@ CONVERT_CASES = [
 ]
 # Settings that offer the charsets the engine knows.
 CHARSET_KEYS = ("OutputCharset", "ConvertFrom", "ConvertTo")
-# An app picks one typing style; the switches are turned on for an app alongside it. The engine
-# lists the styles first, as in fcitx5.
-TYPING_STYLES = ("Sen", "Preedit", "Off")
-MODE_SWITCHES = ("Teencode", "Vim", "Latex")
-# The row of each mode on the Modes page, named as on the Per app page.
-MODE_TITLES = {
-    "Sen": N_("Sen"),
-    "Preedit": N_("Preedit"),
-    "Off": N_("OFF"),
-    "Teencode": N_("Teencode"),
-    "Vim": N_("Vim mode"),
-    "Latex": N_("LaTeX symbols"),
-}
 MODE_MENU_GROUP = N_("Mode menu")
-TYPING_STYLES_GROUP = N_("Typing styles")
 MODE_SWITCHES_GROUP = N_("Per-app switches")
 MODE_SWITCHES_HINT = N_("Each one is turned on for an app on its own; an app can have several.")
-# The engine leaves these switches out of the mode menu until one of the settings is on.
-HIDDEN_FROM_MENU = {
-    "Teencode": (
-        ("AutoNonVnRestore",),
-        N_("Not in the mode menu while Auto Restore Invalid Words is off."),
-    ),
-}
-
-
-def mode_group(name):
-    return TYPING_STYLES if name in TYPING_STYLES else MODE_SWITCHES
-
-
-def mode_order(saved):
-    """The mode menu order as the engine shows it: typing styles first, then the switches.
-
-    Each group keeps the saved order; a mode missing from it goes last in its group, and names no
-    longer known are left out.
-    """
-    saved = list(dict.fromkeys((saved or "").split(",")))
-    order = []
-    for group in (TYPING_STYLES, MODE_SWITCHES):
-        order += [n for n in saved if n in group] + [n for n in group if n not in saved]
-    return order
-
-
-def hidden_note(mode, values):
-    """(why, setting to open) when the engine leaves a switch out of its menu, else None."""
-    if mode not in HIDDEN_FROM_MENU:
-        return None
-    keys, text = HIDDEN_FROM_MENU[mode]
-    if any(values.get(key) == "True" for key in keys):
-        return None
-    return text, keys[0]
+# What the mode menu lists after the typing modes; an app that has one on still lists it.
+MODE_SWITCHES = ("ShowModeTeencode", "ShowModeVim", "ShowModeLatex")
+# The engine leaves teencode out of the mode menu while this is off.
+TEENCODE_NEEDS = "AutoNonVnRestore"
+TEENCODE_LEFT_OUT = N_("Not in the mode menu while Auto Restore Invalid Words is off.")
 
 
 # Named in their own language, as in fcitx5.
 UI_LANGUAGES = [("Vietnamese", "Tiếng Việt"), ("English", "English")]
-SHOW_MODES = [
-    "ShowModeSen",
-    "ShowModePreedit",
-    "ShowModeTeencode",
-    "ShowModeOff",
-    "ShowModeVim",
-    "ShowModeLatex",
-]
-SHOW_MENUS = [
-    "ShowMenuInputMethod",
-    "ShowMenuCharset",
-    "ShowMenuMacro",
-    "ShowMenuCapitalizeMacro",
-    "ShowMenuAutoCapitalize",
-    "ShowMenuAutoRestore",
-    "ShowMenuDictionary",
-]
-# The keys that pick a mode in the menu, each one letter or digit.
-SHORTCUTS = [
-    "ShortcutSen",
-    "ShortcutPreedit",
-    "ShortcutTeencode",
-    "ShortcutOff",
-    "ShortcutVim",
-    "ShortcutLatex",
-]
-MODE_SHOWN = {name: f"ShowMode{name}" for name in MODE_TITLES}
-MODE_SHORTCUTS = {name: f"Shortcut{name}" for name in MODE_TITLES}
 # Stored by their English labels, as fcitx5 stores the enum.
 TOGGLE_SCOPES = [("All apps", N_("All apps")), ("Each app", N_("Each app"))]
 LOCK_KEYS = [("Disabled", N_("Disabled")), ("Shift", "Shift"), ("Ctrl", "Ctrl"), ("Alt", "Alt")]
+# Choices shown as one check box: the value it sets when ticked, and when not, as in fcitx5.
+ON_OFF = {"LockWordModifier": ("Ctrl", "Disabled")}
 TIME_FORMATS = [
     ("%H:%M", "15:04 (24h)"),
     ("%H:%M:%S", "15:04:05 (24h)"),
@@ -149,29 +75,10 @@ LABELS = {
     "ToggleKey": N_("Switch Between English and Vietnamese"),
     "ToggleScope": N_("Switch Applies To"),
     "ModeMenuKey": N_("Mode Menu Hotkey"),
-    "CycleModeKey": N_("Next Typing Style Hotkey"),
-    "ModeOrder": N_("Mode Order"),
-    "ShowModeSen": N_("Show Sen"),
-    "ShowModePreedit": N_("Show Preedit"),
-    "ShowModeOff": N_("Show OFF"),
     "ShowModeVim": N_("Show Vim mode"),
     "ShowModeTeencode": N_("Show teencode"),
     "ShowModeLatex": N_("Show LaTeX symbols"),
     "UiLanguage": N_("Interface Language"),
-    # Under a group title that says where they show, so each is named as in the menu.
-    "ShowMenuInputMethod": N_("Input Method"),
-    "ShowMenuCharset": N_("Charset"),
-    "ShowMenuMacro": N_("Macro"),
-    "ShowMenuCapitalizeMacro": N_("Capitalize Macro"),
-    "ShowMenuAutoCapitalize": N_("Auto Capitalize"),
-    "ShowMenuAutoRestore": N_("Auto Restore Invalid Words"),
-    "ShowMenuDictionary": N_("Custom Dictionary"),
-    "ShortcutSen": N_("Shortcut for Sen"),
-    "ShortcutPreedit": N_("Shortcut for Preedit"),
-    "ShortcutOff": N_("Shortcut for OFF"),
-    "ShortcutVim": N_("Shortcut for Vim mode"),
-    "ShortcutTeencode": N_("Shortcut for teencode"),
-    "ShortcutLatex": N_("Shortcut for LaTeX symbols"),
     "ConvertKey": N_("Convert Selected Text Hotkey"),
     "ConvertFrom": N_("Convert From"),
     "ConvertTo": N_("Convert To"),
@@ -183,11 +90,7 @@ LABELS = {
     "EnableDictionary": N_("Custom Dictionary"),
     "AutoNonVnRestore": N_("Auto Restore Invalid Words"),
     "LockWordModifier": N_("Key to Keep the Word as Typed"),
-    "ModernStyle": N_("Use oà, uý (Instead Of òa, úy)"),
-    "FreeMarking": N_("Allow Type With More Freedom"),
-    "BackspaceRemovesTone": N_("Backspace Removes the Tone Mark"),
     "RetoneSelection": N_("Change the tone of a typed word"),
-    "RawWordAfterSlash": N_("Type a word that starts with / as is"),
     "RetypeAfterSwitch": N_("Retype text typed before switching on"),
     "W2U": N_("Type w to Produce ư"),
     "BracketTransform": N_("Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"),
@@ -195,7 +98,6 @@ LABELS = {
     "DoubleSpaceToPeriod": N_("Double Space to Period"),
     "DoubleHyphenToEmDash": N_("Double Hyphen to Em-Dash (--)"),
     "EnableMacro": N_("Enable Macro"),
-    "CapitalizeMacro": N_("Capitalize Macro"),
     "EnableMacroInOffMode": N_("Macros while typing English"),
     "TimeFormat": N_("Time Format ($TIME in macro)"),
     "DateFormat": N_("Date Format ($DATE in macro)"),
@@ -223,11 +125,14 @@ HINTS = {
         "Opens a menu to pick Sen, underlined typing or Off for the app in use. Press it twice to type the key itself; while typing English it types as usual."
     ),
     "UiLanguage": N_("The top bar menu changes at once, this window the next time it opens."),
-    "CycleModeKey": N_(
-        "Moves the app in use to the next of the typing styles below, and remembers it for that app."
+    "ShowModeTeencode": N_(
+        "Key t in the mode menu. Words like zậy, đag and nhữg keep their marks in the apps where it is on."
     ),
-    "ModeOrder": N_(
-        "With the mode menu open, press a mode's key to pick it for the app in use. Pick the app's usual mode again to make it follow the global setting."
+    "ShowModeVim": N_(
+        "Key v in the mode menu. For Vim and Vim plugins: commands after Esc go through as typed."
+    ),
+    "ShowModeLatex": N_(
+        "Key l in the mode menu. A LaTeX command and Space give its symbol: \\alpha gives α."
     ),
     "OutputCharset": N_(
         "Keep Unicode unless an old document or app needs another one, such as TCVN3 (ABC). "
@@ -240,15 +145,7 @@ HINTS = {
     ),
     "AutoNonVnRestore": N_("Typing windows still gives windows."),
     "LockWordModifier": N_(
-        "Tap the key alone to keep the word as shown: tunx, Ctrl → tũn, with no restore or macro. Alt also shows the menu bar in some apps."
-    ),
-    "ModernStyle": N_("hoà, khoẻ, thuý, tuỳ. Off: hòa, khỏe, thúy, tùy."),
-    "FreeMarking": N_("Tone marks can also go at the end of the word."),
-    "BackspaceRemovesTone": N_(
-        "z in Telex (0 in VNI) removes the tone mark even with this off. On a word without one, Backspace deletes as usual."
-    ),
-    "RawWordAfterSlash": N_(
-        "/cost and /usr/share stay as typed, at the start of a line or after a space, so chat commands and file paths work. và/hoặc and @tên still get tones."
+        "Tap the key alone to keep the word as shown: tunx, Ctrl → tũn, with no restore or macro."
     ),
     "RetoneSelection": N_(
         "Click right after chao, or select it in an X11 app, and type f to get chào; Tab or Esc puts the key back. "
@@ -329,9 +226,6 @@ TYPING_GROUPS = [
         [
             "AutoNonVnRestore",
             "LockWordModifier",
-            "ModernStyle",
-            "FreeMarking",
-            "BackspaceRemovesTone",
             "RetoneSelection",
             "W2U",
             "BracketTransform",
@@ -344,10 +238,8 @@ TYPING_GROUPS = [
             "AutoCapitalizeAfterPunctuation",
             "DoubleSpaceToPeriod",
             "DoubleHyphenToEmDash",
-            "RawWordAfterSlash",
         ],
     ),
-    (N_("Show in the top bar menu"), SHOW_MENUS),
     (N_("Language"), ["UiLanguage"]),
 ]
 # The Convert page, as in fcitx5.
@@ -357,7 +249,7 @@ CONVERT_GROUPS = [
     (CONVERT_CHARSETS, ["ConvertFrom", "ConvertTo"]),
     (N_("After converting"), ["ConvertStripDiacritics", "ConvertCase"]),
 ]
-MACRO_SWITCHES = ["EnableMacro", "CapitalizeMacro", "EnableMacroInOffMode"]
+MACRO_SWITCHES = ["EnableMacro", "EnableMacroInOffMode"]
 CHAT_SHORTHAND_SWITCHES = ["ChatShorthand", "ChatShorthandInTerminals"]
 # The Word guessing page, as in fcitx5.
 LEARNING_GROUP = N_("Learning")
@@ -388,11 +280,9 @@ CHOICES = {
     "ToggleKey": TOGGLE_KEYS,
     "ToggleScope": TOGGLE_SCOPES,
     "ModeMenuKey": MODE_MENU_KEYS,
-    "CycleModeKey": CYCLE_MODE_KEYS,
     "UiLanguage": UI_LANGUAGES,
     "W2U": POSITIONS,
     "BracketTransform": POSITIONS,
-    "LockWordModifier": LOCK_KEYS,
     "TimeFormat": TIME_FORMATS,
     "DateFormat": DATE_FORMATS,
     "ConvertKey": CONVERT_KEYS,
@@ -400,23 +290,25 @@ CHOICES = {
 }
 
 
+# Settings the engine still reads and writes but the window no longer shows, as in fcitx5; they can be
+# changed in ngosen.conf.
+HIDDEN_SETTINGS = ("ModernStyle", "FreeMarking", "CapitalizeMacro", "RawWordAfterSlash")
+
+
 def is_switch(key):
-    return key not in CHOICES and key not in SHORTCUTS and key not in ("InputMethod", *CHARSET_KEYS)
+    return key not in CHOICES and key not in ("InputMethod", *CHARSET_KEYS)
+
+
+def on_off_label(value):
+    """An older version could set Shift or Alt, which stays until the box is ticked again."""
+    held = value if value in ("Shift", "Alt") else "Ctrl"
+    return _("Tap {key} to keep the word as typed").format(key=held)
 
 
 def controllers(key):
     """The settings key needs one of to do anything; none when it needs no other."""
     needed = DEPENDS.get(key, ())
     return (needed,) if isinstance(needed, str) else needed
-
-
-def shortcut_problem(key, value, values):
-    """Why value cannot pick the mode of key, given the saved values of the other shortcuts."""
-    if len(value) != 1 or not value.isascii() or not value.isalnum():
-        return N_("One letter or digit.")
-    if any(values.get(other, "").lower() == value.lower() for other in SHORTCUTS if other != key):
-        return N_("Another mode already uses this key.")
-    return None
 
 
 # A key with symbols, as `>=` for ≥ or `g.h` for GitHub, is replaced once typed at a word start, as

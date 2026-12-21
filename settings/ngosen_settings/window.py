@@ -71,7 +71,7 @@ class Window(Adw.ApplicationWindow):
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
         self.per_app = per_app_page.PerAppPage(store, self.notify, self._refresh_apps)
-        self.modes = mode_page.ModePage(store, self.rows, self.save, self.open_setting)
+        self.modes = mode_page.ModePage(store, self.rows, self.open_setting)
         self.check = check_page.CheckPage(
             sources,
             version,
@@ -344,7 +344,7 @@ class Window(Adw.ApplicationWindow):
         # A switch leaves the mode menu while the settings it needs are off.
         self.modes.refresh()
         # The hint shows these settings.
-        if key in ("ModeMenuKey", "ShortcutTeencode"):
+        if key in ("ModeMenuKey", "ShowModeTeencode"):
             self.teencode.refresh()
         if key in ("DirectTyping", "OutputCharset"):
             self.check.run()

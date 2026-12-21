@@ -49,16 +49,14 @@ FEATURES = [
             " what you type. It works in apps that let Ngó Sen read the text in the field."
         ),
         "example": "\\alpha → α",
-        "target": ("setting", "ShortcutLatex"),
+        "target": ("setting", "ShowModeLatex"),
     },
     {
         "version": "1.10",
         "title": N_("The Modes page"),
         "how": N_(
-            "The Modes page gathers the mode menu: its keys, the typing styles and the switches you"
-            " turn on per app, each saying which apps have it on. Typing styles now come first in the"
-            " ` menu. Focus a mode's check box or key box and press Alt+↑ or Alt+↓ to move it within"
-            " its list. Per app is its second tab."
+            "The Modes page gathers the mode menu: its key and the switches you turn on per app,"
+            " each saying which apps have it on. Per app is its second tab."
         ),
         "example": "",
         "target": ("page", "modes"),
@@ -241,11 +239,11 @@ FEATURES = [
         "version": "1.5",
         "title": N_("Teencode for chosen apps"),
         "how": N_(
-            "Turn teencode on for one app with the teencode key in the ` menu. Words like zậy, đag "
+            "Turn teencode on for one app with t in the ` menu. Words like zậy, đag "
             "and nhưg then keep their marks. It is off by default."
         ),
         "example": "nhuwgx → nhữg",
-        "target": ("setting", "ShortcutTeencode"),
+        "target": ("setting", "ShowModeTeencode"),
     },
     {
         "version": "1.5",
@@ -296,7 +294,7 @@ FEATURES = [
             "for chat commands and paths in a terminal."
         ),
         "example": "/cost, cd /usr/share",
-        "target": ("setting", "RawWordAfterSlash"),
+        "target": None,
     },
     {
         "version": "1.3",
@@ -327,16 +325,6 @@ FEATURES = [
         ),
         "example": "",
         "target": ("setting", "ToggleKey"),
-    },
-    {
-        "version": "1.3",
-        "title": N_("Your own mode menu"),
-        "how": N_(
-            "Reorder or hide the modes of the ` menu, and set a key that moves the app in use to "
-            "the next mode."
-        ),
-        "example": "",
-        "target": ("setting", "CycleModeKey"),
     },
     {
         "version": "1.3",
@@ -413,15 +401,8 @@ TIPS = [
         "target": ("setting", "DoubleHyphenToEmDash"),
     },
     {
-        "text": N_(
-            "A capital letter after . ! ? and Enter. Off by default; the top bar menu's Auto "
-            "Capitalize pauses it."
-        ),
+        "text": N_("A capital letter after . ! ? and Enter. Off by default."),
         "target": ("setting", "AutoCapitalizeAfterPunctuation"),
-    },
-    {
-        "text": N_("hoà or hòa? Pick with “Use oà, uý (Instead Of òa, úy)”."),
-        "target": ("setting", "ModernStyle"),
     },
     {
         "text": N_("$DATE and $TIME in a macro type today's date and time: hn → Hôm nay $DATE."),
