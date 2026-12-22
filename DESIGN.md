@@ -42,8 +42,7 @@ Vietnamese names are never cut.
 - Gõ chữ, as the fcitx5 edition's Typing page: a line saying whether Ngó Sen runs, from the steps of
   Kiểm tra (IBus knows the engine and an input source lists it, whatever the English/Vietnamese state)
   and opening Kiểm tra on a click. The check runs when the window opens and from Kiểm tra, not again
-  when the page shows, since it can wait on IBus; showing the page rereads only the input method
-  from the settings file, which the IBus menu may have changed. When IBus listed no engine the line
+  when the page shows, since it can wait on IBus. When IBus listed no engine the line
   claims nothing and the row reads only "Gõ bị sai ở một app?". Then a tip; Kiểu gõ (with a
   keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, the Gõ thử field; then Sửa
   lỗi gõ and Học, with what Đoán dấu learned. The engine is asked for that once the main loop runs

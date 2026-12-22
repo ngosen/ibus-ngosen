@@ -188,15 +188,8 @@ class Window(Adw.ApplicationWindow):
                 self.rows.rows[key].old_page = _(name)
 
     def _typing_shown(self):
-        # The check may block on IBus, so it is not run again here. The IBus menu can switch
-        # the input method meanwhile, and the engine saves that to the file.
-        saved = ini.parse(read_text(self.store.settings_file) or "")[0].get("InputMethod")
-        known = saved in self.rows.names.get("InputMethod", ())
-        if known and saved != self.store.values.get("InputMethod"):
-            self.store.values["InputMethod"] = saved
-            self.refresh()
-        else:
-            self._show_running()
+        # The check may block on IBus, so it is not run again here.
+        self._show_running()
 
     def _show_running(self):
         page = getattr(self, "typing", None)

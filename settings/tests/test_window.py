@@ -462,19 +462,6 @@ class WindowTest(unittest.TestCase):
             self.settle(lambda: False, 0.3)
         self.assertEqual(ran, [])
 
-    def test_a_tray_change_of_the_input_method_shows_on_the_next_visit(self):
-        win = self.window
-        self.check_with()
-        self.settle(lambda: win.typing.page.get_mapped())
-        self.assertEqual(win.typing.running_row.get_title(), "Ngó Sen is running, typing Telex.")
-        win.show_page("convert")
-        # As the engine saves a choice from the IBus menu.
-        path = self.store.settings_file
-        write_text(path, ini.set_value(read_text(path), "InputMethod", "VNI"))
-        win.show_page("typing")
-        self.settle(lambda: "VNI" in win.typing.running_row.get_title(), 1)
-        self.assertEqual(win.typing.running_row.get_title(), "Ngó Sen is running, typing VNI.")
-
     def test_the_running_line_makes_no_claim_when_ibus_does_not_answer(self):
         typing = self.window.typing
         self.check_with(engine_list_read=False)
