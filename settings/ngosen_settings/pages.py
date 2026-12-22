@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
-from . import keymap, keys, macro_file, options
+from . import keymap, keys, macro_file, options, page_status
 from .i18n import N_, _
 
 # The last toggle key choice, which asks for keys instead of saving.
@@ -37,11 +37,11 @@ class SettingRows:
         self.pairs = {}  # What each combo row lists, as (value, label).
 
     def build(self, key):
-        if key in options.SHORTCUTS:
-            row = Adw.EntryRow()
-            row.connect("changed", lambda r: self._shortcut_changed(key, r))
-        elif key == "DirectTyping":
+        if key == "DirectTyping":
             row = self._mode_row(key)
+        elif key in options.ON_OFF:
+            row = Adw.SwitchRow()
+            row.connect("notify::active", lambda r, _p: self._on_off_changed(key, r))
         elif options.is_switch(key):
             row = Adw.SwitchRow()
             row.connect(
@@ -54,32 +54,18 @@ class SettingRows:
             row.set_list_factory(row.get_factory())
             row.set_factory(_whole_value_factory())
             row.connect("notify::selected", lambda r, _p: self._changed(key, self._choice(key, r)))
-        row.set_title(_(options.LABELS[key]))
+        if key in options.ON_OFF:
+            row.set_title(options.on_off_label(self.store.values.get(key, "")))
+        else:
+            row.set_title(_(options.LABELS[key]))
         if key in options.HINTS:
             row.set_subtitle(_(options.HINTS[key]))
+        if key in options.MORE:
+            _offer_more(row, _(options.HINTS[key]), _(options.MORE[key]))
+        # Search opens the setting itself, and tests count where each key shows.
+        row.setting_key = key
         self.rows[key] = row
         return row
-
-    def mode_check(self, key):
-        """Whether a mode shows in the menu, as a check box in the mode's own row."""
-        check = Gtk.CheckButton(valign=Gtk.Align.CENTER, tooltip_text=_(options.LABELS[key]))
-        check.update_property([Gtk.AccessibleProperty.LABEL], [_(options.LABELS[key])])
-        check.connect(
-            "toggled", lambda b: self._changed(key, "True" if b.get_active() else "False")
-        )
-        self.rows[key] = check
-        return check
-
-    def mode_shortcut(self, key):
-        """The key that picks a mode in the menu, as a one-letter box in the mode's own row."""
-        entry = Gtk.Entry(
-            max_length=1, width_chars=2, max_width_chars=2, xalign=0.5, valign=Gtk.Align.CENTER
-        )
-        entry.update_property([Gtk.AccessibleProperty.LABEL], [_(options.LABELS[key])])
-        entry.set_tooltip_text(_(options.LABELS[key]))
-        entry.connect("changed", lambda e: self._shortcut_changed(key, e))
-        self.rows[key] = entry
-        return entry
 
     def _mode_row(self, key):
         """Linked buttons, as the fcitx5 edition shows its Mode, so the other choice is in view."""
@@ -116,7 +102,7 @@ class SettingRows:
         if current not in (value for value, _label in pairs):
             shown = (
                 keys.label(current)
-                if key in ("ToggleKey", "ModeMenuKey", "CycleModeKey", "ConvertKey")
+                if key in ("ToggleKey", "ModeMenuKey", "ConvertKey")
                 else current
             )
             pairs.append((current, shown))
@@ -154,21 +140,12 @@ class SettingRows:
             if key in options.DEPENDS:
                 row.set_sensitive(on(key))
 
-    def _shortcut_changed(self, key, row):
-        value = row.get_text()
-        problem = options.shortcut_problem(key, value, self.store.values)
-        if problem and value:
-            row.add_css_class("error")
-        else:
-            row.remove_css_class("error")
-        tooltip = _(problem) if problem and value else None
-        if isinstance(row, Gtk.Entry):
-            # A box with no title of its own names its setting in the tooltip.
-            tooltip = tooltip or _(options.LABELS[key])
-        row.set_tooltip_text(tooltip)
-        if not self.loading and not problem:
-            # The engine matches the key as typed without Shift.
-            self.on_change(key, value.lower())
+    def _on_off_changed(self, key, row):
+        on, off = options.ON_OFF[key]
+        value = on if row.get_active() else off
+        if not self.loading:
+            row.set_title(options.on_off_label(value))
+        self._changed(key, value)
 
     def _save_toggle_key(self, value):
         self.on_change("ToggleKey", value)
@@ -184,11 +161,12 @@ class SettingRows:
         try:
             for key, row in self.rows.items():
                 value = self.store.values.get(key, "")
-                if isinstance(row, (Adw.SwitchRow, Gtk.CheckButton)):
-                    row.set_active(value == "True")
+                if key in options.ON_OFF:
+                    row.set_active(value != options.ON_OFF[key][1])
+                    row.set_title(options.on_off_label(value))
                     continue
-                if isinstance(row, (Adw.EntryRow, Gtk.Entry)):
-                    row.set_text(value)
+                if isinstance(row, Adw.SwitchRow):
+                    row.set_active(value == "True")
                     continue
                 if key == "DirectTyping":
                     # Anything but False types with Sen, as the engine reads it.
@@ -201,6 +179,38 @@ class SettingRows:
             self._apply_depends()
         finally:
             self.loading = False
+
+
+def _offer_more(row, short, more):
+    """A button that shows the rest of a hint in place, as in fcitx5."""
+    button = Gtk.Button(
+        icon_name="help-about-symbolic",
+        tooltip_text=_("Learn more"),
+        valign=Gtk.Align.CENTER,
+        css_classes=["flat"],
+    )
+    button.update_property([Gtk.AccessibleProperty.LABEL], [_("Learn more")])
+
+    def show_all(_button):
+        row.set_subtitle(f"{short} {more}")
+        button.set_visible(False)
+
+    button.connect("clicked", show_all)
+    row.more_button = button
+    row.add_suffix(button)
+
+
+def status_row():
+    """A row saying why what a page holds is not in use right now."""
+    row = Adw.ActionRow(use_markup=False, css_classes=["dim-label"], visible=False)
+    # It explains a state; search should not offer it as a setting.
+    row.searchable = False
+    return row
+
+
+def show_status(row, text):
+    row.set_title(text)
+    row.set_visible(bool(text))
 
 
 class KeyCapture:
@@ -314,45 +324,21 @@ def preferences_group(title=None, description=None):
     return group
 
 
-def typing_page(rows, tip=None, on_tip=None):
-    """tip, if given, shows above the settings; on_tip() runs when it is clicked."""
-    page = Adw.PreferencesPage(title=_("Typing"), icon_name="input-keyboard-symbolic")
-    if tip is not None:
-        row = Adw.ActionRow(
-            title=_("Tip: {}").format(_(tip["text"])), use_markup=False, activatable=True
-        )
-        row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-        if on_tip is not None:
-            row.connect("activated", lambda _r: on_tip())
-        page.tip_row = row
-        group = preferences_group()
-        group.searchable = False  # A tip is not a setting.
-        group.add(row)
-        page.add(group)
-    for title, names in options.TYPING_GROUPS:
-        group = preferences_group(title)
-        for key in names:
-            group.add(rows.build(key))
-        if title is None:
-            try_it = Adw.EntryRow(title=_("Try it"))
-            try_it.add_css_class("typed")
-            group.add(try_it)
-        page.add(group)
-    return page
-
-
 class MacroPage:
     """The macro switches and the list, which saves on every add, edit and removal."""
 
-    def __init__(self, store, rows, on_list_change, files):
+    def __init__(self, store, rows, on_list_change, files, page, chat=None):
+        """page holds the macros after what it already has; chat, a group, comes before the editor."""
         self.store = store
         self.on_list_change = on_list_change
         self.on_export, self.on_import, self.on_take = files
-        self.page = Adw.PreferencesPage(title=_("Macro"), icon_name="document-edit-symbolic")
-        group = preferences_group()
+        self.page = page
+        group = preferences_group(options.MACROS_GROUP)
         for key in options.MACRO_SWITCHES + ["TimeFormat", "DateFormat"]:
             group.add(rows.build(key))
         self.page.add(group)
+        if chat is not None:
+            self.page.add(chat)
         self.page.add(self._editor())
         self.page.add(self._files())
         self.page.add(self._list())
@@ -500,6 +486,8 @@ class DictionaryPage:
             title=_("Dictionary"), icon_name="accessories-dictionary-symbolic"
         )
         group = preferences_group()
+        self.status = status_row()
+        group.add(self.status)
         self.switch = rows.build("EnableDictionary")
         group.add(self.switch)
         self.page.add(group)
@@ -578,6 +566,10 @@ class DictionaryPage:
         self._show()
         self._check()
         self._enable()
+        self.refresh_status()
+
+    def refresh_status(self):
+        show_status(self.status, page_status.dictionary_line(self.store.values.get))
 
     def _word_row(self, word):
         row = Adw.ActionRow(use_markup=False, title=word)
@@ -600,6 +592,8 @@ class KeymapPage:
             title=_("Keymap"), icon_name="preferences-desktop-keyboard-symbolic"
         )
         group = preferences_group()
+        self.status = status_row()
+        group.add(self.status)
         group.add(rows.build("EnableCustomKeymap"))
         self.preset = Adw.ComboRow(title=_("Original Input Method:").rstrip(":"), use_markup=False)
         self.preset.set_model(Gtk.StringList.new([_(name) for name, _keys in keymap.PRESETS]))
@@ -718,6 +712,10 @@ class KeymapPage:
             self.list.append(self._key_row(key, action))
         self._drop_unknown_action()
         self._check()
+        self.refresh_status()
+
+    def refresh_status(self):
+        show_status(self.status, page_status.keymap_line(self.store.values.get))
 
     def _key_row(self, key, action):
         row = Adw.ActionRow(use_markup=False, activatable=True)
@@ -762,8 +760,8 @@ def _centered(text, *css, markup=False):
     return label
 
 
-def about_page(version):
-    """The About entry of the sidebar, laid out as in the fcitx5 edition."""
+def about_page(version, *groups):
+    """The About entry of the sidebar, laid out as in the fcitx5 edition; groups follow it."""
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
     box.append(Gtk.Image(icon_name=LOGO, pixel_size=80))
     box.append(_centered("Ngó Sen", "wordmark"))
@@ -789,37 +787,55 @@ def about_page(version):
     group.add(box)
     page = Adw.PreferencesPage(title=_("About"), icon_name="help-about-symbolic")
     page.add(group)
+    for extra in groups:
+        page.add(extra)
     return page
 
 
-def teencode_hint(menu_key, teencode_key):
-    """How to turn teencode on for one app, with the keys the user set (ModeMenuKey, ShortcutTeencode)."""
+def teencode_hint(menu_key, shown):
+    """How to turn teencode on for one app (ModeMenuKey, ShowModeTeencode)."""
     entries = (menu_key or "").split()
-    if not entries or not teencode_key:
-        return _("Set a mode menu key and a teencode key on the Modes page to turn teencode on.")
+    if not entries or shown != "True":
+        return _(
+            "To use teencode, set a mode menu key and turn on “Show teencode” on the Advanced page."
+        )
     return _(
         "Teencode keeps words like zậy, đag and nhữg instead of restoring the keys typed. In the"
-        " app you are typing in, press {menu} then {key} to turn it on or off for that app."
-    ).format(menu=keys.label(entries[0]), key=teencode_key)
+        " app you are typing in, press {menu} then t to turn it on or off for that app."
+    ).format(menu=keys.label(entries[0]))
 
 
 class TeencodeGroup:
-    """The apps where teencode is on; on_off(app) turns it off in one of them."""
+    """The apps where teencode is on, added to holder; on_off(app) turns it off in one of them."""
 
-    def __init__(self, store, on_off):
+    def __init__(self, store, on_off, holder):
         self.store = store
         self.on_off = on_off
-        self.group = preferences_group(N_("Teencode"))
+        self.box = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=6,
+            margin_top=12,
+            margin_bottom=12,
+            margin_start=12,
+            margin_end=12,
+        )
+        self.hint = Gtk.Label(wrap=True, xalign=0, css_classes=["dim-label"])
+        self.box.append(self.hint)
         self.apps = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
+        self.box.append(self.apps)
         # App names are the user's own entries, not settings to find.
-        self.apps.searchable = False
-        self.group.add(self.apps)
+        self.box.searchable = False
+        holder.add(self.box)
+        # A folded group wraps it in a row of its list, which would light up as if it did something.
+        wrapper = self.box.get_parent()
+        if isinstance(wrapper, Gtk.ListBoxRow):
+            wrapper.set_activatable(False)
         self.refresh()
 
     def refresh(self):
         values = self.store.values
-        self.group.set_description(
-            teencode_hint(values.get("ModeMenuKey", ""), values.get("ShortcutTeencode", ""))
+        self.hint.set_label(
+            teencode_hint(values.get("ModeMenuKey", ""), values.get("ShowModeTeencode", "True"))
         )
         self.apps.remove_all()
         for app in self.store.teencode_apps:
@@ -866,7 +882,8 @@ def show_switch_dialog(parent, show_toast, back_up=None):
         body=_(
             "Run this command in a terminal, then log out and back in. On Debian, Ubuntu and "
             "Fedora it replaces this edition. On openSUSE and Arch, copy the command, remove "
-            "ibus-ngosen, then run it; this window goes with the package."
+            "ibus-ngosen (or ibus-ngosen-bin, the prebuilt AUR package), then run it; this window "
+            "goes with the package."
         )
         + "\n\n"
         + _(

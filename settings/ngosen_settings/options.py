@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Labels and hints, worded as in the fcitx5 edition so a setting has one name in both."""
 
-from .i18n import N_
+from .i18n import N_, _
 
 POSITIONS = [
     ("Disabled", N_("Disabled")),
@@ -22,11 +22,6 @@ MODE_MENU_KEYS = [
     ("Shift+asciitilde", "Shift+~"),
     ("", N_("Disabled")),
 ]
-# Off by default, as in fcitx5; the menu key stays on ` without Ctrl.
-CYCLE_MODE_KEYS = [
-    ("", N_("Disabled")),
-    ("Control+grave", "Ctrl+`"),
-]
 # Off by default, as in fcitx5; a key saved there stays offered.
 CONVERT_KEYS = [
     ("", N_("Disabled")),
@@ -42,118 +37,20 @@ CONVERT_CASES = [
 ]
 # Settings that offer the charsets the engine knows.
 CHARSET_KEYS = ("OutputCharset", "ConvertFrom", "ConvertTo")
-# An app picks one typing style; the switches are turned on for an app alongside it. The engine
-# lists the styles first, as in fcitx5.
-TYPING_STYLES = ("Sen", "Preedit", "Off")
-MODE_SWITCHES = ("Emoji", "Suggest", "Teencode", "Vim", "Latex")
-# The row of each mode on the Modes page, named as on the Per app page.
-MODE_TITLES = {
-    "Sen": N_("Sen"),
-    "Preedit": N_("Preedit"),
-    "Off": N_("OFF"),
-    "Emoji": N_("Emoji suggestions"),
-    "Suggest": N_("Word suggestions"),
-    "Teencode": N_("Teencode"),
-    "Vim": N_("Vim mode"),
-    "Latex": N_("LaTeX symbols"),
-}
-MODE_MENU_GROUP = N_("Mode menu")
-TYPING_STYLES_GROUP = N_("Typing styles")
-MODE_SWITCHES_GROUP = N_("Per-app switches")
-MODE_SWITCHES_HINT = N_("Each one is turned on for an app on its own; an app can have several.")
-# The engine leaves these switches out of the mode menu until one of the settings is on.
-HIDDEN_FROM_MENU = {
-    "Emoji": (
-        ("EmojiSuggestions",),
-        N_("Not in the mode menu while Suggest emoji while typing is off."),
-    ),
-    "Suggest": (
-        ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
-        N_(
-            "Not in the mode menu while adding marks, fixing mistyped words and learning are all off."
-        ),
-    ),
-    "Teencode": (
-        ("AutoNonVnRestore",),
-        N_("Not in the mode menu while Auto Restore Invalid Words is off."),
-    ),
-}
-
-
-def mode_group(name):
-    return TYPING_STYLES if name in TYPING_STYLES else MODE_SWITCHES
-
-
-def mode_order(saved):
-    """The mode menu order as the engine shows it: typing styles first, then the switches.
-
-    Each group keeps the saved order; a mode missing from it goes last in its group, and names no
-    longer known are left out.
-    """
-    saved = list(dict.fromkeys((saved or "").split(",")))
-    order = []
-    for group in (TYPING_STYLES, MODE_SWITCHES):
-        order += [n for n in saved if n in group] + [n for n in group if n not in saved]
-    return order
-
-
-def hidden_note(mode, values):
-    """(why, setting to open) when the engine leaves a switch out of its menu, else None."""
-    if mode not in HIDDEN_FROM_MENU:
-        return None
-    keys, text = HIDDEN_FROM_MENU[mode]
-    if any(values.get(key) == "True" for key in keys):
-        return None
-    return text, keys[0]
+# What the mode menu lists after the typing modes; an app that has one on still lists it.
+MODE_SWITCHES = ("ShowModeTeencode", "ShowModeVim", "ShowModeLatex")
+# The engine leaves teencode out of the mode menu while this is off.
+TEENCODE_NEEDS = "AutoNonVnRestore"
+TEENCODE_LEFT_OUT = N_("Not in the mode menu while Auto Restore Invalid Words is off.")
 
 
 # Named in their own language, as in fcitx5.
 UI_LANGUAGES = [("Vietnamese", "Tiếng Việt"), ("English", "English")]
-SHOW_MODES = [
-    "ShowModeSen",
-    "ShowModePreedit",
-    "ShowModeEmoji",
-    "ShowModeSuggest",
-    "ShowModeTeencode",
-    "ShowModeOff",
-    "ShowModeVim",
-    "ShowModeLatex",
-]
-SHOW_MENUS = [
-    "ShowMenuInputMethod",
-    "ShowMenuCharset",
-    "ShowMenuMacro",
-    "ShowMenuCapitalizeMacro",
-    "ShowMenuAutoCapitalize",
-    "ShowMenuAutoRestore",
-    "ShowMenuDictionary",
-]
-# The keys that pick a mode in the menu, each one letter or digit.
-SHORTCUTS = [
-    "ShortcutSen",
-    "ShortcutPreedit",
-    "ShortcutEmoji",
-    "ShortcutSuggest",
-    "ShortcutTeencode",
-    "ShortcutOff",
-    "ShortcutVim",
-    "ShortcutLatex",
-]
-MODE_SHOWN = {name: f"ShowMode{name}" for name in MODE_TITLES}
-MODE_SHORTCUTS = {name: f"Shortcut{name}" for name in MODE_TITLES}
 # Stored by their English labels, as fcitx5 stores the enum.
 TOGGLE_SCOPES = [("All apps", N_("All apps")), ("Each app", N_("Each app"))]
-EMOJI_OFFER_AT = [
-    ("At the end of a sentence", N_("At the end of a sentence")),
-    ("After each word", N_("After each word")),
-]
-# The keys the core gives the offer: ; the first, Tab the second, then digits.
-_EMOJI_KEYS = (";", "Tab")
-EMOJI_PLACEMENTS = [
-    ("After the word", N_("After the word")),
-    ("Instead of the word", N_("Instead of the word")),
-]
 LOCK_KEYS = [("Disabled", N_("Disabled")), ("Shift", "Shift"), ("Ctrl", "Ctrl"), ("Alt", "Alt")]
+# Choices shown as one check box: the value it sets when ticked, and when not, as in fcitx5.
+ON_OFF = {"LockWordModifier": ("Ctrl", "Disabled")}
 TIME_FORMATS = [
     ("%H:%M", "15:04 (24h)"),
     ("%H:%M:%S", "15:04:05 (24h)"),
@@ -175,74 +72,38 @@ LABELS = {
     "ToggleKey": N_("Switch Between English and Vietnamese"),
     "ToggleScope": N_("Switch Applies To"),
     "ModeMenuKey": N_("Mode Menu Hotkey"),
-    "CycleModeKey": N_("Next Typing Style Hotkey"),
-    "ModeOrder": N_("Mode Order"),
-    "ShowModeSen": N_("Show Sen"),
-    "ShowModePreedit": N_("Show Preedit"),
-    "ShowModeOff": N_("Show OFF"),
     "ShowModeVim": N_("Show Vim mode"),
-    "ShowModeEmoji": N_("Show emoji suggestions"),
-    "ShowModeSuggest": N_("Show word suggestions"),
     "ShowModeTeencode": N_("Show teencode"),
     "ShowModeLatex": N_("Show LaTeX symbols"),
     "UiLanguage": N_("Interface Language"),
-    # Under a group title that says where they show, so each is named as in the menu.
-    "ShowMenuInputMethod": N_("Input Method"),
-    "ShowMenuCharset": N_("Charset"),
-    "ShowMenuMacro": N_("Macro"),
-    "ShowMenuCapitalizeMacro": N_("Capitalize Macro"),
-    "ShowMenuAutoCapitalize": N_("Auto Capitalize"),
-    "ShowMenuAutoRestore": N_("Auto Restore Invalid Words"),
-    "ShowMenuDictionary": N_("Custom Dictionary"),
-    "ShortcutSen": N_("Shortcut for Sen"),
-    "ShortcutPreedit": N_("Shortcut for Preedit"),
-    "ShortcutOff": N_("Shortcut for OFF"),
-    "ShortcutVim": N_("Shortcut for Vim mode"),
-    "ShortcutEmoji": N_("Shortcut for emoji suggestions"),
-    "ShortcutSuggest": N_("Shortcut for word suggestions"),
-    "ShortcutTeencode": N_("Shortcut for teencode"),
-    "ShortcutLatex": N_("Shortcut for LaTeX symbols"),
-    "EmojiSuggestions": N_("Suggest emoji while typing"),
-    "EmojiPlacement": N_("Put a picked emoji"),
-    "EmojiOfferAt": N_("Offer emoji"),
-    "EnglishEmojiKeywords": N_("English keywords"),
-    "EmojiBuiltinWords": N_("Built-in keywords"),
     "ConvertKey": N_("Convert Selected Text Hotkey"),
     "ConvertFrom": N_("Convert From"),
     "ConvertTo": N_("Convert To"),
     "ConvertCase": N_("Letter Case"),
     "ConvertStripDiacritics": N_("Remove Diacritics"),
-    "YahooEmoticons": N_("Yahoo Messenger emoticons"),
     "DirectTyping": N_("Mode"),
     "OutputCharset": N_("Output Charset"),
     "EnableCustomKeymap": N_("Custom Keymap"),
     "EnableDictionary": N_("Custom Dictionary"),
     "AutoNonVnRestore": N_("Auto Restore Invalid Words"),
     "LockWordModifier": N_("Key to Keep the Word as Typed"),
-    "ModernStyle": N_("Use oà, uý (Instead Of òa, úy)"),
-    "FreeMarking": N_("Allow Type With More Freedom"),
-    "BackspaceRemovesTone": N_("Backspace Removes the Tone Mark"),
     "RetoneSelection": N_("Change the tone of a typed word"),
-    "RawWordAfterSlash": N_("Type a word that starts with / as is"),
     "RetypeAfterSwitch": N_("Retype text typed before switching on"),
     "W2U": N_("Type w to Produce ư"),
     "BracketTransform": N_("Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"),
     "AutoCapitalizeAfterPunctuation": N_("Capitalize the start of a sentence or line"),
     "DoubleSpaceToPeriod": N_("Double Space to Period"),
     "DoubleHyphenToEmDash": N_("Double Hyphen to Em-Dash (--)"),
+    "ShortFinals": N_("One key for ng, nh and ch at the end of a word"),
+    "ShortOnsets": N_("One key for đ, ph, gi and qu at the start of a word"),
     "EnableMacro": N_("Enable Macro"),
-    "CapitalizeMacro": N_("Capitalize Macro"),
-    "EnableMacroInOffMode": N_("Macros while typing English"),
     "TimeFormat": N_("Time Format ($TIME in macro)"),
     "DateFormat": N_("Date Format ($DATE in macro)"),
     "ChatShorthand": N_("Expand chat abbreviations"),
     "ChatShorthandInTerminals": N_("Also in terminals, with slip fixes"),
     "GuessDiacritics": N_("Add marks to words typed without them"),
     "FixTypos": N_("Fix mistyped words"),
-    "GuessInTerminals": N_("Guess in terminals too"),
-    "GuessSayings": N_("Know sayings and old verse"),
     "LearnDiacritics": N_("Learn from what you type"),
-    "PhraseSuggestions": N_("Phrase suggestions"),
 }
 
 HINTS = {
@@ -261,16 +122,17 @@ HINTS = {
         "Opens a menu to pick Sen, underlined typing or Off for the app in use. Press it twice to type the key itself; while typing English it types as usual."
     ),
     "UiLanguage": N_("The top bar menu changes at once, this window the next time it opens."),
-    "CycleModeKey": N_(
-        "Moves the app in use to the next of the typing styles below, and remembers it for that app."
+    "ShowModeTeencode": N_(
+        "Key t in the mode menu. Words like zậy, đag and nhữg keep their marks in the apps where it is on."
     ),
-    "ModeOrder": N_(
-        "With the mode menu open, press a mode's key to pick it for the app in use. Pick the app's usual mode again to make it follow the global setting."
+    "ShowModeVim": N_(
+        "Key v in the mode menu. For Vim and Vim plugins: commands after Esc go through as typed."
+    ),
+    "ShowModeLatex": N_(
+        "Key l in the mode menu. A LaTeX command and Space give its symbol: \\alpha gives α."
     ),
     "OutputCharset": N_(
-        "Keep Unicode unless an old document or app needs another one, such as TCVN3 (ABC). "
-        "Unicode tổ hợp sends tone marks apart from their letters, which terminals and many apps "
-        "handle badly. Cứu dấu works only with Unicode."
+        "Keep Unicode unless an old document or app needs another one, such as TCVN3 (ABC)."
     ),
     "EnableCustomKeymap": N_("The keys below, used when the input method is Custom."),
     "EnableDictionary": N_(
@@ -278,15 +140,7 @@ HINTS = {
     ),
     "AutoNonVnRestore": N_("Typing windows still gives windows."),
     "LockWordModifier": N_(
-        "Tap the key alone to keep the word as shown: tunx, Ctrl → tũn, with no restore or macro. Alt also shows the menu bar in some apps."
-    ),
-    "ModernStyle": N_("hoà, khoẻ, thuý, tuỳ. Off: hòa, khỏe, thúy, tùy."),
-    "FreeMarking": N_("Tone marks can also go at the end of the word."),
-    "BackspaceRemovesTone": N_(
-        "z in Telex (0 in VNI) removes the tone mark even with this off. On a word without one, Backspace deletes as usual."
-    ),
-    "RawWordAfterSlash": N_(
-        "/cost and /usr/share stay as typed, at the start of a line or after a space, so chat commands and file paths work. và/hoặc and @tên still get tones."
+        "Tap the key alone to keep the word as shown: tunx, Ctrl → tũn, with no restore or macro."
     ),
     "RetoneSelection": N_(
         "Click right after chao, or select it in an X11 app, and type f to get chào; Tab or Esc puts the key back. "
@@ -302,8 +156,13 @@ HINTS = {
     "AutoCapitalizeAfterPunctuation": N_("ban. tooi → ban. Tôi. The same after Enter."),
     "DoubleSpaceToPeriod": N_("ban and Space twice gives “ban. ”."),
     "DoubleHyphenToEmDash": N_("a--b → a—b."),
-    "EnableMacroInOffMode": N_(
-        "With Enable Macro on, a macro such as ko → không expands even in English."
+    "ShortFinals": N_(
+        "At the end of a word, g for ng, h for nh and k for ch: khoog → không, ah → anh."
+        " A few English words change too: log gives long."
+    ),
+    "ShortOnsets": N_(
+        "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, jos → gió."
+        " zalo and facebook stay as typed, but fair gives phải."
     ),
     "TimeFormat": N_("Macros support dynamic placeholders: $TIME and $DATE."),
     "ChatShorthand": N_(
@@ -313,65 +172,54 @@ HINTS = {
         "For chatting in a terminal app, in Gõ Sen. Commands get them too: cd ko becomes cd không. "
         "Two keys swapped or one too many are fixed when sure: xin hcaof becomes xin chào."
     ),
-    # Unlike fcitx5, IBus reports the text around the cursor too late for the core to undo a
-    # guess or a fix, so Backspace and Ctrl do not put such a word back here.
     "GuessDiacritics": N_(
-        "Adds marks to words typed without them: toi di hoc becomes toi đi học, tôi khong biet"
-        " becomes tôi không biết. It also changes words meant without marks, such as mac, so it is"
-        " off by default. Once a sentence has a word you typed with marks, a plain word that is a"
-        " word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the"
-        " marks you typed. Made for everyday typing; do not expect much from whole sentences typed"
-        " without marks. Never in password fields. With IBus a guessed word cannot be put back"
-        " with Backspace or Ctrl: delete it and type it again."
+        "Adds marks to words typed without them: toi di hoc becomes toi đi học. It also changes"
+        " words meant without marks, such as mac, so it is off by default."
     ),
     "FixTypos": N_(
-        "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim,"
-        " mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as"
+        "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim."
+    ),
+    "LearnDiacritics": N_(
+        "Words you type with marks are kept on this computer so guesses fit how you write. Never"
+        " sent anywhere."
+    ),
+}
+
+# The rest of a hint, shown in place on asking, so the line under a setting stays short, as in
+# fcitx5. Unlike fcitx5, IBus reports the text around the cursor too late for the core to undo a
+# guess or a fix, so Backspace and Ctrl do not put such a word back here.
+MORE = {
+    "GuessDiacritics": N_(
+        "tôi khong biet becomes tôi không biết. Once a sentence has a word you typed with marks, a"
+        " plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a"
+        " sentence keeps the marks you typed. Made for everyday typing; do not expect much from"
+        " whole sentences typed without marks. Never in password fields. With IBus a guessed word"
+        " cannot be put back with Backspace or Ctrl: delete it and type it again."
+    ),
+    "FixTypos": N_(
+        "mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as"
         " mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it"
         " and type it again."
     ),
-    "GuessInTerminals": N_(
-        "Adds marks and fixes typos in terminals too. A terminal does not let Ngó Sen read back"
-        " what you typed, so changes there are wrong more often."
-    ),
-    "GuessSayings": N_(
-        "Ca dao, tục ngữ and verse typed without marks get the marks of a list of about 43,000"
-        " lines once four words in a row match. Uses about 8 MB more memory, which stays taken"
-        " until Ngó Sen restarts even after you turn this off."
-    ),
     "LearnDiacritics": N_(
-        "Words you type with marks are kept on this computer so guesses fit how you write, even"
-        " while adding marks and fixing typos are off. Never in password fields, and never sent"
-        " anywhere."
+        "This goes on while adding marks and fixing typos are off. Never in password fields."
     ),
-    "PhraseSuggestions": N_(
-        "Also offers the word being typed with the word that often follows it, such as công ty for"
-        " cong."
+    "OutputCharset": N_(
+        "Unicode tổ hợp sends tone marks apart from their letters, which terminals and many apps"
+        " handle badly. Cứu dấu works only with Unicode."
     ),
-    "EmojiSuggestions": N_(
-        "cười shows ; 😂 Tab 🤣 … next to the cursor; press a key to put that emoji in, and Backspace"
-        " right after to take it back. Esc keeps the word. haha and :) are replaced. Only where the"
-        " hint is known to show."
+}
+
+# In place of HINTS while the input method is VNI, as in fcitx5.
+VNI_HINTS = {
+    "BracketTransform": N_("ch]a → chưa, m[2 → mờ. Type a bracket twice to get it back: [[ → [."),
+    "ShortFinals": N_(
+        "At the end of a word, g for ng, h for nh and k for ch: kho6g → không, ah → anh."
+        " A few English words and codes change too: log gives long, log2 gives lòng."
     ),
-    "EmojiBuiltinWords": N_(
-        "Off: only the words you turn on below offer emoji. Click a word to turn it on, or Turn all"
-        " on for every word of that emoji."
-    ),
-    "YahooEmoticons": N_(
-        "=)) and :x offer 🤣 and 😍, like on Yahoo Messenger; picking one swaps the code for the emoji."
-    ),
-    "EmojiPlacement": N_(
-        "After the word: cười 😂. Instead of the word: 😂. haha and :) are always replaced."
-    ),
-    "EnglishEmojiKeywords": N_(
-        "cat and thumbs up also offer 🐈 and 👍, from the Unicode list of English words. Words that"
-        " are also Vietnamese, like can, are left out."
-    ),
-    "EmojiOfferAt": N_(
-        "At the end of a sentence: the emoji of the sentence show while you type. After . ! ? or a"
-        " short pause, press the key of the one you want; it goes at the cursor. Esc hides them until"
-        " the next sentence."
-        " After each word: the list shows as soon as a keyword is typed."
+    "ShortOnsets": N_(
+        "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, fai3 → phải."
+        " zalo and facebook stay as typed, but fan1 gives phán."
     ),
 }
 
@@ -384,44 +232,77 @@ TYPING_EXAMPLES = {
     "Telex + VNI + VIQR": "vieetj → việt",
 }
 
-# Pages and their groups, in the order they show.
+# Pages and their groups, in the order they show. The Typing page, as in fcitx5.
+LEARNING_GROUP = N_("Learning")
 TYPING_GROUPS = [
-    (
-        None,
-        [
-            "InputMethod",
-            "ToggleKey",
-            "ToggleScope",
-            "DirectTyping",
-            "OutputCharset",
-        ],
-    ),
-    (
-        N_("Tone marks"),
-        [
-            "AutoNonVnRestore",
-            "LockWordModifier",
-            "ModernStyle",
-            "FreeMarking",
-            "BackspaceRemovesTone",
-            "RetoneSelection",
-            "W2U",
-            "BracketTransform",
-        ],
-    ),
-    (
-        N_("Quick typing"),
-        [
-            "RetypeAfterSwitch",
-            "AutoCapitalizeAfterPunctuation",
-            "DoubleSpaceToPeriod",
-            "DoubleHyphenToEmDash",
-            "RawWordAfterSlash",
-        ],
-    ),
-    (N_("Show in the top bar menu"), SHOW_MENUS),
-    (N_("Language"), ["UiLanguage"]),
+    (None, ["InputMethod", "ToggleKey"]),
+    (N_("Fixing typos"), ["FixTypos"]),
+    (LEARNING_GROUP, ["LearnDiacritics"]),
 ]
+# The Quick typing page, as in fcitx5: the macros first, then these groups.
+MACROS_GROUP = N_("Macros")
+TYPING_KEYS_GROUP = N_("Typing keys")
+SHORT_TYPING_GROUP = N_("Short typing")
+QUICK_GROUPS = [
+    (TYPING_KEYS_GROUP, ["W2U", "BracketTransform"]),
+    (SHORT_TYPING_GROUP, ["ShortFinals", "ShortOnsets"]),
+    (N_("Punctuation and capitals"), ["DoubleSpaceToPeriod", "AutoCapitalizeAfterPunctuation"]),
+]
+# The Advanced page, as in fcitx5: each group starts folded.
+FIXING_GROUP = N_("Fixing words")
+APPS_GROUP = N_("Apps set apart")
+MODE_GROUP = N_("Modes and the ` menu")
+LISTS_GROUP = N_("Dictionary and keymap")
+LOOK_GROUP = N_("Appearance")
+ADVANCED_GROUPS = [
+    # Cứu chữ keeps its switch here: unlike fcitx5, nothing turned it back on for those who
+    # turned it off.
+    (
+        FIXING_GROUP,
+        [
+            "GuessDiacritics",
+            "AutoNonVnRestore",
+            "RetoneSelection",
+            "LockWordModifier",
+            "RetypeAfterSwitch",
+        ],
+    ),
+    (APPS_GROUP, []),
+    (
+        MODE_GROUP,
+        [
+            "DirectTyping",
+            "ModeMenuKey",
+            "ToggleScope",
+            "ShowModeTeencode",
+            "ShowModeVim",
+            "ShowModeLatex",
+        ],
+    ),
+    (N_("Charset"), ["OutputCharset"]),
+    (LISTS_GROUP, []),
+    (MACROS_GROUP, ["DoubleHyphenToEmDash"]),
+    (LOOK_GROUP, ["UiLanguage"]),
+]
+ADVANCED_LINE = N_("Settings you seldom need. Search finds every one of them.")
+# Rows that open a page of their own, as (page name, button, hint): the lists need the room.
+PAGE_LINKS = {
+    APPS_GROUP: [
+        (
+            "per-app",
+            N_("Open the app list…"),
+            N_("What each app keeps of its own, such as its mode or language."),
+        )
+    ],
+    LISTS_GROUP: [
+        (
+            "dictionary",
+            N_("Custom dictionary…"),
+            N_("Words Auto Restore leaves as you type them, such as names."),
+        ),
+        ("keymap", N_("Custom keymap…"), N_("Choose which key gives which mark.")),
+    ],
+}
 # The Convert page, as in fcitx5.
 CONVERT_CHARSETS = N_("Charsets")
 CONVERT_GROUPS = [
@@ -429,35 +310,16 @@ CONVERT_GROUPS = [
     (CONVERT_CHARSETS, ["ConvertFrom", "ConvertTo"]),
     (N_("After converting"), ["ConvertStripDiacritics", "ConvertCase"]),
 ]
-# The Emoji page, as in fcitx5.
-EMOJI_SETTINGS = [
-    "EmojiSuggestions",
-    "EmojiOfferAt",
-    "EmojiPlacement",
-    "EmojiBuiltinWords",
-    "YahooEmoticons",
-    "EnglishEmojiKeywords",
-]
-MACRO_SWITCHES = ["EnableMacro", "CapitalizeMacro", "EnableMacroInOffMode"]
+MACRO_SWITCHES = ["EnableMacro"]
 CHAT_SHORTHAND_SWITCHES = ["ChatShorthand", "ChatShorthandInTerminals"]
-# The Word guessing page, as in fcitx5.
-LEARNING_GROUP = N_("Learning")
-SUGGESTIONS_GROUP = N_("Word suggestions")
-GUESSING_GROUPS = [
-    (N_("Adding marks"), ["GuessDiacritics", "GuessSayings"]),
-    (N_("Fixing typos"), ["FixTypos", "GuessInTerminals"]),
-    (LEARNING_GROUP, ["LearnDiacritics"]),
-    (SUGGESTIONS_GROUP, ["PhraseSuggestions"]),
-]
+# Pages that went, and the settings they held: search finds those by the old page's name.
+OLD_PAGE_NAMES = {
+    N_("Word guessing"): ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
+}
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
-# A tuple names settings of which any one will do: fixing typos and learning read Đoán dấu's table.
+# A tuple names settings of which any one will do.
 DEPENDS = {
-    "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
-    "GuessSayings": "GuessDiacritics",
-    "PhraseSuggestions": ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
     "ChatShorthandInTerminals": "ChatShorthand",
-    "YahooEmoticons": "EmojiBuiltinWords",
-    "EnglishEmojiKeywords": "EmojiBuiltinWords",
 }
 # The mode of apps not set on their own, shown as the fcitx5 edition shows its Mode: (saved value, label, hint).
 TYPING_MODES = [
@@ -475,43 +337,46 @@ CHOICES = {
     "ToggleKey": TOGGLE_KEYS,
     "ToggleScope": TOGGLE_SCOPES,
     "ModeMenuKey": MODE_MENU_KEYS,
-    "CycleModeKey": CYCLE_MODE_KEYS,
     "UiLanguage": UI_LANGUAGES,
     "W2U": POSITIONS,
     "BracketTransform": POSITIONS,
-    "LockWordModifier": LOCK_KEYS,
     "TimeFormat": TIME_FORMATS,
     "DateFormat": DATE_FORMATS,
-    "EmojiPlacement": EMOJI_PLACEMENTS,
-    "EmojiOfferAt": EMOJI_OFFER_AT,
     "ConvertKey": CONVERT_KEYS,
     "ConvertCase": CONVERT_CASES,
 }
 
 
+# Settings the engine still reads and writes but the window no longer shows, as in fcitx5; they can be
+# changed in ngosen.conf.
+HIDDEN_SETTINGS = (
+    "ModernStyle",
+    "FreeMarking",
+    "CapitalizeMacro",
+    "RawWordAfterSlash",
+    "EnableMacroInOffMode",
+    "GuessInTerminals",
+)
+
+
+def group_size(count):
+    return _("1 setting") if count == 1 else _("{} settings").format(count)
+
+
 def is_switch(key):
-    return key not in CHOICES and key not in SHORTCUTS and key not in ("InputMethod", *CHARSET_KEYS)
+    return key not in CHOICES and key not in ("InputMethod", *CHARSET_KEYS)
+
+
+def on_off_label(value):
+    """An older version could set Shift or Alt, which stays until the box is ticked again."""
+    held = value if value in ("Shift", "Alt") else "Ctrl"
+    return _("Tap {key} to keep the word as typed").format(key=held)
 
 
 def controllers(key):
     """The settings key needs one of to do anything; none when it needs no other."""
     needed = DEPENDS.get(key, ())
     return (needed,) if isinstance(needed, str) else needed
-
-
-def emoji_pick_example(emoji):
-    """The offer as it shows, such as "; 😂  Tab 🤣  1. 😄"."""
-    labels = [*_EMOJI_KEYS, *(f"{i}." for i in range(1, len(emoji) - len(_EMOJI_KEYS) + 1))]
-    return "  ".join(f"{k} {e}" for k, e in zip(labels, emoji))
-
-
-def shortcut_problem(key, value, values):
-    """Why value cannot pick the mode of key, given the saved values of the other shortcuts."""
-    if len(value) != 1 or not value.isascii() or not value.isalnum():
-        return N_("One letter or digit.")
-    if any(values.get(other, "").lower() == value.lower() for other in SHORTCUTS if other != key):
-        return N_("Another mode already uses this key.")
-    return None
 
 
 # A key with symbols, as `>=` for ≥ or `g.h` for GitHub, is replaced once typed at a word start, as

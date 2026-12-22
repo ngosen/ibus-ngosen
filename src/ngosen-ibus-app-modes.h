@@ -32,7 +32,7 @@ namespace ngosen {
     std::string modeAppName(const std::string& program);
 
     // The fcitx5 edition's ngosen-app-rules.conf format: "app=number", 0 for Off, 2 for Sen and 5 for
-    // Preedit. Emoji (6) has no meaning here and is skipped.
+    // Preedit; the other numbers fcitx5 once used read as Sen, as fcitx5 reads them.
     AppModeMap  parseAppModes(const std::string& text);
     std::string appModesText(const AppModeMap& modes);
 
@@ -85,9 +85,7 @@ namespace ngosen {
     using AppNameSet = std::set<std::string>;
     // The first lines fcitx5 writes, so the files look the same from either edition.
     constexpr const char* VimAppsHeader      = "# Apps where Ngó Sen follows Vim's normal-mode keys, one per line";
-    constexpr const char* EmojiAppsHeader    = "# Apps where Ngó Sen offers emoji, one per line";
     constexpr const char* TeencodeAppsHeader = "# Apps where Ngó Sen keeps teencode, one per line";
-    constexpr const char* SuggestAppsHeader  = "# Apps where Ngó Sen suggests words, one per line";
     constexpr const char* LatexAppsHeader    = "# Apps where Ngó Sen turns LaTeX commands into symbols, one per line";
     AppNameSet            parseAppList(const std::string& text);
     std::string           appListText(const std::string& header, const AppNameSet& apps);

@@ -19,6 +19,14 @@
 #include <vector>
 
 namespace ngosen {
+    struct CandidatePage {
+        int  total    = 0;
+        int  page     = 0;
+        int  pageSize = 0;
+        int  cursor   = -1;
+        bool hasNext  = false;
+        bool hasPrev  = false;
+    };
 
     // Set while the X server reports mouse clicks to the engine, so a reset is not all that tells one.
     extern std::atomic<bool> clicksWatched;
@@ -72,40 +80,34 @@ namespace ngosen {
         bool showsStatus() const {
             return !status_.empty();
         }
-        void                         setReportedText(const gchar* text, guint cursor, guint anchor);
+        void                       setReportedText(const gchar* text, guint cursor, guint anchor);
 
-        void                         commitText(const std::string& text) override;
-        void                         forwardKey(EditKey key, bool release, uint32_t time) override;
-        void                         forwardKeyPress(uint32_t sym, uint32_t states, uint32_t code, bool release, uint32_t time) override;
-        void                         deleteSurrounding(int offset, unsigned int size) override;
-        bool                         pressSystemKeys(int count) override;
+        void                       commitText(const std::string& text) override;
+        void                       forwardKey(EditKey key, bool release, uint32_t time) override;
+        void                       forwardKeyPress(uint32_t sym, uint32_t states, uint32_t code, bool release, uint32_t time) override;
+        void                       deleteSurrounding(int offset, unsigned int size) override;
+        bool                       pressSystemKeys(int count) override;
 
-        Surrounding                  surrounding() const override;
-        Field                        field() const override;
-        bool                         hasFocus() const override;
-        std::optional<std::string>   takeSelection() override;
-        std::string                  primarySelection() const override;
+        Surrounding                surrounding() const override;
+        Field                      field() const override;
+        bool                       hasFocus() const override;
+        std::optional<std::string> takeSelection() override;
+        std::string                primarySelection() const override;
 
-        void                         showPreedit(const std::string& text, bool underline) override;
-        void                         clearPreedit() override;
-        void                         showHint(const std::string& text) override;
-        void                         resetPanel() override;
-        void                         refreshPreedit() override;
-        void                         refreshPanel() override;
+        void                       showPreedit(const std::string& text, bool underline) override;
+        void                       clearPreedit() override;
+        void                       resetPanel() override;
+        void                       refreshPreedit() override;
+        void                       refreshPanel() override;
 
-        void                         showCandidates(const std::vector<std::string>& labels, int pageSize, std::function<void(size_t)> onPick, CandidateLayout layout) override;
-        void                         hideCandidates() override;
-        std::optional<CandidatePage> candidates() const override;
-        void                         highlightCandidate(int index) override;
-        void                         nextCandidatePage() override;
-        void                         prevCandidatePage() override;
-        void                         pickCandidate(int index) override;
-        void                         setStatus(const std::string& text) override;
-        std::string                  translate(const char* text) const override;
+        void                       showCandidates(const std::vector<std::string>& labels, int pageSize, std::function<void(size_t)> onPick) override;
+        void                       hideCandidates() override;
+        void                       setStatus(const std::string& text) override;
+        std::string                translate(const char* text) const override;
 
-        std::unique_ptr<Timer>       startTimer(uint64_t deadlineUs, uint64_t accuracyUs, std::function<bool(Timer&)> onTime) override;
+        std::unique_ptr<Timer>     startTimer(uint64_t deadlineUs, uint64_t accuracyUs, std::function<bool(Timer&)> onTime) override;
 
-        std::string                  keyText(uint32_t sym) const override;
+        std::string                keyText(uint32_t sym) const override;
 
         // The mode menu shares the lookup table; while it is open the candidates wait behind it, and its
         // title takes the line under the preedit.
@@ -115,8 +117,14 @@ namespace ngosen {
         void hideNotice();
         // From the panel: a click on a candidate of the page shown.
         void clickCandidate(guint indexInPage);
+        // The page of candidates the panel shows, which a click picks from.
+        std::optional<CandidatePage> candidates() const;
+        void                         highlightCandidate(int index);
+        void                         nextCandidatePage();
+        void                         prevCandidatePage();
+        void                         pickCandidate(int index);
 
-        bool throughShell() const;
+        bool                         throughShell() const;
         // A click that moves the cursor reaches the engine through the click watcher.
         bool seesCursorMoves() const;
         // Typing straight in with forwarded keys, not through GNOME Shell.
@@ -128,7 +136,6 @@ namespace ngosen {
             int                         pageSize = 1;
             int                         cursor   = 0;
             std::function<void(size_t)> onPick;
-            CandidateLayout             layout = CandidateLayout::Column;
         };
 
         bool                         reportsText() const;

@@ -62,6 +62,20 @@ namespace {
         windowClass = "telegram-desktop";
         host.setClient("QIBusInputContext");
         check(!host.pressSystemKeys(3) && sent.empty(), "other Qt apps get no sent keys");
+        // ibus-x11 names every XIM client "xim"; Wine's window class is the .exe, Proton's the Steam app or its own name.
+        for (const char* wine : {"notepad.exe", "GAME.EXE", "steam_app_489830", "steam_proton"}) {
+            windowClass = wine;
+            host.setClient("xim");
+            check(host.pressSystemKeys(3) && sent == std::vector<int>{3}, "Wine over XIM gets sent keys");
+            check(!forwardsBackspaces(host.field()), "Wine over XIM gets no forwarded backspaces");
+            sent.clear();
+        }
+        for (const char* other : {"xterm", "emacs", "steam", ".exe", ""}) {
+            windowClass = other;
+            host.setClient("xim");
+            check(host.field().program == "xim", "other XIM clients keep the name ibus-x11 gives");
+            check(!host.pressSystemKeys(3) && sent.empty(), "other XIM clients get no sent keys");
+        }
         setXFocusedClassForTest({});
         host.setClient("gtk3-im:gedit");
         check(!host.pressSystemKeys(3) && sent.empty(), "other apps under Xwayland get no sent keys");
@@ -185,7 +199,7 @@ namespace {
         IBusEngine          engine{};
         IBusHost            host(&engine);
         std::vector<size_t> picked;
-        host.showCandidates({"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"}, 4, [&picked](size_t index) { picked.push_back(index); }, CandidateLayout::Column);
+        host.showCandidates({"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"}, 4, [&picked](size_t index) { picked.push_back(index); });
         check(samePage(host.candidates(), 0, 0, false, true), "a shown list starts on its first page with the first highlighted");
         host.prevCandidatePage();
         check(samePage(host.candidates(), 0, 0, false, true), "the page before the first is the first");
@@ -197,28 +211,22 @@ namespace {
         check(picked == std::vector<size_t>{7}, "a pick calls back with the index picked");
 
         picked.clear();
-        host.showCandidates(
-            {"a", "b"}, 1,
-            [&](size_t index) {
-                picked.push_back(index);
-                host.hideCandidates();
-            },
-            CandidateLayout::Column);
+        host.showCandidates({"a", "b"}, 1, [&](size_t index) {
+            picked.push_back(index);
+            host.hideCandidates();
+        });
         host.pickCandidate(1);
         check(picked == std::vector<size_t>{1} && !host.candidates(), "a pick that hides the list calls back once");
 
         picked.clear();
-        host.showCandidates({"a"}, 1, [&picked](size_t index) { picked.push_back(index); }, CandidateLayout::Column);
+        host.showCandidates({"a"}, 1, [&picked](size_t index) { picked.push_back(index); });
         host.resetPanel();
         check(!host.candidates(), "resetPanel hides the list");
         host.pickCandidate(0);
         check(picked.empty(), "a pick after resetPanel calls nothing");
 
-        host.showCandidates(std::vector<std::string>(20, "a"), 20, {}, CandidateLayout::Column);
+        host.showCandidates(std::vector<std::string>(20, "a"), 20, {});
         check(host.candidates() && host.candidates()->pageSize == 16, "a page is at most the 16 IBus can show");
-
-        host.showCandidates({"1.a", "2.b"}, 2, {}, CandidateLayout::Row);
-        check(host.candidates() && host.candidates()->cursor == -1, "a row highlights none, as its labels carry their keys");
     }
 
     // The panel on KDE Plasma numbers candidates with a blank label, so the core's numbers travel as labels.

@@ -61,11 +61,6 @@ namespace {
         return apps;
     }
 
-    ngosen::AppList& suggestApps() {
-        static ngosen::AppList apps(resources().paths().suggestAppsFile(), ngosen::SuggestAppsHeader);
-        return apps;
-    }
-
     ngosen::AppList& latexApps() {
         static ngosen::AppList apps(resources().paths().latexAppsFile(), ngosen::LatexAppsHeader);
         return apps;
@@ -93,17 +88,17 @@ namespace {
             title = _("Đoán dấu adds marks as you type");
             body  = _("Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after the space gives "
                        "back what you typed. To guess better, it keeps the words you type with marks on this computer. See what it learned, "
-                       "forget it or turn it off on the Word guessing page.");
+                       "forget it or turn it off on the Typing page.");
         } else if (o.fixTypos) {
             title = _("Ngó Sen fixes slipped keys as you type");
             body  = _("Words with a slipped key are fixed and keep the marks you typed. In most apps, Backspace right after the space "
                        "gives back what you typed. To fix better, it keeps the words you type with marks on this computer. See what "
-                       "it learned, forget it or turn it off on the Word guessing page.");
+                       "it learned, forget it or turn it off on the Typing page.");
         } else {
             title = _("Ngó Sen learns the words you type");
             body  = _("It keeps the words you type with marks on this computer and changes none of them, so that adding marks and "
-                       "fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the Word "
-                       "guessing page.");
+                       "fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the "
+                       "Typing page.");
         }
         ngosen::announce(
             title, body, 5, [] { ngosen::openSettingsPage("guessing"); },
@@ -140,17 +135,12 @@ namespace {
         ngosen::announce(
             first,
             _("Ngó Sen expanded a chat abbreviation. Press Backspace right after the space to get back what you typed. See the list or turn "
-              "this off on the Macros page."),
+              "this off on the Quick typing page."),
             0, [] { ngosen::openSettingsPage("macros"); },
             [mark](bool sent) {
                 if (sent)
                     writeMark(mark);
             });
-    }
-
-    ngosen::AppList& emojiApps() {
-        static ngosen::AppList apps(resources().paths().emojiAppsFile(), ngosen::EmojiAppsHeader);
-        return apps;
     }
 
     // The client of the field typed in last. With use-global-engine on, the default, one engine serves
@@ -260,17 +250,18 @@ namespace {
         ToggleTap                            tap;
         bool                                 showsNotice = false;
         bool                                 menuOpen    = false;
-        // Vim mode and emoji suggestions for the field in focus when its app has no name to keep them under, as
+        // Vim mode, teencode and LaTeX symbols for the field in focus when its app has no name to keep them under, as
         // fcitx5 keeps them for the field.
         // Between enable and disable, while Ngó Sen is the input method of this context.
         bool enabled      = true;
         bool vimHere      = false;
-        bool emojiOnHere  = false;
         bool teencodeHere = false;
-        bool suggestHere  = false;
         bool latexHere    = false;
         // Where this field's choices are kept when it loses focus.
         std::string context;
+        // The app the last key went to. GNOME Shell relays every app through one context, so the app
+        // can change with no focus change.
+        std::string app;
         guint       menuCursor = 0;
         guint       menuTimer  = 0;
         guint       clickTimer = 0;
@@ -293,6 +284,19 @@ namespace {
             if (realMode == ngosen::Mode::Sen)
                 state->activate(ngosen::Mode::Sen, false);
             return typesEnglish() != wasEnglish;
+        }
+
+        // As fcitx5 does when GNOME Shell focuses another app: nothing typed in the app left behind is Cứu
+        // chữ's to offer here, and keys it got in English are no abbreviation here.
+        bool leaveAppIfChanged() {
+            std::string now = currentApp(*host);
+            if (now == app)
+                return false;
+            app = std::move(now);
+            state->leaveApp();
+            if (typesEnglish())
+                state->reset();
+            return true;
         }
 
         // GNOME's portal may name the app only after focus-in, so the mode follows the app between words.
@@ -502,19 +506,9 @@ namespace {
         return app.empty() ? session.vimHere : vimApps().has(app);
     }
 
-    bool emojiHere(const Session& session) {
-        const std::string app = currentApp(*session.host);
-        return app.empty() ? session.emojiOnHere : emojiApps().has(app);
-    }
-
     bool teencodeHere(const Session& session) {
         const std::string app = currentApp(*session.host);
         return app.empty() ? session.teencodeHere : teencodeApps().has(app);
-    }
-
-    bool suggestHere(const Session& session) {
-        const std::string app = currentApp(*session.host);
-        return app.empty() ? session.suggestHere : suggestApps().has(app);
     }
 
     bool latexHere(const Session& session) {
@@ -522,9 +516,12 @@ namespace {
         return app.empty() ? session.latexHere : latexApps().has(app);
     }
 
+    ngosen::MenuSwitches switchesHere(const Session& session) {
+        return {vimModeHere(session), teencodeHere(session), latexHere(session)};
+    }
+
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
-        auto       items   = ngosen::modeMenuItems(resources().settings(),
-                                                   ngosen::MenuSwitches{vimModeHere(session), emojiHere(session), teencodeHere(session), suggestHere(session), latexHere(session)});
+        auto       items   = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
         const auto current = menuModeOf(realMode);
         for (auto& item : items)
             item.current = item.mode == current;
@@ -634,27 +631,6 @@ namespace {
             resources().noticeChange();
     }
 
-    const char* modeLabel(ngosen::Mode mode) {
-        return mode == ngosen::Mode::Off ? _("OFF") : mode == ngosen::Mode::Sen ? _("Sen") : _("Preedit");
-    }
-
-    // As in fcitx5: the next mode the menu shows, kept for the app like a pick in the menu.
-    void cycleMode(IBusEngine* engine, Session& session) {
-        std::vector<ngosen::Mode> modes;
-        for (const ngosen::MenuMode item : ngosen::cycleMenuModes(resources().settings()))
-            modes.push_back(modeOfMenu(item));
-        if (modes.empty())
-            return;
-        const auto         it   = std::find(modes.begin(), modes.end(), typingMode(*session.host));
-        const ngosen::Mode next = it == modes.end() || it + 1 == modes.end() ? modes.front() : *(it + 1);
-        keepMode(*session.host, menuModeOf(next));
-        if (session.applyMode())
-            showLanguageItem(engine);
-        NGOSEN_INFO(std::string("Cycle mode key: ") + modeName(realMode));
-        session.host->showNotice(modeLabel(realMode));
-        session.showsNotice = true;
-    }
-
     void switchVimMode(IBusEngine* engine, Session& session) {
         closeModeMenu(engine, session);
         const bool        on  = !vimModeHere(session);
@@ -670,21 +646,6 @@ namespace {
         session.showsNotice = true;
     }
 
-    void switchEmoji(IBusEngine* engine, Session& session) {
-        closeModeMenu(engine, session);
-        const bool        on  = !emojiHere(session);
-        const std::string app = currentApp(*session.host);
-        if (app.empty())
-            session.emojiOnHere = on;
-        else if (!emojiApps().set(app, on))
-            NGOSEN_WARN("Cannot save emoji suggestions for " + app);
-        session.state->setEmojiOn(on);
-        const char* label = on ? _("Emoji suggestions: on") : _("Emoji suggestions: off");
-        NGOSEN_INFO(std::string("Mode menu: ") + label);
-        session.host->showNotice(label);
-        session.showsNotice = true;
-    }
-
     void switchTeencode(IBusEngine* engine, Session& session) {
         closeModeMenu(engine, session);
         const bool        on  = !teencodeHere(session);
@@ -695,21 +656,6 @@ namespace {
             NGOSEN_WARN("Cannot save teencode for " + app);
         session.state->setTeencodeOn(on);
         const char* label = on ? _("Teencode: on") : _("Teencode: off");
-        NGOSEN_INFO(std::string("Mode menu: ") + label);
-        session.host->showNotice(label);
-        session.showsNotice = true;
-    }
-
-    void switchSuggest(IBusEngine* engine, Session& session) {
-        closeModeMenu(engine, session);
-        const bool        on  = !suggestHere(session);
-        const std::string app = currentApp(*session.host);
-        if (app.empty())
-            session.suggestHere = on;
-        else if (!suggestApps().set(app, on))
-            NGOSEN_WARN("Cannot save word suggestions for " + app);
-        session.state->setSuggestOn(on);
-        const char* label = on ? _("Word suggestions: on") : _("Word suggestions: off");
         NGOSEN_INFO(std::string("Mode menu: ") + label);
         session.host->showNotice(label);
         session.showsNotice = true;
@@ -736,16 +682,8 @@ namespace {
             switchVimMode(engine, session);
             return;
         }
-        if (item.mode == ngosen::MenuMode::Emoji) {
-            switchEmoji(engine, session);
-            return;
-        }
         if (item.mode == ngosen::MenuMode::Teencode) {
             switchTeencode(engine, session);
-            return;
-        }
-        if (item.mode == ngosen::MenuMode::Suggest) {
-            switchSuggest(engine, session);
             return;
         }
         if (item.mode == ngosen::MenuMode::Latex) {
@@ -791,7 +729,7 @@ namespace {
             case ngosen::MenuKey::TypeMenuKey: {
                 closeModeMenu(engine, session);
                 gchar text[8] = {};
-                if (const gunichar c = ibus_keyval_to_unicode(keyval); c != 0) {
+                if (const gunichar c = ibus_keyval_to_unicode(key.typed != 0 ? key.typed : keyval); c != 0) {
                     g_unichar_to_utf8(c, text);
                     session.host->commitText(text);
                 }
@@ -834,9 +772,7 @@ namespace {
             return false;
         // A key the open menu passes on closes it, and goes on as if the menu had been closed.
         const bool wasOpen = session.menuOpen;
-        if (wasOpen && applyMenuKey(engine, session, ngosen::menuKey(resources().settings(), keyval, state), keyval)) {
-        } else if (ngosen::cyclesMode(resources().settings(), keyval, state)) {
-            cycleMode(engine, session);
+        if (wasOpen && applyMenuKey(engine, session, ngosen::menuKey(resources().settings(), keyval, state, switchesHere(session)), keyval)) {
         } else if (ngosen::convertsSelection(resources().settings(), keyval, state)) {
             // Before the menu key, as in fcitx5, so a key both settings name converts.
             if (!convertSelection(session))
@@ -844,9 +780,9 @@ namespace {
         } else if (wasOpen) {
             return false;
         } else {
-            // In English the key types as usual, as in the fcitx5 edition, and so it does with every mode hidden.
+            // In English the key types as usual, as in the fcitx5 edition.
             const auto keymap = resources().settings().options.inputMethod == "Custom" ? resources().customKeymap() : std::vector<ngosen::KeymapEntry>{};
-            if (typesEnglish() || !ngosen::opensModeMenu(resources().settings(), keymap, keyval, state) || ngosen::modeMenuItems(resources().settings()).empty())
+            if (typesEnglish() || !ngosen::opensModeMenu(resources().settings(), keymap, keyval, state))
                 return false;
             openModeMenu(engine, session);
         }
@@ -876,6 +812,8 @@ namespace {
         applyPendingReset(*session);
         if (session->applyNewSettings())
             showLanguageItem(engine);
+        // Before the toggle key, which would offer the previous app's text to Cứu chữ.
+        session->leaveAppIfChanged();
         if ((state & IBUS_RELEASE_MASK) == 0 && !ngosen::IBusKeyPress(keyval, keycode, state).isModifier() && session->followApp())
             showLanguageItem(engine);
         // Shown until the next key typed, not the release of the toggle key itself.
@@ -908,9 +846,8 @@ namespace {
             session->state->commitBuffer();
         // The portal may name the app after focus-in, so its switches are looked up at each key.
         session->state->setVimKeys(vimModeHere(*session));
-        session->state->setEmojiOn(emojiHere(*session));
         session->state->setTeencodeOn(teencodeHere(*session));
-        session->state->setSuggestOn(suggestHere(*session));
+        session->state->setAppKeptOff(appModes().find(currentApp(*session->host)) == ngosen::AppMode::Off);
         // Setting it drops a command typed so far, so only a change is passed on.
         if (const bool latex = latexHere(*session); latex != session->state->latexOn())
             session->state->setLatexOn(latex);
@@ -1108,7 +1045,7 @@ namespace {
     constexpr size_t KeptContexts = 64;
 
     struct KeptSwitches {
-        std::array<bool, 5> here{};
+        std::array<bool, 3> here{};
         uint64_t            lastUse = 0;
     };
 
@@ -1116,7 +1053,7 @@ namespace {
     std::map<std::string, KeptSwitches> keptHere;
     uint64_t                            keptUses = 0;
 
-    void                                keepFor(const std::string& context, const std::array<bool, 5>& here) {
+    void                                keepFor(const std::string& context, const std::array<bool, 3>& here) {
         if (keptHere.count(context) == 0 && keptHere.size() >= KeptContexts) {
             const auto oldest = std::min_element(keptHere.begin(), keptHere.end(), [](const auto& a, const auto& b) { return a.second.lastUse < b.second.lastUse; });
             keptHere.erase(oldest);
@@ -1126,18 +1063,16 @@ namespace {
 
     // GNOME Shell uses one input context for every app it relays, so there a choice ends with the focus.
     void keepFieldSwitches(Session& session) {
-        const std::array<bool, 5> here = {session.vimHere, session.emojiOnHere, session.teencodeHere, session.suggestHere, session.latexHere};
+        const std::array<bool, 3> here = {session.vimHere, session.teencodeHere, session.latexHere};
         if (!session.context.empty() && session.host->client() != "gnome-shell") {
-            if (here == std::array<bool, 5>{})
+            if (here == std::array<bool, 3>{})
                 keptHere.erase(session.context);
             else
                 keepFor(session.context, here);
         }
         session.context.clear();
         session.vimHere      = false;
-        session.emojiOnHere  = false;
         session.teencodeHere = false;
-        session.suggestHere  = false;
         session.latexHere    = false;
     }
 
@@ -1147,10 +1082,8 @@ namespace {
         if (kept == keptHere.end() || session.host->client() == "gnome-shell")
             return;
         session.vimHere      = kept->second.here[0];
-        session.emojiOnHere  = kept->second.here[1];
-        session.teencodeHere = kept->second.here[2];
-        session.suggestHere  = kept->second.here[3];
-        session.latexHere    = kept->second.here[4];
+        session.teencodeHere = kept->second.here[1];
+        session.latexHere    = kept->second.here[2];
     }
 
     void focusOut(IBusEngine* engine) {
@@ -1264,7 +1197,9 @@ namespace {
         if (session == nullptr)
             return;
         if (!session->menuOpen) {
-            session->host->clickCandidate(index);
+            // The panel may still show the offer of the app GNOME Shell left.
+            if (!session->leaveAppIfChanged())
+                session->host->clickCandidate(index);
             return;
         }
         const auto items = menuItems(*session);

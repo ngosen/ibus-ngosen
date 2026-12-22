@@ -16,15 +16,13 @@ typedef struct _IBusLookupTable IBusLookupTable;
 
 namespace ngosen {
 
-    // The modes the menu offers, kept for the app in use. Vim, Emoji, Suggest, Teencode and Latex are no modes
-    // but switch Vim mode, emoji suggestions, word suggestions, teencode and LaTeX symbols for the app, as in fcitx5.
+    // The modes the menu offers, kept for the app in use. Vim, Teencode and Latex are no modes but switch Vim
+    // mode, teencode and LaTeX symbols for the app, as in fcitx5.
     enum class MenuMode {
         Sen,
         Preedit,
         Off,
         Vim,
-        Emoji,
-        Suggest,
         Teencode,
         Latex
     };
@@ -37,22 +35,17 @@ namespace ngosen {
         bool current = false;
     };
 
-    // The shown modes in ModeOrder, then the ones it leaves out; a key an earlier item has picks nothing.
     // What the app in use has switched on, which the items of its switches say.
     struct MenuSwitches {
         bool vim      = false;
-        bool emoji    = false;
         bool teencode = false;
-        bool suggest  = false;
         bool latex    = false;
     };
 
+    // As in fcitx5, the typing modes, then the switches the settings show and those the app has on, each
+    // on a fixed key.
     std::vector<MenuItem> modeMenuItems(const IBusSettings& settings, const MenuSwitches& switches = {});
 
-    // As in fcitx5 the cycle key goes through only the modes ModeOrder names, the switches left out.
-    std::vector<MenuMode> cycleMenuModes(const IBusSettings& settings);
-
-    bool                  cyclesMode(const IBusSettings& settings, guint keyval, guint state);
     bool                  convertsSelection(const IBusSettings& settings, guint keyval, guint state);
 
     // keymap is the custom keymap in use, if any.
@@ -71,9 +64,11 @@ namespace ngosen {
             TypeMenuKey
         } kind        = Pass;
         MenuMode mode = MenuMode::Sen;
+        // The key TypeMenuKey types, which is not the key pressed when an item took the menu key.
+        guint typed = 0;
     };
 
-    MenuKey          menuKey(const IBusSettings& settings, guint keyval, guint state);
+    MenuKey          menuKey(const IBusSettings& settings, guint keyval, guint state, const MenuSwitches& switches = {});
 
     IBusLookupTable* newModeMenuTable(const std::vector<MenuItem>& items, guint cursor);
 

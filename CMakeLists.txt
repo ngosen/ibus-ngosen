@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(ibus-ngosen VERSION 1.10.1 LANGUAGES C CXX)
+project(ibus-ngosen VERSION 1.11.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -12,8 +12,14 @@ endif()
 
 # The submodule's own option() predates CMP0077, so only a cache entry reaches it.
 set(NGOSEN_CORE_ONLY ON CACHE BOOL "Build the typing logic without fcitx5" FORCE)
-enable_testing()
-add_subdirectory(ngosen)
+option(NGOSEN_IBUS_TESTS "Build the tests" ON)
+if (NGOSEN_IBUS_TESTS)
+    enable_testing()
+    add_subdirectory(ngosen)
+else()
+    # The core always adds its tests; this way only what the engine links is built.
+    add_subdirectory(ngosen EXCLUDE_FROM_ALL)
+endif()
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 # Read by the install test in test/, so declared before it.
@@ -26,7 +32,9 @@ add_subdirectory(src)
 add_subdirectory(data)
 add_subdirectory(settings)
 add_subdirectory(po)
-add_subdirectory(test)
+if (NGOSEN_IBUS_TESTS)
+    add_subdirectory(test)
+endif()
 
 # GNOME 50.0-50.3 drop keys an engine forwards; the engine enables this extension there. The fcitx5
 # edition installs the same extension, so distributions that ship both editions leave it out here.

@@ -70,14 +70,6 @@ namespace {
         check(parseIni("Key=  spaced  \n").top.at("Key") == "  spaced", "spaces at the ends of a line are dropped");
     }
 
-    void testEmojiWords() {
-        const auto edits = emojiWordEdits(parseIni("[Words]\n[Words/0]\nKeyword=mèo\nEmoji=🐱\nOn=False\n[Words/1]\nKeyword=cơm\nEmoji=🍜\n"
-                                                   "[Words/2]\nKeyword=\nEmoji=🍚\n[Words/4]\nKeyword=xa\nEmoji=🚗\n"));
-        check(edits.size() == 2, "emoji words stop at the first missing index and skip an empty keyword");
-        check(edits.size() == 2 && edits[0].keyword == "mèo" && edits[0].emoji == "🐱" && !edits[0].on, "an emoji word turned off");
-        check(edits.size() == 2 && edits[1].keyword == "cơm" && edits[1].on, "On defaults to true, as in fcitx5");
-    }
-
     void testLists() {
         const auto macros = iniList(parseIni(FcitxMacros), "Macro");
         check(macros.size() == 2 && macros[0].key == "ko" && macros[0].value == "không" && macros[1].value == "Việt Nam", "macro list");
@@ -90,14 +82,7 @@ namespace {
         check(sameOptions(readSettings(parseIni("")), defaults), "an empty file reads as the defaults");
         IBusSettings expected = defaults;
         expected.options      = defaultOptions;
-        // fcitx5's own setting defaults to the end of a sentence; the core's is for tests.
-        expected.options.emojiAtSentenceEnd = true;
-        // A new install starts without the built-in emoji keywords, as in fcitx5.
-        expected.options.emojiBuiltinWords = false;
-        // A new install capitalizes, as in fcitx5; the core leaves it off for other front ends.
-        expected.options.autoCapitalizeAfterPunctuation = true;
-        expected.options.capitalizeStartOfText          = true;
-        check(sameOptions(defaults, expected), "the defaults are the fcitx5 edition's");
+        check(sameOptions(defaults, expected), "the defaults are the core's");
         check(defaults.options.retypeAfterSwitch, "Cứu chữ is on by default, as in fcitx5");
         check(defaults.options.retoneSelection, "RetoneSelection is on by default, as in fcitx5");
         check(defaults.options.rawWordAfterSlash, "RawWordAfterSlash is on by default, as in fcitx5");
@@ -106,8 +91,9 @@ namespace {
         check(read.options.inputMethod == "VNI", "InputMethod is read");
         check(read.options.w2u == 2, "W2U is read by name");
         check(read.options.doubleSpaceToPeriod && read.options.doubleHyphenToEmDash, "the punctuation options are read");
-        check(!defaults.options.enableMacroInOffMode, "macros in English are off by default");
+        check(defaults.options.enableMacroInOffMode, "macros in English are on by default, as in fcitx5");
         check(read.options.enableMacroInOffMode, "EnableMacroInOffMode is read");
+        check(!readSettings(parseIni("EnableMacroInOffMode=False\n")).options.enableMacroInOffMode, "EnableMacroInOffMode off is read");
         check(read.options.retypeAfterSwitch, "RetypeAfterSwitch is read");
         check(!read.options.retoneSelection, "RetoneSelection is read");
 
@@ -127,74 +113,49 @@ namespace {
         changed.options.retypeAfterSwitch    = false;
         changed.options.doubleSpaceToPeriod  = true;
         changed.options.doubleHyphenToEmDash = true;
-        changed.options.enableMacroInOffMode = true;
+        changed.options.enableMacroInOffMode = false;
         changed.enableDictionary             = true;
         changed.enableCustomKeymap           = true;
         changed.directTyping                 = true;
-        changed.options.emojiSuggestions     = false;
-        changed.options.yahooEmoticons       = false;
-        changed.options.emojiReplacesWord    = true;
-        changed.options.englishEmojiKeywords = false;
-        changed.options.emojiAtSentenceEnd   = false;
-        changed.shortcutEmoji                = "m";
-        changed.showModeEmoji                = false;
         const std::string text               = settingsText(changed);
         check(sameOptions(readSettings(parseIni(text)), changed), "settings round trip");
         check(!readSettings(parseIni(text)).options.retoneSelection, "RetoneSelection round trip");
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
-        check(readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
-        check(parseIni(text).top.at("EmojiPlacement") == "Instead of the word", "EmojiPlacement is written by fcitx5's label");
-        check(readSettings(parseIni(text)).options.emojiReplacesWord && !readSettings(parseIni(text)).options.emojiSuggestions, "emoji options round trip");
-        check(!readSettings(parseIni(text)).options.englishEmojiKeywords, "EnglishEmojiKeywords round trip");
-        check(parseIni(text).top.at("EmojiOfferAt") == "After each word" && !readSettings(parseIni(text)).options.emojiAtSentenceEnd, "EmojiOfferAt round trip by fcitx5's label");
-        check(parseIni(text).top.size() == 71, "the file has every key");
+        check(!readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
+        check(parseIni(text).top.size() == 42, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
             guessing.options.guessInTerminals         = true;
-            guessing.options.guessSayings             = true;
             guessing.options.learnDiacritics          = false;
-            guessing.options.phraseWords              = 0;
             guessing.options.chatShorthand            = false;
             guessing.options.chatShorthandInTerminals = true;
-            guessing.shortcutSuggest                  = "h";
-            guessing.showModeSuggest                  = false;
             const std::string  written                = settingsText(guessing);
             const IniFile      ini                    = parseIni(written);
             const IBusSettings read                   = readSettings(ini);
-            check(ini.top.at("PhraseSuggestions") == "False", "phrase suggestions are a switch, as in fcitx5");
-            check(!read.options.guessDiacritics && read.options.guessInTerminals && read.options.guessSayings && !read.options.learnDiacritics && read.options.phraseWords == 0,
-                  "Đoán dấu's settings round trip");
+            check(!read.options.guessDiacritics && read.options.guessInTerminals && !read.options.learnDiacritics, "Đoán dấu's settings round trip");
             check(!read.options.chatShorthand && read.options.chatShorthandInTerminals, "chat abbreviation settings round trip");
-            check(read.shortcutSuggest == "h" && !read.showModeSuggest, "the suggestions item's settings round trip");
             for (const char* removed : {"GuessFixStrength", "WideFixing", "KeepAfter", "WordPhrases", "EmojiPickKeys", "EmojiShown", "CapitalizeStartOfText", "DdFreeStyle"})
                 check(ini.top.count(removed) == 0, std::string(removed) + " is no longer a setting, as in fcitx5");
-            // A phrase length saved before the switch existed sets it; a saved switch wins.
-            check(readSettings(parseIni("WordPhrases=Off\n")).options.phraseWords == 0, "a saved Off length keeps phrases off");
-            check(readSettings(parseIni("WordPhrases=3 words (experimental)\n")).options.phraseWords == 2, "a saved 3-word length gives the two-word phrases");
-            check(readSettings(parseIni("WordPhrases=Off\nPhraseSuggestions=True\n")).options.phraseWords == 2, "the switch wins over an old length");
             const IBusSettings fresh = defaultSettings();
-            check(!fresh.options.guessDiacritics && fresh.options.fixTypos && fresh.options.learnDiacritics && fresh.options.chatShorthand && fresh.options.phraseWords == 2,
-                  "fixing, learning, phrases and chat abbreviations are on by default, Đoán dấu off, as in the fcitx5 edition");
+            check(!fresh.options.guessDiacritics && !fresh.options.fixTypos && fresh.options.learnDiacritics && !fresh.options.chatShorthand,
+                  "learning is on by default, Đoán dấu, fixing and chat abbreviations off, as in the fcitx5 edition");
             // Choices fcitx5 took away keep the core's fixed values, whatever an old file says.
-            const IBusSettings old =
-                readSettings(parseIni("GuessFixStrength=Cautious\nWideFixing=False\nKeepAfter=Once\nEmojiShown=2\nEmojiPickKeys=Tab the first\nDdFreeStyle=False\n"));
-            check(old.options.guessFixStrength == 2 && old.options.wideFixing && old.options.keepAfter == 1 && old.options.emojiShown == 5 &&
-                      old.options.emojiPickKeys == EmojiPickKeys::SemicolonThenTab && old.options.ddFreeStyle,
+            const IBusSettings old = readSettings(parseIni("GuessFixStrength=Cautious\nWideFixing=False\nKeepAfter=Once\nDdFreeStyle=False\n"));
+            check(old.options.guessFixStrength == 2 && old.options.wideFixing && old.options.keepAfter == 1 && old.options.ddFreeStyle,
                   "removed choices take the fixed values, as in fcitx5");
             check(readSettings(parseIni("AutoCapitalizeAfterPunctuation=True\n")).options.capitalizeStartOfText &&
                       !readSettings(parseIni("AutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n")).options.capitalizeStartOfText,
                   "capitalizing the start of the text follows Auto Capitalize");
         }
         {
-            IBusSettings changed              = defaultSettings();
-            changed.options.fixTypos          = false;
-            changed.options.emojiBuiltinWords = true;
-            const IniFile      ini            = parseIni(settingsText(changed));
-            const IBusSettings read           = readSettings(ini);
-            check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "EmojiBuiltinWords") == "True", "the new settings are written by fcitx5's labels");
-            check(!read.options.fixTypos && read.options.emojiBuiltinWords, "the new settings round trip");
+            IBusSettings changed     = defaultSettings();
+            changed.options.fixTypos = false;
+            const IniFile      ini   = parseIni(settingsText(changed));
+            const IBusSettings read  = readSettings(ini);
+            check(valueOf(ini, "FixTypos") == "False", "the new settings are written by fcitx5's labels");
+            check(!read.options.fixTypos, "the new settings round trip");
         }
         check(parseIni(text).top.count("SpellCheck") == 0 && parseIni(text).top.count("ShowMenuSpellCheck") == 0, "Spell Check is not a setting");
         // fcitx5 reads SettingsVersion as the version of its own upgrades.
@@ -239,37 +200,26 @@ namespace {
     void testModeMenuSettings() {
         const IBusSettings defaults = readSettings(parseIni(""));
         check(defaults.modeMenuKeys == std::vector<std::string>{"grave"}, "the mode menu opens with ` by default, as in fcitx5");
-        check(defaults.shortcutSen == "1" && defaults.shortcutPreedit == "q" && defaults.shortcutOff == "e", "menu shortcuts default to fcitx5's");
         check(readSettings(parseIni("ModeMenuKey=Shift+asciitilde\n")).modeMenuKeys == std::vector<std::string>{"Shift+asciitilde"}, "Shift+~ opens the menu");
         check(readSettings(parseIni("ModeMenuKey=\n")).modeMenuKeys.empty(), "an empty menu key turns the menu off");
         check(readSettings(parseIni("ModeMenuKey=Shift_L Nope\n")).modeMenuKeys == std::vector<std::string>{"grave"}, "a lone modifier falls back to `");
         check(readSettings(parseIni(std::string(FcitxSettings) + "[ModeMenuKey]\n0=apostrophe\n")).modeMenuKeys == std::vector<std::string>{"apostrophe"},
               "the fcitx5 edition's menu key list is imported");
-        const IBusSettings shortcuts = readSettings(parseIni("ShortcutSen=a\nShortcutPreedit=semicolon\nShortcutOff=\n"));
-        check(shortcuts.shortcutSen == "a" && shortcuts.shortcutPreedit == "q" && shortcuts.shortcutOff == "e", "a shortcut is one letter or digit");
-        check(readSettings(parseIni("ShortcutOff=X\n")).shortcutOff == "x", "a shortcut written in capitals is read in lowercase");
         IBusSettings changed     = defaults;
         changed.modeMenuKeys     = {};
-        changed.shortcutOff      = "x";
-        changed.shortcutVim      = "m";
-        changed.showModeVim      = false;
+        changed.showModeVim      = true;
         changed.toggleEachApp    = true;
-        changed.shortcutTeencode = "k";
-        changed.showModeTeencode = false;
-        changed.shortcutLatex    = "";
-        changed.showModeLatex    = false;
+        changed.showModeTeencode = true;
+        changed.showModeLatex    = true;
         const IBusSettings rt    = readSettings(parseIni(settingsText(changed)));
-        check(rt.modeMenuKeys.empty() && rt.shortcutOff == "x", "menu settings round trip");
-        check(rt.shortcutVim == "m" && !rt.showModeVim, "the Vim item's settings round trip");
-        check(rt.shortcutTeencode == "k" && !rt.showModeTeencode, "the teencode item's settings round trip");
-        check(rt.shortcutLatex.empty() && !rt.showModeLatex, "the LaTeX item's settings round trip, an empty key as no key");
-        check(defaults.shortcutLatex == "l" && defaults.showModeLatex, "LaTeX symbols are in the menu on l by default, as in fcitx5");
-        check(defaults.options.autoCapitalizeAfterPunctuation && defaults.options.capitalizeStartOfText, "a new install capitalizes, as in fcitx5");
+        check(rt.modeMenuKeys.empty(), "an empty menu key round trips");
+        check(rt.showModeVim && rt.showModeTeencode && rt.showModeLatex, "the switches shown in the menu round trip");
+        check(!defaults.showModeLatex && !defaults.showModeVim && !defaults.showModeTeencode, "the switches are hidden from the menu by default, as in fcitx5");
+        check(!defaults.options.autoCapitalizeAfterPunctuation && !defaults.options.capitalizeStartOfText, "a new install does not capitalize, as in fcitx5");
         check(rt.toggleEachApp && parseIni(settingsText(changed)).top.at("ToggleScope") == "Each app", "ToggleScope round trip by fcitx5's label");
         check(!defaultSettings().toggleEachApp, "the toggle key switches every app by default, as in fcitx5");
-        check(defaults.shortcutVim == "v" && defaults.showModeVim, "Vim mode is in the menu on v by default, as in fcitx5");
         const IBusSettings old = readSettings(parseIni("ShortcutDefault=r\nShowModeDefault=False\nModeOrder=Sen,Preedit,Emoji,Off,Default\n"));
-        check(old.modeOrder == "Sen,Preedit,Off,Emoji,Suggest,Teencode,Vim,Latex" && old.showModeSen && old.shortcutSen == "1", "a config saved with Default Typing still reads");
+        check(sameOptions(old, defaults), "a config saved with Default Typing still reads");
         check(settingsText(old).find("Default") == std::string::npos, "and is saved without it");
     }
 
@@ -294,87 +244,31 @@ namespace {
     }
 
     void testModeMenuOrder() {
-        using M                              = MenuMode;
-        IBusSettings                settings = defaultSettings();
-        const std::vector<MenuMode> all{M::Sen, M::Preedit, M::Off, M::Emoji, M::Suggest, M::Teencode, M::Vim, M::Latex};
+        using M                   = MenuMode;
+        IBusSettings settings     = defaultSettings();
+        settings.showModeTeencode = true;
+        settings.showModeVim      = true;
+        settings.showModeLatex    = true;
+        const std::vector<MenuMode> all{M::Sen, M::Preedit, M::Off, M::Teencode, M::Vim, M::Latex};
         check(menuModes(settings) == all, "the typing modes come first, then the switches for an app, as in fcitx5");
-        settings.options.fixTypos = false;
-        check(menuModes(settings) == all, "learning alone keeps word suggestions in the menu");
-        settings.options.learnDiacritics = false;
-        check(!hasMode(settings, M::Suggest), "with Đoán dấu, fixing typos and learning all off, word suggestions are not in the menu");
-        settings.options.learnDiacritics = true;
-        settings.options.fixTypos        = true;
-        settings.modeOrder               = "Off,Default,Sen,Emoji,Nope";
-        check(menuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen, M::Preedit, M::Emoji, M::Suggest, M::Teencode, M::Vim, M::Latex},
-              "ModeOrder sorts each group, the modes it leaves out come last in their group");
-        settings.modeOrder = "Vim,Teencode,Off,Latex,Sen";
-        check(menuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen, M::Preedit, M::Vim, M::Teencode, M::Latex, M::Emoji, M::Suggest},
-              "a switch saved among the typing modes stays in its own group, in its saved order");
-        check(groupedModeOrder("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim") == "Sen,Preedit,Off,Emoji,Suggest,Teencode,Vim,Latex",
-              "the order saved before puts Off with the typing modes and adds LaTeX last");
-        settings.modeOrder       = "Sen,Preedit,Emoji,Off";
-        settings.showModePreedit = false;
-        check(menuModes(settings) == std::vector<MenuMode>{M::Sen, M::Off, M::Emoji, M::Suggest, M::Teencode, M::Vim, M::Latex}, "a hidden mode is left out");
-        check(menuKey(settings, IBUS_KEY_q, 0).kind == MenuKey::Pass, "the key of a hidden mode closes the menu and types");
-        check(menuKey(settings, IBUS_KEY_d, 0).kind == MenuKey::Pass, "a key no item takes closes the menu and types");
-        settings.showModePreedit = true;
-        settings.modeOrder       = "Off,Sen";
-        check(cycleMenuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen}, "the cycle key skips the modes ModeOrder leaves out");
-        for (const char* order : {"Vim,Off,Sen", "Emoji,Off,Sen", "Teencode,Off,Sen", "Suggest,Off,Sen", "Latex,Off,Sen"}) {
-            settings.modeOrder = order;
-            check(cycleMenuModes(settings) == std::vector<MenuMode>{M::Off, M::Sen}, std::string("the cycle key never flips a switch: ") + order);
-        }
-        check(labelOf(modeMenuItems(settings, {false, true, true}), M::Teencode) == "Teencode: on" && labelOf(modeMenuItems(settings, {}), M::Teencode) == "Teencode: off",
+        check(labelOf(modeMenuItems(settings, {false, true}), M::Teencode) == "Teencode: on" && labelOf(modeMenuItems(settings, {}), M::Teencode) == "Teencode: off",
               "the teencode item says whether the app keeps teencode");
         check(menuKey(settings, IBUS_KEY_t, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_t, 0).mode == M::Teencode, "t picks the teencode item, as in fcitx5");
         settings.options.autoNonVnRestore = false;
         check(!hasMode(settings, M::Teencode), "teencode needs words to go back to their keys, so it leaves the menu without it");
+        check(!hasMode(settings, M::Teencode) && labelOf(modeMenuItems(settings, {false, true}), M::Teencode).empty(), "even for an app that has it on");
         settings.options.autoNonVnRestore = true;
-        check(labelOf(modeMenuItems(settings, {false, false, false, true}), M::Suggest) == "Word suggestions: on" &&
-                  labelOf(modeMenuItems(settings, {}), M::Suggest) == "Word suggestions: off",
-              "the suggestions item says whether the app has word suggestions");
-        check(menuKey(settings, IBUS_KEY_g, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_g, 0).mode == M::Suggest, "g picks the suggestions item, as in fcitx5");
-        settings.options.guessDiacritics = false;
-        check(hasMode(settings, M::Suggest), "fixing typos keeps the item with Đoán dấu off");
-        settings.options.fixTypos        = false;
-        settings.options.learnDiacritics = false;
-        check(!hasMode(settings, M::Suggest), "the words come from the word table, so the item leaves the menu without it");
-        settings.options.learnDiacritics = true;
-        settings.options.fixTypos        = true;
-        check(labelOf(modeMenuItems(settings, {false, true}), M::Emoji) == "Emoji suggestions: on" &&
-                  labelOf(modeMenuItems(settings, {false, false}), M::Emoji) == "Emoji suggestions: off",
-              "the emoji item says whether the app has emoji suggestions");
-        check(menuKey(settings, IBUS_KEY_w, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_w, 0).mode == M::Emoji, "w picks the emoji item, as in fcitx5");
-        settings.options.emojiSuggestions = false;
-        check(!hasMode(settings, M::Emoji), "with emoji suggestions off in the settings, the menu has no emoji item");
-        settings.options.emojiSuggestions = true;
         check(labelOf(modeMenuItems(settings, {false}), M::Vim) == "Vim mode: off" && labelOf(modeMenuItems(settings, {true}), M::Vim) == "Vim mode: on",
               "the Vim item says whether the app has Vim mode");
-        check(labelOf(modeMenuItems(settings, {}), M::Latex) == "LaTeX symbols: off" &&
-                  labelOf(modeMenuItems(settings, {false, false, false, false, true}), M::Latex) == "LaTeX symbols: on",
+        check(labelOf(modeMenuItems(settings, {}), M::Latex) == "LaTeX symbols: off" && labelOf(modeMenuItems(settings, {false, false, true}), M::Latex) == "LaTeX symbols: on",
               "the LaTeX item says whether the app turns commands into symbols");
         check(menuKey(settings, IBUS_KEY_l, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_l, 0).mode == M::Latex, "l picks the LaTeX item, as in fcitx5");
         settings.showModeLatex = false;
         check(!hasMode(settings, M::Latex) && menuKey(settings, IBUS_KEY_l, 0).kind == MenuKey::Pass, "the LaTeX item can be hidden");
-        settings.showModeLatex = true;
-        settings.modeOrder     = "Sen,Preedit,Off";
-        settings.shortcutOff   = settings.shortcutSen;
+        check(menuKey(settings, IBUS_KEY_l, 0, {false, false, true}).mode == M::Latex, "l still turns LaTeX symbols off in an app that has them on");
         IBusLookupTable* table = newModeMenuTable(modeMenuItems(settings), 0);
-        check(std::string(ibus_text_get_text(ibus_lookup_table_get_label(table, 2))).empty(), "an item whose key an earlier one took shows no key");
+        check(std::string(ibus_text_get_text(ibus_lookup_table_get_label(table, 2))) == "e.", "each item shows its key");
         g_object_unref(g_object_ref_sink(table));
-        settings.shortcutOff = defaultSettings().shortcutOff;
-        settings.showModeSen = settings.showModePreedit = settings.showModeOff = settings.showModeVim = settings.showModeEmoji = settings.showModeTeencode =
-            settings.showModeSuggest = settings.showModeLatex = false;
-        check(modeMenuItems(settings).empty(), "every mode can be hidden");
-
-        const IBusSettings read = readSettings(parseIni("ShowModeOff=False\nModeOrder=Default,Off\nCycleModeKey=Control+grave Shift_L\n"));
-        check(!read.showModeOff && read.showModeSen && read.modeOrder == "Off,Sen,Preedit,Emoji,Suggest,Teencode,Vim,Latex",
-              "ShowMode and ModeOrder are read, Default Typing dropped and the order grouped");
-        check(read.cycleModeKeys == std::vector<std::string>{"Control+grave"}, "the cycle key is read, a lone modifier left out");
-        check(defaultSettings().cycleModeKeys.empty(), "the cycle key is off by default, as in fcitx5");
-        check(readSettings(parseIni("[CycleModeKey]\n0=Alt+m\n")).cycleModeKeys == std::vector<std::string>{"Alt+m"}, "fcitx5's key list is read");
-        const IBusSettings again = readSettings(parseIni(settingsText(read)));
-        check(!again.showModeOff && again.modeOrder == read.modeOrder && again.cycleModeKeys == read.cycleModeKeys, "they round trip");
     }
 
     void testConvertSettings() {
@@ -396,6 +290,7 @@ namespace {
 
     void testModeMenuKeys() {
         IBusSettings settings = defaultSettings();
+        settings.showModeVim  = true;
         check(opensModeMenu(settings, {}, IBUS_KEY_grave, 0), "` opens the menu");
         check(!opensModeMenu(settings, {}, IBUS_KEY_grave, IBUS_RELEASE_MASK), "its release does not");
         check(!opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "~ does not open the default menu");
@@ -403,11 +298,17 @@ namespace {
         check(menuKey(settings, IBUS_KEY_e, 0).mode == MenuMode::Off && menuKey(settings, IBUS_KEY_1, 0).mode == MenuMode::Sen, "e and 1 pick their modes");
         check(menuKey(settings, IBUS_KEY_q, IBUS_CONTROL_MASK).kind == MenuKey::Pass, "Ctrl+q picks nothing and goes to the app");
         check(menuKey(settings, IBUS_KEY_grave, 0).kind == MenuKey::TypeMenuKey, "` again types itself");
+        {
+            IBusSettings q      = settings;
+            q.modeMenuKeys      = {"q"};
+            const MenuKey typed = menuKey(q, IBUS_KEY_f, 0);
+            check(typed.kind == MenuKey::TypeMenuKey && typed.typed == IBUS_KEY_q, "with q as the menu key, f types q, as in fcitx5");
+            check(menuKey(q, IBUS_KEY_q, 0).mode == MenuMode::Preedit, "q still picks underlined typing");
+            check(menuKey(settings, IBUS_KEY_f, 0).kind == MenuKey::Pass, "f types itself when the menu key is not taken by an item");
+        }
         check(menuKey(settings, IBUS_KEY_Escape, 0).kind == MenuKey::Close && menuKey(settings, IBUS_KEY_Return, 0).kind == MenuKey::PickCursor, "Esc closes, Enter picks");
         settings.modeMenuKeys = {"Shift+asciitilde"};
-        settings.shortcutOff  = "x";
         check(opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK) && !opensModeMenu(settings, {}, IBUS_KEY_grave, 0), "Shift+~ opens the menu instead of `");
-        check(menuKey(settings, IBUS_KEY_x, 0).mode == MenuMode::Off && menuKey(settings, IBUS_KEY_e, 0).kind == MenuKey::Pass, "a changed shortcut picks its mode");
         check(menuKey(settings, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK).kind == MenuKey::TypeMenuKey, "Shift+~ again types ~");
         settings.options.inputMethod = "VIQR";
         check(!opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "VIQR keeps ~ for its tone");
@@ -461,26 +362,20 @@ namespace {
     }
 
     void testMenu() {
-        IBusSettings settings                           = defaultSettings();
-        settings.options.inputMethod                    = "VNI";
-        settings.options.capitalizeMacro                = false;
-        settings.options.autoCapitalizeAfterPunctuation = true;
-        IBusPropList* menu                              = newSettingsMenu(settings);
+        IBusSettings settings        = defaultSettings();
+        settings.options.inputMethod = "VNI";
+        settings.options.enableMacro = false;
+        IBusPropList* menu           = newSettingsMenu(settings);
         g_object_ref_sink(menu);
         check(isChecked(menu, "InputMethod/VNI") && !isChecked(menu, "InputMethod/Telex"), "the menu checks the input method in use");
         check(isChecked(menu, "OutputCharset/Unicode"), "the menu checks the charset in use");
-        check(!isChecked(menu, "CapitalizeMacro") && findItem(menu, "CapitalizeMacro") != nullptr, "the menu shows capitalized macros off");
-        check(isChecked(menu, "AutoCapitalizeAfterPunctuation") && findItem(menu, "CapitalizeStartOfText") == nullptr,
-              "one Auto Capitalize item covers sentences and the start of the text, as in fcitx5");
+        check(!isChecked(menu, "EnableMacro") && findItem(menu, "EnableMacro") != nullptr, "the menu shows macros off");
         check(findItem(menu, SettingsWindowItem) != nullptr, "the menu opens the settings window");
         check(findItem(menu, "SpellCheck") == nullptr, "the menu has no Spell Check item");
         // GNOME Shell closes the menu on some switch clicks and not others; plain items always close it.
-        IBusProperty* capitalize  = findItem(menu, "CapitalizeMacro");
-        IBusProperty* startOfText = findItem(menu, "AutoCapitalizeAfterPunctuation");
-        check(ibus_property_get_prop_type(capitalize) == PROP_TYPE_NORMAL && ibus_property_get_prop_type(startOfText) == PROP_TYPE_NORMAL,
-              "on/off settings are plain items, not switches");
-        check(g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(capitalize)), "✖ ") && g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(startOfText)), "✔ "),
-              "a plain item shows its setting with ✔ or ✖");
+        IBusProperty* macro = findItem(menu, "EnableMacro");
+        check(ibus_property_get_prop_type(macro) == PROP_TYPE_NORMAL, "an on/off setting is a plain item, not a switch");
+        check(g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(macro)), "✖ "), "a plain item shows its setting with ✔ or ✖");
         IBusProperty* vietnamese = findItem(menu, InputModeItem);
         check(ibus_property_get_prop_type(vietnamese) == PROP_TYPE_NORMAL && g_str_has_prefix(ibus_text_get_text(ibus_property_get_label(vietnamese)), "✔ ") &&
                   isChecked(menu, InputModeItem),
@@ -513,16 +408,6 @@ namespace {
         g_object_ref_sink(combiningMenu);
         check(g_strcmp0(ibus_text_get_text(ibus_property_get_symbol(findItem(combiningMenu, InputModeItem))), "V") == 0, "combining Unicode has no dot");
         g_object_unref(combiningMenu);
-        IBusSettings hiding    = settings;
-        hiding.showMenuCharset = hiding.showMenuAutoCapitalize = false;
-        IBusPropList* hidden                                   = newSettingsMenu(hiding);
-        g_object_ref_sink(hidden);
-        check(!ibus_property_get_visible(findItem(hidden, "OutputCharset")) && !ibus_property_get_visible(findItem(hidden, "AutoCapitalizeAfterPunctuation")) &&
-                  ibus_property_get_visible(findItem(hidden, "CapitalizeMacro")),
-              "a hidden item stays in the menu, marked hidden, since GNOME Shell updates items only by key");
-        g_object_unref(hidden);
-        const IBusSettings read = readSettings(parseIni("ShowMenuMacro=False\n"));
-        check(!read.showMenuMacro && read.showMenuDictionary && !readSettings(parseIni(settingsText(read))).showMenuMacro, "ShowMenu settings are read and written");
 
         std::string key;
         std::string value;
@@ -532,13 +417,167 @@ namespace {
         check(settingForClick("OutputCharset/TCVN3 (ABC)", true, settings, key, value) && key == "OutputCharset" && value == "TCVN3 (ABC)", "choosing a charset");
         check(!settingForClick("OutputCharset/Nope", true, settings, key, value), "an unknown charset");
         // The state sent with a plain item is whatever the panel showed, so the saved setting decides.
-        check(settingForClick("CapitalizeMacro", false, settings, key, value) && key == "CapitalizeMacro" && value == "True", "turning capitalized macros on");
-        check(settingForClick("AutoCapitalizeAfterPunctuation", true, settings, key, value) && value == "False", "turning Auto Capitalize off");
-        settings.enableDictionary = false;
-        check(settingForClick("EnableDictionary", false, settings, key, value) && value == "True", "turning the dictionary on");
-        settings.directTyping = true;
-        check(settingForClick("DirectTyping", false, settings, key, value) && key == "DirectTyping" && value == "False", "turning Sen off");
+        check(settingForClick("EnableMacro", true, settings, key, value) && key == "EnableMacro" && value == "True", "turning macros on");
         check(!settingForClick("Mode", true, settings, key, value) && !settingForClick(SettingsWindowItem, true, settings, key, value), "items that are not settings");
+    }
+
+    // Emoji suggestions, the suggestion box and sayings are gone; a file from a release that had them still loads.
+    const char* const RemovedKeys    = "EmojiSuggestions=True\nYahooEmoticons=True\nEmojiPlacement=Instead of the word\nEnglishEmojiKeywords=True\n"
+                                       "EmojiBuiltinWords=True\nEmojiOfferAt=After each word\nGuessSayings=True\nPhraseSuggestions=True\nWordPhrases=2 words\n"
+                                       "ShortcutEmoji=w\nShortcutSuggest=g\nShowModeEmoji=True\nShowModeSuggest=True\n";
+    const char* const RemovedNames[] = {"EmojiSuggestions",  "YahooEmoticons", "EmojiPlacement", "EnglishEmojiKeywords", "EmojiBuiltinWords", "EmojiOfferAt",   "GuessSayings",
+                                        "PhraseSuggestions", "WordPhrases",    "ShortcutEmoji",  "ShortcutSuggest",      "ShowModeEmoji",     "ShowModeSuggest"};
+
+    void              testRemovedSettings(const fs::path& root) {
+        const std::string  old    = std::string("InputMethod=VNI\nFreeMarking=False\nGuessDiacritics=True\nFixTypos=True\nShowModeVim=False\n") + RemovedKeys;
+        const IBusSettings loaded = readSettings(parseIni(old));
+        check(loaded.options.inputMethod == "VNI" && !loaded.options.freeMarking && loaded.options.guessDiacritics && !loaded.showModeVim,
+                           "a file with removed keys keeps every other value");
+        const IniFile written = parseIni(settingsText(loaded));
+        for (const char* removed : RemovedNames)
+            check(written.top.count(removed) == 0, std::string(removed) + " is no longer written");
+
+        // The engine leaves the old lines where they are and adds none of them.
+        SettingsPaths paths = pathsIn(root / "kept");
+        write(paths.settingsFile(), old);
+        write(paths.importedMark(), "");
+        write(paths.senDefaultMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", std::string("SettingsVersion=7\n") + RemovedKeys);
+        check(prepareSettings(paths), "prepare a file with removed keys");
+        const IniFile kept = parseIni(read(paths.settingsFile()));
+        check(valueOf(kept, "EmojiSuggestions") == "True" && valueOf(kept, "GuessSayings") == "True" && valueOf(kept, "InputMethod") == "VNI",
+                           "the removed lines stay in the file as they were");
+
+        paths = pathsIn(root / "not-added");
+        write(paths.settingsFile(), "InputMethod=VNI\n");
+        write(paths.importedMark(), "");
+        write(paths.senDefaultMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", std::string("SettingsVersion=7\n") + RemovedKeys);
+        check(prepareSettings(paths), "upgrade a file from before fixing typos");
+        const IniFile upgraded = parseIni(read(paths.settingsFile()));
+        for (const char* removed : RemovedNames)
+            check(upgraded.top.count(removed) == 0, std::string(removed) + " is not added to an older file");
+
+        paths = pathsIn(root / "imported");
+        write(paths.fcitxConfigDir + "/ngosen.conf", std::string("SettingsVersion=3\nInputMethod=VNI\n") + RemovedKeys);
+        write(paths.fcitxConfigDir + "/ngosen-emoji-words.conf", "[Words/0]\nKeyword=sếp\nEmoji=👔\n");
+        write(paths.fcitxConfigDir + "/ngosen-emoji-apps.conf", "telegram\n");
+        write(paths.fcitxConfigDir + "/ngosen-suggest-apps.conf", "kate\n");
+        check(prepareSettings(paths), "import from an fcitx5 edition with emoji and word suggestions");
+        const IniFile imported = parseIni(read(paths.settingsFile()));
+        check(valueOf(imported, "InputMethod") == "VNI", "the rest of the fcitx5 settings come over");
+        for (const char* removed : RemovedNames)
+            check(imported.top.count(removed) == 0, std::string(removed) + " is not imported");
+        for (const char* name : {"ngosen-emoji-words.conf", "ngosen-emoji-apps.conf", "ngosen-suggest-apps.conf"})
+            check(!fs::exists(paths.configDir + "/" + name), std::string(name) + " is not copied");
+    }
+
+    // A file that still shows these items, with Đoán dấu on, gets neither of them.
+    void testMenuWithoutRemovedItems() {
+        const IBusSettings settings = readSettings(parseIni(std::string("GuessDiacritics=True\nShowModeTeencode=True\nShowModeVim=True\nShowModeLatex=True\n") + RemovedKeys));
+        const auto         items    = modeMenuItems(settings);
+        for (const auto& item : items)
+            check(item.label.find("Emoji") == std::string::npos && item.label.find("Word suggestions") == std::string::npos, "no removed item in the menu: " + item.label);
+        check(items.size() == 6, "the menu has the typing modes, teencode, Vim mode and LaTeX symbols");
+        check(menuKey(settings, IBUS_KEY_w, 0).kind == MenuKey::Pass && menuKey(settings, IBUS_KEY_g, 0).kind == MenuKey::Pass,
+              "w and g pick nothing, so they close the menu and type");
+    }
+
+    // Settings that chose what the menus show, their keys and order, and BackspaceRemovesTone, as an older release wrote them.
+    const char* const        DroppedKeys    = "ShortcutSen=a\nShortcutPreedit=b\nShortcutOff=x\nShortcutVim=m\nShortcutTeencode=k\nShortcutLatex=\n"
+                                              "ShowModeSen=False\nShowModePreedit=False\nShowModeOff=False\nModeOrder=Off,Preedit,Sen,Latex,Vim,Teencode\n"
+                                              "CycleModeKey=Control+grave\nBackspaceRemovesTone=True\nShowMenuInputMethod=False\nShowMenuCharset=False\n"
+                                              "ShowMenuMacro=False\nShowMenuCapitalizeMacro=False\nShowMenuAutoCapitalize=False\nShowMenuAutoRestore=False\n"
+                                              "ShowMenuDictionary=False\n";
+    const char* const        DroppedNames[] = {"ShortcutSen",
+                                               "ShortcutPreedit",
+                                               "ShortcutOff",
+                                               "ShortcutVim",
+                                               "ShortcutTeencode",
+                                               "ShortcutLatex",
+                                               "ShowModeSen",
+                                               "ShowModePreedit",
+                                               "ShowModeOff",
+                                               "ModeOrder",
+                                               "CycleModeKey",
+                                               "BackspaceRemovesTone",
+                                               "ShowMenuInputMethod",
+                                               "ShowMenuCharset",
+                                               "ShowMenuMacro",
+                                               "ShowMenuCapitalizeMacro",
+                                               "ShowMenuAutoCapitalize",
+                                               "ShowMenuAutoRestore",
+                                               "ShowMenuDictionary"};
+
+    std::vector<std::string> topItems(IBusPropList* menu) {
+        std::vector<std::string> keys;
+        for (guint i = 0; IBusProperty* item = ibus_prop_list_get(menu, i); ++i)
+            keys.emplace_back(ibus_property_get_key(item));
+        return keys;
+    }
+
+    // The tray menu and the ` menu are the same for everyone, as in the fcitx5 edition.
+    void testFixedMenus(const fs::path& root) {
+        const IBusSettings old = readSettings(
+            parseIni(std::string("InputMethod=VNI\nFreeMarking=False\nShowModeVim=False\nShowModeTeencode=True\nShowModeLatex=True\nLockWordModifier=Alt\n") + DroppedKeys));
+        IBusPropList* tray = newSettingsMenu(old);
+        g_object_ref_sink(tray);
+        check(topItems(tray) == std::vector<std::string>{InputModeItem, "InputMethod", "OutputCharset", "EnableMacro", SaveTypingLogItem, SettingsWindowItem},
+              "the tray menu has its six items in order");
+        bool allShown = true;
+        for (guint i = 0; IBusProperty* item = ibus_prop_list_get(tray, i); ++i)
+            allShown = allShown && ibus_property_get_visible(item);
+        check(allShown, "an item hidden by an older release shows again");
+        g_object_unref(tray);
+        std::string key;
+        std::string value;
+        for (const char* gone : {"DirectTyping", "CapitalizeMacro", "AutoCapitalizeAfterPunctuation", "AutoNonVnRestore", "EnableDictionary"})
+            check(!settingForClick(gone, false, old, key, value), std::string("a click on a former tray item changes nothing: ") + gone);
+
+        using M = MenuMode;
+        check(menuModes(old) == std::vector<MenuMode>{M::Sen, M::Preedit, M::Off, M::Teencode, M::Latex}, "the ` menu keeps its order and always has the typing modes");
+        check(menuKey(old, IBUS_KEY_x, 0).kind == MenuKey::Pass && menuKey(old, IBUS_KEY_e, 0).mode == M::Off && menuKey(old, IBUS_KEY_1, 0).mode == M::Sen &&
+                  menuKey(old, IBUS_KEY_q, 0).mode == M::Preedit && menuKey(old, IBUS_KEY_l, 0).mode == M::Latex,
+              "the ` menu keys are fixed");
+        const auto withVim = modeMenuItems(old, {true, false, false});
+        check(std::any_of(withVim.begin(), withVim.end(), [](const MenuItem& item) { return item.mode == M::Vim && item.label == "Vim mode: on"; }),
+              "an app with Vim mode on gets the Vim item while it is hidden, to turn it off");
+        IBusSettings hidden     = defaultSettings();
+        hidden.showModeVim      = false;
+        hidden.showModeTeencode = false;
+        hidden.showModeLatex    = false;
+        check(menuModes(hidden) == std::vector<MenuMode>{M::Sen, M::Preedit, M::Off}, "hidden switches leave the ` menu");
+        const auto allOn = modeMenuItems(hidden, {true, true, true});
+        check(allOn.size() == 6 && allOn[3].mode == M::Teencode && allOn[4].mode == M::Vim && allOn[5].mode == M::Latex,
+              "every switch an app has on is listed, in the fixed order");
+
+        check(old.options.inputMethod == "VNI" && !old.options.freeMarking && !old.showModeVim && old.options.lockWordKey == LockWordKey::Alt,
+              "an old file with removed keys keeps every other value");
+        check(!old.options.backspaceRemovesTone, "Backspace always deletes the letter, whatever an old file says");
+        const IniFile written = parseIni(settingsText(old));
+        for (const char* dropped : DroppedNames)
+            check(written.top.count(dropped) == 0, std::string(dropped) + " is no longer written");
+        for (const char* kept : {"ModernStyle", "FreeMarking", "CapitalizeMacro", "RawWordAfterSlash", "LockWordModifier", "ShowModeVim", "DirectTyping"})
+            check(written.top.count(kept) != 0, std::string(kept) + " is still written");
+
+        // The engine edits single lines, so the removed ones stay where they are and none is added.
+        SettingsPaths paths = pathsIn(root / "kept");
+        write(paths.settingsFile(), std::string("InputMethod=VNI\n") + DroppedKeys);
+        write(paths.importedMark(), "");
+        write(paths.senDefaultMark(), "");
+        check(prepareSettings(paths), "prepare a file with removed keys");
+        const IniFile kept = parseIni(read(paths.settingsFile()));
+        check(valueOf(kept, "ShortcutOff") == "x" && valueOf(kept, "ModeOrder") == "Off,Preedit,Sen,Latex,Vim,Teencode" && valueOf(kept, "InputMethod") == "VNI",
+              "the removed lines stay in the file as they were");
+        paths = pathsIn(root / "not-added");
+        write(paths.settingsFile(), "InputMethod=VNI\n");
+        write(paths.importedMark(), "");
+        write(paths.senDefaultMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", std::string("SettingsVersion=7\n") + DroppedKeys);
+        check(prepareSettings(paths), "update a file from before the removed keys");
+        const IniFile updated = parseIni(read(paths.settingsFile()));
+        for (const char* dropped : DroppedNames)
+            check(updated.top.count(dropped) == 0, std::string(dropped) + " is not added to an older file");
     }
 
     const char* const FcitxSwitches = "[Switches]\n[Switches/0]\nApp=kate\nVietnamese=False\n\n";
@@ -559,7 +598,6 @@ namespace {
         write(paths.fcitxConfigDir + "/ngosen-teencode-apps.conf", "discord\n");
         write(paths.fcitxConfigDir + "/ngosen-latex-apps.conf", "texstudio\n");
         write(paths.fcitxConfigDir + "/ngosen-web-terminal-apps.conf", "orca\n");
-        write(paths.fcitxConfigDir + "/ngosen-emoji-apps.conf", "telegram\n");
         write(paths.fcitxConfigDir + "/ngosen-emoji-off-apps.conf", "kate\n");
         check(prepareSettings(paths), "import succeeds");
         const IniFile settings = parseIni(read(paths.settingsFile()));
@@ -576,7 +614,6 @@ namespace {
         check(read(paths.teencodeAppsFile()) == "discord\n", "the apps with teencode copied as they are");
         check(read(paths.latexAppsFile()) == "texstudio\n", "the apps with LaTeX symbols copied as they are");
         check(read(paths.webTerminalAppsFile()) == "orca\n", "the apps with an xterm.js terminal copied as they are");
-        check(read(paths.emojiAppsFile()) == "telegram\n", "the apps with emoji copied as they are");
         // fcitx5 no longer reads its list of apps with emoji turned off, so neither does this edition.
         check(!fs::exists(paths.configDir + "/ngosen-emoji-off-apps.conf"), "the old list of apps without emoji not copied");
 
@@ -640,7 +677,6 @@ namespace {
         SettingsPaths paths = upgraded("guessing-on", "InputMethod=VNI\nGuessDiacritics=True\n");
         IniFile       ini   = parseIni(read(paths.settingsFile()));
         check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "True", "an update turns Đoán dấu off and keeps fixing on");
-        check(valueOf(ini, "EmojiBuiltinWords") == "True", "an update keeps the built-in emoji keywords");
         check(valueOf(ini, "InputMethod") == "VNI", "the upgrade keeps the other settings");
 
         paths = upgraded("guessing-off", "GuessDiacritics=False\n");
@@ -660,39 +696,27 @@ namespace {
         check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "AutoCapitalizeAfterPunctuation") == "False",
               "Auto Capitalize turned off afterwards stays off");
 
-        // A phrase length saved here stays this edition's choice when fcitx5 has the switch.
-        paths = pathsIn(root / "phrases-here");
-        write(paths.settingsFile(), "FixTypos=True\nWordPhrases=Off\n");
-        write(paths.importedMark(), "");
-        write(paths.senDefaultMark(), "");
-        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=7\nPhraseSuggestions=True\n");
-        check(prepareSettings(paths) && readSettings(parseIni(read(paths.settingsFile()))).options.phraseWords == 0, "phrases turned off here stay off");
-
         // fcitx5 upgrades its own file only when it runs; an older one imported here gets the same upgrade.
         const SettingsPaths oldFcitx = pathsIn(root / "old-fcitx5");
         write(oldFcitx.fcitxConfigDir + "/ngosen.conf",
               "SettingsVersion=2\nGuessDiacritics=False\nWordPhrases=Off\nAutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n");
         check(prepareSettings(oldFcitx), "import from an older fcitx5 edition");
         ini = parseIni(read(oldFcitx.settingsFile()));
-        check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "EmojiBuiltinWords") == "True" &&
-                  valueOf(ini, "PhraseSuggestions") == "False" && valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True",
+        check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True",
               "an older fcitx5 file is upgraded as fcitx5 would");
         const SettingsPaths newFcitx = pathsIn(root / "new-fcitx5");
-        write(newFcitx.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=7\nGuessDiacritics=True\nPhraseSuggestions=False\n");
+        write(newFcitx.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=7\nGuessDiacritics=True\n");
         check(prepareSettings(newFcitx), "import from a current fcitx5 edition");
         ini = parseIni(read(newFcitx.settingsFile()));
-        check(valueOf(ini, "GuessDiacritics") == "True" && valueOf(ini, "FixTypos") == "True" && valueOf(ini, "PhraseSuggestions") == "False" &&
-                  valueOf(ini, "EmojiBuiltinWords") == "False",
-              "a current fcitx5 file is imported as it is, phrases off included");
+        check(valueOf(ini, "GuessDiacritics") == "True" && valueOf(ini, "FixTypos") == "True", "a current fcitx5 file is imported as it is");
 
         const SettingsPaths fresh = pathsIn(root / "fresh");
         check(prepareSettings(fresh), "a new install");
         ini = parseIni(read(fresh.settingsFile()));
-        check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "True" && valueOf(ini, "EmojiBuiltinWords") == "False",
-              "a new install starts with fixing on, Đoán dấu off and no built-in emoji keywords");
-        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True" && valueOf(ini, "ShortcutLatex") == "l", "a new install capitalizes and has LaTeX on l");
+        check(valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "FixTypos") == "False", "a new install starts with fixing and Đoán dấu off");
+        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "False", "a new install leaves capitals off");
 
-        // fcitx5 writes only what differs from its defaults, and capitals became its default at version 9.
+        // fcitx5 writes only what differs from its defaults, and capitals were its default at version 9 only.
         const auto imported = [&root](const char* dir, const char* fcitx) {
             const SettingsPaths at = pathsIn(root / dir);
             write(at.fcitxConfigDir + "/ngosen.conf", fcitx);
@@ -700,11 +724,12 @@ namespace {
             return parseIni(read(at.settingsFile()));
         };
         check(valueOf(imported("caps-old", "SettingsVersion=7\n"), "AutoCapitalizeAfterPunctuation") == "False", "an fcitx5 user from before keeps capitals off");
-        check(valueOf(imported("caps-new", "SettingsVersion=9\n"), "AutoCapitalizeAfterPunctuation") == "True", "a current fcitx5 user has the new default");
+        check(valueOf(imported("caps-on", "SettingsVersion=9\n"), "AutoCapitalizeAfterPunctuation") == "True", "an fcitx5 user who started with capitals on keeps them");
+        check(valueOf(imported("caps-off", "SettingsVersion=9\nAutoCapitalizeAfterPunctuation=False\n"), "AutoCapitalizeAfterPunctuation") == "False",
+              "one who turned them off keeps them off");
+        check(valueOf(imported("caps-new", "SettingsVersion=10\n"), "AutoCapitalizeAfterPunctuation") == "False", "a current fcitx5 user has the new default");
         check(valueOf(imported("caps-start", "SettingsVersion=5\nCapitalizeStartOfText=True\n"), "AutoCapitalizeAfterPunctuation") == "True",
               "capitalizing the start of the text still turns capitals on");
-        check(valueOf(imported("latex-l-taken", "SettingsVersion=7\nShortcutVim=l\n"), "ShortcutLatex").empty(), "an fcitx5 item already on l keeps it, LaTeX gets no key");
-        check(valueOf(imported("latex-l-free", "SettingsVersion=7\n"), "ShortcutLatex") == "l", "otherwise LaTeX takes l");
     }
 
     // A settings file without an option added later: fcitx5's choice comes over once, else the default.
@@ -742,22 +767,11 @@ namespace {
 
         paths = pathsIn(root / "mode-menu");
         earlier(paths, "InputMethod=VNI\n");
-        write(paths.fcitxConfigDir + "/ngosen.conf", "ShowModeOff=False\nShowMenuCharset=False\nUiLanguage=English\nModeOrder=Off,Sen\n[CycleModeKey]\n0=Control+grave\n");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "ShowModeVim=False\nUiLanguage=English\n");
         check(prepareSettings(paths), "mode menu settings added after the import are carried over");
         const IBusSettings menu = readSettings(parseIni(read(paths.settingsFile())));
-        check(!menu.showModeOff && menu.modeOrder == "Off,Sen,Preedit,Emoji,Suggest,Teencode,Vim,Latex" && menu.cycleModeKeys == std::vector<std::string>{"Control+grave"},
-              "the mode menu set up in fcitx5 comes over");
-        check(!menu.showMenuCharset && menu.showMenuCapitalizeMacro, "items hidden from the fcitx5 tray menu stay hidden");
+        check(!menu.showModeVim && menu.showModeLatex, "the switches hidden from the fcitx5 mode menu stay hidden");
         check(menu.uiLanguage == "English", "the interface language picked in fcitx5 comes over");
-
-        paths = pathsIn(root / "latex-l-taken-here");
-        earlier(paths, "ShortcutOff=l\n");
-        check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "ShortcutLatex").empty() &&
-                  readSettings(parseIni(read(paths.settingsFile()))).shortcutOff == "l",
-              "an item already on l keeps it after the update, LaTeX gets no key");
-        paths = pathsIn(root / "latex-l-free-here");
-        earlier(paths, "ShortcutOff=e\n");
-        check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "ShortcutLatex") == "l", "otherwise the update puts LaTeX on l");
 
         paths = pathsIn(root / "toggle-scope");
         earlier(paths, "InputMethod=VNI\n");
@@ -776,7 +790,7 @@ namespace {
         earlier(paths, "InputMethod=VNI\n");
         check(prepareSettings(paths) && parseIni(read(paths.settingsFile())).top.count("EnableMacroInOffMode") != 0 &&
                   !readSettings(parseIni(read(paths.settingsFile()))).options.enableMacroInOffMode,
-              "macros in English take the default without fcitx5 settings");
+              "macros in English stay off in an earlier file without fcitx5 settings");
 
         // This edition has its own switch key, so an earlier file without one keeps Ctrl+Shift.
         paths = pathsIn(root / "toggle-key");
@@ -784,6 +798,77 @@ namespace {
         write(paths.fcitxConfigDir + "/ngosen.conf", "ToggleKey=Shift+Alt_L Shift+Alt_R Alt+Shift_L Alt+Shift_R\n");
         check(prepareSettings(paths) && readSettings(parseIni(read(paths.settingsFile()))).toggleKeys == defaultToggleKeys(),
               "fcitx5's switch key does not replace this edition's");
+    }
+
+    // Each step of fcitx5's upgradeSettings() for a saved file, on both sides of its version.
+    void testFcitxUpgradeSteps() {
+        const auto upgraded = [](const std::string& version, const std::string& rest = "") {
+            return upgradedFcitxSettings(parseIni((version.empty() ? "" : "SettingsVersion=" + version + "\n") + rest));
+        };
+        check(valueOf(upgraded("8"), "AutoCapitalizeAfterPunctuation") == "<missing>" && valueOf(upgraded("9"), "AutoCapitalizeAfterPunctuation") == "True" &&
+                  valueOf(upgraded("10"), "AutoCapitalizeAfterPunctuation") == "<missing>",
+              "version 9 alone keeps capitals on");
+        check(valueOf(upgraded("1"), "ChatShorthand") == "<missing>" && valueOf(upgraded("2"), "ChatShorthand") == "True" && valueOf(upgraded("10"), "ChatShorthand") == "True" &&
+                  valueOf(upgraded("11"), "ChatShorthand") == "<missing>",
+              "versions 2 to 10 keep chat abbreviations on");
+        for (const char* key : {"ShowModeTeencode", "ShowModeVim", "ShowModeLatex"})
+            check(valueOf(upgraded("11"), key) == "True" && valueOf(upgraded("12"), key) == "<missing>", std::string("versions before 12 keep ") + key + " on");
+        check(valueOf(upgraded("12"), "EnableMacroInOffMode") == "False" && valueOf(upgraded("13"), "EnableMacroInOffMode") == "<missing>",
+              "versions before 13 keep macros in English off");
+        check(valueOf(upgraded("13"), "FixTypos") == "True" && valueOf(upgraded("14"), "FixTypos") == "<missing>", "versions before 14 keep fixing on");
+        check(valueOf(upgraded("4", "GuessDiacritics=False\n"), "FixTypos") == "False" && valueOf(upgraded("4", "GuessDiacritics=True\n"), "FixTypos") == "True",
+              "Đoán dấu turned off before version 5 still turns fixing off");
+        check(valueOf(upgraded("10", "ChatShorthand=False\nShowModeVim=False\nFixTypos=False\nEnableMacroInOffMode=True\n"), "ChatShorthand") == "False" &&
+                  valueOf(upgraded("10", "ShowModeVim=False\n"), "ShowModeVim") == "False" && valueOf(upgraded("10", "FixTypos=False\n"), "FixTypos") == "False" &&
+                  valueOf(upgraded("10", "EnableMacroInOffMode=True\n"), "EnableMacroInOffMode") == "True",
+              "a value in the file is kept");
+        const IniFile none = upgraded("");
+        check(valueOf(none, "ChatShorthand") == "<missing>" && valueOf(none, "ShowModeVim") == "True" && valueOf(none, "FixTypos") == "True",
+              "a file without SettingsVersion is version 0, as fcitx5 reads it");
+        check(upgraded("14").top.size() == 1, "a current file is left as it is");
+    }
+
+    // New installs get the new defaults; a file written before them keeps what it meant.
+    void testNewDefaults(const fs::path& root) {
+        const auto prepared = [&root](const char* dir, const char* settings, const char* fcitx) {
+            const SettingsPaths paths = pathsIn(root / dir);
+            if (settings != nullptr) {
+                write(paths.settingsFile(), settings);
+                write(paths.importedMark(), "");
+            }
+            if (fcitx != nullptr)
+                write(paths.fcitxConfigDir + "/ngosen.conf", fcitx);
+            check(prepareSettings(paths), std::string("prepare ") + dir);
+            return readSettings(parseIni(read(paths.settingsFile())));
+        };
+        const auto allOff = [](const IBusSettings& s) { return !s.options.fixTypos && !s.options.chatShorthand && !s.showModeTeencode && !s.showModeVim && !s.showModeLatex; };
+        const auto allOn  = [](const IBusSettings& s) { return s.options.fixTypos && s.options.chatShorthand && s.showModeTeencode && s.showModeVim && s.showModeLatex; };
+        check(allOff(prepared("fresh", nullptr, nullptr)), "a new install has fixing, chat abbreviations and the hidden menu items off");
+        check(allOn(prepared("earlier", "InputMethod=VNI\n", nullptr)), "a file from an earlier release keeps them on");
+        IBusSettings chosen          = defaultSettings();
+        chosen.options.fixTypos      = true;
+        chosen.options.chatShorthand = true;
+        chosen.showModeVim           = true;
+        check(sameOptions(prepared("chosen-on", settingsText(chosen).c_str(), nullptr), chosen), "values in the file are kept");
+        check(sameOptions(prepared("chosen-off", settingsText(defaultSettings()).c_str(), "SettingsVersion=10\n"), defaultSettings()), "values in the file are kept over fcitx5's");
+
+        check(allOn(prepared("import-10", nullptr, "SettingsVersion=10\n")), "an fcitx5 file from version 10 keeps them on");
+        check(allOff(prepared("import-14", nullptr, "SettingsVersion=14\n")), "a current fcitx5 file has the new defaults");
+        check(!prepared("import-4", nullptr, "SettingsVersion=4\nGuessDiacritics=False\n").options.fixTypos, "Đoán dấu off in an old fcitx5 file turns fixing off");
+        check(allOn(prepared("later-10", "InputMethod=VNI\n", "SettingsVersion=10\n")), "a key added later comes from a version 10 fcitx5 file upgraded");
+        const IBusSettings later = prepared("later-14", "InputMethod=VNI\nFixTypos=True\n", "SettingsVersion=14\n");
+        check(!later.options.chatShorthand && !later.showModeVim && later.options.fixTypos, "a key added later comes from a current fcitx5 file as it is");
+
+        // Macros in English: on for new installs, off for a file or an fcitx5 version from before.
+        check(prepared("macro-fresh", nullptr, nullptr).options.enableMacroInOffMode, "a new install expands macros in English");
+        check(!prepared("macro-earlier", "InputMethod=VNI\n", nullptr).options.enableMacroInOffMode, "a file from an earlier release keeps macros in English off");
+        check(!prepared("macro-import-12", nullptr, "SettingsVersion=12\n").options.enableMacroInOffMode, "an fcitx5 file from version 12 keeps macros in English off");
+        check(prepared("macro-import-13", nullptr, "SettingsVersion=13\n").options.enableMacroInOffMode, "an fcitx5 file from version 13 expands macros in English");
+        check(prepared("macro-import-14", nullptr, "SettingsVersion=14\n").options.enableMacroInOffMode, "a current fcitx5 file expands macros in English");
+        check(!prepared("macro-later-12", "InputMethod=VNI\n", "SettingsVersion=12\n").options.enableMacroInOffMode,
+              "macros in English added later come from a version 12 fcitx5 file upgraded");
+        check(prepared("macro-later-14", "InputMethod=VNI\n", "SettingsVersion=14\n").options.enableMacroInOffMode,
+              "macros in English added later come from a current fcitx5 file as it is");
     }
 
     // A run killed after any write leaves files the next run finishes into the same result.
@@ -877,6 +962,43 @@ namespace {
         check(!dropDuplicateLayoutOnce(pathsIn(root / "failing"), true, store, noWrite) && stored == Sources{us, ngosen}, "an unwritable mark leaves the sources alone");
     }
 
+    // Gõ ngắn: off for everyone until turned on, here or in fcitx5.
+    void testShortTyping(const fs::path& root) {
+        const auto value = [](const SettingsPaths& paths, const char* key) { return valueOf(parseIni(read(paths.settingsFile())), key); };
+        const auto both  = [&value](const SettingsPaths& paths) { return value(paths, "ShortFinals") + " " + value(paths, "ShortOnsets"); };
+        check(!defaultSettings().options.shortFinals && !defaultSettings().options.shortOnsets, "short typing is off by default, as in the core");
+        const IBusSettings read = readSettings(parseIni("ShortFinals=True\nShortOnsets=True\n"));
+        check(read.options.shortFinals && read.options.shortOnsets, "ShortFinals and ShortOnsets are read");
+        IBusSettings on        = defaultSettings();
+        on.options.shortFinals = true;
+        check(readSettings(parseIni(settingsText(on))).options.shortFinals && !readSettings(parseIni(settingsText(on))).options.shortOnsets, "short typing round trip");
+
+        SettingsPaths paths = pathsIn(root / "fresh");
+        check(prepareSettings(paths) && both(paths) == "False False", "a new install writes short typing off");
+
+        const auto earlier = [](const SettingsPaths& at, const char* settings) {
+            write(at.settingsFile(), settings);
+            write(at.importedMark(), "");
+        };
+        paths = pathsIn(root / "earlier");
+        earlier(paths, "InputMethod=VNI\n");
+        check(prepareSettings(paths) && both(paths) == "False False", "an earlier file gets short typing off");
+
+        paths = pathsIn(root / "earlier-fcitx5");
+        earlier(paths, "InputMethod=VNI\n");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nShortFinals=True\n");
+        check(prepareSettings(paths) && both(paths) == "True False", "short typing turned on in fcitx5 comes over to an earlier file");
+
+        paths = pathsIn(root / "chosen-here");
+        earlier(paths, "ShortOnsets=False\n");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nShortOnsets=True\n");
+        check(prepareSettings(paths) && value(paths, "ShortOnsets") == "False", "short typing chosen in this edition is kept over fcitx5's");
+
+        paths = pathsIn(root / "import");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nShortOnsets=True\n");
+        check(prepareSettings(paths) && both(paths) == "False True", "importing from fcitx5 keeps its short typing");
+    }
+
 } // namespace
 
 int main() {
@@ -888,7 +1010,6 @@ int main() {
     const fs::path root(dir);
     testValues();
     testLists();
-    testEmojiWords();
     testSettings();
     testOneSetting();
     testToggleKeys();
@@ -905,8 +1026,14 @@ int main() {
     testKilledHalfway(root / "killed");
     testLaterSettingsCarriedOver(root / "later");
     testGuessingUpgrade(root / "guessing");
+    testFcitxUpgradeSteps();
+    testNewDefaults(root / "new-defaults");
     testSenDefault(root / "sen");
     testDuplicateLayout(root / "sources");
+    testRemovedSettings(root / "removed");
+    testMenuWithoutRemovedItems();
+    testFixedMenus(root / "fixed");
+    testShortTyping(root / "short");
     fs::remove_all(root);
     if (failures == 0)
         std::cout << "all settings checks passed\n";

@@ -4,7 +4,7 @@
 #   cd packaging/arch && makepkg -si
 
 pkgname=ibus-ngosen
-pkgver=1.10.1
+pkgver=1.11.0
 pkgrel=1
 pkgdesc="Ngó Sen, a Vietnamese input method for IBus"
 arch=('x86_64')
@@ -32,6 +32,9 @@ check() {
 
 package() {
     DESTDIR="$pkgdir" cmake --install build
+    # bamboo-core, built into the engine, is the MIT part.
+    install -Dm644 "$startdir/../../ngosen/bamboo-rs/vendor/bamboo-core/LICENSE" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE.bamboo-core"
     # The tables of Đoán dấu, counted in Wikipedia and FineWeb-2.
     install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$startdir/../../ngosen/LICENSES/CC-BY-SA-4.0.txt" \
         "$startdir/../../ngosen/LICENSES/ODC-By-1.0.txt"

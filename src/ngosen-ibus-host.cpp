@@ -80,6 +80,13 @@ namespace ngosen {
         };
 
         GSourceFuncs GlibTimer::funcs_ = {nullptr, nullptr, &GlibTimer::dispatch, nullptr, nullptr, nullptr};
+
+        // Wine sets the class to the program's file name, and Proton to the Steam app or its own name.
+        bool isWineWindowClass(const std::string& windowClass) {
+            constexpr size_t Suffix = 4;
+            return isStartsWith(windowClass, "steam_app_") || windowClass == "steam_proton" ||
+                (windowClass.size() > Suffix && g_ascii_strcasecmp(windowClass.c_str() + windowClass.size() - Suffix, ".exe") == 0);
+        }
     } // namespace
 
     void IBusHost::commitText(const std::string& text) {
@@ -195,6 +202,9 @@ namespace ngosen {
         client_ = std::move(client);
         // Qt's IBus module names every app after itself, while WPS needs its own rule.
         windowClass_ = client_ == "QIBusInputContext" ? xFocusedWindowClass() : std::string();
+        // ibus-x11 names every XIM client "xim", while Wine needs its own rule. The others keep that name.
+        if (client_ == "xim" && isWineWindowClass(xFocusedWindowClass()))
+            windowClass_ = "wine";
     }
 
     Field IBusHost::field() const {
@@ -225,8 +235,6 @@ namespace ngosen {
         f.password         = purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
         // Chrome marks every field of an incognito window; that keeps the text out of logs, not out of typing.
         f.sensitive = (hints_ & IBUS_INPUT_HINT_PRIVATE) != 0;
-        // Every IBus panel draws the lookup table next to the cursor; the fake context has no cursor to draw at.
-        f.drawsCandidates = !inFakeContext();
         return f;
     }
 
@@ -252,17 +260,6 @@ namespace ngosen {
 
     void IBusHost::clearPreedit() {
         preedit_.clear();
-    }
-
-    void IBusHost::showHint(const std::string& text) {
-        preedit_.clear();
-        IBusText*   hint   = ibus_text_new_from_string(text.c_str());
-        const guint length = static_cast<guint>(g_utf8_strlen(text.c_str(), -1));
-        if (length > 0)
-            ibus_text_append_attribute(hint, IBUS_ATTR_TYPE_UNDERLINE, IBUS_ATTR_UNDERLINE_SINGLE, 0, length);
-        // The word is already in the app, so the cursor stays before the hint, and the app drops it rather
-        // than commit it on reset or focus out.
-        ibus_engine_update_preedit_text_with_mode(engine_, hint, 0, length > 0, IBUS_ENGINE_PREEDIT_CLEAR);
     }
 
     void IBusHost::resetPanel() {
@@ -297,10 +294,8 @@ namespace ngosen {
             tableShown_ = false;
             return;
         }
-        // A row's labels carry their own keys, so none of them is highlighted.
-        const bool       row   = list_->layout == CandidateLayout::Row;
-        IBusLookupTable* table = ibus_lookup_table_new(static_cast<guint>(list_->pageSize), static_cast<guint>(list_->cursor), !row, FALSE);
-        ibus_lookup_table_set_orientation(table, row ? IBUS_ORIENTATION_HORIZONTAL : IBUS_ORIENTATION_VERTICAL);
+        IBusLookupTable* table = ibus_lookup_table_new(static_cast<guint>(list_->pageSize), static_cast<guint>(list_->cursor), TRUE, FALSE);
+        ibus_lookup_table_set_orientation(table, IBUS_ORIENTATION_VERTICAL);
         // The core numbers the candidates itself. A blank label keeps GNOME Shell from adding a number, but
         // the panel on KDE Plasma still adds one, so the core's number goes out as the label instead.
         const auto split = splitCandidateNumbers(list_->labels);
@@ -341,14 +336,14 @@ namespace ngosen {
         showAuxiliary();
     }
 
-    void IBusHost::showCandidates(const std::vector<std::string>& labels, int pageSize, std::function<void(size_t)> onPick, CandidateLayout layout) {
+    void IBusHost::showCandidates(const std::vector<std::string>& labels, int pageSize, std::function<void(size_t)> onPick) {
         tableDirty_ = true;
         if (labels.empty()) {
             list_.reset();
             return;
         }
         // IBus aborts on a page of more than 16.
-        list_ = CandidateList{labels, std::clamp(pageSize, 1, 16), 0, std::move(onPick), layout};
+        list_ = CandidateList{labels, std::clamp(pageSize, 1, 16), 0, std::move(onPick)};
     }
 
     void IBusHost::hideCandidates() {
@@ -362,7 +357,7 @@ namespace ngosen {
         CandidatePage page;
         page.total    = static_cast<int>(list_->labels.size());
         page.pageSize = list_->pageSize;
-        page.cursor   = list_->layout == CandidateLayout::Row ? -1 : list_->cursor;
+        page.cursor   = list_->cursor;
         page.page     = list_->cursor / list_->pageSize;
         page.hasPrev  = page.page > 0;
         page.hasNext  = (page.page + 1) * page.pageSize < page.total;

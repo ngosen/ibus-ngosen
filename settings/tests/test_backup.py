@@ -6,7 +6,7 @@ import os
 import tempfile
 import unittest
 
-from ngosen_settings import backup, emoji_words, ini, keys
+from ngosen_settings import app_lists, backup, ini, keys
 from ngosen_settings.store import Engine, Store, read_text, write_text
 
 from .test_window import CAN_RUN, FakeSources, Vietnamese, window
@@ -21,7 +21,6 @@ DEFAULTS = {
     "DirectTyping": "True",
     "ToggleKey": DEFAULT_TOGGLE,
     "ModeMenuKey": "grave",
-    "CycleModeKey": "",
     "ConvertKey": "",
 }
 
@@ -50,11 +49,11 @@ class FileEngine:
 
 
 class UpgradingEngine(FileEngine):
-    """An engine that also reads the settings added with fixing typos and the built-in emoji words."""
+    """An engine that also reads the settings added with fixing typos."""
 
     def settings(self):
         top = ini.parse(read_text(os.path.join(self.folder, "ngosen.conf")) or "")[0]
-        added = {"GuessDiacritics": "False", "FixTypos": "True", "EmojiBuiltinWords": "False"}
+        added = {"GuessDiacritics": "False", "FixTypos": "True"}
         return {**super().settings(), **{key: top.get(key, v) for key, v in added.items()}}
 
 
@@ -84,6 +83,25 @@ def fcitx5_backup(**config):
     }
 
 
+def old_backup():
+    """A backup of IBus 1.10, which still had emoji and word suggestions."""
+    data = fcitx5_backup(
+        EmojiSuggestions="True",
+        YahooEmoticons="True",
+        GuessSayings="True",
+        PhraseSuggestions="True",
+        ShortcutEmoji="w",
+        ShowModeSuggest="True",
+    )
+    data["meta"]["edition"] = "ibus"
+    data["emoji_words"] = [{"Keyword": "sếp", "Emoji": "👔", "On": "True"}]
+    data["emoji_apps"] = [{"App": "zalo"}]
+    data["teencode_apps"] = [{"App": "discord"}]
+    data["suggest_apps"] = [{"App": "kate"}]
+    data["latex_apps"] = [{"App": "texstudio"}]
+    return data
+
+
 class UserFiles:
     """A user's files in a temporary home, the English marker included."""
 
@@ -110,12 +128,12 @@ class UserFiles:
             paths.dictionary,
             paths.app_modes,
             paths.app_switches,
-            paths.emoji_words,
-            paths.emoji_apps,
             paths.teencode_apps,
-            paths.suggest_apps,
             paths.latex_apps,
             paths.english,
+            os.path.join(self.folder, "ngosen-emoji-words.conf"),
+            os.path.join(self.folder, "ngosen-emoji-apps.conf"),
+            os.path.join(self.folder, "ngosen-suggest-apps.conf"),
         )
         return {path: backup.read_bytes(path) for path in names}
 
@@ -131,6 +149,56 @@ class UserFiles:
         with open(path, "w", encoding="utf-8") as f:
             f.write(data if isinstance(data, str) else json.dumps(data))
         return path
+
+
+CHAT_TABLE = {"ko": "không", "ae": "anh em", "dc": "được"}
+
+
+class ChatAsk:
+    """The running engine as the settings window asks it about chat abbreviations."""
+
+    def __init__(self, kept=(), refuses="", missing=(), table=CHAT_TABLE, ran=True, silent=False):
+        self.kept = set(kept)
+        self.refuses = refuses
+        # Requests an older engine does not know.
+        self.missing = set(missing)
+        self.table = table
+        self.ran = ran
+        self.silent = silent
+        self.asked = []
+
+    def __call__(self, command, argument=""):
+        self.asked.append((command, argument))
+        if not self.ran or self.silent:
+            return None
+        if command in self.missing:
+            return ("unknown", "")
+        if command == "ChatShorthandList":
+            # In the order the engine gives them, which is not the order shown.
+            rows = [
+                "\t".join((key, text, *("kept",) * (key in self.kept)))
+                for key, text in sorted(self.table.items())
+            ]
+            return ("true", "".join(row + "\n" for row in rows))
+        if command not in ("ExpandShorthandAgain", "KeepShorthandAsTyped"):
+            return None
+        if self.refuses:
+            return ("false", self.refuses)
+        if command == "KeepShorthandAsTyped":
+            self.kept.add(argument)
+        else:
+            self.kept.discard(argument)
+        return ("true", "")
+
+
+class MenuEngine(FileEngine):
+    """Also reads the chat and menu switches, hidden by default as on a new install."""
+
+    ADDED = ("ChatShorthand", "ShowModeTeencode", "ShowModeVim", "ShowModeLatex")
+
+    def settings(self):
+        top = ini.parse(read_text(os.path.join(self.folder, "ngosen.conf")) or "")[0]
+        return {**super().settings(), **{key: top.get(key, "False") for key in self.ADDED}}
 
 
 class BackupTest(UserFiles, unittest.TestCase):
@@ -160,18 +228,14 @@ class BackupTest(UserFiles, unittest.TestCase):
         settings = self.settings()
         self.assertEqual(settings["FixTypos"], "True")
         self.assertEqual(settings["GuessDiacritics"], "False")
-        # It was saved by someone who had the built-in emoji words.
-        self.assertEqual(settings["EmojiBuiltinWords"], "True")
+        self.assertNotIn("EmojiBuiltinWords", settings)
 
     def test_a_backup_with_fix_typos_is_restored_as_saved(self):
         self.engine = UpgradingEngine(self.folder)
-        self.restore(
-            fcitx5_backup(GuessDiacritics="True", FixTypos="False", EmojiBuiltinWords="False")
-        )
+        self.restore(fcitx5_backup(GuessDiacritics="True", FixTypos="False"))
         settings = self.settings()
         self.assertEqual(settings["GuessDiacritics"], "True")
         self.assertEqual(settings["FixTypos"], "False")
-        self.assertEqual(settings["EmojiBuiltinWords"], "False")
 
     def test_modes(self):
         for mode, direct in (
@@ -434,17 +498,6 @@ class BackupTest(UserFiles, unittest.TestCase):
         backup.replace(snapshot)
         self.assertEqual(self.files(), before)
 
-    def test_cycle_key_list_from_fcitx5_is_restored(self):
-        _, notes = self.restore(fcitx5_backup(CycleModeKey={"0": "Control+grave", "1": "Alt+m"}))
-        self.assertEqual(notes, [])
-        self.assertEqual(self.settings()["CycleModeKey"], "Control+grave Alt+m")
-
-    def test_cycle_key_exports_as_fcitx5_key_list(self):
-        write_text(self.paths.settings, "CycleModeKey=Control+grave\n")
-        target = os.path.join(self.home, "out.json")
-        backup.export(self.engine, self.paths, target)
-        self.assertEqual(backup.load(target)["config"]["CycleModeKey"], {"0": "Control+grave"})
-
     def test_convert_key_list_goes_both_ways_as_in_fcitx5(self):
         self.restore(fcitx5_backup(ConvertKey={"0": "Control+Shift+F6"}))
         self.assertEqual(self.settings()["ConvertKey"], "Control+Shift+F6")
@@ -466,11 +519,8 @@ class BackupTest(UserFiles, unittest.TestCase):
             self.paths.app_switches, "[Switches]\n[Switches/0]\nApp=kate\nVietnamese=False\n\n"
         )
         write_text(
-            self.paths.emoji_words,
-            "[Words/0]\nKeyword=cười\nEmoji=😂\nOn=False\n\n"
-            "[Words/1]\nKeyword=sếp\nEmoji=👔\nOn=True\n\n",
+            self.paths.teencode_apps, app_lists.apps_text(["kate"], app_lists.TEENCODE_APPS_HEADER)
         )
-        write_text(self.paths.emoji_apps, emoji_words.apps_text(["kate"]))
         backup.put(self.paths.english, b"")
         before = self.files()
         target = os.path.join(self.home, "out.json")
@@ -480,14 +530,9 @@ class BackupTest(UserFiles, unittest.TestCase):
             exported["rules"], [{"App": "firefox", "Mode": "5"}, {"App": "code", "Mode": "0"}]
         )
         self.assertEqual(exported["switches"], [{"App": "kate", "Vietnamese": "False"}])
-        self.assertEqual(
-            exported["emoji_words"],
-            [
-                {"Keyword": "cười", "Emoji": "😂", "On": "False"},
-                {"Keyword": "sếp", "Emoji": "👔", "On": "True"},
-            ],
-        )
-        self.assertEqual(exported["emoji_apps"], [{"App": "kate"}])
+        self.assertEqual(exported["teencode_apps"], [{"App": "kate"}])
+        for name in backup.LEFT_OUT:
+            self.assertNotIn(name, exported)
         self.assertEqual(exported["config"]["Mode"], "Sen")
         self.assertEqual(exported["config"]["ToggleKey"], {"0": "Alt+z"})
         self.assertEqual(exported["config"]["ModeMenuKey"], {"0": "Shift+asciitilde"})
@@ -505,47 +550,22 @@ class BackupTest(UserFiles, unittest.TestCase):
         del exported["meta"]["timestamp"], second["meta"]["timestamp"]
         self.assertEqual(second, exported)
 
-    def test_fcitx5_emoji_lists_are_restored(self):
-        data = fcitx5_backup()
-        data["emoji_words"] = [
-            {"Keyword": "Cười", "Emoji": "😂", "On": "False"},
-            {"Keyword": "", "Emoji": "😂", "On": "True"},
-        ]
-        data["emoji_apps"] = [{"App": "firefox"}, {"App": "# not an app"}, {"App": "firefox"}]
-        self.restore(data)
-        self.store.reload(self.engine)
-        self.assertEqual(self.store.emoji_edits, {("😂", "Cười"): False})
-        self.assertEqual(self.store.emoji_apps, ["firefox"])
-
-    def test_restored_emoji_words_keep_what_the_engine_reads(self):
-        data = fcitx5_backup()
-        data["emoji_words"] = [
-            {"Keyword": "cười", "Emoji": "😂", "On": "True"},
-            {"Keyword": "cười", "Emoji": "😂", "On": "False"},
-            {"Keyword": " sếp ", "Emoji": "👔", "On": "False"},
-        ]
-        self.restore(data)
-        self.store.reload(self.engine)
-        self.assertEqual(self.store.emoji_edits, {("😂", "cười"): True, ("👔", " sếp "): False})
-
-    def test_empty_emoji_lists_clear_them(self):
-        write_text(self.paths.emoji_words, "[Words/0]\nKeyword=sếp\nEmoji=👔\nOn=True\n")
-        write_text(self.paths.emoji_apps, emoji_words.apps_text(["kate"]))
-        data = fcitx5_backup()
-        data["emoji_words"] = []
-        data["emoji_apps"] = []
-        self.restore(data)
-        self.assertFalse(os.path.exists(self.paths.emoji_words))
-        self.assertEqual(emoji_words.parse_apps(read_text(self.paths.emoji_apps)), [])
-
     def test_shared_emoji_words_are_not_a_backup(self):
-        path = os.path.join(self.home, "shared.json")
-        emoji_words.export_words({("😂", "sếp"): True}, path)
-        with self.assertRaisesRegex(ValueError, "Emoji page"):
-            backup.load(path)
+        # As the Emoji page of earlier releases and the fcitx5 edition export them.
+        shared = {
+            "meta": {"kind": "ngosen-emoji-words", "version": 1},
+            "emoji_words": [{"Keyword": "sếp", "Emoji": "😂"}],
+        }
+        with self.assertRaises(ValueError) as caught:
+            backup.load(self.save(shared))
+        self.assertIn("emoji words", str(caught.exception))
+        self.assertNotIn("Emoji page", str(caught.exception))
 
     def test_teencode_apps_round_trip(self):
-        write_text(self.paths.teencode_apps, emoji_words.apps_text(["discord"]))
+        write_text(
+            self.paths.teencode_apps,
+            app_lists.apps_text(["discord"], app_lists.TEENCODE_APPS_HEADER),
+        )
         target = os.path.join(self.home, "out.json")
         backup.export(self.engine, self.paths, target)
         exported = backup.load(target)
@@ -553,23 +573,13 @@ class BackupTest(UserFiles, unittest.TestCase):
         exported["teencode_apps"] = [{"App": "zalo"}, {"App": "# not an app"}]
         self.restore(exported)
         text = read_text(self.paths.teencode_apps)
-        self.assertTrue(text.startswith(emoji_words.TEENCODE_APPS_HEADER))
-        self.assertEqual(emoji_words.parse_apps(text), ["zalo"])
-
-    def test_suggest_apps_round_trip(self):
-        write_text(self.paths.suggest_apps, emoji_words.apps_text(["zalo"]))
-        target = os.path.join(self.home, "out.json")
-        backup.export(self.engine, self.paths, target)
-        exported = backup.load(target)
-        self.assertEqual(exported["suggest_apps"], [{"App": "zalo"}])
-        exported["suggest_apps"] = [{"App": "discord"}, {"App": "# not an app"}]
-        self.restore(exported)
-        text = read_text(self.paths.suggest_apps)
-        self.assertTrue(text.startswith(emoji_words.SUGGEST_APPS_HEADER))
-        self.assertEqual(emoji_words.parse_apps(text), ["discord"])
+        self.assertTrue(text.startswith(app_lists.TEENCODE_APPS_HEADER))
+        self.assertEqual(app_lists.parse_apps(text), ["zalo"])
 
     def test_latex_apps_round_trip(self):
-        write_text(self.paths.latex_apps, emoji_words.apps_text(["texstudio"]))
+        write_text(
+            self.paths.latex_apps, app_lists.apps_text(["texstudio"], app_lists.LATEX_APPS_HEADER)
+        )
         target = os.path.join(self.home, "out.json")
         backup.export(self.engine, self.paths, target)
         exported = backup.load(target)
@@ -583,23 +593,17 @@ class BackupTest(UserFiles, unittest.TestCase):
                 "# Apps where Ngó Sen turns LaTeX commands into symbols, one per line\n"
             )
         )
-        self.assertEqual(emoji_words.parse_apps(text), ["obsidian"])
+        self.assertEqual(app_lists.parse_apps(text), ["obsidian"])
 
     def test_a_backup_without_latex_apps_keeps_them(self):
-        write_text(self.paths.latex_apps, emoji_words.apps_text(["texstudio"]))
+        write_text(
+            self.paths.latex_apps, app_lists.apps_text(["texstudio"], app_lists.LATEX_APPS_HEADER)
+        )
         self.restore(fcitx5_backup())
-        self.assertEqual(emoji_words.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
 
-    def test_damaged_suggest_apps_are_refused(self):
-        path = os.path.join(self.home, "bad.json")
-        write_text(path, json.dumps({"config": {}, "suggest_apps": [{"App": 1}]}))
-        with self.assertRaises(ValueError):
-            backup.load(path)
-
-    def test_damaged_emoji_lists_are_refused(self):
+    def test_damaged_app_lists_are_refused(self):
         for name, items in (
-            ("emoji_words", [{"Keyword": 1, "Emoji": "😂"}]),
-            ("emoji_apps", ["kate"]),
             ("teencode_apps", [{"App": 1}]),
             ("latex_apps", [{"App": 1}]),
         ):
@@ -626,12 +630,10 @@ class BackupTest(UserFiles, unittest.TestCase):
                 "macros",
                 "keymaps",
                 "switches",
-                "emoji_words",
-                "emoji_apps",
                 "teencode_apps",
-                "suggest_apps",
                 "latex_apps",
                 "dictionary",
+                "dictionary_added",
             ],
         )
         # The fcitx5 edition keeps its own per-app switches when it restores this.
@@ -664,14 +666,72 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(read_text(self.paths.dictionary), "nam\nkhô\n")
 
     def test_undo_puts_the_teencode_apps_back(self):
-        write_text(self.paths.teencode_apps, emoji_words.apps_text(["discord"]))
+        write_text(
+            self.paths.teencode_apps,
+            app_lists.apps_text(["discord"], app_lists.TEENCODE_APPS_HEADER),
+        )
         data = fcitx5_backup()
         data["teencode_apps"] = [{"App": "zalo"}]
         changes, _ = backup.plan(data, self.paths, self.engine)
         snapshot = backup.replace(changes)
-        self.assertEqual(emoji_words.parse_apps(read_text(self.paths.teencode_apps)), ["zalo"])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.teencode_apps)), ["zalo"])
         self.assertTrue(backup.undo(snapshot, changes))
-        self.assertEqual(emoji_words.parse_apps(read_text(self.paths.teencode_apps)), ["discord"])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.teencode_apps)), ["discord"])
+
+    def test_a_backup_with_emoji_and_word_suggestions_restores_the_rest(self):
+        folder = self.folder
+        removed = [
+            os.path.join(folder, name)
+            for name in (
+                "ngosen-emoji-words.conf",
+                "ngosen-emoji-apps.conf",
+                "ngosen-suggest-apps.conf",
+            )
+        ]
+        before = self.files()
+        data = old_backup()
+        changes, notes = backup.plan(backup.load(self.save(data)), self.paths, self.engine)
+        self.assertEqual(len(notes), 1)
+        for part in ("emoji words", "apps with emoji", "apps with word suggestions"):
+            self.assertIn(part, notes[0])
+        snapshot = backup.replace(changes)
+        self.assertEqual(self.settings()["InputMethod"], "VNI")
+        self.assertEqual(self.settings()["FutureKey"], "kept")
+        self.assertNotIn("EmojiSuggestions", self.settings())
+        self.store.reload(self.engine)
+        self.assertEqual(self.store.macros, [("kg", "khô gà")])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.teencode_apps)), ["discord"])
+        self.assertEqual(app_lists.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
+        for path in removed:
+            self.assertFalse(os.path.exists(path), path)
+        self.assertTrue(backup.undo(snapshot, changes))
+        self.assertEqual(self.files(), before)
+
+    def test_a_removed_feature_turned_on_is_named(self):
+        data = old_backup()
+        for key in ("emoji_words", "emoji_apps", "suggest_apps"):
+            data.pop(key, None)
+        data["config"].update(
+            EmojiSuggestions="False", YahooEmoticons="False", PhraseSuggestions="False"
+        )
+        _, notes = backup.plan(backup.load(self.save(data)), self.paths, self.engine)
+        self.assertEqual(len(notes), 1, notes)
+        self.assertIn("sayings", notes[0])
+        self.assertNotIn("word suggestions", notes[0])
+
+    def test_damaged_removed_parts_do_not_stop_a_restore(self):
+        data = fcitx5_backup()
+        data["emoji_words"] = [{"Keyword": 1, "Emoji": "😂"}]
+        data["emoji_apps"] = ["kate"]
+        data["suggest_apps"] = "zalo"
+        changes, _notes = backup.plan(backup.load(self.save(data)), self.paths, self.engine)
+        backup.replace(changes)
+        self.assertEqual(self.settings()["InputMethod"], "VNI")
+
+    def test_empty_removed_parts_are_not_mentioned(self):
+        data = fcitx5_backup()
+        data.update(emoji_words=[], emoji_apps=[], suggest_apps=[])
+        self.assertEqual(backup.plan(data, self.paths, self.engine)[1], [])
 
     def test_undo_only_while_the_files_hold_the_restore(self):
         before = self.files()
@@ -687,14 +747,97 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(self.files(), before)
 
 
+class ChatShorthandBackupTest(UserFiles, unittest.TestCase):
+    """The chat abbreviations turned off, which only the running engine holds."""
+
+    def saved(self, ask):
+        path = os.path.join(self.home, "out.json")
+        backup.export(self.engine, self.paths, path, ask)
+        return backup.load(path)
+
+    def restore_with(self, data, ask):
+        self.restore(data)
+        return backup.restore_kept(data, ask)
+
+    def test_abbreviations_turned_off_come_back(self):
+        for here, there in ((["ko"], ["ae", "dc"]), (["ko"], []), ([], ["ko"])):
+            with self.subTest(here=here, there=there):
+                data = self.saved(ChatAsk(kept=there))
+                self.assertEqual(sorted(data["kept_shorthand"]), sorted(there))
+                self.assertIn("kept_shorthand", data["meta"]["components"])
+                target = ChatAsk(kept=here)
+                self.assertTrue(self.restore_with(data, target))
+                self.assertEqual(target.kept, set(there))
+
+    def test_a_fcitx5_backup_with_turned_off_abbreviations_then_undo(self):
+        data = fcitx5_backup()
+        data["kept_shorthand"] = ["ko", "dc"]
+        target = ChatAsk(kept=["ae"])
+        files = self.files()
+        kept = backup.kept_shorthand(backup.load(self.save(data)), target)
+        self.assertEqual(kept, ["ae"])
+        before, _notes = self.restore(data)
+        self.assertTrue(backup.restore_kept(data, target))
+        self.assertEqual(target.kept, {"ko", "dc"})
+        self.assertTrue(backup.undo(before, {path: backup.read_bytes(path) for path in before}))
+        self.assertTrue(backup.restore_kept({"kept_shorthand": kept}, target))
+        self.assertEqual(target.kept, {"ae"})
+        self.assertEqual(self.files(), files)
+
+    def test_a_backup_from_before_the_list_leaves_the_ones_here(self):
+        data = backup.load(self.save(fcitx5_backup()))
+        target = ChatAsk(kept=["ko"])
+        self.assertIsNone(backup.kept_shorthand(data, target))
+        self.assertTrue(self.restore_with(data, target))
+        self.assertEqual(target.kept, {"ko"})
+        self.assertEqual(target.asked, [])
+        self.assertEqual(self.settings()["InputMethod"], "VNI")
+
+    def test_no_running_engine_backs_up_no_list(self):
+        self.assertNotIn("kept_shorthand", self.saved(ChatAsk(ran=False)))
+        self.assertNotIn("kept_shorthand", self.saved(ChatAsk(missing=["ChatShorthandList"])))
+
+    def test_an_engine_that_did_not_answer_writes_no_backup(self):
+        path = os.path.join(self.home, "out.json")
+        with self.assertRaises(ValueError):
+            backup.export(self.engine, self.paths, path, ChatAsk(silent=True))
+        self.assertFalse(os.path.exists(path))
+        with self.assertRaises(OSError):
+            backup.kept_shorthand({"kept_shorthand": []}, ChatAsk(silent=True))
+
+    def test_an_abbreviation_that_could_not_be_changed_is_a_failure(self):
+        self.assertFalse(backup.restore_kept({"kept_shorthand": ["ko"]}, ChatAsk(refuses="full")))
+        self.assertFalse(backup.restore_kept({"kept_shorthand": ["ko"]}, ChatAsk(ran=False)))
+
+    def test_an_engine_that_cannot_keep_one_loses_none(self):
+        target = ChatAsk(kept=["ae"], missing=["KeepShorthandAsTyped"])
+        for listed in (["ko"], []):
+            self.assertFalse(backup.restore_kept({"kept_shorthand": listed}, target))
+            self.assertEqual(target.kept, {"ae"}, listed)
+
+    def test_a_table_that_could_not_be_read_is_not_an_empty_list(self):
+        self.assertNotIn("kept_shorthand", self.saved(ChatAsk(table={})))
+        self.assertFalse(backup.restore_kept({"kept_shorthand": ["ko"]}, ChatAsk(table={})))
+
+    def test_a_damaged_list_is_refused_before_anything_changes(self):
+        for listed in ([""], ["ko", " "], ["k\to"], ["ko\n"], ["ko\u200b"], ["ko\0"], [5], "ko"):
+            with self.subTest(listed), self.assertRaises(ValueError):
+                backup.load(self.save({"macros": [], "kept_shorthand": listed}))
+
+    def test_a_backup_without_chat_or_menu_switches_keeps_the_values_here(self):
+        self.engine = MenuEngine(self.folder)
+        mine = {"ChatShorthand": "True", "ShowModeVim": "True", "ShowModeLatex": "False"}
+        write_text(self.paths.settings, "".join(f"{k}={v}\n" for k, v in mine.items()))
+        for version in ("10", "16"):
+            with self.subTest(version):
+                self.restore(fcitx5_backup(SettingsVersion=version))
+                settings = self.settings()
+                self.assertEqual({key: settings.get(key) for key in mine}, mine)
+                self.assertNotIn("ShowModeTeencode", settings)
+
+
 class UpgradeTest(unittest.TestCase):
     """A backup of an older fcitx5 edition restores as that edition upgrades its own settings."""
-
-    def test_a_phrase_length_sets_the_switch(self):
-        self.assertEqual(backup._upgraded({"WordPhrases": "Off"})["PhraseSuggestions"], "False")
-        self.assertEqual(backup._upgraded({"WordPhrases": "2 words"})["PhraseSuggestions"], "True")
-        saved = {"WordPhrases": "Off", "PhraseSuggestions": "True"}
-        self.assertEqual(backup._upgraded(saved)["PhraseSuggestions"], "True")
 
     def test_start_of_text_capitals_turn_auto_capitalize_on(self):
         old = {"CapitalizeStartOfText": True, "AutoCapitalizeAfterPunctuation": "False"}
@@ -710,20 +853,24 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
         window.i18n._translation = Vietnamese()
         super().setUp()
         names = {"InputMethod": ["Telex", "VNI"], "OutputCharset": ["Unicode"]}
-        self.window = window.Window(None, self.store, names, "1.0.0", FakeSources(), self.engine)
+        # Not the user's running engine, which would not answer about this home.
+        self.ask = ChatAsk()
+        self.window = window.Window(
+            None, self.store, names, "1.0.0", FakeSources(), self.engine, self.ask
+        )
 
     def test_restore_then_undo(self):
         before = self.files()
-        self.assertTrue(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertFalse(self.window.rows.rows["EnableCustomKeymap"].get_active())
         self.assertIsNone(self.window.restore_backup(self.save(fcitx5_backup())))
         self.assertEqual(self.window.toast.get_title(), "Restored from backup.json.")
-        self.assertFalse(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertTrue(self.window.rows.rows["EnableCustomKeymap"].get_active())
         self.assertEqual(self.store.macros, [("kg", "khô gà")])
         self.assertEqual(self.store.keymap, [("z", "Tone0")])
         self.assertIsNotNone(self.window.keymap.list.get_row_at_index(0))
         self.window.toast.emit("button-clicked")
         self.assertEqual(self.files(), before)
-        self.assertTrue(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertFalse(self.window.rows.rows["EnableCustomKeymap"].get_active())
         self.assertEqual(self.store.macros, [("dt", "điện thoại")])
         self.assertEqual(self.store.keymap, [])
         self.assertIsNone(self.window.keymap.list.get_row_at_index(0))
@@ -743,7 +890,7 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
     def test_undo_skipped_after_a_later_change(self):
         self.window.restore_backup(self.save(fcitx5_backup()))
         undo = self.window.toast
-        self.window.save("FreeMarking", "True")
+        self.window.save("EnableMacro", "False")
         changed = self.files()
         undo.emit("button-clicked")
         self.assertEqual(self.files(), changed)
@@ -775,6 +922,63 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
         self.window.restore_backup(self.save('{"config": [1]}'))
         self.assertIn("Nothing was changed", self.window.toast.get_title())
         self.assertEqual(self.files(), before)
+
+    def test_a_backup_with_removed_parts_names_them_and_undoes(self):
+        before = self.files()
+        dialog = self.window.restore_backup(self.save(old_backup()))
+        self.assertIn("apps with emoji", dialog.get_body())
+        self.assertEqual(self.files(), before)
+        dialog.emit("response", "restore")
+        self.assertEqual(self.window.toast.get_title(), "Restored from backup.json.")
+        self.assertEqual(self.store.macros, [("kg", "khô gà")])
+        self.window.toast.emit("button-clicked")
+        self.assertEqual(self.files(), before)
+
+    def test_undoing_a_restore_brings_back_the_abbreviations_turned_off(self):
+        ask, win = self.ask, self.window
+        ask.kept = {"ko"}
+        target = os.path.join(self.home, "out.json")
+        win.export_backup(target)
+        ask.kept = {"ae"}
+        files = self.files()
+        self.assertIsNone(win.restore_backup(target))
+        self.assertEqual(win.toast.get_title(), "Restored from out.json.")
+        self.assertEqual(ask.kept, {"ko"})
+        win.toast.emit("button-clicked")
+        self.assertEqual(ask.kept, {"ae"})
+        self.assertEqual(self.files(), files)
+
+    def test_an_undo_the_engine_did_not_take_can_be_tried_again(self):
+        ask, win = self.ask, self.window
+        ask.kept = {"ko"}
+        target = os.path.join(self.home, "out.json")
+        win.export_backup(target)
+        ask.kept = {"ae"}
+        win.restore_backup(target)
+        ask.refuses = "busy"
+        win.toast.emit("button-clicked")
+        self.assertIn("abbreviations", win.toast.get_title())
+        self.assertEqual(ask.kept, {"ko"})
+        ask.refuses = ""
+        win.toast.emit("button-clicked")
+        self.assertEqual(ask.kept, {"ae"})
+
+    def test_a_restore_shows_the_abbreviations_it_turned_off(self):
+        shown = []
+        self.window.chat_shorthand.show = lambda: shown.append(True)
+        data = fcitx5_backup()
+        data["kept_shorthand"] = ["ko"]
+        self.window.restore_backup(self.save(data))
+        self.assertTrue(shown)
+
+    def test_abbreviations_the_engine_did_not_take_are_said(self):
+        self.ask.refuses = "disk full"
+        win = self.window
+        data = fcitx5_backup()
+        data["kept_shorthand"] = ["ko"]
+        win.restore_backup(self.save(data))
+        self.assertIn("abbreviations", win.toast.get_title())
+        self.assertEqual(self.store.macros, [("kg", "khô gà")])
 
     def test_back_up(self):
         target = os.path.join(self.home, "out.json")
@@ -809,6 +1013,44 @@ class EngineBackupTest(unittest.TestCase):
         self.assertEqual(settings["ToggleKey"], "Alt+z")
         self.assertEqual(settings["InputMethod"], "VNI")
         self.assertEqual(settings["EnableCustomKeymap"], "True")
+
+    def test_a_backup_with_removed_menu_settings_still_restores(self):
+        removed = {
+            "ShortcutOff": "x",
+            "ShowModeSen": "False",
+            "ModeOrder": "Off,Sen",
+            "CycleModeKey": {"0": "Control+grave"},
+            "BackspaceRemovesTone": "True",
+            "ShowMenuCharset": "False",
+        }
+        data = fcitx5_backup(ShowModeVim="False", FreeMarking="False", **removed)
+        changes, notes = backup.plan(data, self.paths, self.engine)
+        backup.replace(changes)
+        self.assertEqual(notes, [])
+        written = ini.parse(read_text(self.paths.settings))[0]
+        for key in removed:
+            self.assertNotIn(key, written)
+        settings = self.engine.settings()
+        self.assertEqual(settings["InputMethod"], "VNI")
+        self.assertEqual(settings["ShowModeVim"], "False")
+        self.assertEqual(settings["FreeMarking"], "False")
+
+    def test_a_backup_without_chat_or_menu_switches_keeps_the_values_here(self):
+        mine = {"ChatShorthand": "True", "ShowModeVim": "True", "ShowModeTeencode": "False"}
+        self.engine.settings()
+        text = read_text(self.paths.settings)
+        for key, value in mine.items():
+            text = ini.set_value(text, key, value)
+        write_text(self.paths.settings, text)
+        for version in ("10", "16"):
+            with self.subTest(version):
+                backup.replace(
+                    backup.plan(fcitx5_backup(SettingsVersion=version), self.paths, self.engine)[0]
+                )
+                settings = self.engine.settings()
+                self.assertEqual({key: settings[key] for key in mine}, mine)
+                self.assertEqual(settings["ShowModeLatex"], "False")
+                self.assertEqual(settings["InputMethod"], "VNI")
 
     def test_export_round_trip_through_the_engine(self):
         backup.replace(backup.plan(fcitx5_backup(), self.paths, self.engine)[0])
