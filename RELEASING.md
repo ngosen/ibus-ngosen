@@ -20,7 +20,8 @@ The release is `X.Y.Z-N` (`N` is the packaging revision), tagged `ibus-ngosen-X.
 1. On a `release/X.Y.Z` branch, point the `ngosen` submodule at a released `ngosen-*` tag
    (`misc/check-core-tag.sh` must pass) and set the version in `CMakeLists.txt`,
    `packaging/debian/changelog`, `packaging/rpm/ibus-ngosen.spec` and `packaging/rpm/opensuse/ibus-ngosen.spec`
-   (each with a `%changelog` entry), `packaging/arch/PKGBUILD` and `packaging/aur/PKGBUILD`. `packaging/check-version.sh X.Y.Z-N` must
+   (each with a `%changelog` entry), `packaging/arch/PKGBUILD`, `packaging/aur/PKGBUILD`
+   and `packaging/aur/bin/PKGBUILD`. `packaging/check-version.sh X.Y.Z-N` must
    pass; the release workflow runs it on the tag. For a feature release (a new X.Y), update `FEATURES` in
    `settings/ngosen_settings/whats_new.py` and the notice text in `src/ngosen-ibus-announce.cpp`, which
    updated users see once, with their Vietnamese in `po/vi.po`.
@@ -41,7 +42,8 @@ The release is `X.Y.Z-N` (`N` is the packaging revision), tagged `ibus-ngosen-X.
    Arch packages are attached to the release like the others.
 7. Publishing starts `Fedora COPR` (`copr.yml`), which builds the release tarball in the COPR project
    `nguyenphi/ngosen`, next to `fcitx5-ngosen`, and `AUR` (`aur.yml`), which pushes `packaging/aur/PKGBUILD`
-   with the checksum of the release tarball to the AUR package `ibus-ngosen` using the `AUR_SSH_KEY`
+   with the checksum of the release tarball to the AUR package `ibus-ngosen`,
+   and `packaging/aur/bin/PKGBUILD`, which installs the Arch package of the release, to `ibus-ngosen-bin`, using the `AUR_SSH_KEY`
    secret; check that both pass. It needs the `COPR_CONFIG` secret
    (the API token from https://copr.fedorainfracloud.org/api/) in the `release` environment. If it fails,
    rerun it: `gh workflow run copr.yml --repo ngosen/ibus-ngosen --ref ibus-ngosen-X.Y.Z-N`.

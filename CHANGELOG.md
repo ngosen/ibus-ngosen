@@ -20,6 +20,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Tệp sao lưu nay lưu cả những chữ viết tắt khi chat bạn đã tắt riêng, như `ko`. Khôi phục thì những chữ đó lại tắt,
   bấm **Hoàn tác** thì trở về như trước. Tệp cũ không có danh sách này thì những chữ đang tắt trên máy giữ nguyên. Tệp
   của bản fcitx5 và của Ngó Sen cho Windows cũng mang theo danh sách này (#285).
+- Arch: gói AUR mới `ibus-ngosen-bin` tải thẳng gói đã dựng sẵn của release, không phải build trên máy (#286).
 
 ### Thay đổi
 
@@ -31,6 +32,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - **Tự viết hoa đầu câu và đầu dòng** nay tắt sẵn khi mới cài. Ai đang dùng Ngó Sen vẫn giữ như cũ, kể cả người cài từ
   bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt (#278).
+- Arch: gói AUR `ibus-ngosen` nay build nhanh hơn nhờ dùng Ninja và không chạy lại bộ test đã chạy trước khi phát hành (#286).
 
 - **Sửa chữ gõ sai**, **Bung chữ viết tắt khi chat** và ba mục **Hiển thị Teencode**, **Hiển thị Vim mode**, **Hiển thị Ký hiệu LaTeX** nay tắt sẵn khi mới cài. Ai đang dùng vẫn giữ như cũ, kể cả cài đặt mang sang từ bản fcitx5 (#284).
 

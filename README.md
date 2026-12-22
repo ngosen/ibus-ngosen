@@ -116,10 +116,10 @@ sudo dnf install ibus-ngosen
 
 Trên Debian, Ubuntu, Arch và openSUSE, có thể cài từ kho APT, pacman, zypper của Ngó Sen để `apt upgrade`, `pacman -Syu`, `zypper up` tự lên version mới: thêm kho theo [hướng dẫn của bản fcitx5](https://github.com/ngosen/ngosen#cập-nhật-bằng-trình-quản-lý-gói), rồi cài `ibus-ngosen` thay cho `fcitx5-ngosen`.
 
-Trên Arch và các distro dựa trên Arch, còn có thể cài từ AUR, tự build trên máy:
+Trên Arch và các distro dựa trên Arch, còn có thể cài từ AUR: `ibus-ngosen-bin` tải gói dựng sẵn, `ibus-ngosen` tự build trên máy:
 
 ```bash
-yay -S ibus-ngosen
+yay -S ibus-ngosen-bin
 ```
 
 <a id="thiet-lap"></a>
@@ -147,7 +147,7 @@ Mở cửa sổ cài đặt bằng cách tìm "Ngó Sen" trong danh sách app, h
 ## 🔄 Chuyển qua lại với bản fcitx5
 
 - **Từ bản fcitx5 sang bản này:** gỡ bản fcitx5 bằng `install.sh --uninstall` như hướng dẫn của nó, rồi cài bản này. Nếu đã gỡ bằng trình quản lý gói, lệnh cài fcitx5 có thể còn để lại biến môi trường hay mục tự chạy làm app vẫn đi qua fcitx5: mở tab "Kiểm tra" trong cửa sổ cài đặt, bấm "Xoá" ở bước "Tài khoản này còn cài đặt của bản fcitx5" rồi đăng xuất và đăng nhập lại. Nút chỉ xoá những tệp còn y nguyên như lệnh cài đã ghi; tệp đã sửa tay thì bước kế bên chỉ ra đường dẫn để tự sửa.
-- **Từ bản này sang bản fcitx5:** trong cửa sổ cài đặt, mục "Có ở bản fcitx5" ở trang Giới thiệu có lệnh cài để chép. Trên Debian, Ubuntu và Fedora lệnh tự thay bản này; trên openSUSE và Arch, chép lệnh, gỡ `ibus-ngosen` rồi mới chạy.
+- **Từ bản này sang bản fcitx5:** trong cửa sổ cài đặt, mục "Có ở bản fcitx5" ở trang Giới thiệu có lệnh cài để chép. Trên Debian, Ubuntu và Fedora lệnh tự thay bản này; trên openSUSE và Arch, chép lệnh, gỡ `ibus-ngosen` (hoặc `ibus-ngosen-bin` nếu cài gói đó từ AUR) rồi mới chạy.
 - **Đồng bộ cài đặt:** cài đặt chỉ được chép một lần, lúc bản này chạy lần đầu trên máy đã có bản fcitx5 (kiểu gõ, gõ tắt, bảng phím riêng và từ điển riêng được chép sang, từ điển vào `~/.local/share/ngosen/`; file của fcitx5 giữ nguyên). Sau đó hai bản không đồng bộ với nhau; muốn mang thay đổi sang bản kia thì sao lưu ở bản này rồi khôi phục ở bản kia. Trước khi khôi phục một bản sao lưu của bản này vào bản fcitx5, hãy sao lưu cài đặt của bản fcitx5: bản fcitx5 cũ hơn [ngosen/ngosen#648](https://github.com/ngosen/ngosen/pull/648) xoá các app đã chọn riêng tiếng Việt hay tiếng Anh.
 
 <a id="khac-phuc-su-co"></a>
@@ -193,7 +193,7 @@ Nếu cài bằng tay, bỏ "Tiếng Việt (Ngó Sen)" khỏi nguồn nhập ho
 ```bash
 sudo apt remove ibus-ngosen      # Debian, Kali, Ubuntu, Linux Mint
 sudo dnf remove ibus-ngosen      # Fedora
-sudo pacman -R ibus-ngosen       # Arch, CachyOS
+sudo pacman -R ibus-ngosen       # Arch, CachyOS; gói AUR dựng sẵn là ibus-ngosen-bin
 sudo zypper remove ibus-ngosen   # openSUSE Tumbleweed
 ```
 
