@@ -246,7 +246,7 @@ class WindowTest(unittest.TestCase):
         rows["ShowModeLatex"].set_active(True)
         rows["ShowModeLatex"].set_active(False)
         self.assertEqual(self.settings()["ShowModeLatex"], "False")
-        page = self.window.modes.page
+        page = self.window.advanced.page
         for key in ("ModeMenuKey", *options.MODE_SWITCHES):
             self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
 
@@ -265,7 +265,9 @@ class WindowTest(unittest.TestCase):
         # FakeEngine leaves Auto Restore off, so teencode is left out.
         self.assertTrue(note.get_visible())
         note.button.emit("clicked")
-        self.assertIs(self.window.visible_page(), self.window.typing)
+        self.assertIs(self.window.visible_page(), self.window.advanced.page)
+        self.assertTrue(self.window.advanced.folds[options.FIXING_GROUP].get_expanded())
+        self.settle(lambda: self.window.get_focus() is not None)
         focus = self.window.get_focus()
         self.assertTrue(
             focus.is_ancestor(self.window.rows.rows["AutoNonVnRestore"])
@@ -274,13 +276,158 @@ class WindowTest(unittest.TestCase):
         self.window.save("AutoNonVnRestore", "True")
         self.assertFalse(note.get_visible())
 
-    def test_per_app_is_a_tab_of_the_modes_page(self):
-        self.window.show_page("per-app")
-        self.assertIs(self.window.visible_page(), self.window.per_app.page)
-        self.window.show_page("modes")
-        self.assertIs(self.window.visible_page(), self.window.modes.page)
-        self.assertTrue(self.window.open_setting("ShowModeLatex"))
-        self.assertIs(self.window.visible_page(), self.window.modes.page)
+    def settle(self, done, seconds=5):
+        """Runs the main loop until done() holds, as a group slides open only then."""
+        self.window.present()
+        context = GLib.MainContext.default()
+        deadline = time.monotonic() + seconds
+        while not done() and time.monotonic() < deadline:
+            if not context.iteration(False):
+                time.sleep(0.01)
+
+    def sidebar_titles(self):
+        titles, i = [], 0
+        while (row := self.window.sidebar.get_row_at_index(i)) is not None:
+            titles.append(row.get_child().get_last_child().get_prev_sibling().get_label())
+            i += 1
+        return titles
+
+    def selected_sidebar_title(self):
+        return self.sidebar_titles()[self.window.sidebar.get_selected_row().get_index()]
+
+    def test_the_sidebar_after_the_regroup(self):
+        self.assertEqual(
+            self.sidebar_titles(),
+            [
+                "Typing",
+                "Word guessing",
+                "Macro",
+                "Advanced",
+                "Convert",
+                "What's new & tips",
+                "Check",
+                "About",
+            ],
+        )
+
+    def test_moved_settings_sit_in_their_folded_group(self):
+        rows, advanced = self.window.rows.rows, self.window.advanced
+        for title, keys in options.ADVANCED_GROUPS:
+            fold = advanced.folds[title]
+            self.assertFalse(fold.get_expanded(), title)
+            for key in keys:
+                self.assertIs(rows[key].get_ancestor(Adw.ExpanderRow), fold, key)
+        self.assertEqual(advanced.folds[options.MODE_GROUP].get_subtitle(), "6 settings")
+        self.assertEqual(advanced.folds[options.LISTS_GROUP].get_subtitle(), "2 settings")
+        self.assertEqual(advanced.folds[options.LOOK_GROUP].get_subtitle(), "1 setting")
+        # The Cứu chữ switch stays where a user who turned it off can turn it back on.
+        fixing = advanced.folds[options.FIXING_GROUP]
+        self.assertIs(rows["RetypeAfterSwitch"].get_ancestor(Adw.ExpanderRow), fixing)
+        # Teencode per app sits with the mode menu that turns it on.
+        self.assertTrue(self.window.teencode.box.is_ancestor(advanced.folds[options.MODE_GROUP]))
+
+    def test_every_page_name_opens_its_place(self):
+        win = self.window
+        sidebar = {
+            "typing": (win.typing, "Typing"),
+            "guessing": (win.guessing.page, "Word guessing"),
+            "macros": (win.macros.page, "Macro"),
+            "advanced": (win.advanced.page, "Advanced"),
+            "convert": (win.convert.page, "Convert"),
+            "whats-new": (win.whats_new.page, "What's new & tips"),
+            "check": (win.check.page, "Check"),
+            "about": (win.about, "About"),
+        }
+        for name, (page, title) in sidebar.items():
+            win.show_page(name)
+            self.assertIs(win.visible_page(), page, name)
+            self.assertEqual(self.selected_sidebar_title(), title, name)
+            self.assertEqual(win.content.get_title(), title, name)
+            self.assertFalse(win.back.get_visible(), name)
+        subpages = {
+            "per-app": (win.per_app.page, "Per app"),
+            "dictionary": (win.dictionary.page, "Dictionary & keymap"),
+            "keymap": (win.keymap.page, "Dictionary & keymap"),
+        }
+        for name, (page, title) in subpages.items():
+            win.show_page("typing")
+            win.show_page(name)
+            self.assertIs(win.visible_page(), page, name)
+            self.assertEqual(self.selected_sidebar_title(), "Advanced", name)
+            self.assertEqual(win.content.get_title(), title, name)
+            self.assertTrue(win.back.get_visible(), name)
+            win.back.emit("clicked")
+            self.assertIs(win.visible_page(), win.advanced.page, name)
+            self.assertFalse(win.back.get_visible(), name)
+        # The Modes page is now a folded group of Advanced, opened for whoever asks for it.
+        win.show_page("typing")
+        win.show_page("modes")
+        self.assertIs(win.visible_page(), win.advanced.page)
+        folds = win.advanced.folds
+        self.assertTrue(folds[options.MODE_GROUP].get_expanded())
+        self.assertFalse(folds[options.FIXING_GROUP].get_expanded())
+        self.assertEqual(window.OLD_PAGES, {"modes": ("advanced", options.MODE_GROUP)})
+
+    def test_advanced_rows_open_their_page_and_back_returns(self):
+        win = self.window
+        for name, page in (
+            ("per-app", win.per_app.page),
+            ("dictionary", win.dictionary.page),
+            ("keymap", win.keymap.page),
+        ):
+            win.show_page("advanced")
+            win.advanced.links[name].emit("activated")
+            self.assertIs(win.visible_page(), page, name)
+            win.back.emit("clicked")
+            self.assertIs(win.visible_page(), win.advanced.page, name)
+
+    def test_a_setting_in_a_folded_group_is_found_and_opened(self):
+        row = self.window.rows.rows["UiLanguage"]
+        results = [r for r in self.search("interface language") if hasattr(r, "found")]
+        self.assertEqual([r.found[0] for r in results], [row])
+        self.window.open_result(results[0])
+        self.assertIs(self.window.visible_page(), self.window.advanced.page)
+        self.assertTrue(self.window.advanced.folds[options.LOOK_GROUP].get_expanded())
+        self.settle(lambda: self.window.get_focus() is row)
+        self.assertIs(self.window.get_focus(), row)
+
+    def test_a_group_name_is_found_and_opens_its_folded_group(self):
+        results = [r for r in self.search("fixing words") if hasattr(r, "found")]
+        self.assertEqual(len(results), 1)
+        first = self.window.rows.rows["AutoNonVnRestore"]
+        self.assertIs(results[0].found[0], first)
+        self.window.open_result(results[0])
+        self.assertTrue(self.window.advanced.folds[options.FIXING_GROUP].get_expanded())
+        self.settle(lambda: self.window.get_focus() is first)
+        self.assertIs(self.window.get_focus(), first)
+        # A group with links only opens too.
+        results = [r for r in self.search("dictionary and keymap") if hasattr(r, "found")]
+        self.assertEqual(len(results), 1)
+        self.window.open_result(results[0])
+        self.assertTrue(self.window.advanced.folds[options.LISTS_GROUP].get_expanded())
+
+    def test_a_setting_on_a_subpage_is_found_and_back_returns(self):
+        row = self.window.rows.rows["EnableDictionary"]
+        results = [r for r in self.search("custom dictionary") if hasattr(r, "found")]
+        self.assertEqual([r.found[0] for r in results], [row])
+        self.window.open_result(results[0])
+        self.assertIs(self.window.visible_page(), self.window.dictionary.page)
+        self.assertEqual(self.selected_sidebar_title(), "Advanced")
+        self.settle(lambda: self.window.get_focus() is row)
+        self.assertIs(self.window.get_focus(), row)
+        self.window.back.emit("clicked")
+        self.assertIs(self.window.visible_page(), self.window.advanced.page)
+
+    def test_the_fcitx5_edition_group_is_on_about(self):
+        texts = [label.get_label() for label in labels(self.window.about)]
+        self.assertIn("In the fcitx5 edition", texts)
+        self.assertIn("Switch to the fcitx5 edition", texts)
+        typing = [label.get_label() for label in labels(self.window.typing)]
+        self.assertNotIn("In the fcitx5 edition", typing)
+
+    def test_hints_name_the_page_the_mode_menu_is_on(self):
+        self.assertIn("Advanced page", window.pages.teencode_hint("", "True"))
+        self.assertIn("Advanced page", window.per_app_page.empty_text({"ModeMenuKey": ""}))
 
     def test_teencode_off_in_an_app_and_undo(self):
         path = os.path.join(self.folder, "ngosen-teencode-apps.conf")
@@ -288,7 +435,7 @@ class WindowTest(unittest.TestCase):
         group = self.window.teencode
         self.window._refresh_apps()
         self.assertEqual(group.apps.get_row_at_index(0).get_title(), "discord")
-        self.assertIn("` then t", group.group.get_description())
+        self.assertIn("` then t", group.hint.get_label())
         group.on_off("discord")
         self.assertNotIn("discord", read_text(path))
         self.assertEqual(group.apps.get_row_at_index(0).get_title(), "Not on in any app.")
@@ -823,11 +970,9 @@ class WindowTest(unittest.TestCase):
         self.assertIn("menu bar", capture.note.get_label())
 
     def test_about_is_the_last_sidebar_entry(self):
-        tabs = self.window.stack.get_pages()
-        titles = [tabs.get_item(i).get_title() for i in range(tabs.get_n_items())]
-        self.assertEqual(titles[-2:], ["Check", "About"])
+        self.assertEqual(self.sidebar_titles()[-2:], ["Check", "About"])
         self.assertIsNone(self.window.lookup_action("about"))
-        about = self.window.named_pages["about"]
+        about = self.window.about
         texts = [label.get_label() for label in labels(about)]
         self.assertIn("Version 1.0.0", texts)
         for name, url in (window.pages.FORK, window.pages.VMK):
@@ -842,15 +987,8 @@ class WindowTest(unittest.TestCase):
         self.assertIn("Ngó Sen", [label.get_label() for label in labels(header)])
 
     def test_pages_are_listed_in_a_sidebar(self):
-        tabs = self.window.stack.get_pages()
-        titles = [tabs.get_item(i).get_title() for i in range(tabs.get_n_items())]
+        titles = self.sidebar_titles()
         sidebar = self.window.sidebar
-        names = []
-        row = sidebar.get_row_at_index(0)
-        while row is not None:
-            names.append(row.get_child().get_last_child().get_prev_sibling().get_label())
-            row = sidebar.get_row_at_index(len(names))
-        self.assertEqual(names, titles)
         sidebar.select_row(sidebar.get_row_at_index(titles.index("Check")))
         self.assertIs(self.window.stack.get_visible_child(), self.window.check.page)
         self.assertEqual(self.window.content.get_title(), "Check")
@@ -879,7 +1017,8 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.window.side_stack.get_visible_child_name(), "results")
         self.window.stack.set_visible_child(self.window.check.page)
         self.window.search_entry.emit("activate")
-        self.assertIs(self.window.stack.get_visible_child(), free.get_ancestor(Adw.PreferencesPage))
+        self.assertIs(self.window.visible_page(), free.get_ancestor(Adw.PreferencesPage))
+        self.settle(lambda: self.window.get_focus() is free)
         self.assertIs(self.window.get_focus(), free)
         self.assertEqual(self.window.side_stack.get_visible_child_name(), "pages")
         self.assertEqual(self.window.search_entry.get_text(), "")
@@ -919,8 +1058,8 @@ class WindowTest(unittest.TestCase):
         ):
             self.assertNotIn(key, self.window.rows.rows, key)
 
-    def test_the_modes_page_shows_the_menu_key_and_the_switches(self):
-        rows, page = self.window.rows.rows, self.window.modes.page
+    def test_the_mode_group_shows_the_menu_key_and_the_switches(self):
+        rows, page = self.window.rows.rows, self.window.advanced.page
         for key in ("ModeMenuKey", "ShowModeTeencode", "ShowModeVim", "ShowModeLatex"):
             self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
         rows["ShowModeVim"].set_active(True)
@@ -953,7 +1092,9 @@ class WindowTest(unittest.TestCase):
         self.search("macro")
         self.window.search_entry.set_text("hyphen to em")
         self.window.search_entry.emit("activate")
-        self.assertIs(self.window.get_focus(), self.window.rows.rows["DoubleHyphenToEmDash"])
+        row = self.window.rows.rows["DoubleHyphenToEmDash"]
+        self.settle(lambda: self.window.get_focus() is row)
+        self.assertIs(self.window.get_focus(), row)
 
     def test_the_users_own_entries_are_not_settings(self):
         # A macro row's title is its abbreviation.
@@ -974,16 +1115,37 @@ class WindowTest(unittest.TestCase):
         )
 
     def test_every_whats_new_button_leads_somewhere(self):
+        win = self.window
+        # Where each page a button names is now; a new target has to be added here.
+        places = {
+            "guessing": win.guessing.page,
+            "convert": win.convert.page,
+            "macros": win.macros.page,
+            "per-app": win.per_app.page,
+            "check": win.check.page,
+        }
         targets = [f["target"] for f in window.whats_new.FEATURES + window.whats_new.TIPS]
         for kind, name in filter(None, targets):
             if kind == "setting":
-                self.assertTrue(self.window.open_setting(name), name)
+                win.show_page("typing")
+                self.assertTrue(win.open_setting(name), name)
+                row = win.rows.rows[name]
+                self.assertIs(win.visible_page(), row.get_ancestor(Adw.PreferencesPage), name)
+                fold = row.get_ancestor(Adw.ExpanderRow)
+                self.assertTrue(fold is None or fold.get_expanded(), name)
                 # An entry row hands focus to the text inside it.
-                focus, row = self.window.get_focus(), self.window.rows.rows[name]
+                self.settle(
+                    lambda: (
+                        win.get_focus() is not None
+                        and (win.get_focus() is row or win.get_focus().is_ancestor(row))
+                    )
+                )
+                focus = win.get_focus()
                 self.assertTrue(focus is row or focus.is_ancestor(row), name)
             else:
-                self.window.show_page(name)
-                self.assertIs(self.window.visible_page(), self.window.named_pages[name])
+                self.assertIn(name, places)
+                win.show_page(name)
+                self.assertIs(win.visible_page(), places[name], name)
 
     def test_a_feature_link_opens_its_web_page(self):
         page = self.window.whats_new.page
@@ -1091,12 +1253,18 @@ class EngineWindowTest(unittest.TestCase):
         self.engine = engine
         self.window = window.Window(None, store, names, "1.0.0", FakeSources(), engine=engine)
 
-    def test_every_written_setting_is_shown_or_listed_as_hidden(self):
-        rows = self.window.rows.rows
+    def test_every_written_setting_is_shown_once_or_listed_as_hidden(self):
+        # Counted on the pages, as a second row built for a key replaces the first in rows.
+        shown = {}
+        for widget in descendants(self.window.stack):
+            key = getattr(widget, "setting_key", None)
+            if key is not None:
+                shown.setdefault(key, []).append(widget)
         for key in self.engine.default_settings():
-            self.assertTrue(key in rows or key in options.HIDDEN_SETTINGS, key)
-        for key in options.HIDDEN_SETTINGS:
-            self.assertNotIn(key, rows)
+            with self.subTest(key=key):
+                count = len(shown.get(key, []))
+                self.assertEqual(count, 0 if key in options.HIDDEN_SETTINGS else 1)
+        self.assertEqual(sorted(set(shown) - set(self.engine.default_settings())), [])
 
 
 if __name__ == "__main__":

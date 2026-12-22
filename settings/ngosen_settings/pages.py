@@ -60,6 +60,8 @@ class SettingRows:
             row.set_title(_(options.LABELS[key]))
         if key in options.HINTS:
             row.set_subtitle(_(options.HINTS[key]))
+        # Search opens the setting itself, and tests count where each key shows.
+        row.setting_key = key
         self.rows[key] = row
         return row
 
@@ -736,8 +738,8 @@ def _centered(text, *css, markup=False):
     return label
 
 
-def about_page(version):
-    """The About entry of the sidebar, laid out as in the fcitx5 edition."""
+def about_page(version, *groups):
+    """The About entry of the sidebar, laid out as in the fcitx5 edition; groups follow it."""
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
     box.append(Gtk.Image(icon_name=LOGO, pixel_size=80))
     box.append(_centered("Ngó Sen", "wordmark"))
@@ -763,6 +765,8 @@ def about_page(version):
     group.add(box)
     page = Adw.PreferencesPage(title=_("About"), icon_name="help-about-symbolic")
     page.add(group)
+    for extra in groups:
+        page.add(extra)
     return page
 
 
@@ -771,7 +775,7 @@ def teencode_hint(menu_key, shown):
     entries = (menu_key or "").split()
     if not entries or shown != "True":
         return _(
-            "To use teencode, set a mode menu key and turn on “Show teencode” on the Modes page."
+            "To use teencode, set a mode menu key and turn on “Show teencode” on the Advanced page."
         )
     return _(
         "Teencode keeps words like zậy, đag and nhữg instead of restoring the keys typed. In the"
@@ -780,21 +784,35 @@ def teencode_hint(menu_key, shown):
 
 
 class TeencodeGroup:
-    """The apps where teencode is on; on_off(app) turns it off in one of them."""
+    """The apps where teencode is on, added to holder; on_off(app) turns it off in one of them."""
 
-    def __init__(self, store, on_off):
+    def __init__(self, store, on_off, holder):
         self.store = store
         self.on_off = on_off
-        self.group = preferences_group(N_("Teencode"))
+        self.box = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=6,
+            margin_top=12,
+            margin_bottom=12,
+            margin_start=12,
+            margin_end=12,
+        )
+        self.hint = Gtk.Label(wrap=True, xalign=0, css_classes=["dim-label"])
+        self.box.append(self.hint)
         self.apps = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
+        self.box.append(self.apps)
         # App names are the user's own entries, not settings to find.
-        self.apps.searchable = False
-        self.group.add(self.apps)
+        self.box.searchable = False
+        holder.add(self.box)
+        # A folded group wraps it in a row of its list, which would light up as if it did something.
+        wrapper = self.box.get_parent()
+        if isinstance(wrapper, Gtk.ListBoxRow):
+            wrapper.set_activatable(False)
         self.refresh()
 
     def refresh(self):
         values = self.store.values
-        self.group.set_description(
+        self.hint.set_label(
             teencode_hint(values.get("ModeMenuKey", ""), values.get("ShowModeTeencode", "True"))
         )
         self.apps.remove_all()

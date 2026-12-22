@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Ngó Sen contributors
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Modes page: the key of the mode menu and the per-app switches it lists, as the fcitx5
-edition lays it out. The menu's keys and order are fixed."""
+"""The mode menu settings, in their group of the Advanced page as the fcitx5 edition lays them
+out: the menu's key and the per-app switches it lists. The menu's keys and order are fixed."""
 
 from gi.repository import Adw, Gtk
 
@@ -10,7 +10,6 @@ from . import options, per_app
 from .i18n import _
 from .per_app_page import shown_name
 
-ICON = "view-list-symbolic"
 # The file of each switch, to say which apps have it on.
 SWITCH_TABLES = {
     "ShowModeTeencode": per_app.TEENCODE,
@@ -41,37 +40,29 @@ def switch_apps(folder):
     }
 
 
-class ModePage:
-    """open_setting(key) shows the row of another setting."""
+class ModeRows:
+    """Adds the mode rows to holder; open_setting(key) shows the row of another setting."""
 
-    def __init__(self, store, rows, open_setting):
+    def __init__(self, store, rows, open_setting, holder):
         self.store = store
         self.open_setting = open_setting
-        self.page = Adw.PreferencesPage(title=_("Modes"), icon_name=ICON)
-        group = Adw.PreferencesGroup(title=_(options.MODE_MENU_GROUP))
-        group.add(rows.build("ModeMenuKey"))
-        self.page.add(group)
-        group = Adw.PreferencesGroup(
-            title=_(options.MODE_SWITCHES_GROUP), description=_(options.MODE_SWITCHES_HINT)
-        )
         self.switch_rows = {}
-        for key in options.MODE_SWITCHES:
-            self.switch_rows[key] = row = rows.build(key)
-            group.add(row)
-        group.add(self._teencode_note())
-        self.page.add(group)
+        for key in dict(options.ADVANCED_GROUPS)[options.MODE_GROUP]:
+            row = rows.build(key)
+            if key in options.MODE_SWITCHES:
+                self.switch_rows[key] = row
+            holder.add(row)
+        holder.add(self._teencode_note())
         self.status = {}
-        self.page.connect("map", lambda _page: self.refresh_apps())
         self.refresh()
 
     def _teencode_note(self):
-        # A row would join the group's own list, above the switches it is about.
-        note = Gtk.Box(spacing=12, margin_top=12, visible=False)
-        note.text = Gtk.Label(wrap=True, xalign=0, hexpand=True, css_classes=["dim-label"])
+        note = Adw.ActionRow(use_markup=False, visible=False, css_classes=["dim-label"])
+        # A note, not a setting to find.
+        note.searchable = False
         note.button = Gtk.Button(label=_("Open setting"), valign=Gtk.Align.CENTER)
         note.button.connect("clicked", lambda _b: self.open_setting(options.TEENCODE_NEEDS))
-        note.append(note.text)
-        note.append(note.button)
+        note.add_suffix(note.button)
         self.teencode_note = note
         return note
 
@@ -79,7 +70,7 @@ class ModePage:
         """Says why teencode is missing from the menu, and which apps have each switch on."""
         left_out = self.store.values.get(options.TEENCODE_NEEDS) != "True"
         title = _("Teencode")
-        self.teencode_note.text.set_label(f"{title}: {_(options.TEENCODE_LEFT_OUT)}")
+        self.teencode_note.set_title(f"{title}: {_(options.TEENCODE_LEFT_OUT)}")
         self.teencode_note.set_visible(left_out)
         for key, row in self.switch_rows.items():
             lines = [_(options.HINTS[key]), self.status.get(key, "")]

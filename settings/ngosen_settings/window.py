@@ -15,6 +15,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402,F401
 
 from . import (  # noqa: E402
+    advanced,
     backup,
     brand,
     check_page,
@@ -25,7 +26,6 @@ from . import (  # noqa: E402
     ini,
     keys,
     macro_file,
-    mode_page,
     options,
     pages,
     per_app_page,
@@ -37,6 +37,8 @@ from .learned import Asker  # noqa: E402
 from .store import Engine, Store, read_text  # noqa: E402
 
 APP_ID = "io.github.ngosen.IBusNgoSen"
+# Pages that became a group of another, for --page and for links from older versions.
+OLD_PAGES = {"modes": ("advanced", options.MODE_GROUP)}
 # A file dialog the user closed; older GTK has no CANCELLED.
 CLOSED_DIALOG = [
     getattr(Gtk.DialogError, name)
@@ -72,7 +74,6 @@ class Window(Adw.ApplicationWindow):
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
         self.per_app = per_app_page.PerAppPage(store, self.notify, self._refresh_apps)
-        self.modes = mode_page.ModePage(store, self.rows, self.open_setting)
         self.check = check_page.CheckPage(
             sources,
             version,
@@ -87,9 +88,11 @@ class Window(Adw.ApplicationWindow):
 
         self.stack = stack = Adw.ViewStack()
         self.typing = typing = pages.typing_page(self.rows, whats_new.random_tip(), self.show_tips)
-        self.teencode = pages.TeencodeGroup(store, self.teencode_off)
-        typing.add(self.teencode.group)
-        typing.add(pages.fcitx5_group(self._show, self.choose_backup_file))
+        self.advanced = advanced.AdvancedPage(
+            store, self.rows, self.show_page, self.open_setting, self.teencode_off
+        )
+        self.modes = self.advanced.modes
+        self.teencode = self.advanced.teencode
         self.convert = convert.ConvertPage(self.rows, self.convert_text, self.swap_charsets)
         self.guessing = guessing.GuessingPage(self.rows, ask, self.say)
         self.whats_new = whats_new.WhatsNewPage(
@@ -99,43 +102,49 @@ class Window(Adw.ApplicationWindow):
                 "guessing": self.guessing.page.get_title(),
                 "convert": self.convert.page.get_title(),
                 "macros": self.macros.page.get_title(),
-                "modes": self.modes.page.get_title(),
                 "per-app": self.per_app.page.get_title(),
                 "check": self.check.page.get_title(),
             },
         )
+        self.about = pages.about_page(
+            version, pages.fcitx5_group(self._show, self.choose_backup_file)
+        )
         self.named_pages = {
             "typing": typing,
             "guessing": self.guessing.page,
-            "convert": self.convert.page,
             "macros": self.macros.page,
-            "dictionary": self.dictionary.page,
-            "keymap": self.keymap.page,
-            "modes": self.modes.page,
-            "per-app": self.per_app.page,
+            "advanced": self.advanced.page,
+            "convert": self.convert.page,
             "whats-new": self.whats_new.page,
             "check": self.check.page,
-            "about": pages.about_page(version),
+            "about": self.about,
         }
-        # The Modes entry holds the per-app list as its second tab, as in the fcitx5 edition.
-        self.tab_holder = {}
-        modes = self._tabs(self.modes.page, self.per_app.page)
         for page in self.named_pages.values():
-            if page is self.per_app.page:
-                continue
-            if page is self.modes.page:
-                stack.add_titled_with_icon(modes, None, page.get_title(), page.get_icon_name())
-                continue
             tab = stack.add_titled_with_icon(page, None, page.get_title(), page.get_icon_name())
             if page is self.check.page:
                 self.check_tab = tab
+        self.side_pages = list(self.named_pages.values())
+        # Opened from a row of Advanced, with a back button to it, as in the fcitx5 edition.
+        self.tab_holder = {}
+        self.parents = {}
+        self._tabs(self.dictionary.page, self.keymap.page)
+        for name, page, title in (
+            ("per-app", self.per_app.page, self.per_app.page.get_title()),
+            ("dictionary", self.dictionary.page, _("Dictionary & keymap")),
+            ("keymap", self.keymap.page, _("Dictionary & keymap")),
+        ):
+            self.named_pages[name] = page
+            shown = self.tab_holder.get(page, page)
+            if shown not in self.parents:
+                stack.add_titled(shown, None, title)
+                self.parents[shown] = self.advanced.page
         # The check page lists findings, not settings.
         self.search_pages = [
             typing,
             self.guessing.page,
-            self.convert.page,
-            self.modes.page,
             self.macros.page,
+            self.advanced.page,
+            self.convert.page,
             self.dictionary.page,
             self.keymap.page,
         ]
@@ -158,12 +167,12 @@ class Window(Adw.ApplicationWindow):
 
     def _sidebar_page(self, version):
         self.sidebar = Gtk.ListBox(css_classes=["navigation-sidebar"])
-        tabs = self.stack.get_pages()
-        for i in range(tabs.get_n_items()):
-            self.sidebar.append(self._sidebar_row(tabs.get_item(i)))
+        for page in self.side_pages:
+            self.sidebar.append(self._sidebar_row(self.stack.get_page(page)))
         self.sidebar.connect("row-selected", self._page_selected)
-        # Clicking the row already shown still opens it when the split view is collapsed.
-        self.sidebar.connect("row-activated", lambda _l, _r: self.split.set_show_content(True))
+        # Clicking the row already shown still opens it when the split view is collapsed, and
+        # brings back Advanced from a page opened from it.
+        self.sidebar.connect("row-activated", lambda _l, row: self._page_activated(row))
         self.results = Gtk.ListBox(css_classes=["navigation-sidebar"])
         self.results.connect("row-activated", lambda _l, row: self.open_result(row))
         self.side_stack = Gtk.Stack()
@@ -237,19 +246,19 @@ class Window(Adw.ApplicationWindow):
         self._show_row(page, row)
 
     def _tabs(self, *pages):
-        """Pages that share a sidebar entry, as tabs."""
-        self.mode_tabs = Adw.ViewStack(vexpand=True)
+        """Pages that share an entry, as tabs."""
+        self.list_tabs = Adw.ViewStack(vexpand=True)
         for page in pages:
-            self.mode_tabs.add_titled_with_icon(page, None, page.get_title(), page.get_icon_name())
+            self.list_tabs.add_titled_with_icon(page, None, page.get_title(), page.get_icon_name())
         switcher = Adw.ViewSwitcher(
-            stack=self.mode_tabs,
+            stack=self.list_tabs,
             policy=Adw.ViewSwitcherPolicy.WIDE,
             halign=Gtk.Align.CENTER,
             margin_top=6,
         )
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(switcher)
-        box.append(self.mode_tabs)
+        box.append(self.list_tabs)
         for page in pages:
             self.tab_holder[page] = box
         return box
@@ -258,7 +267,7 @@ class Window(Adw.ApplicationWindow):
         """Shows a page, opening its tab first when it is one."""
         holder = self.tab_holder.get(page)
         if holder is not None:
-            self.mode_tabs.set_visible_child(page)
+            self.list_tabs.set_visible_child(page)
             page = holder
         self.stack.set_visible_child(page)
         self.split.set_show_content(True)
@@ -267,12 +276,12 @@ class Window(Adw.ApplicationWindow):
         """The page on screen, the tab when the entry holds tabs."""
         shown = self.stack.get_visible_child()
         if shown in self.tab_holder.values():
-            return self.mode_tabs.get_visible_child()
+            return self.list_tabs.get_visible_child()
         return shown
 
     def _show_row(self, page, row):
         self._open_page(page)
-        search.focus_when_laid_out(row)
+        search.focus_when_opened(row)
 
     def open_setting(self, key):
         row = self.rows.rows.get(key)
@@ -283,7 +292,10 @@ class Window(Adw.ApplicationWindow):
 
     def show_page(self, name):
         """Shows the named page; a name this window does not have is ignored."""
-        if name in self.named_pages:
+        if name in OLD_PAGES:
+            page, group = OLD_PAGES[name]
+            self._show_row(self.named_pages[page], self.advanced.open_fold(group))
+        elif name in self.named_pages:
             self._open_page(self.named_pages[name])
 
     def show_tips(self):
@@ -302,21 +314,41 @@ class Window(Adw.ApplicationWindow):
 
     def _content_page(self):
         view = Adw.ToolbarView(content=self.stack)
-        view.add_top_bar(Adw.HeaderBar())
+        header = Adw.HeaderBar()
+        # Shown on a page opened from a row of another, to go back to that one.
+        self.back = Gtk.Button(
+            icon_name="go-previous-symbolic", tooltip_text=_("Back"), visible=False
+        )
+        self.back.connect("clicked", lambda _b: self._open_page(self.parents[self.shown_page()]))
+        header.pack_start(self.back)
+        view.add_top_bar(header)
         self.content = Adw.NavigationPage(title="", child=view)
         return self.content
 
     def _page_selected(self, _sidebar, row):
         if row is None:
             return
-        self.stack.set_visible_child(self.stack.get_pages().get_item(row.get_index()).get_child())
+        page = self.side_pages[row.get_index()]
+        # Selecting the row of Advanced while one of its pages shows keeps that page.
+        if self.parents.get(self.shown_page()) is not page:
+            self.stack.set_visible_child(page)
         self.split.set_show_content(True)
 
+    def _page_activated(self, row):
+        self.stack.set_visible_child(self.side_pages[row.get_index()])
+        self.split.set_show_content(True)
+
+    def shown_page(self):
+        """The child of the page stack on screen: a page, or the tabs that hold one."""
+        return self.stack.get_visible_child()
+
     def _page_shown(self, stack, _param):
-        tab = stack.get_page(stack.get_visible_child())
-        self.content.set_title(tab.get_title())
-        tabs = stack.get_pages()
-        index = next(i for i in range(tabs.get_n_items()) if tabs.get_item(i) is tab)
+        shown = stack.get_visible_child()
+        self.content.set_title(stack.get_page(shown).get_title())
+        parent = self.parents.get(shown)
+        self.back.set_visible(parent is not None)
+        # The sidebar keeps the entry a page was opened from.
+        index = self.side_pages.index(parent or shown)
         self.sidebar.select_row(self.sidebar.get_row_at_index(index))
 
     def refresh(self):

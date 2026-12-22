@@ -34,6 +34,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Menu `` ` `` nay có phím cố định: `1` Gõ Sen, `q` Gạch chân, `e` Tắt, `t` Teencode, `v` Vim mode, `l` Ký hiệu LaTeX.
   App đang bật Teencode, Vim mode hay LaTeX vẫn thấy mục đó dù đã ẩn. Phím mở menu trùng một phím trên thì bấm `f` để gõ ra nó (#283).
 
+- Cửa sổ cài đặt có trang **Nâng cao** mới, gom Chế độ, Theo từng app, Từ điển, Sơ đồ phím, Bảng mã, Sửa chữ và Giao
+  diện thành các nhóm thu gọn như bản fcitx5. Nhóm **Có ở bản fcitx5** dời sang trang Giới thiệu. Mọi cài đặt giữ
+  nguyên, ô tìm kiếm mở đúng nhóm (#PRA).
+
 - **Phím chốt chữ** nay là ô **Nhấp Ctrl để giữ nguyên chữ**. Ai đã chọn Shift hay Alt vẫn giữ phím đó (#283).
 
 - Cửa sổ cài đặt không còn hiện **Bỏ dấu kiểu mới (oà, uý)**, **Gõ tự do**, **Gõ tắt chữ hoa** và **Gõ thô sau dấu /

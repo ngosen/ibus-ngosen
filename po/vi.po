@@ -217,14 +217,6 @@ msgstr "Mọi nơi"
 msgid "None"
 msgstr "Rỗng"
 
-#: settings/ngosen_settings/options.py
-msgid "Tone marks"
-msgstr "Cách bỏ dấu"
-
-#: settings/ngosen_settings/options.py
-msgid "Quick typing"
-msgstr "Gõ nhanh"
-
 #: settings/ngosen_settings/pages.py
 msgid "In the fcitx5 edition"
 msgstr "Có ở bản fcitx5"
@@ -890,9 +882,6 @@ msgstr "Phím tắt menu chế độ gõ"
 msgid "Opens a menu to pick Sen, underlined typing or Off for the app in use. Press it twice to type the key itself; while typing English it types as usual."
 msgstr "Mở menu để chọn Gõ Sen, gạch chân hay Tắt cho app đang dùng. Bấm hai lần để gõ ra chính phím đó; lúc gõ tiếng Anh phím gõ như thường."
 
-msgid "Mode menu"
-msgstr "Menu chế độ"
-
 msgid "Sen, Preedit, OFF"
 msgstr "Gõ Sen, Gạch chân, Tắt"
 
@@ -910,9 +899,6 @@ msgstr "Ngôn ngữ giao diện"
 
 msgid "The top bar menu changes at once, this window the next time it opens."
 msgstr "Menu thanh trên cùng đổi ngay, cửa sổ này đổi ở lần mở sau."
-
-msgid "Language"
-msgstr "Ngôn ngữ"
 
 #: settings/ngosen_settings/system_check.py
 msgid "fcitx5 holds the input method"
@@ -1347,8 +1333,8 @@ msgid "One switch for every app"
 msgstr "Một phím chuyển cho mọi app"
 
 #: settings/ngosen_settings/whats_new.py
-msgid "The switch key now changes all apps at once, as in UniKey. Apps set to OFF stay in English; the switch key there opens the ` menu to pick Sen or Preedit. For the old behavior, choose Each app under Switch Applies To on the Typing page."
-msgstr "Phím chuyển nay đổi mọi app cùng lúc như UniKey. App đặt Tắt vẫn gõ tiếng Anh; bấm phím chuyển tại đó mở menu ` để chọn Gõ Sen hoặc Gạch chân. Muốn dùng như trước, chọn “Từng app” ở “Phím chuyển áp dụng cho” trên trang Gõ chữ."
+msgid "The switch key now changes all apps at once, as in UniKey. Apps set to OFF stay in English; the switch key there opens the ` menu to pick Sen or Preedit. For the old behavior, choose Each app under Switch Applies To on the Advanced page."
+msgstr "Phím chuyển nay đổi mọi app cùng lúc như UniKey. App đặt Tắt vẫn gõ tiếng Anh; bấm phím chuyển tại đó mở menu ` để chọn Gõ Sen hoặc Gạch chân. Muốn dùng như trước, chọn “Từng app” ở “Phím chuyển áp dụng cho” trên trang Nâng cao."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Drawn-out letters"
@@ -1423,8 +1409,8 @@ msgid "Show teencode"
 msgstr "Hiển thị Teencode"
 
 #: settings/ngosen_settings/pages.py
-msgid "To use teencode, set a mode menu key and turn on “Show teencode” on the Modes page."
-msgstr "Muốn dùng teencode thì đặt phím mở menu chế độ và bật “Hiển thị Teencode” ở trang Chế độ."
+msgid "To use teencode, set a mode menu key and turn on “Show teencode” on the Advanced page."
+msgstr "Muốn dùng teencode thì đặt phím mở menu chế độ và bật “Hiển thị Teencode” ở trang Nâng cao."
 
 #: settings/ngosen_settings/pages.py
 msgid "Teencode keeps words like zậy, đag and nhữg instead of restoring the keys typed. In the app you are typing in, press {menu} then t to turn it on or off for that app."
@@ -1696,8 +1682,8 @@ msgstr "Phím chuyển đã quên ngôn ngữ của {}."
 msgid "Vim mode is off in {}."
 msgstr "Đã tắt chế độ Vim trong {}."
 
-msgid "No app has anything of its own yet. Set a mode menu key on the Modes page, then press it in an app while typing Vietnamese to give that app its own mode or turn Teencode, Vim mode or LaTeX symbols on there."
-msgstr "Chưa app nào có gì riêng. Đặt phím menu chế độ ở trang Chế độ, rồi bấm phím đó trong một app khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Teencode, Vim mode hay Ký hiệu LaTeX ở đó."
+msgid "No app has anything of its own yet. Set a mode menu key on the Advanced page, then press it in an app while typing Vietnamese to give that app its own mode or turn Teencode, Vim mode or LaTeX symbols on there."
+msgstr "Chưa app nào có gì riêng. Đặt phím menu chế độ ở trang Nâng cao, rồi bấm phím đó trong một app khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Teencode, Vim mode hay Ký hiệu LaTeX ở đó."
 
 msgid "An app without its own mode still gets the language the switch key remembered for it."
 msgstr "App không có chế độ riêng vẫn dùng ngôn ngữ phím chuyển đã nhớ cho nó."
@@ -1878,18 +1864,6 @@ msgstr "Tắt Ký hiệu LaTeX trong {}"
 msgid "LaTeX symbols are off in {}."
 msgstr "Đã tắt Ký hiệu LaTeX trong {}."
 
-#: settings/ngosen_settings/mode_page.py
-msgid "Modes"
-msgstr "Chế độ"
-
-#: settings/ngosen_settings/options.py
-msgid "Per-app switches"
-msgstr "Bật thêm theo app"
-
-#: settings/ngosen_settings/options.py
-msgid "Each one is turned on for an app on its own; an app can have several."
-msgstr "Mỗi mục được bật riêng cho từng app; một app có thể bật nhiều mục."
-
 #: settings/ngosen_settings/options.py
 msgid "Not in the mode menu while Auto Restore Invalid Words is off."
 msgstr "Không có trong menu chế độ khi Tự khôi phục từ gõ sai đang tắt."
@@ -1919,12 +1893,12 @@ msgid "Turn on LaTeX symbols for an app from the ` menu, then type a LaTeX comma
 msgstr "Bật Ký hiệu LaTeX cho app từ menu `, rồi gõ lệnh LaTeX và bấm Space, hoặc đặt lệnh giữa hai dấu $: \\alpha ra α, $\\leq$ ra ≤, \\mathcal{H} ra ℋ và \\tilde{G} ra G̃. Tính năng tắt sẵn để các app dùng viết mã LaTeX giữ nguyên chữ bạn gõ. Tính năng chạy trong các app cho Ngó Sen đọc chữ trong ô."
 
 #: settings/ngosen_settings/whats_new.py
-msgid "The Modes page"
-msgstr "Trang Chế độ"
+msgid "Modes in Advanced"
+msgstr "Chế độ trong Nâng cao"
 
 #: settings/ngosen_settings/whats_new.py
-msgid "The Modes page gathers the mode menu: its key and the switches you turn on per app, each saying which apps have it on. Per app is its second tab."
-msgstr "Trang Chế độ gom mọi thứ của menu chế độ: phím mở menu và các mục bật thêm theo app, mỗi mục cho biết app nào đã bật. Theo từng app là tab thứ hai của trang này."
+msgid "Open Advanced in Settings to set the key that opens the ` menu and to choose the extras it lists after the typing modes. Each extra is turned on for an app on its own."
+msgstr "Mở trang Nâng cao trong cửa sổ cài đặt để đặt phím mở menu ` và chọn các mục bật thêm hiện trong menu, nằm sau các cách gõ. Mỗi mục được bật riêng cho từng app."
 
 msgid "A dot after V for old charsets"
 msgstr "Chấm sau chữ V khi dùng bảng mã cũ"
@@ -2031,3 +2005,83 @@ msgstr "Phím l trong menu chế độ. Gõ lệnh LaTeX rồi dấu cách ra k�
 #: settings/ngosen_settings/options.py
 msgid "Tap {key} to keep the word as typed"
 msgstr "Nhấp {key} để giữ nguyên chữ"
+
+#: settings/ngosen_settings/advanced.py
+msgid "Advanced"
+msgstr "Nâng cao"
+
+#: settings/ngosen_settings/options.py
+msgid "Fixing words"
+msgstr "Sửa chữ"
+
+#: settings/ngosen_settings/options.py
+msgid "Apps set apart"
+msgstr "App chọn riêng"
+
+#: settings/ngosen_settings/options.py
+msgid "Modes and the ` menu"
+msgstr "Chế độ và menu `"
+
+#: settings/ngosen_settings/options.py
+msgid "Dictionary and keymap"
+msgstr "Từ điển và sơ đồ phím"
+
+#: settings/ngosen_settings/options.py
+msgid "Appearance"
+msgstr "Giao diện"
+
+#: settings/ngosen_settings/options.py
+msgid "Settings you seldom need. Search finds every one of them."
+msgstr "Ít khi cần đụng tới. Mọi mục vẫn tìm được ở ô tìm kiếm."
+
+#: settings/ngosen_settings/options.py
+msgid "Typing keys"
+msgstr "Phím gõ"
+
+#: settings/ngosen_settings/options.py
+msgid "Punctuation and capitals"
+msgstr "Dấu câu và viết hoa"
+
+#: settings/ngosen_settings/options.py
+msgid "Macros"
+msgstr "Gõ tắt"
+
+#: settings/ngosen_settings/options.py
+msgid "1 setting"
+msgstr "1 mục"
+
+#: settings/ngosen_settings/options.py
+msgid "Open the app list…"
+msgstr "Mở danh sách app…"
+
+#: settings/ngosen_settings/options.py
+msgid "What each app keeps of its own, such as its mode or language."
+msgstr "Những gì mỗi app giữ riêng, như chế độ hay ngôn ngữ."
+
+#: settings/ngosen_settings/options.py
+msgid "Custom dictionary…"
+msgstr "Từ điển tuỳ chỉnh…"
+
+#: settings/ngosen_settings/options.py
+msgid "Words Auto Restore leaves as you type them, such as names."
+msgstr "Chữ mà Tự khôi phục từ gõ sai để nguyên như bạn gõ, như tên riêng."
+
+#: settings/ngosen_settings/options.py
+msgid "Custom keymap…"
+msgstr "Sơ đồ phím tuỳ chỉnh…"
+
+#: settings/ngosen_settings/options.py
+msgid "Choose which key gives which mark."
+msgstr "Tự đặt phím nào ra dấu nào."
+
+#: settings/ngosen_settings/options.py
+msgid "{} settings"
+msgstr "{} mục"
+
+#: settings/ngosen_settings/window.py
+msgid "Dictionary & keymap"
+msgstr "Từ điển & sơ đồ phím"
+
+#: settings/ngosen_settings/window.py
+msgid "Back"
+msgstr "Quay lại"

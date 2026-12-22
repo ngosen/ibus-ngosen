@@ -38,15 +38,18 @@ Vietnamese names are never cut.
 - An `AdwNavigationSplitView`: the sidebar lists the pages, with the number of steps left next to
   Kiểm tra, and its header holds the menu (Sao lưu, Khôi phục, Giới thiệu Ngó Sen); the page's header
   shows its name. Below 700sp wide only one side shows, with a back button to the list.
-- Gõ chữ: Kiểu gõ (with a keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, Bảng mã, Keymap tuỳ chỉnh,
-  the Gõ thử field; then the "Cách bỏ dấu" and "Gõ nhanh" groups; last "Có ở bản fcitx5": what the
-  GNOME edition does not have, a row that shows the fcitx5 install command to copy (the window never
-  runs it), and a link to Ngó Sen đầy đủ.
+- Gõ chữ: Kiểu gõ (with a keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, the
+  Gõ thử field; then the "Phím gõ" and "Dấu câu và viết hoa" groups.
+- Nâng cao, as the fcitx5 edition's Advanced page: every group starts folded with its number of
+  settings, and search opens the group it finds. Rows in "App chọn riêng" and "Từ điển và sơ đồ phím"
+  open Theo từng app and the Từ điển & sơ đồ phím tabs, with a back button in the header.
 - Gõ tắt: the switches and $TIME/$DATE formats; two entries and a Thêm button (Cập nhật when the
   abbreviation exists); a searchable list, click a row to edit it, the bin to remove it.
 - Kiểm tra: the setup steps, each with a fix where the window can do it, and the report to copy.
 - Giới thiệu, the last sidebar entry: the large icon and name, the version, the source link, a
-  feature request button, the credit line and the licence, as the fcitx5 edition's About page.
+  feature request button, the credit line and the licence, as the fcitx5 edition's About page;
+  below them "Có ở bản fcitx5": what the GNOME edition does not have, a row that shows the fcitx5
+  install command to copy (the window never runs it), and a link to Ngó Sen đầy đủ.
 
 ## Opening the window
 
