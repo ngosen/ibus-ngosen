@@ -37,9 +37,6 @@ CONVERT_CASES = [
 ]
 # Settings that offer the charsets the engine knows.
 CHARSET_KEYS = ("OutputCharset", "ConvertFrom", "ConvertTo")
-MODE_MENU_GROUP = N_("Mode menu")
-MODE_SWITCHES_GROUP = N_("Per-app switches")
-MODE_SWITCHES_HINT = N_("Each one is turned on for an app on its own; an app can have several.")
 # What the mode menu lists after the typing modes; an app that has one on still lists it.
 MODE_SWITCHES = ("ShowModeTeencode", "ShowModeVim", "ShowModeLatex")
 # The engine leaves teencode out of the mode menu while this is off.
@@ -202,37 +199,59 @@ TYPING_EXAMPLES = {
 
 # Pages and their groups, in the order they show.
 TYPING_GROUPS = [
-    (
-        None,
-        [
-            "InputMethod",
-            "ToggleKey",
-            "ToggleScope",
-            "DirectTyping",
-            "OutputCharset",
-        ],
-    ),
-    (
-        N_("Tone marks"),
-        [
-            "AutoNonVnRestore",
-            "LockWordModifier",
-            "RetoneSelection",
-            "W2U",
-            "BracketTransform",
-        ],
-    ),
-    (
-        N_("Quick typing"),
-        [
-            "RetypeAfterSwitch",
-            "AutoCapitalizeAfterPunctuation",
-            "DoubleSpaceToPeriod",
-            "DoubleHyphenToEmDash",
-        ],
-    ),
-    (N_("Language"), ["UiLanguage"]),
+    (None, ["InputMethod", "ToggleKey"]),
+    (N_("Typing keys"), ["W2U", "BracketTransform"]),
+    (N_("Punctuation and capitals"), ["DoubleSpaceToPeriod", "AutoCapitalizeAfterPunctuation"]),
 ]
+# The Advanced page, as in fcitx5: each group starts folded.
+FIXING_GROUP = N_("Fixing words")
+APPS_GROUP = N_("Apps set apart")
+MODE_GROUP = N_("Modes and the ` menu")
+LISTS_GROUP = N_("Dictionary and keymap")
+LOOK_GROUP = N_("Appearance")
+ADVANCED_GROUPS = [
+    # Cứu chữ keeps its switch here: unlike fcitx5, nothing turned it back on for those who
+    # turned it off.
+    (
+        FIXING_GROUP,
+        ["AutoNonVnRestore", "RetoneSelection", "LockWordModifier", "RetypeAfterSwitch"],
+    ),
+    (APPS_GROUP, []),
+    (
+        MODE_GROUP,
+        [
+            "DirectTyping",
+            "ModeMenuKey",
+            "ToggleScope",
+            "ShowModeTeencode",
+            "ShowModeVim",
+            "ShowModeLatex",
+        ],
+    ),
+    (N_("Charset"), ["OutputCharset"]),
+    (LISTS_GROUP, []),
+    (N_("Macros"), ["DoubleHyphenToEmDash"]),
+    (LOOK_GROUP, ["UiLanguage"]),
+]
+ADVANCED_LINE = N_("Settings you seldom need. Search finds every one of them.")
+# Rows that open a page of their own, as (page name, button, hint): the lists need the room.
+PAGE_LINKS = {
+    APPS_GROUP: [
+        (
+            "per-app",
+            N_("Open the app list…"),
+            N_("What each app keeps of its own, such as its mode or language."),
+        )
+    ],
+    LISTS_GROUP: [
+        (
+            "dictionary",
+            N_("Custom dictionary…"),
+            N_("Words Auto Restore leaves as you type them, such as names."),
+        ),
+        ("keymap", N_("Custom keymap…"), N_("Choose which key gives which mark.")),
+    ],
+}
 # The Convert page, as in fcitx5.
 CONVERT_CHARSETS = N_("Charsets")
 CONVERT_GROUPS = [
@@ -290,6 +309,10 @@ HIDDEN_SETTINGS = (
     "EnableMacroInOffMode",
     "GuessInTerminals",
 )
+
+
+def group_size(count):
+    return _("1 setting") if count == 1 else _("{} settings").format(count)
 
 
 def is_switch(key):

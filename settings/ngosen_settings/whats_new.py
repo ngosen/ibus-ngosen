@@ -53,13 +53,13 @@ FEATURES = [
     },
     {
         "version": "1.10",
-        "title": N_("The Modes page"),
+        "title": N_("Modes in Advanced"),
         "how": N_(
-            "The Modes page gathers the mode menu: its key and the switches you turn on per app,"
-            " each saying which apps have it on. Per app is its second tab."
+            "Open Advanced in Settings to set the key that opens the ` menu and to choose the extras it"
+            " lists after the typing modes. Each extra is turned on for an app on its own."
         ),
         "example": "",
-        "target": ("page", "modes"),
+        "target": ("setting", "ModeMenuKey"),
     },
     {
         "version": "1.10",
@@ -207,7 +207,7 @@ FEATURES = [
         "how": N_(
             "The switch key now changes all apps at once, as in UniKey. Apps set to OFF stay in "
             "English; the switch key there opens the ` menu to pick Sen or Preedit. For the old "
-            "behavior, choose Each app under Switch Applies To on the Typing page."
+            "behavior, choose Each app under Switch Applies To on the Advanced page."
         ),
         "example": "",
         "target": ("setting", "ToggleScope"),
