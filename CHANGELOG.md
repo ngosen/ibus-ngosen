@@ -40,10 +40,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   đầu từ**. Các mục này vẫn chạy như đang đặt và sửa được trong `~/.config/ngosen/ngosen.conf` (#283).
 
 - Khi mới cài, gõ tắt nay vẫn bung khi đổi sang tiếng Anh, trừ trong terminal, trình soạn code như VS Code và app đã
-  chọn Tắt ở menu `` ` ``. Ai đang dùng vẫn giữ như cũ. Cửa sổ cài đặt bỏ mục **Gõ tắt cả khi đang gõ tiếng Anh** (#PR5).
+  chọn Tắt ở menu `` ` ``. Ai đang dùng vẫn giữ như cũ. Cửa sổ cài đặt bỏ mục **Gõ tắt cả khi đang gõ tiếng Anh** (#287).
 
 - Bỏ mục **Đoán cả trong terminal**. Đoán dấu và Sửa chữ gõ sai vẫn tắt trong terminal theo mặc định. Ai đã bật mục này
-  vẫn giữ như cũ (#PR5).
+  vẫn giữ như cũ (#287).
 
 ### Bỏ
 
@@ -56,7 +56,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Sửa
 
-- Trên GNOME, **Cứu chữ** không còn lấy nhầm chữ đã gõ ở app trước (#PR5).
+- Trên GNOME, **Cứu chữ** không còn lấy nhầm chữ đã gõ ở app trước (#287).
 
 ## [1.10.1-1] — 19/12/2026
 
