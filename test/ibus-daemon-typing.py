@@ -1378,6 +1378,9 @@ class RefocusingEditor(App):
     # Chrome's rich text editors on GNOME leave focus twice for each deletion, so a commit that goes out
     # before focus comes back, or while it is back only briefly, lands in the daemon's fake context. They
     # report the text once focus is back, not before they leave.
+    # The first departure is short, so its report comes well inside the core's wait; the second outlasts that
+    # wait, so a commit that takes the fake context for the field is lost.
+    AWAY_MS = (5, 35)
     refocused = 0
     leaves = 0
 
@@ -1398,15 +1401,14 @@ class RefocusingEditor(App):
 
     def leave(self):
         if self.leaves == 0:
-            self.leaves = 2
+            self.leaves = len(self.AWAY_MS)
             self.away()
 
-    # Longer than the core waits for a field to settle, so a commit that ignores the fake context is lost.
     def away(self):
         self.focused = False
         self.ic.reset()
         self.ic.focus_out()
-        GLib.timeout_add(20, self.refocus)
+        GLib.timeout_add(self.AWAY_MS[-self.leaves], self.refocus)
         return GLib.SOURCE_REMOVE
 
     def refocus(self):
