@@ -22,11 +22,11 @@ sha256sums=('SKIP')
 
 build() {
     # CI ran the tests on Arch before the release.
-    cmake -S "$pkgname-$pkgver" -B build -G Ninja \
+    cmake -S "$pkgname-$pkgver" -B build --fresh -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_INSTALL_LIBEXECDIR=lib/ibus \
-        -DBUILD_TESTING=OFF
+        -DNGOSEN_IBUS_TESTS=OFF
     cmake --build build
 }
 

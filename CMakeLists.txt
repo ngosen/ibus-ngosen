@@ -12,8 +12,14 @@ endif()
 
 # The submodule's own option() predates CMP0077, so only a cache entry reaches it.
 set(NGOSEN_CORE_ONLY ON CACHE BOOL "Build the typing logic without fcitx5" FORCE)
-enable_testing()
-add_subdirectory(ngosen)
+option(NGOSEN_IBUS_TESTS "Build the tests" ON)
+if (NGOSEN_IBUS_TESTS)
+    enable_testing()
+    add_subdirectory(ngosen)
+else()
+    # The core always adds its tests; this way only what the engine links is built.
+    add_subdirectory(ngosen EXCLUDE_FROM_ALL)
+endif()
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 # Read by the install test in test/, so declared before it.
@@ -26,7 +32,7 @@ add_subdirectory(src)
 add_subdirectory(data)
 add_subdirectory(settings)
 add_subdirectory(po)
-if (NOT DEFINED BUILD_TESTING OR BUILD_TESTING)
+if (NGOSEN_IBUS_TESTS)
     add_subdirectory(test)
 endif()
 

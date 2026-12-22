@@ -18,9 +18,11 @@ conflicts=('ibus-ngosen' 'fcitx5-ngosen')
 options=('!debug' '!strip')
 # The package its release attaches, built and tested by CI from packaging/arch.
 source=("$url/releases/download/ibus-ngosen-$pkgver-$pkgrel/ibus-ngosen-$pkgver-$pkgrel-x86_64.pkg.tar.zst")
+# Unpacked in package(), so nothing from an earlier version in $srcdir gets in.
+noextract=("ibus-ngosen-$pkgver-$pkgrel-x86_64.pkg.tar.zst")
 sha256sums=('SKIP')
 
 package() {
-    cp -r --preserve=mode,links,timestamps usr "$pkgdir/"
+    bsdtar -xf "${noextract[0]}" -C "$pkgdir" --exclude .BUILDINFO --exclude .INSTALL --exclude .MTREE --exclude .PKGINFO
     mv "$pkgdir/usr/share/licenses/ibus-ngosen" "$pkgdir/usr/share/licenses/$pkgname"
 }
