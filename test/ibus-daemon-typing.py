@@ -102,6 +102,10 @@ def click():
 
 
 class App:
+    # False while the app has left focus: GNOME Shell then sends IBus no keys, and ibus-daemon would take
+    # one as a sign that focus is back.
+    focused = True
+
     # app_commits: the app commits the preedit itself on reset and focus out, as the GTK modules of
     # IBus do; otherwise ibus-daemon does it for the app.
     def __init__(
@@ -282,7 +286,8 @@ class App:
         end = time.monotonic() + 5
         while not replies and time.monotonic() < end:
             GLib.MainContext.default().iteration(True)
-        self.ic.process_key_event(keyval, 0, state | IBus.ModifierType.RELEASE_MASK)
+        if self.focused:
+            self.ic.process_key_event(keyval, 0, state | IBus.ModifierType.RELEASE_MASK)
         pump(40)
 
     # Presses keys without waiting for the engine between them, as a fast typist does.
@@ -1370,16 +1375,25 @@ app.close()
 
 
 class RefocusingEditor(App):
-    # Chrome's rich text editors on GNOME leave focus for a moment a few times after each deletion, so a
-    # commit that goes out before focus comes back, or while it is back only briefly, lands in the
-    # daemon's fake context.
+    # Chrome's rich text editors on GNOME leave focus twice for each deletion, so a commit that goes out
+    # before focus comes back, or while it is back only briefly, lands in the daemon's fake context. They
+    # report the text once focus is back, not before they leave.
+    # The first departure is short, so its report comes well inside the core's wait; the second outlasts that
+    # wait, so a commit that takes the fake context for the field is lost.
+    AWAY_MS = (5, 35)
     refocused = 0
     leaves = 0
 
+    def key(self, keyval, state=0):
+        pump_until(lambda: self.focused, 5000)
+        super().key(keyval, state)
+
     def on_forward(self, ic, keyval, keycode, state):
-        super().on_forward(ic, keyval, keycode, state)
-        if keyval == IBus.KEY_BackSpace and not state & IBus.ModifierType.RELEASE_MASK:
-            self.leave()
+        if keyval != IBus.KEY_BackSpace or state & IBus.ModifierType.RELEASE_MASK:
+            return
+        self.events.append(("forward", IBus.keyval_name(keyval), keycode))
+        self.backspace()
+        self.leave()
 
     def on_delete(self, ic, offset, count):
         super().on_delete(ic, offset, count)
@@ -1387,17 +1401,19 @@ class RefocusingEditor(App):
 
     def leave(self):
         if self.leaves == 0:
-            self.leaves = 4
+            self.leaves = len(self.AWAY_MS)
             self.away()
 
     def away(self):
+        self.focused = False
         self.ic.reset()
         self.ic.focus_out()
-        GLib.timeout_add(20, self.refocus)
+        GLib.timeout_add(self.AWAY_MS[-self.leaves], self.refocus)
         return GLib.SOURCE_REMOVE
 
     def refocus(self):
         self.refocused += 1
+        self.focused = True
         self.ic.focus_in()
         self.report()
         self.leaves -= 1
@@ -1407,12 +1423,14 @@ class RefocusingEditor(App):
 
 
 # A commit lost in a short return between departures depends on timing, so the case runs a few times.
+# Each edit deletes one letter: Chrome takes longer to leave than the engine takes to send the next
+# backspace, but this app leaves at once, which on a slow machine would lose a second one.
 lost = []
 for _ in range(10):
     app = RefocusingEditor("gtk3-im:chromium")
-    app.type("xin nguowif ")
+    app.type("xin nhaf ")
     pump(500)
-    if not (app.refocused > 0 and app.text == "xin người "):
+    if not (app.refocused > 0 and app.text == "xin nhà "):
         lost.append((app.refocused, app.text, app.events))
     app.close()
 check(lost == [], "refocusing editor: no commit is lost", (len(lost), lost[:1]))
