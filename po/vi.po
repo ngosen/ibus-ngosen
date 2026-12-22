@@ -190,6 +190,10 @@ msgid "ch]a → chưa, m[f → mờ. Type a bracket twice to get it back: [[ →
 msgstr "ch]a → chưa, m[f → mờ. Gõ ngoặc hai lần để lấy lại dấu ngoặc: [[ → [."
 
 #: settings/ngosen_settings/options.py
+msgid "ch]a → chưa, m[2 → mờ. Type a bracket twice to get it back: [[ → [."
+msgstr "ch]a → chưa, m[2 → mờ. Gõ ngoặc hai lần để lấy lại dấu ngoặc: [[ → [."
+
+#: settings/ngosen_settings/options.py
 msgid "ban. tooi → ban. Tôi. The same after Enter."
 msgstr "ban. tooi → ban. Tôi. Sau Enter cũng vậy."
 

@@ -68,6 +68,8 @@ class KeySavingsTest(unittest.TestCase):
         self.assertIn("kho6g", key_savings.hint("ShortFinals", values.get))
         self.assertIn("fai3", key_savings.hint("ShortOnsets", values.get))
         self.assertIn("khoog", key_savings.hint("ShortFinals", {"InputMethod": "Telex"}.get))
+        self.assertIn("m[2", key_savings.hint("BracketTransform", values.get))
+        self.assertIn("m[f", key_savings.hint("BracketTransform", {"InputMethod": "Telex"}.get))
 
 
 if __name__ == "__main__":

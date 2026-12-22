@@ -200,6 +200,7 @@ HINTS = {
 
 # In place of HINTS while the input method is VNI, as in fcitx5.
 VNI_HINTS = {
+    "BracketTransform": N_("ch]a → chưa, m[2 → mờ. Type a bracket twice to get it back: [[ → [."),
     "ShortFinals": N_(
         "At the end of a word, g for ng, h for nh and k for ch: kho6g → không, ah → anh."
         " A few English words and codes change too: log gives long, log2 gives lòng."
