@@ -81,10 +81,11 @@ namespace ngosen {
 
         GSourceFuncs GlibTimer::funcs_ = {nullptr, nullptr, &GlibTimer::dispatch, nullptr, nullptr, nullptr};
 
-        // Wine sets the class to the program's file name, and Proton to the Steam app.
+        // Wine sets the class to the program's file name, and Proton to the Steam app or its own name.
         bool isWineWindowClass(const std::string& windowClass) {
             constexpr size_t Suffix = 4;
-            return isStartsWith(windowClass, "steam_app_") || (windowClass.size() > Suffix && g_ascii_strcasecmp(windowClass.c_str() + windowClass.size() - Suffix, ".exe") == 0);
+            return isStartsWith(windowClass, "steam_app_") || windowClass == "steam_proton" ||
+                (windowClass.size() > Suffix && g_ascii_strcasecmp(windowClass.c_str() + windowClass.size() - Suffix, ".exe") == 0);
         }
     } // namespace
 

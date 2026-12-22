@@ -20,7 +20,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Sửa
 
-- Trên Wayland, chế độ Gõ Sen trong app Windows chạy qua Wine không còn rối chữ (như `tiêến` thay vì `tiếng`) khi tiện ích GNOME của Ngó Sen đang tắt (#276).
+- Trên GNOME Wayland, chế độ Gõ Sen trong app Windows chạy qua Wine không còn rối chữ (như `tiêến` thay vì `tiếng`) khi tiện ích GNOME của Ngó Sen đang tắt (#276).
 
 ## [1.10.1-1] — 19/12/2026
 

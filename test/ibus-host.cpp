@@ -62,8 +62,8 @@ namespace {
         windowClass = "telegram-desktop";
         host.setClient("QIBusInputContext");
         check(!host.pressSystemKeys(3) && sent.empty(), "other Qt apps get no sent keys");
-        // ibus-x11 names every XIM client "xim"; Wine's window class is the .exe, Proton's the Steam app.
-        for (const char* wine : {"notepad.exe", "GAME.EXE", "steam_app_489830"}) {
+        // ibus-x11 names every XIM client "xim"; Wine's window class is the .exe, Proton's the Steam app or its own name.
+        for (const char* wine : {"notepad.exe", "GAME.EXE", "steam_app_489830", "steam_proton"}) {
             windowClass = wine;
             host.setClient("xim");
             check(host.pressSystemKeys(3) && sent == std::vector<int>{3}, "Wine over XIM gets sent keys");
