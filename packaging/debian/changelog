@@ -1,7 +1,5 @@
 ibus-ngosen (1.11.1-1) unstable; urgency=medium
 
-  * Tone marks go wrong less often in Windows apps run through Wine or
-    Proton on Wayland.
   * With Teencode on, a word whose tone mark was changed at the end no
     longer turns back into keys on Space.
   * Macros with symbols expand after Space in Sublime Text, and right

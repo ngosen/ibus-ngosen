@@ -82,8 +82,6 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 
 %changelog
 * Wed Dec 23 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.11.1-1
-- Tone marks go wrong less often in Windows apps run through Wine or
-  Proton on Wayland.
 - With Teencode on, a word whose tone mark was changed at the end no
   longer turns back into keys on Space.
 - Macros with symbols expand after Space in Sublime Text, and right
