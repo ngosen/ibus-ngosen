@@ -8,7 +8,7 @@ import os
 import tempfile
 from datetime import datetime
 
-from . import app_lists, ini, keys, windows_backup
+from . import app_lists, ini, keys, learned, windows_backup
 from .i18n import N_, _
 from .store import KEYMAP_LIST, MACRO_LIST, read_words
 
@@ -22,6 +22,7 @@ COMPONENTS = (
     "latex_apps",
     "dictionary",
     "dictionary_added",
+    "kept_shorthand",
 )
 # Parts that earlier releases and the fcitx5 edition back up, for features this edition does not have.
 LEFT_OUT = {
@@ -179,8 +180,9 @@ def _entries(path, name):
     return [{"Key": key, "Value": value} for key, value in entries]
 
 
-def export(engine, paths, target):
-    """Writes the backup to target; raises OSError or ValueError."""
+def export(engine, paths, target, ask=None):
+    """Writes the backup to target; raises OSError or ValueError. ask reaches the running engine,
+    which alone holds the chat abbreviations turned off."""
     values = engine.settings()
     config = {key: value for key, value in values.items() if key not in IBUS_ONLY}
     config["Mode"] = "Sen" if values.get("DirectTyping") == "True" else "Preedit"
@@ -212,6 +214,13 @@ def export(engine, paths, target):
             # For the Windows edition, whose list holds only the words the user added.
             words = _words(backup["dictionary"])
             backup["dictionary_added"] = [w for w in words if w not in bundled]
+    try:
+        kept = learned.ChatShorthand(ask).kept() if ask is not None else None
+    except TimeoutError:
+        raise ValueError(_("Ngó Sen did not give the abbreviations turned off")) from None
+    # An engine without the list: the file leaves the list alone when restored.
+    if kept is not None:
+        backup["kept_shorthand"] = kept
     backup["meta"] = {
         "version": 1,
         "edition": "ibus",
@@ -258,15 +267,38 @@ def load(path):
                 raise ValueError(_("The lists in the file are damaged."))
     if not isinstance(backup.get("dictionary", ""), str):
         raise ValueError(_("The dictionary in the file is damaged."))
-    added = backup.get("dictionary_added", [])
-    if not isinstance(added, list) or not all(isinstance(word, str) for word in added):
-        raise ValueError(_("The dictionary in the file is damaged."))
+    for name, damaged in (
+        ("dictionary_added", _("The dictionary in the file is damaged.")),
+        ("kept_shorthand", _("The chat abbreviations in the file are damaged.")),
+    ):
+        words = backup.get(name, [])
+        if not isinstance(words, list) or not all(isinstance(word, str) for word in words):
+            raise ValueError(damaged)
+    if not all(key.isalpha() for key in backup.get("kept_shorthand", [])):
+        raise ValueError(_("The chat abbreviations in the file are damaged."))
     try:
         # JSON can hold half of a surrogate pair, which no UTF-8 file can.
         json.dumps(backup, ensure_ascii=False).encode("utf-8")
     except UnicodeEncodeError:
         raise ValueError(_("The file holds text that is not valid Unicode.")) from None
     return backup
+
+
+def kept_shorthand(backup, ask):
+    """The chat abbreviations turned off now, for Undo, when backup replaces them; None when it
+    leaves them alone or the engine has no list. Raises TimeoutError when the engine did not answer.
+    """
+    if "kept_shorthand" not in backup:
+        return None
+    return learned.ChatShorthand(ask).kept()
+
+
+def restore_kept(backup, ask):
+    """Turns off the chat abbreviations backup lists, through the engine that holds them; False
+    when one could not be changed. A backup without the list leaves the ones here."""
+    if "kept_shorthand" not in backup:
+        return True
+    return learned.ChatShorthand(ask).keep_only(backup["kept_shorthand"])
 
 
 def _words(text):

@@ -151,6 +151,56 @@ class UserFiles:
         return path
 
 
+CHAT_TABLE = {"ko": "không", "ae": "anh em", "dc": "được"}
+
+
+class ChatAsk:
+    """The running engine as the settings window asks it about chat abbreviations."""
+
+    def __init__(self, kept=(), refuses="", missing=(), table=CHAT_TABLE, ran=True, silent=False):
+        self.kept = set(kept)
+        self.refuses = refuses
+        # Requests an older engine does not know.
+        self.missing = set(missing)
+        self.table = table
+        self.ran = ran
+        self.silent = silent
+        self.asked = []
+
+    def __call__(self, command, argument=""):
+        self.asked.append((command, argument))
+        if not self.ran or self.silent:
+            return None
+        if command in self.missing:
+            return ("unknown", "")
+        if command == "ChatShorthandList":
+            # In the order the engine gives them, which is not the order shown.
+            rows = [
+                "\t".join((key, text, *("kept",) * (key in self.kept)))
+                for key, text in sorted(self.table.items())
+            ]
+            return ("true", "".join(row + "\n" for row in rows))
+        if command not in ("ExpandShorthandAgain", "KeepShorthandAsTyped"):
+            return None
+        if self.refuses:
+            return ("false", self.refuses)
+        if command == "KeepShorthandAsTyped":
+            self.kept.add(argument)
+        else:
+            self.kept.discard(argument)
+        return ("true", "")
+
+
+class MenuEngine(FileEngine):
+    """Also reads the chat and menu switches, hidden by default as on a new install."""
+
+    ADDED = ("ChatShorthand", "ShowModeTeencode", "ShowModeVim", "ShowModeLatex")
+
+    def settings(self):
+        top = ini.parse(read_text(os.path.join(self.folder, "ngosen.conf")) or "")[0]
+        return {**super().settings(), **{key: top.get(key, "False") for key in self.ADDED}}
+
+
 class BackupTest(UserFiles, unittest.TestCase):
     def test_fcitx5_backup_is_restored(self):
         _, notes = self.restore(fcitx5_backup(ModeMenuKey={"0": "apostrophe"}))
@@ -697,6 +747,95 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(self.files(), before)
 
 
+class ChatShorthandBackupTest(UserFiles, unittest.TestCase):
+    """The chat abbreviations turned off, which only the running engine holds."""
+
+    def saved(self, ask):
+        path = os.path.join(self.home, "out.json")
+        backup.export(self.engine, self.paths, path, ask)
+        return backup.load(path)
+
+    def restore_with(self, data, ask):
+        self.restore(data)
+        return backup.restore_kept(data, ask)
+
+    def test_abbreviations_turned_off_come_back(self):
+        for here, there in ((["ko"], ["ae", "dc"]), (["ko"], []), ([], ["ko"])):
+            with self.subTest(here=here, there=there):
+                data = self.saved(ChatAsk(kept=there))
+                self.assertEqual(sorted(data["kept_shorthand"]), sorted(there))
+                self.assertIn("kept_shorthand", data["meta"]["components"])
+                target = ChatAsk(kept=here)
+                self.assertTrue(self.restore_with(data, target))
+                self.assertEqual(target.kept, set(there))
+
+    def test_a_fcitx5_backup_with_turned_off_abbreviations_then_undo(self):
+        data = fcitx5_backup()
+        data["kept_shorthand"] = ["ko", "dc"]
+        target = ChatAsk(kept=["ae"])
+        files = self.files()
+        kept = backup.kept_shorthand(backup.load(self.save(data)), target)
+        self.assertEqual(kept, ["ae"])
+        before, _notes = self.restore(data)
+        self.assertTrue(backup.restore_kept(data, target))
+        self.assertEqual(target.kept, {"ko", "dc"})
+        self.assertTrue(backup.undo(before, {path: backup.read_bytes(path) for path in before}))
+        self.assertTrue(backup.restore_kept({"kept_shorthand": kept}, target))
+        self.assertEqual(target.kept, {"ae"})
+        self.assertEqual(self.files(), files)
+
+    def test_a_backup_from_before_the_list_leaves_the_ones_here(self):
+        data = backup.load(self.save(fcitx5_backup()))
+        target = ChatAsk(kept=["ko"])
+        self.assertIsNone(backup.kept_shorthand(data, target))
+        self.assertTrue(self.restore_with(data, target))
+        self.assertEqual(target.kept, {"ko"})
+        self.assertEqual(target.asked, [])
+        self.assertEqual(self.settings()["InputMethod"], "VNI")
+
+    def test_no_running_engine_backs_up_no_list(self):
+        self.assertNotIn("kept_shorthand", self.saved(ChatAsk(ran=False)))
+        self.assertNotIn("kept_shorthand", self.saved(ChatAsk(missing=["ChatShorthandList"])))
+
+    def test_an_engine_that_did_not_answer_writes_no_backup(self):
+        path = os.path.join(self.home, "out.json")
+        with self.assertRaises(ValueError):
+            backup.export(self.engine, self.paths, path, ChatAsk(silent=True))
+        self.assertFalse(os.path.exists(path))
+        with self.assertRaises(OSError):
+            backup.kept_shorthand({"kept_shorthand": []}, ChatAsk(silent=True))
+
+    def test_an_abbreviation_that_could_not_be_changed_is_a_failure(self):
+        self.assertFalse(backup.restore_kept({"kept_shorthand": ["ko"]}, ChatAsk(refuses="full")))
+        self.assertFalse(backup.restore_kept({"kept_shorthand": ["ko"]}, ChatAsk(ran=False)))
+
+    def test_an_engine_that_cannot_keep_one_loses_none(self):
+        target = ChatAsk(kept=["ae"], missing=["KeepShorthandAsTyped"])
+        for listed in (["ko"], []):
+            self.assertFalse(backup.restore_kept({"kept_shorthand": listed}, target))
+            self.assertEqual(target.kept, {"ae"}, listed)
+
+    def test_a_table_that_could_not_be_read_is_not_an_empty_list(self):
+        self.assertNotIn("kept_shorthand", self.saved(ChatAsk(table={})))
+        self.assertFalse(backup.restore_kept({"kept_shorthand": ["ko"]}, ChatAsk(table={})))
+
+    def test_a_damaged_list_is_refused_before_anything_changes(self):
+        for listed in ([""], ["ko", " "], ["k\to"], ["ko\n"], ["ko\u200b"], ["ko\0"], [5], "ko"):
+            with self.subTest(listed), self.assertRaises(ValueError):
+                backup.load(self.save({"macros": [], "kept_shorthand": listed}))
+
+    def test_a_backup_without_chat_or_menu_switches_keeps_the_values_here(self):
+        self.engine = MenuEngine(self.folder)
+        mine = {"ChatShorthand": "True", "ShowModeVim": "True", "ShowModeLatex": "False"}
+        write_text(self.paths.settings, "".join(f"{k}={v}\n" for k, v in mine.items()))
+        for version in ("10", "16"):
+            with self.subTest(version):
+                self.restore(fcitx5_backup(SettingsVersion=version))
+                settings = self.settings()
+                self.assertEqual({key: settings.get(key) for key in mine}, mine)
+                self.assertNotIn("ShowModeTeencode", settings)
+
+
 class UpgradeTest(unittest.TestCase):
     """A backup of an older fcitx5 edition restores as that edition upgrades its own settings."""
 
@@ -714,7 +853,11 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
         window.i18n._translation = Vietnamese()
         super().setUp()
         names = {"InputMethod": ["Telex", "VNI"], "OutputCharset": ["Unicode"]}
-        self.window = window.Window(None, self.store, names, "1.0.0", FakeSources(), self.engine)
+        # Not the user's running engine, which would not answer about this home.
+        self.ask = ChatAsk()
+        self.window = window.Window(
+            None, self.store, names, "1.0.0", FakeSources(), self.engine, self.ask
+        )
 
     def test_restore_then_undo(self):
         before = self.files()
@@ -791,6 +934,52 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
         self.window.toast.emit("button-clicked")
         self.assertEqual(self.files(), before)
 
+    def test_undoing_a_restore_brings_back_the_abbreviations_turned_off(self):
+        ask, win = self.ask, self.window
+        ask.kept = {"ko"}
+        target = os.path.join(self.home, "out.json")
+        win.export_backup(target)
+        ask.kept = {"ae"}
+        files = self.files()
+        self.assertIsNone(win.restore_backup(target))
+        self.assertEqual(win.toast.get_title(), "Restored from out.json.")
+        self.assertEqual(ask.kept, {"ko"})
+        win.toast.emit("button-clicked")
+        self.assertEqual(ask.kept, {"ae"})
+        self.assertEqual(self.files(), files)
+
+    def test_an_undo_the_engine_did_not_take_can_be_tried_again(self):
+        ask, win = self.ask, self.window
+        ask.kept = {"ko"}
+        target = os.path.join(self.home, "out.json")
+        win.export_backup(target)
+        ask.kept = {"ae"}
+        win.restore_backup(target)
+        ask.refuses = "busy"
+        win.toast.emit("button-clicked")
+        self.assertIn("abbreviations", win.toast.get_title())
+        self.assertEqual(ask.kept, {"ko"})
+        ask.refuses = ""
+        win.toast.emit("button-clicked")
+        self.assertEqual(ask.kept, {"ae"})
+
+    def test_a_restore_shows_the_abbreviations_it_turned_off(self):
+        shown = []
+        self.window.chat_shorthand.show = lambda: shown.append(True)
+        data = fcitx5_backup()
+        data["kept_shorthand"] = ["ko"]
+        self.window.restore_backup(self.save(data))
+        self.assertTrue(shown)
+
+    def test_abbreviations_the_engine_did_not_take_are_said(self):
+        self.ask.refuses = "disk full"
+        win = self.window
+        data = fcitx5_backup()
+        data["kept_shorthand"] = ["ko"]
+        win.restore_backup(self.save(data))
+        self.assertIn("abbreviations", win.toast.get_title())
+        self.assertEqual(self.store.macros, [("kg", "khô gà")])
+
     def test_back_up(self):
         target = os.path.join(self.home, "out.json")
         self.window.export_backup(target)
@@ -845,6 +1034,23 @@ class EngineBackupTest(unittest.TestCase):
         self.assertEqual(settings["InputMethod"], "VNI")
         self.assertEqual(settings["ShowModeVim"], "False")
         self.assertEqual(settings["FreeMarking"], "False")
+
+    def test_a_backup_without_chat_or_menu_switches_keeps_the_values_here(self):
+        mine = {"ChatShorthand": "True", "ShowModeVim": "True", "ShowModeTeencode": "False"}
+        self.engine.settings()
+        text = read_text(self.paths.settings)
+        for key, value in mine.items():
+            text = ini.set_value(text, key, value)
+        write_text(self.paths.settings, text)
+        for version in ("10", "16"):
+            with self.subTest(version):
+                backup.replace(
+                    backup.plan(fcitx5_backup(SettingsVersion=version), self.paths, self.engine)[0]
+                )
+                settings = self.engine.settings()
+                self.assertEqual({key: settings[key] for key in mine}, mine)
+                self.assertEqual(settings["ShowModeLatex"], "False")
+                self.assertEqual(settings["InputMethod"], "VNI")
 
     def test_export_round_trip_through_the_engine(self):
         backup.replace(backup.plan(fcitx5_backup(), self.paths, self.engine)[0])

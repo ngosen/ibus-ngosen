@@ -748,6 +748,14 @@ msgid "The dictionary in the file is damaged."
 msgstr "Phần từ điển trong tệp bị hỏng."
 
 #: settings/ngosen_settings/backup.py
+msgid "The chat abbreviations in the file are damaged."
+msgstr "Danh sách chữ viết tắt khi chat trong tệp bị hỏng."
+
+#: settings/ngosen_settings/backup.py
+msgid "Ngó Sen did not give the abbreviations turned off"
+msgstr "Ngó Sen không trả về danh sách chữ viết tắt đã tắt"
+
+#: settings/ngosen_settings/backup.py
 msgid "The file holds text that is not valid Unicode."
 msgstr "Tệp có chữ không phải Unicode hợp lệ."
 
@@ -778,6 +786,18 @@ msgstr "Luật đặt cho app một chế độ bản này không biết vẫn �
 #: settings/ngosen_settings/window.py
 msgid "The settings changed after the restore, so nothing was undone."
 msgstr "Cài đặt đã đổi sau khi khôi phục, nên không hoàn tác gì."
+
+#: settings/ngosen_settings/window.py
+msgid "Restored from {}, except the chat abbreviations turned off. Type something with Ngó Sen, then restore again."
+msgstr "Đã khôi phục từ {}, trừ các chữ viết tắt khi chat đã tắt. Gõ thử vài chữ bằng Ngó Sen rồi khôi phục lại."
+
+#: settings/ngosen_settings/window.py
+msgid "Undone, except the chat abbreviations turned off."
+msgstr "Đã hoàn tác, trừ các chữ viết tắt khi chat đã tắt."
+
+#: settings/ngosen_settings/window.py
+msgid "_Try Again"
+msgstr "_Thử lại"
 
 #: settings/ngosen_settings/window.py
 msgid "Cannot open the file dialog: {}"
