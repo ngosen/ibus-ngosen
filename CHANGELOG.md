@@ -54,6 +54,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   xoá dấu thanh**. Ai gõ VIQR hay bảng phím riêng có dùng `` ` `` thì không mở được menu này; đổi Gõ Sen trong cửa sổ cài
   đặt (#283).
 
+### Sửa
+
+- Trên GNOME, **Cứu chữ** không còn lấy nhầm chữ đã gõ ở app trước (#PR5).
+
 ## [1.10.1-1] — 19/12/2026
 
 Cửa sổ cài đặt hiện logo cạnh tên và có trang Giới thiệu như bản fcitx5. Dùng lõi Ngó Sen `ngosen-1.18.0-1`. Tải gói

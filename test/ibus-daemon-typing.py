@@ -894,6 +894,35 @@ if no_x:
     check(app.text == "xin việt ", "portal, Alacritty: the words", app.text)
     check(not any("\x7f" in c for c in app.commits), "portal, Alacritty: no DEL", app.commits)
 
+    # GNOME Shell relays the next app through the same context: what was typed in the app left
+    # behind is neither Cứu chữ's to retype nor the start of a macro.
+    write_file(
+        os.path.join(config_dir, "ngosen-macro-table.conf"), "[Macro/0]\nKey=ko\nValue=không\n"
+    )
+
+    def typed_before_app_change(keys, then, change):
+        portal.focus("org.gnome.TextEditor.desktop")
+        app = App("gnome-shell")
+        tap_ctrl_shift(app)
+        app.type(keys)
+        if change:
+            portal.focus("org.gnome.Calculator.desktop")
+        then(app)
+        pump(300)
+        if os.path.exists(english_mark_path):
+            tap_ctrl_shift(app)
+        app.close()
+        return app.text
+
+    got = typed_before_app_change("vieetj", tap_ctrl_shift, False)
+    check(got == "việt", "portal, same app: Cứu chữ retypes", got)
+    got = typed_before_app_change("vieetj", tap_ctrl_shift, True)
+    check(got == "vieetj", "portal, another app: Cứu chữ leaves the earlier app's text", got)
+    got = typed_before_app_change("k", lambda app: app.type("o "), False)
+    check(got == "không ", "portal, same app: a macro in English expands", got)
+    got = typed_before_app_change("k", lambda app: app.type("o "), True)
+    check(got == "ko ", "portal, another app: keys from the earlier app start no macro", got)
+
     # The app is named with the underline too.
     set_setting("DirectTyping", "False")
     write_file(
