@@ -320,15 +320,18 @@ def typing_page(rows, tip=None, on_tip=None):
 class MacroPage:
     """The macro switches and the list, which saves on every add, edit and removal."""
 
-    def __init__(self, store, rows, on_list_change, files):
+    def __init__(self, store, rows, on_list_change, files, page, chat=None):
+        """page holds the macros after what it already has; chat, a group, comes before the editor."""
         self.store = store
         self.on_list_change = on_list_change
         self.on_export, self.on_import, self.on_take = files
-        self.page = Adw.PreferencesPage(title=_("Macro"), icon_name="document-edit-symbolic")
-        group = preferences_group()
+        self.page = page
+        group = preferences_group(options.MACROS_GROUP)
         for key in options.MACRO_SWITCHES + ["TimeFormat", "DateFormat"]:
             group.add(rows.build(key))
         self.page.add(group)
+        if chat is not None:
+            self.page.add(chat)
         self.page.add(self._editor())
         self.page.add(self._files())
         self.page.add(self._list())

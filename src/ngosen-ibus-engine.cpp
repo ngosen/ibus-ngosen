@@ -135,7 +135,7 @@ namespace {
         ngosen::announce(
             first,
             _("Ngó Sen expanded a chat abbreviation. Press Backspace right after the space to get back what you typed. See the list or turn "
-              "this off on the Macros page."),
+              "this off on the Quick typing page."),
             0, [] { ngosen::openSettingsPage("macros"); },
             [mark](bool sent) {
                 if (sent)

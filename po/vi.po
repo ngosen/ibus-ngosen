@@ -190,6 +190,10 @@ msgid "ch]a → chưa, m[f → mờ. Type a bracket twice to get it back: [[ →
 msgstr "ch]a → chưa, m[f → mờ. Gõ ngoặc hai lần để lấy lại dấu ngoặc: [[ → [."
 
 #: settings/ngosen_settings/options.py
+msgid "ch]a → chưa, m[2 → mờ. Type a bracket twice to get it back: [[ → [."
+msgstr "ch]a → chưa, m[2 → mờ. Gõ ngoặc hai lần để lấy lại dấu ngoặc: [[ → [."
+
+#: settings/ngosen_settings/options.py
 msgid "ban. tooi → ban. Tôi. The same after Enter."
 msgstr "ban. tooi → ban. Tôi. Sau Enter cũng vậy."
 
@@ -1142,8 +1146,8 @@ msgstr "Phiên bản 1.10: chữ V trên thanh trên cùng có thêm chấm khi 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
 
-msgid "On the Macro page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±, or symbols mixed with letters, such as g.h for GitHub. Type it at the start of a word and press Space. It works in apps that let Ngó Sen read the text in the field, which is most apps; terminals and password fields keep what you typed."
-msgstr "Ở trang Gõ tắt, bạn có thể đặt phím gõ tắt bằng ký hiệu trên bàn phím, như >= để gõ ≥ hoặc +- để gõ ±. Bạn cũng có thể trộn ký hiệu với chữ, như g.h để gõ GitHub. Gõ ở đầu chữ rồi bấm Space. Cách gõ tắt này dùng được ở những app mà Ngó Sen đọc được chữ trong ô, tức hầu hết app. Trong terminal và ô mật khẩu, cụm đó vẫn giữ nguyên như bạn gõ."
+msgid "On the Quick typing page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±, or symbols mixed with letters, such as g.h for GitHub. Type it at the start of a word and press Space. It works in apps that let Ngó Sen read the text in the field, which is most apps; terminals and password fields keep what you typed."
+msgstr "Ở trang Gõ nhanh, bạn có thể đặt phím gõ tắt bằng ký hiệu trên bàn phím, như >= để gõ ≥ hoặc +- để gõ ±. Bạn cũng có thể trộn ký hiệu với chữ, như g.h để gõ GitHub. Gõ ở đầu chữ rồi bấm Space. Cách gõ tắt này dùng được ở những app mà Ngó Sen đọc được chữ trong ô, tức hầu hết app. Trong terminal và ô mật khẩu, cụm đó vẫn giữ nguyên như bạn gõ."
 
 msgid "Learning runs on its own"
 msgstr "Học chữ chạy riêng"
@@ -1184,10 +1188,10 @@ msgstr ""
 #: src/ngosen-ibus-engine.cpp
 msgid ""
 "Ngó Sen expanded a chat abbreviation. Press Backspace right after the space to get back what you "
-"typed. See the list or turn this off on the Macros page."
+"typed. See the list or turn this off on the Quick typing page."
 msgstr ""
 "Ngó Sen vừa bung một chữ viết tắt khi chat. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ. "
-"Xem danh sách hoặc tắt ở trang Gõ tắt."
+"Xem danh sách hoặc tắt ở trang Gõ nhanh."
 
 msgid "Teencode is off in {}."
 msgstr "Đã tắt teencode trong {}."
@@ -1584,8 +1588,8 @@ msgstr "Giữ nguyên như gõ: {}."
 msgid "Kept in {} as plain text only you can read, saved every 5 minutes when there is something new and when you log out. Nothing is sent anywhere. The fcitx5 edition of Ngó Sen uses the same file."
 msgstr "Lưu ở {} dạng văn bản thường, chỉ bạn đọc được; ghi ra mỗi 5 phút khi có gì mới và khi bạn đăng xuất. Không gửi đi đâu. Bản Ngó Sen cho fcitx5 dùng chung tệp này."
 
-msgid "Backspace right after a chat abbreviation gives back what you typed that once; it still expands the next time. To keep one as typed, turn its switch off on the Macro page. Those kept as typed are in {}, and Forget all leaves them."
-msgstr "Bấm Backspace ngay sau một chữ viết tắt khi chat thì lấy lại đúng chữ bạn gõ lần đó; lần sau chữ đó vẫn bung ra. Muốn một chữ giữ nguyên như gõ thì tắt công tắc của nó ở trang Gõ tắt. Những chữ giữ nguyên như gõ nằm ở {}, và Quên hết không xoá chúng."
+msgid "Backspace right after a chat abbreviation gives back what you typed that once; it still expands the next time. To keep one as typed, turn its switch off on the Quick typing page. Those kept as typed are in {}, and Forget all leaves them."
+msgstr "Bấm Backspace ngay sau một chữ viết tắt khi chat thì lấy lại đúng chữ bạn gõ lần đó; lần sau chữ đó vẫn bung ra. Muốn một chữ giữ nguyên như gõ thì tắt công tắc của nó ở trang Gõ nhanh. Những chữ giữ nguyên như gõ nằm ở {}, và Quên hết không xoá chúng."
 
 msgid "Nothing learned yet."
 msgstr "Chưa học gì."
@@ -1839,14 +1843,14 @@ msgstr "Không thấy gõ tắt nào trong “{}”. Mỗi dòng cần có dạn
 msgid "Import and export macros"
 msgstr "Nhập và lưu gõ tắt"
 
-msgid "On the Macro page, click “Add…” to bring your macros from Unikey, EVKey or ibus-bamboo, or “Save…” to save a file all three can open. If the file gives a shortcut different text, Ngó Sen keeps yours unless you choose “Use the File's Text”. Click “Undo” to restore the previous list."
-msgstr "Ở trang Gõ tắt, bấm “Thêm…” để mang danh sách gõ tắt từ Unikey, EVKey hoặc ibus-bamboo sang, hoặc bấm “Lưu…” để lưu tệp mà cả ba bộ gõ đều mở được. Nếu tệp ghi nghĩa khác cho chữ đã có, Ngó Sen giữ nghĩa của bạn trừ khi bạn chọn “Dùng nghĩa trong tệp”. Bấm “Hoàn tác” để đưa danh sách về như trước."
+msgid "On the Quick typing page, click “Add…” to bring your macros from Unikey, EVKey or ibus-bamboo, or “Save…” to save a file all three can open. If the file gives a shortcut different text, Ngó Sen keeps yours unless you choose “Use the File's Text”. Click “Undo” to restore the previous list."
+msgstr "Ở trang Gõ nhanh, bấm “Thêm…” để mang danh sách gõ tắt từ Unikey, EVKey hoặc ibus-bamboo sang, hoặc bấm “Lưu…” để lưu tệp mà cả ba bộ gõ đều mở được. Nếu tệp ghi nghĩa khác cho chữ đã có, Ngó Sen giữ nghĩa của bạn trừ khi bạn chọn “Dùng nghĩa trong tệp”. Bấm “Hoàn tác” để đưa danh sách về như trước."
 
 msgid "Keep a chat abbreviation as typed"
 msgstr "Giữ nguyên một chữ viết tắt khi chat"
 
-msgid "Backspace right after a chat abbreviation gives back what you typed that once. To keep one as typed for good, turn its switch off in the list on the Macro page."
-msgstr "Bấm Backspace ngay sau một chữ viết tắt khi chat thì lấy lại chữ bạn gõ lần đó. Muốn giữ nguyên hẳn một chữ như gõ, tắt công tắc của nó trong danh sách ở trang Gõ tắt."
+msgid "Backspace right after a chat abbreviation gives back what you typed that once. To keep one as typed for good, turn its switch off in the list on the Quick typing page."
+msgstr "Bấm Backspace ngay sau một chữ viết tắt khi chat thì lấy lại chữ bạn gõ lần đó. Muốn giữ nguyên hẳn một chữ như gõ, tắt công tắc của nó trong danh sách ở trang Gõ nhanh."
 
 #: settings/ngosen_settings/options.py
 msgid "Show LaTeX symbols"
@@ -2085,3 +2089,39 @@ msgstr "Từ điển & sơ đồ phím"
 #: settings/ngosen_settings/window.py
 msgid "Back"
 msgstr "Quay lại"
+
+msgid "Quick typing"
+msgstr "Gõ nhanh"
+
+msgid "Short typing"
+msgstr "Gõ ngắn"
+
+msgid "One key for ng, nh and ch at the end of a word"
+msgstr "Âm cuối một phím"
+
+msgid "One key for đ, ph, gi and qu at the start of a word"
+msgstr "Phụ âm đầu một phím"
+
+msgid "At the end of a word, g for ng, h for nh and k for ch: khoog → không, ah → anh. A few English words change too: log gives long."
+msgstr "Cuối chữ, g thay ng, h thay nh, k thay ch: khoog → không, ah → anh. Vài từ tiếng Anh cũng đổi theo: log ra long."
+
+msgid "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, jos → gió. zalo and facebook stay as typed, but fair gives phải."
+msgstr "Đầu chữ, z thay đ, f thay ph, j thay gi, q thay qu: zi → đi, jos → gió. zalo, facebook vẫn giữ nguyên, nhưng fair ra phải."
+
+msgid "At the end of a word, g for ng, h for nh and k for ch: kho6g → không, ah → anh. A few English words and codes change too: log gives long, log2 gives lòng."
+msgstr "Cuối chữ, g thay ng, h thay nh, k thay ch: kho6g → không, ah → anh. Vài từ tiếng Anh và mã cũng đổi theo: log ra long, log2 ra lòng."
+
+msgid "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, fai3 → phải. zalo and facebook stay as typed, but fan1 gives phán."
+msgstr "Đầu chữ, z thay đ, f thay ph, j thay gi, q thay qu: zi → đi, fai3 → phải. zalo, facebook vẫn giữ nguyên, nhưng fan1 ra phán."
+
+msgid "Words typed in full still come out right."
+msgstr "Gõ đủ chữ vẫn ra đúng."
+
+msgid "No effect now: choose Telex or VNI in {} on the Typing page."
+msgstr "Chưa có tác dụng: chọn Telex hoặc VNI trong {} ở trang Gõ chữ."
+
+msgid "You now press about {} fewer keys than typing every word in full."
+msgstr "Đang bớt khoảng {} số phím so với gõ đủ chữ."
+
+msgid "Saves about {} of the keys."
+msgstr "Bớt khoảng {} số phím."

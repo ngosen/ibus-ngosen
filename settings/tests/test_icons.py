@@ -18,6 +18,7 @@ ADWAITA_EVERYWHERE = {
     "go-next-symbolic",
     "go-previous-symbolic",
     "help-about-symbolic",
+    "media-seek-forward-symbolic",
     "input-keyboard-symbolic",
     "object-select-symbolic",
     "open-menu-symbolic",

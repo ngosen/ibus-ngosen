@@ -10,6 +10,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Thêm
 
+- **Gõ ngắn** nay có ở bản này, tắt sẵn: Âm cuối một phím (`ah` → `anh`) và Phụ âm đầu một phím (`zi` → `đi`). Đã bật ở
+  bản fcitx5 thì mang sang (#290).
 - Khôi phục trong cửa sổ cài đặt nay nhận cả tệp sao lưu của Ngó Sen cho Windows: mang sang cài đặt, gõ tắt và chữ của
   tôi. Mục chưa từng đổi trên Windows thì giữ như đang đặt ở Linux, riêng Tự viết hoa thì tắt như trên Windows. Chữ của
   tôi được thêm vào từ điển đang có, không thay từ điển. Mục nào bản này không dùng được, kể cả chữ đã học, thì cửa sổ
@@ -20,6 +22,9 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   của bản fcitx5 và của Ngó Sen cho Windows cũng mang theo danh sách này (#285).
 
 ### Thay đổi
+
+- Trang **Gõ nhanh** thay trang Gõ tắt, như bản fcitx5: gõ tắt, chữ viết tắt khi chat, Phím gõ, Gõ ngắn, Dấu câu và viết
+  hoa, kèm dòng cho biết đang bớt khoảng bao nhiêu phần trăm số phím (#290).
 
 - **Tự viết hoa đầu câu và đầu dòng** nay tắt sẵn khi mới cài. Ai đang dùng Ngó Sen vẫn giữ như cũ, kể cả người cài từ
   bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt (#278).

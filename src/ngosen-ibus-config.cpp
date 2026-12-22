@@ -303,6 +303,8 @@ namespace ngosen {
         read.boolean("AutoCapitalizeAfterPunctuation", o.autoCapitalizeAfterPunctuation);
         read.boolean("DoubleSpaceToPeriod", o.doubleSpaceToPeriod);
         read.boolean("DoubleHyphenToEmDash", o.doubleHyphenToEmDash);
+        read.boolean("ShortFinals", o.shortFinals);
+        read.boolean("ShortOnsets", o.shortOnsets);
         read.text("TimeFormat", o.timeFormat);
         read.text("DateFormat", o.dateFormat);
         read.boolean("ChatShorthand", o.chatShorthand);
@@ -352,6 +354,8 @@ namespace ngosen {
         line("AutoCapitalizeAfterPunctuation", boolText(o.autoCapitalizeAfterPunctuation));
         line("DoubleSpaceToPeriod", boolText(o.doubleSpaceToPeriod));
         line("DoubleHyphenToEmDash", boolText(o.doubleHyphenToEmDash));
+        line("ShortFinals", boolText(o.shortFinals));
+        line("ShortOnsets", boolText(o.shortOnsets));
         line("TimeFormat", o.timeFormat);
         line("DateFormat", o.dateFormat);
         line("ChatShorthand", boolText(o.chatShorthand));
@@ -585,6 +589,7 @@ namespace ngosen {
                 "RetypeAfterSwitch", "DoubleSpaceToPeriod", "DoubleHyphenToEmDash", "EnableMacroInOffMode",   "UiLanguage",  "RawWordAfterSlash", ConvertKeyName,
                 "ConvertFrom",       "ConvertTo",           "ConvertCase",          "ConvertStripDiacritics", "ToggleScope", "ChatShorthand",     "ChatShorthandInTerminals",
                 "GuessDiacritics",   "GuessInTerminals",    "LearnDiacritics"};
+            later.insert(later.end(), {"ShortFinals", "ShortOnsets"});
             for (const auto& item : ShownItems)
                 later.push_back(item.first);
             std::string text;

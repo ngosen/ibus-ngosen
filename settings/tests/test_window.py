@@ -58,6 +58,8 @@ class FakeEngine:
             "FixTypos": "True",
             "LearnDiacritics": "True",
             "ChatShorthand": "True",
+            "ShortFinals": "False",
+            "ShortOnsets": "False",
         }
 
 
@@ -301,7 +303,7 @@ class WindowTest(unittest.TestCase):
             [
                 "Typing",
                 "Word guessing",
-                "Macro",
+                "Quick typing",
                 "Advanced",
                 "Convert",
                 "What's new & tips",
@@ -331,7 +333,7 @@ class WindowTest(unittest.TestCase):
         sidebar = {
             "typing": (win.typing, "Typing"),
             "guessing": (win.guessing.page, "Word guessing"),
-            "macros": (win.macros.page, "Macro"),
+            "quick": (win.quick.page, "Quick typing"),
             "advanced": (win.advanced.page, "Advanced"),
             "convert": (win.convert.page, "Convert"),
             "whats-new": (win.whats_new.page, "What's new & tips"),
@@ -359,6 +361,12 @@ class WindowTest(unittest.TestCase):
             win.back.emit("clicked")
             self.assertIs(win.visible_page(), win.advanced.page, name)
             self.assertFalse(win.back.get_visible(), name)
+        # The engine's notification and older links still open the macros, now on Quick typing.
+        win.show_page("typing")
+        win.show_page("macros")
+        self.assertIs(win.visible_page(), win.quick.page)
+        self.assertEqual(self.selected_sidebar_title(), "Quick typing")
+        self.assertEqual(window.PAGE_ALIASES, {"macros": "quick"})
         # The Modes page is now a folded group of Advanced, opened for whoever asks for it.
         win.show_page("typing")
         win.show_page("modes")
@@ -367,6 +375,88 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(folds[options.MODE_GROUP].get_expanded())
         self.assertFalse(folds[options.FIXING_GROUP].get_expanded())
         self.assertEqual(window.OLD_PAGES, {"modes": ("advanced", options.MODE_GROUP)})
+
+    def group_titles(self, page):
+        found = []
+        for widget in descendants(page):
+            if isinstance(widget, Adw.PreferencesGroup):
+                found.append(widget.get_title())
+        return found
+
+    def test_quick_typing_holds_the_macros_then_the_typing_keys(self):
+        quick = self.window.quick
+        self.assertEqual(
+            [title for title in self.group_titles(quick.page) if title],
+            [
+                "Macros",
+                "Chat abbreviations",
+                "Macro Files",
+                "Typing keys",
+                "Short typing",
+                "Punctuation and capitals",
+            ],
+        )
+        rows = self.window.rows.rows
+        for key in (
+            "EnableMacro",
+            "TimeFormat",
+            "DateFormat",
+            "ChatShorthand",
+            "ChatShorthandInTerminals",
+            "W2U",
+            "BracketTransform",
+            "ShortFinals",
+            "ShortOnsets",
+            "DoubleSpaceToPeriod",
+            "AutoCapitalizeAfterPunctuation",
+        ):
+            self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), quick.page, key)
+        # The savings line comes first, then the macro switches, the editor and the list.
+        first = [w for w in descendants(quick.page) if isinstance(w, Adw.PreferencesGroup)][0]
+        self.assertTrue(quick.savings_row.is_ancestor(first))
+        self.assertIs(self.window.macros.list.get_ancestor(Adw.PreferencesPage), quick.page)
+        typing = [label.get_label() for label in labels(self.window.typing)]
+        for gone in ("Typing keys", "Punctuation and capitals"):
+            self.assertNotIn(gone, typing)
+
+    def test_short_typing_switches_save_and_the_savings_line_follows(self):
+        quick, rows = self.window.quick, self.window.rows.rows
+        # W2U is Non-Start in the engine's settings.
+        self.assertEqual(
+            quick.savings_row.get_title(),
+            "You now press about 1% fewer keys than typing every word in full.",
+        )
+        rows["ShortFinals"].set_active(True)
+        self.assertEqual(self.settings()["ShortFinals"], "True")
+        self.assertEqual(
+            quick.savings_row.get_title(),
+            "You now press about 4% fewer keys than typing every word in full.",
+        )
+        self.assertTrue(rows["ShortFinals"].get_subtitle().endswith("Saves about 3% of the keys."))
+        self.assertEqual(
+            quick.short_typing.get_description(), "Words typed in full still come out right."
+        )
+        self.window.undo()
+        self.assertEqual(self.settings().get("ShortFinals", "False"), "False")
+        self.assertFalse(rows["ShortFinals"].get_active())
+        self.assertIn("1%", quick.savings_row.get_title())
+        # Short typing does nothing with VIQR, so the page says so instead of a saving.
+        self.window.save("InputMethod", "VIQR")
+        self.assertFalse(quick.savings_row.get_visible())
+        self.assertIn("choose Telex or VNI", quick.short_typing.get_description())
+        self.assertNotIn("Saves about", rows["ShortOnsets"].get_subtitle())
+
+    def test_a_short_typing_switch_is_found_and_opened(self):
+        row = self.window.rows.rows["ShortOnsets"]
+        results = [r for r in self.search("one key for đ start") if hasattr(r, "found")]
+        self.assertEqual([r.found[0] for r in results], [row])
+        self.window.open_result(results[0])
+        self.assertIs(self.window.visible_page(), self.window.quick.page)
+        self.settle(lambda: self.window.get_focus() is row)
+        self.assertIs(self.window.get_focus(), row)
+        # A moved row is found on its new page by its group's name too.
+        results = [r for r in self.search("typing keys") if hasattr(r, "found")]
+        self.assertEqual([r.found[0] for r in results], [self.window.rows.rows["W2U"]])
 
     def test_advanced_rows_open_their_page_and_back_returns(self):
         win = self.window
@@ -627,7 +717,7 @@ class WindowTest(unittest.TestCase):
         for key in options.CHAT_SHORTHAND_SWITCHES:
             self.assertIs(
                 self.window.rows.rows[key].get_ancestor(Adw.PreferencesPage),
-                self.window.macros.page,
+                self.window.quick.page,
             )
 
     def test_languages_are_named_in_their_own_language(self):
@@ -997,8 +1087,8 @@ class WindowTest(unittest.TestCase):
         self.assertIs(self.window.stack.get_visible_child(), self.window.check.page)
         self.assertEqual(self.window.content.get_title(), "Check")
         # Shown another way, the page still names itself and its row follows.
-        self.window.stack.set_visible_child(self.window.macros.page)
-        index = titles.index(self.window.macros.page.get_title())
+        self.window.stack.set_visible_child(self.window.quick.page)
+        index = titles.index(self.window.quick.page.get_title())
         self.assertEqual(self.window.content.get_title(), titles[index])
         self.assertEqual(sidebar.get_selected_row().get_index(), index)
         left = len(self.window.check.findings)
@@ -1131,7 +1221,7 @@ class WindowTest(unittest.TestCase):
         places = {
             "guessing": win.guessing.page,
             "convert": win.convert.page,
-            "macros": win.macros.page,
+            "macros": win.quick.page,
             "per-app": win.per_app.page,
             "check": win.check.page,
         }
@@ -1276,6 +1366,20 @@ class EngineWindowTest(unittest.TestCase):
                 count = len(shown.get(key, []))
                 self.assertEqual(count, 0 if key in options.HIDDEN_SETTINGS else 1)
         self.assertEqual(sorted(set(shown) - set(self.engine.default_settings())), [])
+
+    def test_short_typing_is_backed_up_and_reset_like_any_setting(self):
+        rows, paths = self.window.rows.rows, window.backup.Paths(self.window.store)
+        self.assertEqual(self.engine.default_settings()["ShortFinals"], "False")
+        rows["ShortFinals"].set_active(True)
+        self.assertEqual(self.engine.settings()["ShortFinals"], "True")
+        target = os.path.join(self.home, "backup.json")
+        window.backup.export(self.engine, paths, target)
+        self.window.restore_defaults()
+        self.assertEqual(self.engine.settings()["ShortFinals"], "False")
+        self.assertFalse(rows["ShortFinals"].get_active())
+        changes, _notes = window.backup.plan(window.backup.load(target), paths, self.engine)
+        window.backup.replace(changes)
+        self.assertEqual(self.engine.settings()["ShortFinals"], "True")
 
 
 if __name__ == "__main__":

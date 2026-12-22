@@ -198,8 +198,8 @@ def how_it_learns(file=None):
         ).format(shown_path(file)),
         _(
             "Backspace right after a chat abbreviation gives back what you typed that once; it"
-            " still expands the next time. To keep one as typed, turn its switch off on the Macro"
-            " page. Those kept as typed are in {}, and Forget all leaves them."
+            " still expands the next time. To keep one as typed, turn its switch off on the Quick"
+            " typing page. Those kept as typed are in {}, and Forget all leaves them."
         ).format(shown_path(os.path.join(os.path.dirname(file), KEPT_SHORTHAND))),
         _("The typing log is separate: it is written only when you choose Save typing log."),
     ]
