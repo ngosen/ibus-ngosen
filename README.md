@@ -170,7 +170,7 @@ Tab Kiểm tra đọc biến bộ gõ (`GTK_IM_MODULE`, `QT_IM_MODULE`, `XMODIFI
 
 ### Cấu hình và thiết lập
 
-Cài đặt nằm trong `~/.config/ngosen/`, cùng định dạng và tên khoá với `ngosen.conf` của Ngó Sen đầy đủ. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím thì có hiệu lực từ chữ gõ tiếp theo. Vài cài đặt ít dùng không có trong cửa sổ cài đặt mà chỉ sửa trong `ngosen.conf`: `ModernStyle` (bỏ dấu kiểu mới `oà`, `uý`), `FreeMarking` (gõ dấu ở cuối chữ), `CapitalizeMacro` (gõ tắt chữ hoa) và `RawWordAfterSlash` (giữ nguyên chữ bắt đầu bằng `/`), ví dụ `ModernStyle=False`. Muốn về mặc định thì chọn **Đưa về mặc định…** trong menu ở góc trên cửa sổ cài đặt; xoá `ngosen.conf` chỉ đưa các cài đặt về mặc định, gõ tắt và các danh sách khác vẫn giữ.
+Cài đặt nằm trong `~/.config/ngosen/`, cùng định dạng và tên khoá với `ngosen.conf` của Ngó Sen đầy đủ. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím thì có hiệu lực từ chữ gõ tiếp theo. Vài cài đặt ít dùng không có trong cửa sổ cài đặt mà chỉ sửa trong `ngosen.conf`: `ModernStyle` (bỏ dấu kiểu mới `oà`, `uý`), `FreeMarking` (gõ dấu ở cuối chữ), `CapitalizeMacro` (gõ tắt chữ hoa), `RawWordAfterSlash` (giữ nguyên chữ bắt đầu bằng `/`), `EnableMacroInOffMode` (gõ tắt cả khi đang gõ tiếng Anh) và `GuessInTerminals` (Đoán dấu và Sửa chữ gõ sai cả trong terminal), ví dụ `ModernStyle=False`. Muốn về mặc định thì chọn **Đưa về mặc định…** trong menu ở góc trên cửa sổ cài đặt; xoá `ngosen.conf` chỉ đưa các cài đặt về mặc định, gõ tắt và các danh sách khác vẫn giữ.
 
 ### Báo lỗi
 

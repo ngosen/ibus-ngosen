@@ -80,10 +80,9 @@ namespace {
     void testSettings() {
         const IBusSettings defaults = defaultSettings();
         check(sameOptions(readSettings(parseIni("")), defaults), "an empty file reads as the defaults");
-        IBusSettings expected                 = defaults;
-        expected.options                      = defaultOptions;
-        expected.options.enableMacroInOffMode = false;
-        check(sameOptions(defaults, expected), "the defaults are the core's, but one holds its earlier value");
+        IBusSettings expected = defaults;
+        expected.options      = defaultOptions;
+        check(sameOptions(defaults, expected), "the defaults are the core's");
         check(defaults.options.retypeAfterSwitch, "Cứu chữ is on by default, as in fcitx5");
         check(defaults.options.retoneSelection, "RetoneSelection is on by default, as in fcitx5");
         check(defaults.options.rawWordAfterSlash, "RawWordAfterSlash is on by default, as in fcitx5");
@@ -92,8 +91,9 @@ namespace {
         check(read.options.inputMethod == "VNI", "InputMethod is read");
         check(read.options.w2u == 2, "W2U is read by name");
         check(read.options.doubleSpaceToPeriod && read.options.doubleHyphenToEmDash, "the punctuation options are read");
-        check(!defaults.options.enableMacroInOffMode, "macros in English are off by default");
+        check(defaults.options.enableMacroInOffMode, "macros in English are on by default, as in fcitx5");
         check(read.options.enableMacroInOffMode, "EnableMacroInOffMode is read");
+        check(!readSettings(parseIni("EnableMacroInOffMode=False\n")).options.enableMacroInOffMode, "EnableMacroInOffMode off is read");
         check(read.options.retypeAfterSwitch, "RetypeAfterSwitch is read");
         check(!read.options.retoneSelection, "RetoneSelection is read");
 
@@ -113,7 +113,7 @@ namespace {
         changed.options.retypeAfterSwitch    = false;
         changed.options.doubleSpaceToPeriod  = true;
         changed.options.doubleHyphenToEmDash = true;
-        changed.options.enableMacroInOffMode = true;
+        changed.options.enableMacroInOffMode = false;
         changed.enableDictionary             = true;
         changed.enableCustomKeymap           = true;
         changed.directTyping                 = true;
@@ -122,7 +122,7 @@ namespace {
         check(!readSettings(parseIni(text)).options.retoneSelection, "RetoneSelection round trip");
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
-        check(readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
+        check(!readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
         check(parseIni(text).top.size() == 40, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
@@ -790,7 +790,7 @@ namespace {
         earlier(paths, "InputMethod=VNI\n");
         check(prepareSettings(paths) && parseIni(read(paths.settingsFile())).top.count("EnableMacroInOffMode") != 0 &&
                   !readSettings(parseIni(read(paths.settingsFile()))).options.enableMacroInOffMode,
-              "macros in English take the default without fcitx5 settings");
+              "macros in English stay off in an earlier file without fcitx5 settings");
 
         // This edition has its own switch key, so an earlier file without one keeps Ctrl+Shift.
         paths = pathsIn(root / "toggle-key");
@@ -858,6 +858,17 @@ namespace {
         check(allOn(prepared("later-10", "InputMethod=VNI\n", "SettingsVersion=10\n")), "a key added later comes from a version 10 fcitx5 file upgraded");
         const IBusSettings later = prepared("later-14", "InputMethod=VNI\nFixTypos=True\n", "SettingsVersion=14\n");
         check(!later.options.chatShorthand && !later.showModeVim && later.options.fixTypos, "a key added later comes from a current fcitx5 file as it is");
+
+        // Macros in English: on for new installs, off for a file or an fcitx5 version from before.
+        check(prepared("macro-fresh", nullptr, nullptr).options.enableMacroInOffMode, "a new install expands macros in English");
+        check(!prepared("macro-earlier", "InputMethod=VNI\n", nullptr).options.enableMacroInOffMode, "a file from an earlier release keeps macros in English off");
+        check(!prepared("macro-import-12", nullptr, "SettingsVersion=12\n").options.enableMacroInOffMode, "an fcitx5 file from version 12 keeps macros in English off");
+        check(prepared("macro-import-13", nullptr, "SettingsVersion=13\n").options.enableMacroInOffMode, "an fcitx5 file from version 13 expands macros in English");
+        check(prepared("macro-import-14", nullptr, "SettingsVersion=14\n").options.enableMacroInOffMode, "a current fcitx5 file expands macros in English");
+        check(!prepared("macro-later-12", "InputMethod=VNI\n", "SettingsVersion=12\n").options.enableMacroInOffMode,
+              "macros in English added later come from a version 12 fcitx5 file upgraded");
+        check(prepared("macro-later-14", "InputMethod=VNI\n", "SettingsVersion=14\n").options.enableMacroInOffMode,
+              "macros in English added later come from a current fcitx5 file as it is");
     }
 
     // A run killed after any write leaves files the next run finishes into the same result.

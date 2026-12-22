@@ -98,14 +98,12 @@ LABELS = {
     "DoubleSpaceToPeriod": N_("Double Space to Period"),
     "DoubleHyphenToEmDash": N_("Double Hyphen to Em-Dash (--)"),
     "EnableMacro": N_("Enable Macro"),
-    "EnableMacroInOffMode": N_("Macros while typing English"),
     "TimeFormat": N_("Time Format ($TIME in macro)"),
     "DateFormat": N_("Date Format ($DATE in macro)"),
     "ChatShorthand": N_("Expand chat abbreviations"),
     "ChatShorthandInTerminals": N_("Also in terminals, with slip fixes"),
     "GuessDiacritics": N_("Add marks to words typed without them"),
     "FixTypos": N_("Fix mistyped words"),
-    "GuessInTerminals": N_("Guess in terminals too"),
     "LearnDiacritics": N_("Learn from what you type"),
 }
 
@@ -161,9 +159,6 @@ HINTS = {
     "AutoCapitalizeAfterPunctuation": N_("ban. tooi → ban. Tôi. The same after Enter."),
     "DoubleSpaceToPeriod": N_("ban and Space twice gives “ban. ”."),
     "DoubleHyphenToEmDash": N_("a--b → a—b."),
-    "EnableMacroInOffMode": N_(
-        "With Enable Macro on, a macro such as ko → không expands even in English."
-    ),
     "TimeFormat": N_("Macros support dynamic placeholders: $TIME and $DATE."),
     "ChatShorthand": N_(
         "ko gives không, dc gives được. Backspace right after the space gives back what you typed."
@@ -188,10 +183,6 @@ HINTS = {
         " mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as"
         " mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it"
         " and type it again."
-    ),
-    "GuessInTerminals": N_(
-        "Adds marks and fixes typos in terminals too. A terminal does not let Ngó Sen read back"
-        " what you typed, so changes there are wrong more often."
     ),
     "LearnDiacritics": N_(
         "Words you type with marks are kept on this computer so guesses fit how you write, even"
@@ -249,19 +240,18 @@ CONVERT_GROUPS = [
     (CONVERT_CHARSETS, ["ConvertFrom", "ConvertTo"]),
     (N_("After converting"), ["ConvertStripDiacritics", "ConvertCase"]),
 ]
-MACRO_SWITCHES = ["EnableMacro", "EnableMacroInOffMode"]
+MACRO_SWITCHES = ["EnableMacro"]
 CHAT_SHORTHAND_SWITCHES = ["ChatShorthand", "ChatShorthandInTerminals"]
 # The Word guessing page, as in fcitx5.
 LEARNING_GROUP = N_("Learning")
 GUESSING_GROUPS = [
     (N_("Adding marks"), ["GuessDiacritics"]),
-    (N_("Fixing typos"), ["FixTypos", "GuessInTerminals"]),
+    (N_("Fixing typos"), ["FixTypos"]),
     (LEARNING_GROUP, ["LearnDiacritics"]),
 ]
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
-# A tuple names settings of which any one will do: fixing typos and learning read Đoán dấu's table.
+# A tuple names settings of which any one will do.
 DEPENDS = {
-    "GuessInTerminals": ("GuessDiacritics", "FixTypos"),
     "ChatShorthandInTerminals": "ChatShorthand",
 }
 # The mode of apps not set on their own, shown as the fcitx5 edition shows its Mode: (saved value, label, hint).
@@ -292,7 +282,14 @@ CHOICES = {
 
 # Settings the engine still reads and writes but the window no longer shows, as in fcitx5; they can be
 # changed in ngosen.conf.
-HIDDEN_SETTINGS = ("ModernStyle", "FreeMarking", "CapitalizeMacro", "RawWordAfterSlash")
+HIDDEN_SETTINGS = (
+    "ModernStyle",
+    "FreeMarking",
+    "CapitalizeMacro",
+    "RawWordAfterSlash",
+    "EnableMacroInOffMode",
+    "GuessInTerminals",
+)
 
 
 def is_switch(key):

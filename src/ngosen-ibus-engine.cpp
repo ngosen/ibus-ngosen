@@ -829,6 +829,7 @@ namespace {
         // The portal may name the app after focus-in, so its switches are looked up at each key.
         session->state->setVimKeys(vimModeHere(*session));
         session->state->setTeencodeOn(teencodeHere(*session));
+        session->state->setAppKeptOff(appModes().find(currentApp(*session->host)) == ngosen::AppMode::Off);
         // Setting it drops a command typed so far, so only a change is passed on.
         if (const bool latex = latexHere(*session); latex != session->state->latexOn())
             session->state->setLatexOn(latex);

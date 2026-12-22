@@ -1821,11 +1821,27 @@ def macro_in_english(name, before="", between=None, after="", **kwargs):
     return app.text
 
 
-got = macro_in_english("macro-english-off")
-check(got == "ko ", "macro in English: off by default", got)
-set_setting("EnableMacroInOffMode", "True")
 got = macro_in_english("macro-english")
-check(got == "không ", "macro in English: expands", got)
+check(got == "không ", "macro in English: expands by default, as in fcitx5", got)
+got = macro_in_english("macro-english-terminal", purpose=IBus.InputPurpose.TERMINAL)
+check(got == "ko ", "macro in English: not in a terminal", got)
+got = macro_in_english("gtk3-im:code")
+check(got == "ko ", "macro in English: not in a code editor", got)
+# An app set to Off from the mode menu, such as a game, gets its keys untouched.
+app = App("macro-english-app-off")
+app.key(IBus.KEY_grave)
+pump(200)
+app.key(IBus.KEY_e)
+pump(500)
+app.type("ko ")
+with open(os.path.join(config_dir, "ngosen-app-rules.conf")) as f:
+    rules = f.read().splitlines()
+check(
+    app.text == "ko " and "macro-english-app-off=0" in rules,
+    "macro in English: not in an app set to Off",
+    (app.text, rules),
+)
+app.close()
 got = macro_in_english("macro-english-no-text", surrounding=False)
 check(got == "không ", "macro in English: a field without text deletes with keys", got)
 got = macro_in_english("gnome-shell", surrounding=False)
