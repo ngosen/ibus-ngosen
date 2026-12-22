@@ -40,7 +40,13 @@ class DependsTest(unittest.TestCase):
         self.assertEqual(tuple(options.controllers("LearnDiacritics")), ())
 
     def test_every_controller_is_shown(self):
-        shown = {key for _title, keys in options.GUESSING_GROUPS for key in keys}
+        groups = (
+            options.TYPING_GROUPS,
+            options.QUICK_GROUPS,
+            options.ADVANCED_GROUPS,
+            options.CONVERT_GROUPS,
+        )
+        shown = {key for pages in groups for _title, keys in pages for key in keys}
         shown |= set(options.CHAT_SHORTHAND_SWITCHES)
         for key in options.DEPENDS:
             for other in options.controllers(key):

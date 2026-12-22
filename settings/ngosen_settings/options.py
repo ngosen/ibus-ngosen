@@ -132,9 +132,7 @@ HINTS = {
         "Key l in the mode menu. A LaTeX command and Space give its symbol: \\alpha gives α."
     ),
     "OutputCharset": N_(
-        "Keep Unicode unless an old document or app needs another one, such as TCVN3 (ABC). "
-        "Unicode tổ hợp sends tone marks apart from their letters, which terminals and many apps "
-        "handle badly. Cứu dấu works only with Unicode."
+        "Keep Unicode unless an old document or app needs another one, such as TCVN3 (ABC)."
     ),
     "EnableCustomKeymap": N_("The keys below, used when the input method is Custom."),
     "EnableDictionary": N_(
@@ -174,27 +172,41 @@ HINTS = {
         "For chatting in a terminal app, in Gõ Sen. Commands get them too: cd ko becomes cd không. "
         "Two keys swapped or one too many are fixed when sure: xin hcaof becomes xin chào."
     ),
-    # Unlike fcitx5, IBus reports the text around the cursor too late for the core to undo a
-    # guess or a fix, so Backspace and Ctrl do not put such a word back here.
     "GuessDiacritics": N_(
-        "Adds marks to words typed without them: toi di hoc becomes toi đi học, tôi khong biet"
-        " becomes tôi không biết. It also changes words meant without marks, such as mac, so it is"
-        " off by default. Once a sentence has a word you typed with marks, a plain word that is a"
-        " word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the"
-        " marks you typed. Made for everyday typing; do not expect much from whole sentences typed"
-        " without marks. Never in password fields. With IBus a guessed word cannot be put back"
-        " with Backspace or Ctrl: delete it and type it again."
+        "Adds marks to words typed without them: toi di hoc becomes toi đi học. It also changes"
+        " words meant without marks, such as mac, so it is off by default."
     ),
     "FixTypos": N_(
-        "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim,"
-        " mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as"
+        "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim."
+    ),
+    "LearnDiacritics": N_(
+        "Words you type with marks are kept on this computer so guesses fit how you write. Never"
+        " sent anywhere."
+    ),
+}
+
+# The rest of a hint, shown in place on asking, so the line under a setting stays short, as in
+# fcitx5. Unlike fcitx5, IBus reports the text around the cursor too late for the core to undo a
+# guess or a fix, so Backspace and Ctrl do not put such a word back here.
+MORE = {
+    "GuessDiacritics": N_(
+        "tôi khong biet becomes tôi không biết. Once a sentence has a word you typed with marks, a"
+        " plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a"
+        " sentence keeps the marks you typed. Made for everyday typing; do not expect much from"
+        " whole sentences typed without marks. Never in password fields. With IBus a guessed word"
+        " cannot be put back with Backspace or Ctrl: delete it and type it again."
+    ),
+    "FixTypos": N_(
+        "mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as"
         " mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it"
         " and type it again."
     ),
     "LearnDiacritics": N_(
-        "Words you type with marks are kept on this computer so guesses fit how you write, even"
-        " while adding marks and fixing typos are off. Never in password fields, and never sent"
-        " anywhere."
+        "This goes on while adding marks and fixing typos are off. Never in password fields."
+    ),
+    "OutputCharset": N_(
+        "Unicode tổ hợp sends tone marks apart from their letters, which terminals and many apps"
+        " handle badly. Cứu dấu works only with Unicode."
     ),
 }
 
@@ -220,9 +232,12 @@ TYPING_EXAMPLES = {
     "Telex + VNI + VIQR": "vieetj → việt",
 }
 
-# Pages and their groups, in the order they show.
+# Pages and their groups, in the order they show. The Typing page, as in fcitx5.
+LEARNING_GROUP = N_("Learning")
 TYPING_GROUPS = [
     (None, ["InputMethod", "ToggleKey"]),
+    (N_("Fixing typos"), ["FixTypos"]),
+    (LEARNING_GROUP, ["LearnDiacritics"]),
 ]
 # The Quick typing page, as in fcitx5: the macros first, then these groups.
 MACROS_GROUP = N_("Macros")
@@ -244,7 +259,13 @@ ADVANCED_GROUPS = [
     # turned it off.
     (
         FIXING_GROUP,
-        ["AutoNonVnRestore", "RetoneSelection", "LockWordModifier", "RetypeAfterSwitch"],
+        [
+            "GuessDiacritics",
+            "AutoNonVnRestore",
+            "RetoneSelection",
+            "LockWordModifier",
+            "RetypeAfterSwitch",
+        ],
     ),
     (APPS_GROUP, []),
     (
@@ -291,13 +312,10 @@ CONVERT_GROUPS = [
 ]
 MACRO_SWITCHES = ["EnableMacro"]
 CHAT_SHORTHAND_SWITCHES = ["ChatShorthand", "ChatShorthandInTerminals"]
-# The Word guessing page, as in fcitx5.
-LEARNING_GROUP = N_("Learning")
-GUESSING_GROUPS = [
-    (N_("Adding marks"), ["GuessDiacritics"]),
-    (N_("Fixing typos"), ["FixTypos"]),
-    (LEARNING_GROUP, ["LearnDiacritics"]),
-]
+# Pages that went, and the settings they held: search finds those by the old page's name.
+OLD_PAGE_NAMES = {
+    N_("Word guessing"): ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
+}
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
 # A tuple names settings of which any one will do.
 DEPENDS = {

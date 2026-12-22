@@ -110,7 +110,7 @@ FEATURES = [
             "With Đoán dấu and Fix mistyped words both off, Ngó Sen keeps the words you type with marks"
             " on this computer and leaves everything as typed. This helps it add marks and fix typos more"
             " accurately when you turn those settings on. The “Learn from what you type” switch is on the"
-            " Word guessing page."
+            " Typing page."
         ),
         "example": "",
         "target": ("setting", "LearnDiacritics"),
@@ -143,8 +143,8 @@ FEATURES = [
         "how": N_(
             "Type without marks and Ngó Sen adds them when you press Space, and it learns the words "
             "you type, sharing what it learned with the fcitx5 edition. It is off by default, as it "
-            "also changes words meant without marks; turn it on on the Word guessing page. Fixing "
-            "slipped keys, such as xem phmi to xem phim, has a switch of its own there."
+            "also changes words meant without marks; turn it on on the Advanced page. Fixing "
+            "slipped keys, such as xem phmi to xem phim, has a switch of its own on the Typing page."
         ),
         "example": "toi di hoc → toi đi học",
         "target": ("setting", "GuessDiacritics"),

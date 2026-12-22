@@ -16,7 +16,8 @@ def fold(text):
 
 
 def find(pages, query):
-    """Returns (title, row, page) for each row whose title holds every word of the query.
+    """Returns (title, row, page) for each row whose title, or old_page, holds every word of the
+    query.
 
     A group whose title matches comes after those, and leads to its first row. A widget with
     searchable = False is skipped with everything inside it, so lists of the user's own entries
@@ -46,8 +47,13 @@ def _fold_of(row):
 
 def _match(found, words, titled, row, page):
     title = (titled.get_title() or "").strip().rstrip(":")
-    if title and len(title) <= 80 and all(w in fold(title) for w in words):
-        found.append((title, row, page))
+    if not title or len(title) > 80:
+        return
+    # A setting moved off a page that went is also found by that page's name.
+    for name in (title, getattr(titled, "old_page", "")):
+        if name and all(w in fold(name) for w in words):
+            found.append((title, row, page))
+            return
 
 
 def _rows(widget, expander=None):

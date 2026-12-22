@@ -158,9 +158,6 @@ msgid "Date Format ($DATE in macro)"
 msgstr "Định dạng ngày ($DATE trong gõ tắt)"
 
 #: settings/ngosen_settings/options.py
-msgid "Keep Unicode unless an old document or app needs another one, such as TCVN3 (ABC). Unicode tổ hợp sends tone marks apart from their letters, which terminals and many apps handle badly. Cứu dấu works only with Unicode."
-msgstr "Cứ để Unicode, trừ khi văn bản hay app cũ cần bảng mã khác như TCVN3 (ABC). Unicode tổ hợp gửi dấu thanh tách khỏi chữ, nên terminal và nhiều app hiện sai. Cứu dấu chỉ chạy với Unicode."
-
 #: settings/ngosen_settings/options.py
 msgid "The keys below, used when the input method is Custom."
 msgstr "Các phím bên dưới, dùng khi kiểu gõ là Custom."
@@ -1152,8 +1149,8 @@ msgstr "Ở trang Gõ nhanh, bạn có thể đặt phím gõ tắt bằng ký h
 msgid "Learning runs on its own"
 msgstr "Học chữ chạy riêng"
 
-msgid "With Đoán dấu and Fix mistyped words both off, Ngó Sen keeps the words you type with marks on this computer and leaves everything as typed. This helps it add marks and fix typos more accurately when you turn those settings on. The “Learn from what you type” switch is on the Word guessing page."
-msgstr "Khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai, Ngó Sen vẫn lưu chữ có dấu bạn gõ trên máy này và giữ nguyên mọi chữ như bạn gõ. Nhờ vậy, Ngó Sen đoán dấu và sửa chữ gõ sai chính xác hơn khi bạn bật lại hai mục đó. Công tắc “Học từ chữ bạn gõ” nằm ở trang Đoán chữ."
+msgid "With Đoán dấu and Fix mistyped words both off, Ngó Sen keeps the words you type with marks on this computer and leaves everything as typed. This helps it add marks and fix typos more accurately when you turn those settings on. The “Learn from what you type” switch is on the Typing page."
+msgstr "Khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai, Ngó Sen vẫn lưu chữ có dấu bạn gõ trên máy này và giữ nguyên mọi chữ như bạn gõ. Nhờ vậy, Ngó Sen đoán dấu và sửa chữ gõ sai chính xác hơn khi bạn bật lại hai mục đó. Công tắc “Học từ chữ bạn gõ” nằm ở trang Gõ chữ."
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Vim mode: on"
@@ -1168,8 +1165,8 @@ msgid "Ngó Sen learns the words you type"
 msgstr "Ngó Sen học những chữ bạn gõ"
 
 #: src/ngosen-ibus-engine.cpp
-msgid "It keeps the words you type with marks on this computer and changes none of them, so that adding marks and fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the Word guessing page."
-msgstr "Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này, và không đổi chữ nào. Nhờ vậy khi bạn bật Đoán dấu hay Sửa chữ gõ sai, Ngó Sen đoán đúng hơn. Xem những gì đã học, quên hết hoặc tắt ở trang Đoán chữ."
+msgid "It keeps the words you type with marks on this computer and changes none of them, so that adding marks and fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the Typing page."
+msgstr "Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này, và không đổi chữ nào. Nhờ vậy khi bạn bật Đoán dấu hay Sửa chữ gõ sai, Ngó Sen đoán đúng hơn. Xem những gì đã học, quên hết hoặc tắt ở trang Gõ chữ."
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Đoán dấu adds marks as you type"
@@ -1179,11 +1176,11 @@ msgstr "Đoán dấu thêm dấu khi bạn gõ"
 msgid ""
 "Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after "
 "the space gives back what you typed. To guess better, it keeps the words you type with marks on "
-"this computer. See what it learned, forget it or turn it off on the Word guessing page."
+"this computer. See what it learned, forget it or turn it off on the Typing page."
 msgstr ""
 "Chữ gõ không dấu được thêm dấu, chữ gõ trượt phím được sửa. Ở hầu hết app, bấm Backspace ngay sau "
 "dấu cách là lấy lại đúng chữ đã gõ. Để đoán đúng hơn, Đoán dấu lưu những chữ có dấu bạn gõ, ngay "
-"trên máy này. Xem những gì đã học, quên hết hoặc tắt ở trang Đoán chữ."
+"trên máy này. Xem những gì đã học, quên hết hoặc tắt ở trang Gõ chữ."
 
 #: src/ngosen-ibus-engine.cpp
 msgid ""
@@ -1642,12 +1639,6 @@ msgstr "ko thành không, dc thành được. Bấm Backspace ngay sau dấu cá
 msgid "For chatting in a terminal app, in Gõ Sen. Commands get them too: cd ko becomes cd không. Two keys swapped or one too many are fixed when sure: xin hcaof becomes xin chào."
 msgstr "Cho ai chat trong app terminal, ở kiểu Gõ Sen. Lệnh gõ ra cũng bị bung: cd ko thành cd không. Gõ đảo hai phím hay thừa một phím thì sửa khi chắc: xin hcaof thành xin chào."
 
-msgid "Adds marks to words typed without them: toi di hoc becomes toi đi học, tôi khong biet becomes tôi không biết. It also changes words meant without marks, such as mac, so it is off by default. Once a sentence has a word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday typing; do not expect much from whole sentences typed without marks. Never in password fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and type it again."
-msgstr "Thêm dấu cho chữ gõ không dấu: toi di hoc thành toi đi học, tôi khong biet thành tôi không biết. Nó cũng đổi cả chữ bạn cố ý gõ không dấu, như mac, nên được tắt sẵn. Khi câu đã có chữ bạn gõ có dấu, chữ không dấu vốn đã là một chữ đúng thì giữ nguyên: tôi thay pin vẫn là thay. Chữ đầu câu giữ dấu như bạn gõ. Làm cho việc gõ hằng ngày; đừng trông nhiều vào cả câu gõ không dấu. Không đoán trong ô mật khẩu. Trên IBus, chữ đã đoán không trả lại được bằng Backspace hay Ctrl: xoá chữ đó rồi gõ lại."
-
-msgid "Words you type with marks are kept on this computer so guesses fit how you write, even while adding marks and fixing typos are off. Never in password fields, and never sent anywhere."
-msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán hợp cách bạn viết, kể cả khi đang tắt Đoán dấu và Sửa chữ gõ sai. Không học ô mật khẩu, không gửi đi đâu."
-
 msgid "Adding marks"
 msgstr "Thêm dấu"
 
@@ -1713,8 +1704,8 @@ msgstr "Không trả lại cho {}: bàn phím đã đặt lại."
 msgid "Marks for words typed without them"
 msgstr "Thêm dấu cho chữ gõ không dấu"
 
-msgid "Type without marks and Ngó Sen adds them when you press Space, and it learns the words you type, sharing what it learned with the fcitx5 edition. It is off by default, as it also changes words meant without marks; turn it on on the Word guessing page. Fixing slipped keys, such as xem phmi to xem phim, has a switch of its own there."
-msgstr "Gõ không dấu, bấm dấu cách là Ngó Sen tự thêm dấu, và học chữ bạn gõ, dùng chung với bản fcitx5. Đoán dấu được tắt sẵn, vì nó đổi cả chữ bạn cố ý gõ không dấu; bật ở trang Đoán chữ. Sửa chữ gõ trượt phím, như xem phmi ra xem phim, có công tắc riêng ở đó."
+msgid "Type without marks and Ngó Sen adds them when you press Space, and it learns the words you type, sharing what it learned with the fcitx5 edition. It is off by default, as it also changes words meant without marks; turn it on on the Advanced page. Fixing slipped keys, such as xem phmi to xem phim, has a switch of its own on the Typing page."
+msgstr "Gõ không dấu, bấm dấu cách là Ngó Sen tự thêm dấu, và học chữ bạn gõ, dùng chung với bản fcitx5. Đoán dấu được tắt sẵn, vì nó đổi cả chữ bạn cố ý gõ không dấu; bật ở trang Nâng cao. Sửa chữ gõ trượt phím, như xem phmi ra xem phim, có công tắc riêng ở trang Gõ chữ."
 
 msgid "Common chat abbreviations become full words when you press Space. Press Backspace right after the Space to get back what you typed."
 msgstr "Chữ viết tắt hay gặp khi chat thành chữ đầy đủ khi bấm dấu cách. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
@@ -1740,8 +1731,8 @@ msgstr "Đã đưa về mặc định."
 msgid "Macros, words added to the dictionary, custom keys and what is remembered for each app, except Vim mode and LaTeX symbols, are cleared too. You can undo this right after."
 msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt và những gì đã nhớ cho từng app, trừ Vim mode và Ký hiệu LaTeX, cũng bị xoá. Có thể hoàn tác ngay sau đó."
 
-msgid "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Word guessing page clears it."
-msgstr "Những gì Đoán dấu đã học vẫn được giữ, cùng công tắc học; muốn xoá thì bấm Quên hết ở trang Đoán chữ."
+msgid "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Typing page clears it."
+msgstr "Những gì Đoán dấu đã học vẫn được giữ, cùng công tắc học; muốn xoá thì bấm Quên hết ở trang Gõ chữ."
 
 msgid "The key that switches between Vietnamese and English goes back to Ctrl+Shift."
 msgstr "Phím chuyển Anh/Việt trở về Ctrl+Shift."
@@ -1762,9 +1753,6 @@ msgid "Ngó Sen fixes slipped keys as you type"
 msgstr "Ngó Sen sửa chữ gõ trượt phím khi bạn gõ"
 
 #: settings/ngosen_settings/options.py
-msgid "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim, mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it and type it again."
-msgstr "Sửa chữ gõ trượt phím, giữ đúng dấu bạn gõ: xem phmi ra xem phim, mọi mguoifw ra mọi người. Khi tắt Đoán dấu, chữ bạn gõ không dấu, như mac, không bị thêm dấu. Trên IBus, chữ đã sửa không trả lại được bằng Backspace: xoá chữ đó rồi gõ lại."
-
 msgid "Expand {}"
 msgstr "Bung {}"
 
@@ -2125,3 +2113,73 @@ msgstr "Đang bớt khoảng {} số phím so với gõ đủ chữ."
 
 msgid "Saves about {} of the keys."
 msgstr "Bớt khoảng {} số phím."
+
+#: settings/ngosen_settings/options.py
+msgid "Keep Unicode unless an old document or app needs another one, such as TCVN3 (ABC)."
+msgstr "Cứ để Unicode, trừ khi văn bản hay app cũ cần bảng mã khác như TCVN3 (ABC)."
+
+#: settings/ngosen_settings/options.py
+msgid "Unicode tổ hợp sends tone marks apart from their letters, which terminals and many apps handle badly. Cứu dấu works only with Unicode."
+msgstr "Unicode tổ hợp gửi dấu thanh tách khỏi chữ, nên terminal và nhiều app hiện sai. Cứu dấu chỉ chạy với Unicode."
+
+#: settings/ngosen_settings/options.py
+msgid "Adds marks to words typed without them: toi di hoc becomes toi đi học. It also changes words meant without marks, such as mac, so it is off by default."
+msgstr "Thêm dấu cho chữ gõ không dấu: toi di hoc ra toi đi học. Nó cũng đổi cả chữ bạn cố ý gõ không dấu, như mac, nên được tắt sẵn."
+
+#: settings/ngosen_settings/options.py
+msgid "tôi khong biet becomes tôi không biết. Once a sentence has a word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday typing; do not expect much from whole sentences typed without marks. Never in password fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and type it again."
+msgstr "tôi khong biet thành tôi không biết. Khi câu đã có chữ bạn gõ có dấu, chữ không dấu vốn đã là một chữ đúng thì giữ nguyên: tôi thay pin vẫn là thay. Chữ đầu câu giữ dấu như bạn gõ. Làm cho việc gõ hằng ngày; đừng trông nhiều vào cả câu gõ không dấu. Không đoán trong ô mật khẩu. Trên IBus, chữ đã đoán không trả lại được bằng Backspace hay Ctrl: xoá chữ đó rồi gõ lại."
+
+#: settings/ngosen_settings/options.py
+msgid "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim."
+msgstr "Sửa chữ gõ trượt phím, giữ đúng dấu bạn gõ: xem phmi ra xem phim."
+
+#: settings/ngosen_settings/options.py
+msgid "mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it and type it again."
+msgstr "mọi mguoifw ra mọi người. Khi tắt Đoán dấu, chữ bạn gõ không dấu, như mac, không bị thêm dấu. Trên IBus, chữ đã sửa không trả lại được bằng Backspace: xoá chữ đó rồi gõ lại."
+
+#: settings/ngosen_settings/options.py
+msgid "Words you type with marks are kept on this computer so guesses fit how you write. Never sent anywhere."
+msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán hợp cách bạn viết. Không gửi đi đâu."
+
+#: settings/ngosen_settings/options.py
+msgid "This goes on while adding marks and fixing typos are off. Never in password fields."
+msgstr "Việc này vẫn chạy khi đang tắt Đoán dấu và Sửa chữ gõ sai. Không học ô mật khẩu."
+
+#: settings/ngosen_settings/options.py
+msgid "Learn more"
+msgstr "Tìm hiểu thêm"
+
+#: settings/ngosen_settings/options.py
+msgid "Ngó Sen is not running."
+msgstr "Ngó Sen chưa chạy."
+
+#: settings/ngosen_settings/options.py
+msgid "Ngó Sen is running, typing {method}."
+msgstr "Ngó Sen đang chạy, kiểu {method}."
+
+#: settings/ngosen_settings/options.py
+msgid "Typing goes wrong in an app?"
+msgstr "Gõ bị sai ở một app?"
+
+#: settings/ngosen_settings/options.py
+msgid "Not in use now: turn on {}."
+msgstr "Chưa có tác dụng: hãy bật {}."
+
+#: settings/ngosen_settings/options.py
+msgid "Not in use now: turn on {} and choose Custom in {}."
+msgstr "Chưa có tác dụng: hãy bật {} và chọn Custom ở {}."
+
+#: settings/ngosen_settings/options.py
+msgid "Not in use now: choose Custom in {}."
+msgstr "Chưa có tác dụng: hãy chọn Custom ở {}."
+
+#: src/ngosen-ibus-engine.cpp
+msgid ""
+"Words with a slipped key are fixed and keep the marks you typed. In most apps, Backspace right after "
+"the space gives back what you typed. To fix better, it keeps the words you type with marks on this "
+"computer. See what it learned, forget it or turn it off on the Typing page."
+msgstr ""
+"Chữ gõ trượt phím được sửa, giữ đúng dấu bạn gõ. Ở hầu hết app, bấm Backspace ngay sau dấu cách là "
+"lấy lại đúng chữ đã gõ. Để sửa đúng hơn, Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này. Xem "
+"những gì đã học, quên hết hoặc tắt ở trang Gõ chữ."

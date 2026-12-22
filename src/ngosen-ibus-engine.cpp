@@ -88,17 +88,17 @@ namespace {
             title = _("Đoán dấu adds marks as you type");
             body  = _("Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after the space gives "
                        "back what you typed. To guess better, it keeps the words you type with marks on this computer. See what it learned, "
-                       "forget it or turn it off on the Word guessing page.");
+                       "forget it or turn it off on the Typing page.");
         } else if (o.fixTypos) {
             title = _("Ngó Sen fixes slipped keys as you type");
             body  = _("Words with a slipped key are fixed and keep the marks you typed. In most apps, Backspace right after the space "
                        "gives back what you typed. To fix better, it keeps the words you type with marks on this computer. See what "
-                       "it learned, forget it or turn it off on the Word guessing page.");
+                       "it learned, forget it or turn it off on the Typing page.");
         } else {
             title = _("Ngó Sen learns the words you type");
             body  = _("It keeps the words you type with marks on this computer and changes none of them, so that adding marks and "
-                       "fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the Word "
-                       "guessing page.");
+                       "fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the "
+                       "Typing page.");
         }
         ngosen::announce(
             title, body, 5, [] { ngosen::openSettingsPage("guessing"); },

@@ -212,6 +212,25 @@ class FactsTest(unittest.TestCase):
         self.assertTrue(sc.engine_listed(""))
         self.assertFalse(sc.engine_listed("language: en\n  xkb:us::eng - Eng\n"))
 
+    def test_collect_tells_an_unread_engine_list(self):
+        listed = "language: vi\n  ngosen - Ngó Sen\n"
+        for printed, read in (("", False), (listed, True)):
+            with (
+                mock.patch.object(sc, "session_owner", return_value="ibus"),
+                mock.patch.object(
+                    sc,
+                    "_output",
+                    side_effect=lambda args, p=printed: p if "list-engine" in args else "",
+                ),
+                mock.patch.object(sc, "_pids_named", return_value=[]),
+                mock.patch.object(sc, "_fcitx_gtk_modules", return_value=[]),
+                mock.patch.object(sc.fcitx5_leftovers, "find", return_value=None),
+            ):
+                got = sc.collect(FakeSources([NGOSEN]), env=READY)
+            self.assertEqual(got.engine_list_read, read, printed)
+            # The Check page still asks for no step on a list it could not read.
+            self.assertTrue(got.engine_known, printed)
+
     def make_proc(self, pid, comm, exe=None):
         os.makedirs(os.path.join(self.proc, pid))
         with open(os.path.join(self.proc, pid, "comm"), "w", encoding="utf-8") as f:

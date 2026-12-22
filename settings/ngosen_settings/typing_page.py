@@ -1,46 +1,70 @@
 # SPDX-FileCopyrightText: 2026 Ngó Sen contributors
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Word guessing page: Đoán dấu and what it learned."""
+"""The Typing page, as in the fcitx5 edition: whether Ngó Sen runs, the settings everyone needs,
+fixing typos, and what Đoán dấu learned."""
 
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, GLib, Gtk
 
 from . import learned, options
 from .i18n import _
-from .pages import preferences_group
+from .pages import preferences_group, show_status, status_row
 
 
-class GuessingPage:
-    """show_message(text) shows a toast."""
+class TypingPage:
+    """show_message(text) shows a toast; on_tip() runs when the tip is clicked and open_check()
+    when the running line is."""
 
-    def __init__(self, rows, ask, show_message):
+    def __init__(self, rows, ask, show_message, tip=None, on_tip=None, open_check=None):
         self.show_message = show_message
         self.learned = learned.Learned(ask)
         self.corrections = learned.Corrections(ask)
         self.correction_entries = None
         self.correction_rows = []
-        self.page = Adw.PreferencesPage(
-            title=_("Word guessing"), icon_name="object-select-symbolic"
-        )
-        notes = preferences_group()
-        notes.searchable = False
-        self.table_note = Adw.ActionRow(
-            title=_("The guessing table is not installed, so Đoán dấu cannot add marks yet."),
-            use_markup=False,
-            visible=False,
-            css_classes=["warning"],
-        )
-        notes.add(self.table_note)
-        self.page.add(notes)
-        for title, names in options.GUESSING_GROUPS:
+        self.pending = None
+        self.page = Adw.PreferencesPage(title=_("Typing"), icon_name="input-keyboard-symbolic")
+        self._add_header(tip, on_tip, open_check)
+        for title, names in options.TYPING_GROUPS:
             group = preferences_group(title)
             for key in names:
                 group.add(rows.build(key))
+            if title is None:
+                try_it = Adw.EntryRow(title=_("Try it"))
+                try_it.add_css_class("typed")
+                group.add(try_it)
             if title == options.LEARNING_GROUP:
                 self._add_learned(group)
             self.page.add(group)
         # What the engine holds changes as the user types, so it is read each time the page shows.
-        self.page.connect("map", lambda _page: self.show_learned())
+        self.page.connect("map", lambda _page: self._ask_soon())
+
+    def _add_header(self, tip, on_tip, open_check):
+        group = preferences_group()
+        # Lines about the setup, not settings to find.
+        group.searchable = False
+        self.running_row = Adw.ActionRow(use_markup=False, activatable=True)
+        self.running_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        if open_check is not None:
+            self.running_row.connect("activated", lambda _r: open_check())
+        group.add(self.running_row)
+        self.table_note = status_row()
+        group.add(self.table_note)
+        self.tip_row = None
+        if tip is not None:
+            self.tip_row = Adw.ActionRow(
+                title=_("Tip: {}").format(_(tip["text"])), use_markup=False, activatable=True
+            )
+            self.tip_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+            if on_tip is not None:
+                self.tip_row.connect("activated", lambda _r: on_tip())
+            group.add(self.tip_row)
+        self.page.add(group)
+
+    def show_running(self, line):
+        # With nothing known, the way to the Check page is the whole row.
+        hint = _("Typing goes wrong in an app?")
+        self.running_row.set_title(line or hint)
+        self.running_row.set_subtitle(hint if line else "")
 
     def _add_learned(self, group):
         # Not greyed with learning off: what was learned can still be seen and forgotten.
@@ -90,16 +114,39 @@ class GuessingPage:
             how.add_row(label)
         group.add(how)
 
+    def _ask_soon(self):
+        # Not while the window is being shown: this is the first page, and an engine that does
+        # not answer would keep it from drawing. The Asker's cooldown makes that one wait.
+        if self.pending is None:
+            self.pending = GLib.idle_add(self._ask_now)
+
+    def _ask_now(self):
+        self.pending = None
+        if self._on_screen():
+            self.show_learned()
+        return GLib.SOURCE_REMOVE
+
+    def _on_screen(self):
+        # Left or closed before the main loop came back to it; a page being switched away
+        # from stays mapped while the switch animates.
+        stack = self.page.get_ancestor(Adw.ViewStack)
+        shown = stack is None or stack.get_visible_child() is self.page
+        return shown and self.page.get_mapped()
+
     def show_learned(self):
         status = self.learned.status()
         self.learned_row.set_subtitle(status.line)
-        self.table_note.set_visible(status.table_missing)
-        self._show_corrections()
+        show_status(
+            self.table_note,
+            _("The guessing table is not installed, so Đoán dấu cannot add marks yet.")
+            if status.table_missing
+            else "",
+        )
+        self._show_corrections(*self.corrections.entries())
         if self.learned_view.get_visible():
             self._fill_view()
 
-    def _show_corrections(self):
-        entries, why = self.corrections.entries()
+    def _show_corrections(self, entries, why):
         self.corrections_list.set_subtitle(why or learned.corrections_line(entries))
         self.corrections_list.set_enable_expansion(bool(entries))
         if entries == self.correction_entries:
@@ -124,7 +171,7 @@ class GuessingPage:
     def drop_correction(self, typed):
         _done, line = self.corrections.drop(typed)
         self.show_message(line)
-        self._show_corrections()
+        self._show_corrections(*self.corrections.entries())
 
     def _fill_view(self):
         text, failed = self.learned.view()
@@ -168,53 +215,3 @@ class GuessingPage:
         _forgot, line = self.learned.forget()
         self.show_message(line)
         self.show_learned()
-
-
-# Never equal to what the engine lists, so the next show() draws the rows again.
-STALE = object()
-
-
-class ChatShorthandGroup:
-    """The chat abbreviations on the Quick typing page, those the user took back first."""
-
-    def __init__(self, rows, ask, show_message):
-        self.show_message = show_message
-        self.shorthand = learned.ChatShorthand(ask)
-        self.entries = None
-        self.entry_rows = []
-        self.group = preferences_group(_("Chat abbreviations"))
-        for key in options.CHAT_SHORTHAND_SWITCHES:
-            self.group.add(rows.build(key))
-        self.list = Adw.ExpanderRow(title=_("The list"), use_markup=False)
-        # The list comes from the engine, not from settings to find.
-        self.list.searchable = False
-        self.group.add(self.list)
-
-    def show(self):
-        entries, why = self.shorthand.entries()
-        self.list.set_subtitle(why or learned.kept_line(entries))
-        self.list.set_enable_expansion(bool(entries))
-        if entries == self.entries:
-            return
-        self.entries = entries
-        for row in self.entry_rows:
-            self.list.remove(row)
-        self.entry_rows = [self._row(entry) for entry in entries or []]
-        for row in self.entry_rows:
-            self.list.add_row(row)
-
-    def _row(self, entry):
-        # The switch says whether it expands, as the fcitx5 edition's Expand column does.
-        row = Adw.SwitchRow(title=entry.key, subtitle=entry.text, use_markup=False)
-        row.set_active(not entry.kept)
-        row.update_property([Gtk.AccessibleProperty.LABEL], [_("Expand {}").format(entry.key)])
-        row.connect("notify::active", lambda r, _p: self.set_expands(entry.key, r.get_active()))
-        return row
-
-    def set_expands(self, key, expands):
-        _done, line = self.shorthand.set_expands(key, expands)
-        self.show_message(line)
-        # Drawn again from what the engine holds, which also turns back a switch it refused, or
-        # takes the rows away when it no longer answers.
-        self.entries = STALE
-        self.show()

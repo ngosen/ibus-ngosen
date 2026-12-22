@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
-from . import keymap, keys, macro_file, options
+from . import keymap, keys, macro_file, options, page_status
 from .i18n import N_, _
 
 # The last toggle key choice, which asks for keys instead of saving.
@@ -60,6 +60,8 @@ class SettingRows:
             row.set_title(_(options.LABELS[key]))
         if key in options.HINTS:
             row.set_subtitle(_(options.HINTS[key]))
+        if key in options.MORE:
+            _offer_more(row, _(options.HINTS[key]), _(options.MORE[key]))
         # Search opens the setting itself, and tests count where each key shows.
         row.setting_key = key
         self.rows[key] = row
@@ -179,6 +181,38 @@ class SettingRows:
             self.loading = False
 
 
+def _offer_more(row, short, more):
+    """A button that shows the rest of a hint in place, as in fcitx5."""
+    button = Gtk.Button(
+        icon_name="help-about-symbolic",
+        tooltip_text=_("Learn more"),
+        valign=Gtk.Align.CENTER,
+        css_classes=["flat"],
+    )
+    button.update_property([Gtk.AccessibleProperty.LABEL], [_("Learn more")])
+
+    def show_all(_button):
+        row.set_subtitle(f"{short} {more}")
+        button.set_visible(False)
+
+    button.connect("clicked", show_all)
+    row.more_button = button
+    row.add_suffix(button)
+
+
+def status_row():
+    """A row saying why what a page holds is not in use right now."""
+    row = Adw.ActionRow(use_markup=False, css_classes=["dim-label"], visible=False)
+    # It explains a state; search should not offer it as a setting.
+    row.searchable = False
+    return row
+
+
+def show_status(row, text):
+    row.set_title(text)
+    row.set_visible(bool(text))
+
+
 class KeyCapture:
     """Asks for a toggle key: the keys held together when the last of them comes up."""
 
@@ -288,33 +322,6 @@ def preferences_group(title=None, description=None):
     if description:
         group.set_description(description)
     return group
-
-
-def typing_page(rows, tip=None, on_tip=None):
-    """tip, if given, shows above the settings; on_tip() runs when it is clicked."""
-    page = Adw.PreferencesPage(title=_("Typing"), icon_name="input-keyboard-symbolic")
-    if tip is not None:
-        row = Adw.ActionRow(
-            title=_("Tip: {}").format(_(tip["text"])), use_markup=False, activatable=True
-        )
-        row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-        if on_tip is not None:
-            row.connect("activated", lambda _r: on_tip())
-        page.tip_row = row
-        group = preferences_group()
-        group.searchable = False  # A tip is not a setting.
-        group.add(row)
-        page.add(group)
-    for title, names in options.TYPING_GROUPS:
-        group = preferences_group(title)
-        for key in names:
-            group.add(rows.build(key))
-        if title is None:
-            try_it = Adw.EntryRow(title=_("Try it"))
-            try_it.add_css_class("typed")
-            group.add(try_it)
-        page.add(group)
-    return page
 
 
 class MacroPage:
@@ -479,6 +486,8 @@ class DictionaryPage:
             title=_("Dictionary"), icon_name="accessories-dictionary-symbolic"
         )
         group = preferences_group()
+        self.status = status_row()
+        group.add(self.status)
         self.switch = rows.build("EnableDictionary")
         group.add(self.switch)
         self.page.add(group)
@@ -557,6 +566,10 @@ class DictionaryPage:
         self._show()
         self._check()
         self._enable()
+        self.refresh_status()
+
+    def refresh_status(self):
+        show_status(self.status, page_status.dictionary_line(self.store.values.get))
 
     def _word_row(self, word):
         row = Adw.ActionRow(use_markup=False, title=word)
@@ -579,6 +592,8 @@ class KeymapPage:
             title=_("Keymap"), icon_name="preferences-desktop-keyboard-symbolic"
         )
         group = preferences_group()
+        self.status = status_row()
+        group.add(self.status)
         group.add(rows.build("EnableCustomKeymap"))
         self.preset = Adw.ComboRow(title=_("Original Input Method:").rstrip(":"), use_markup=False)
         self.preset.set_model(Gtk.StringList.new([_(name) for name, _keys in keymap.PRESETS]))
@@ -697,6 +712,10 @@ class KeymapPage:
             self.list.append(self._key_row(key, action))
         self._drop_unknown_action()
         self._check()
+        self.refresh_status()
+
+    def refresh_status(self):
+        show_status(self.status, page_status.keymap_line(self.store.values.get))
 
     def _key_row(self, key, action):
         row = Adw.ActionRow(use_markup=False, activatable=True)

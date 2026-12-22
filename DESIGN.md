@@ -35,14 +35,25 @@ Vietnamese names are never cut.
 
 ## Layout
 
-- An `AdwNavigationSplitView`: the sidebar lists the pages, with the number of steps left next to
-  Kiểm tra, and its header holds the menu (Sao lưu, Khôi phục, Giới thiệu Ngó Sen); the page's header
-  shows its name. Below 700sp wide only one side shows, with a back button to the list.
-- Gõ chữ: Kiểu gõ (with a keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, the
-  Gõ thử field.
+- An `AdwNavigationSplitView`: the sidebar lists the seven pages in the fcitx5 edition's order (Gõ
+  chữ, Gõ nhanh, Nâng cao, Chuyển mã, Có gì mới & mẹo, Kiểm tra, Giới thiệu), with the number of steps
+  left next to Kiểm tra, and its header holds the menu (Sao lưu, Khôi phục, Đưa về mặc định); the
+  page's header shows its name. Below 700sp wide only one side shows, with a back button to the list.
+- Gõ chữ, as the fcitx5 edition's Typing page: a line saying whether Ngó Sen runs, from the steps of
+  Kiểm tra (IBus knows the engine and an input source lists it, whatever the English/Vietnamese state)
+  and opening Kiểm tra on a click. The check runs when the window opens and from Kiểm tra, not again
+  when the page shows, since it can wait on IBus. When IBus listed no engine the line
+  claims nothing and the row reads only "Gõ bị sai ở một app?". Then a tip; Kiểu gõ (with a
+  keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, the Gõ thử field; then Sửa
+  lỗi gõ and Học, with what Đoán dấu learned. The engine is asked for that once the main loop runs
+  after the page shows, never while the window is built, and an engine that does not answer holds
+  the window at most once per cooldown. `--page
+  guessing`, the old Đoán chữ page, opens Học từ chữ bạn gõ, and search finds its settings by that name.
+- A long hint shows its first sentences, with a "Tìm hiểu thêm" button that shows the rest in place.
 - Nâng cao, as the fcitx5 edition's Advanced page: every group starts folded with its number of
   settings, and search opens the group it finds. Rows in "App chọn riêng" and "Từ điển và sơ đồ phím"
-  open Theo từng app and the Từ điển & sơ đồ phím tabs, with a back button in the header.
+  open Theo từng app and the Từ điển & sơ đồ phím tabs, with a back button in the header. Those tabs
+  start with a "Chưa có tác dụng" line naming what to turn on while they are not in use.
 - Gõ nhanh, as the fcitx5 edition's Quick typing page: a line with about how many fewer keys the
   settings below take (Telex and VNI only); Gõ tắt with its switches and $TIME/$DATE formats, the
   chat abbreviations with their list, two entries and a Thêm button (Cập nhật when the abbreviation

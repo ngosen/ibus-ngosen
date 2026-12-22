@@ -302,7 +302,6 @@ class WindowTest(unittest.TestCase):
             self.sidebar_titles(),
             [
                 "Typing",
-                "Word guessing",
                 "Quick typing",
                 "Advanced",
                 "Convert",
@@ -322,6 +321,9 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(advanced.folds[options.MODE_GROUP].get_subtitle(), "6 settings")
         self.assertEqual(advanced.folds[options.LISTS_GROUP].get_subtitle(), "2 settings")
         self.assertEqual(advanced.folds[options.LOOK_GROUP].get_subtitle(), "1 setting")
+        # Đoán dấu leads Fixing words, as in fcitx5.
+        self.assertEqual(options.ADVANCED_GROUPS[0][1][0], "GuessDiacritics")
+        self.assertEqual(advanced.folds[options.FIXING_GROUP].get_subtitle(), "5 settings")
         # The Cứu chữ switch stays where a user who turned it off can turn it back on.
         fixing = advanced.folds[options.FIXING_GROUP]
         self.assertIs(rows["RetypeAfterSwitch"].get_ancestor(Adw.ExpanderRow), fixing)
@@ -331,8 +333,7 @@ class WindowTest(unittest.TestCase):
     def test_every_page_name_opens_its_place(self):
         win = self.window
         sidebar = {
-            "typing": (win.typing, "Typing"),
-            "guessing": (win.guessing.page, "Word guessing"),
+            "typing": (win.typing.page, "Typing"),
             "quick": (win.quick.page, "Quick typing"),
             "advanced": (win.advanced.page, "Advanced"),
             "convert": (win.convert.page, "Convert"),
@@ -376,6 +377,161 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(folds[options.FIXING_GROUP].get_expanded())
         self.assertEqual(window.OLD_PAGES, {"modes": ("advanced", options.MODE_GROUP)})
 
+    def test_every_old_page_name_opens_its_new_place(self):
+        """Engine notifications, older links and --page still name the pages that went."""
+        win, rows = self.window, self.window.rows.rows
+        folds = win.advanced.folds
+        # name: (page shown, sidebar entry, row with the focus or None, group opened or None)
+        places = {
+            "guessing": (win.typing.page, "Typing", rows["LearnDiacritics"], None),
+            "macros": (win.quick.page, "Quick typing", None, None),
+            "modes": (win.advanced.page, "Advanced", None, options.MODE_GROUP),
+            "per-app": (win.per_app.page, "Advanced", None, None),
+            "dictionary": (win.dictionary.page, "Advanced", None, None),
+            "keymap": (win.keymap.page, "Advanced", None, None),
+        }
+        for name, (page, entry, row, group) in places.items():
+            with self.subTest(name):
+                win.show_page("whats-new")
+                win.show_page(name)
+                self.assertIs(win.visible_page(), page)
+                self.assertEqual(self.selected_sidebar_title(), entry)
+                if group is not None:
+                    self.assertEqual(
+                        [t for t, fold in folds.items() if fold.get_expanded()], [group]
+                    )
+                if row is not None:
+                    self.settle(lambda row=row: win.get_focus() is row)
+                    self.assertIs(win.get_focus(), row)
+        self.assertNotIn("guessing", win.named_pages)
+
+    def test_the_typing_page_holds_fixing_and_learning(self):
+        typing, rows = self.window.typing, self.window.rows.rows
+        self.assertEqual(
+            [title for title in self.group_titles(typing.page) if title],
+            ["Fixing typos", "Learning"],
+        )
+        for key in ("InputMethod", "ToggleKey", "FixTypos", "LearnDiacritics"):
+            self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), typing.page, key)
+        self.assertIs(typing.learned_row.get_ancestor(Adw.PreferencesPage), typing.page)
+        # The running line, then the tip, above the settings; neither is a setting to find.
+        header = typing.running_row.get_ancestor(Adw.PreferencesGroup)
+        self.assertTrue(typing.tip_row.is_ancestor(header))
+        self.assertTrue(typing.table_note.is_ancestor(header))
+        # Not the machine running the tests: an IBus another test started may not answer.
+        self.check_with()
+        self.assertEqual(typing.running_row.get_subtitle(), "Typing goes wrong in an app?")
+        # Đoán dấu went with the other fixes to Advanced.
+        fixing = self.window.advanced.folds[options.FIXING_GROUP]
+        self.assertIs(rows["GuessDiacritics"].get_ancestor(Adw.ExpanderRow), fixing)
+        for removed in ("KeepAfter", "GuessFixStrength", "WideFixing", "WordPhrases"):
+            self.assertNotIn(removed, rows)
+
+    def check_with(self, **kwargs):
+        from tests.test_system_check import facts
+
+        found = facts(**kwargs)
+        with mock.patch.object(window.check_page.system_check, "collect", return_value=found):
+            self.window.check.run()
+
+    def test_the_running_line_follows_the_check(self):
+        typing = self.window.typing
+        self.check_with()
+        self.assertEqual(typing.running_row.get_title(), "Ngó Sen is running, typing Telex.")
+        self.window.save("InputMethod", "VNI")
+        self.assertEqual(typing.running_row.get_title(), "Ngó Sen is running, typing VNI.")
+        # Switched to English or to another source, it still runs.
+        self.check_with(current_engine="xkb:us::eng")
+        self.assertIn("is running", typing.running_row.get_title())
+        self.check_with(in_gnome_sources=False)
+        self.assertEqual(typing.running_row.get_title(), "Ngó Sen is not running.")
+        self.check_with(engine_known=False)
+        self.assertEqual(typing.running_row.get_title(), "Ngó Sen is not running.")
+        typing.running_row.emit("activated")
+        self.assertIs(self.window.visible_page(), self.window.check.page)
+
+    def test_revisiting_typing_runs_no_check(self):
+        """A check can block on IBus for seconds; it runs when the window opens and on Check."""
+        win, ran = self.window, []
+        self.settle(lambda: win.typing.page.get_mapped())
+        with mock.patch.object(
+            window.check_page.system_check, "collect", side_effect=lambda *a, **k: ran.append(1)
+        ):
+            win.show_page("convert")
+            win.show_page("typing")
+            self.settle(lambda: False, 0.3)
+        self.assertEqual(ran, [])
+
+    def test_the_running_line_makes_no_claim_when_ibus_does_not_answer(self):
+        typing = self.window.typing
+        self.check_with(engine_list_read=False)
+        self.assertEqual(typing.running_row.get_title(), "Typing goes wrong in an app?")
+        # The Check page reports such a machine as before.
+        self.assertEqual(self.window.check.findings, [])
+
+    def test_long_hints_unfold_in_place(self):
+        rows = self.window.rows.rows
+        self.assertEqual(
+            sorted(options.MORE),
+            ["FixTypos", "GuessDiacritics", "LearnDiacritics", "OutputCharset"],
+        )
+        for key, more in options.MORE.items():
+            with self.subTest(key):
+                row = rows[key]
+                self.assertEqual(row.get_subtitle(), options.HINTS[key])
+                self.assertTrue(row.more_button.get_visible())
+                row.more_button.emit("clicked")
+                self.assertEqual(row.get_subtitle(), f"{options.HINTS[key]} {more}")
+                self.assertFalse(row.more_button.get_visible())
+
+    def test_dictionary_and_keymap_say_when_they_are_not_in_use(self):
+        win = self.window
+        dictionary, keymap_page = win.dictionary.status, win.keymap.status
+        self.assertFalse(dictionary.get_visible())
+        win.save("AutoNonVnRestore", "False")
+        self.assertTrue(dictionary.get_visible())
+        self.assertEqual(
+            dictionary.get_title(), "Not in use now: turn on Auto Restore Invalid Words."
+        )
+        self.assertIs(dictionary.get_ancestor(Adw.PreferencesPage), win.dictionary.page)
+        self.assertFalse(dictionary.searchable)
+        win.undo()
+        self.assertFalse(dictionary.get_visible())
+        self.assertEqual(keymap_page.get_title(), "Not in use now: choose Custom in Input Method.")
+        self.assertIs(keymap_page.get_ancestor(Adw.PreferencesPage), win.keymap.page)
+        win.rows.rows["EnableCustomKeymap"].set_active(True)
+        self.assertEqual(keymap_page.get_title(), "Not in use now: choose Custom in Input Method.")
+        win.rows.rows["EnableCustomKeymap"].set_active(False)
+        self.assertEqual(
+            keymap_page.get_title(),
+            "Not in use now: turn on Custom Keymap and choose Custom in Input Method.",
+        )
+        win.save("InputMethod", "Custom")
+        self.assertEqual(keymap_page.get_title(), "Not in use now: turn on Custom Keymap.")
+        win.rows.rows["EnableCustomKeymap"].set_active(True)
+        self.assertFalse(keymap_page.get_visible())
+
+    def test_moved_rows_are_found_where_they_are_now(self):
+        rows, win = self.window.rows.rows, self.window
+        for query, key, page in (
+            ("add marks", "GuessDiacritics", win.advanced.page),
+            ("learn from what", "LearnDiacritics", win.typing.page),
+            ("fix mistyped", "FixTypos", win.typing.page),
+        ):
+            with self.subTest(query):
+                results = [r for r in self.search(query) if hasattr(r, "found")]
+                self.assertEqual([r.found for r in results], [(rows[key], page)])
+        # The name of the page they were on finds them all.
+        results = [r for r in self.search("word guessing") if hasattr(r, "found")]
+        self.assertEqual(
+            [r.found[0] for r in results],
+            [rows["FixTypos"], rows["LearnDiacritics"], rows["GuessDiacritics"]],
+        )
+        win.open_result(results[-1])
+        self.assertTrue(win.advanced.folds[options.FIXING_GROUP].get_expanded())
+        self.settle(lambda: win.get_focus() is rows["GuessDiacritics"])
+        self.assertIs(win.get_focus(), rows["GuessDiacritics"])
+
     def group_titles(self, page):
         found = []
         for widget in descendants(page):
@@ -415,7 +571,7 @@ class WindowTest(unittest.TestCase):
         first = [w for w in descendants(quick.page) if isinstance(w, Adw.PreferencesGroup)][0]
         self.assertTrue(quick.savings_row.is_ancestor(first))
         self.assertIs(self.window.macros.list.get_ancestor(Adw.PreferencesPage), quick.page)
-        typing = [label.get_label() for label in labels(self.window.typing)]
+        typing = [label.get_label() for label in labels(self.window.typing.page)]
         for gone in ("Typing keys", "Punctuation and capitals"):
             self.assertNotIn(gone, typing)
 
@@ -484,7 +640,7 @@ class WindowTest(unittest.TestCase):
     def test_a_group_name_is_found_and_opens_its_folded_group(self):
         results = [r for r in self.search("fixing words") if hasattr(r, "found")]
         self.assertEqual(len(results), 1)
-        first = self.window.rows.rows["AutoNonVnRestore"]
+        first = self.window.rows.rows["GuessDiacritics"]
         self.assertIs(results[0].found[0], first)
         self.window.open_result(results[0])
         self.assertTrue(self.window.advanced.folds[options.FIXING_GROUP].get_expanded())
@@ -512,7 +668,7 @@ class WindowTest(unittest.TestCase):
         texts = [label.get_label() for label in labels(self.window.about)]
         self.assertIn("In the fcitx5 edition", texts)
         self.assertIn("Switch to the fcitx5 edition", texts)
-        typing = [label.get_label() for label in labels(self.window.typing)]
+        typing = [label.get_label() for label in labels(self.window.typing.page)]
         self.assertNotIn("In the fcitx5 edition", typing)
 
     def test_hints_name_the_page_the_mode_menu_is_on(self):
@@ -537,16 +693,6 @@ class WindowTest(unittest.TestCase):
         self.window.undo()
         self.assertIn("discord", read_text(path))
         self.assertEqual(group.apps.get_row_at_index(0).get_title(), "discord")
-
-    def test_guessing_page_shows_its_settings(self):
-        page = self.window.guessing.page
-        for title, names in options.GUESSING_GROUPS:
-            for key in names:
-                self.assertIs(self.window.rows.rows[key].get_ancestor(Adw.PreferencesPage), page)
-        for removed in ("KeepAfter", "GuessFixStrength", "WideFixing", "WordPhrases"):
-            self.assertNotIn(removed, self.window.rows.rows)
-        self.window.show_page("guessing")
-        self.assertIs(self.window.stack.get_visible_child(), page)
 
     def test_settings_that_need_a_switch_grey_out(self):
         rows = self.window.rows.rows
@@ -595,8 +741,9 @@ class WindowTest(unittest.TestCase):
         self.assertIsNot(rows["GuessDiacritics"].get_ancestor(Adw.PreferencesGroup), group)
 
     def test_learned_and_corrections_come_from_the_engine(self):
-        page = self.window.guessing
+        page = self.window.typing
         page.show_learned()
+        self.settle(lambda: page.learned_row.get_subtitle())
         self.assertEqual(page.learned_row.get_subtitle(), "Nothing learned yet.")
         self.assertFalse(page.table_note.get_visible())
         self.assertEqual(page.corrections_list.get_subtitle(), "Words it changes: 1.")
@@ -608,10 +755,51 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.window.toast.get_title(), "cvais stays as typed from now on.")
         self.assertEqual(page.correction_rows, [])
         page.show_learned()
+        self.settle(lambda: page.table_note.get_visible())
         self.assertTrue(page.table_note.get_visible())
+        self.assertEqual(
+            page.table_note.get_title(),
+            "The guessing table is not installed, so Đoán dấu cannot add marks yet.",
+        )
+
+    def learned_asks(self):
+        return [c for c, _a in self.asked if c in ("DiacriticsStatus", "LearnedCorrections")]
+
+    def test_the_engine_is_asked_only_once_the_main_loop_runs(self):
+        """An engine that does not answer must not hold the first page from showing."""
+        typing = self.window.typing
+        self.assertEqual(self.learned_asks(), [])
+        self.window.present()
+        self.assertEqual(self.learned_asks(), [])
+        self.settle(lambda: typing.learned_row.get_subtitle())
+        self.assertEqual(self.learned_asks(), ["DiacriticsStatus", "LearnedCorrections"])
+        self.assertEqual(typing.learned_row.get_subtitle(), "Nothing learned yet.")
+
+    def test_stop_changing_then_a_refresh_keeps_the_removal(self):
+        win, page = self.window, self.window.typing
+        self.settle(lambda: page.correction_rows)
+        win.show_page("convert")
+        win.show_page("typing")
+        self.answers["LearnedCorrections"] = ("true", "")
+        page.drop_correction("cvais")
+        self.settle(lambda: False, 0.3)
+        self.assertEqual(page.correction_rows, [])
+        self.assertEqual(
+            page.corrections_list.get_subtitle(), "It changes no word you typed over yet."
+        )
+
+    def test_a_hidden_typing_page_asks_nothing(self):
+        win = self.window
+        self.settle(lambda: win.typing.learned_row.get_subtitle())
+        asked = len(self.asked)
+        win.show_page("convert")
+        win.show_page("typing")
+        win.show_page("convert")
+        self.settle(lambda: False, 0.3)
+        self.assertEqual(self.asked[asked:], [])
 
     def test_forget_asks_first(self):
-        page = self.window.guessing
+        page = self.window.typing
         dialog = page.confirm_forget()
         self.assertNotIn(("ForgetLearned", ""), self.asked)
         self.answers["ForgetLearned"] = ("true", "")
@@ -1219,7 +1407,6 @@ class WindowTest(unittest.TestCase):
         win = self.window
         # Where each page a button names is now; a new target has to be added here.
         places = {
-            "guessing": win.guessing.page,
             "convert": win.convert.page,
             "macros": win.quick.page,
             "per-app": win.per_app.page,
