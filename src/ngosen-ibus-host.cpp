@@ -80,6 +80,12 @@ namespace ngosen {
         };
 
         GSourceFuncs GlibTimer::funcs_ = {nullptr, nullptr, &GlibTimer::dispatch, nullptr, nullptr, nullptr};
+
+        // Wine sets the class to the program's file name, and Proton to the Steam app.
+        bool isWineWindowClass(const std::string& windowClass) {
+            constexpr size_t Suffix = 4;
+            return isStartsWith(windowClass, "steam_app_") || (windowClass.size() > Suffix && g_ascii_strcasecmp(windowClass.c_str() + windowClass.size() - Suffix, ".exe") == 0);
+        }
     } // namespace
 
     void IBusHost::commitText(const std::string& text) {
@@ -195,6 +201,9 @@ namespace ngosen {
         client_ = std::move(client);
         // Qt's IBus module names every app after itself, while WPS needs its own rule.
         windowClass_ = client_ == "QIBusInputContext" ? xFocusedWindowClass() : std::string();
+        // ibus-x11 names every XIM client "xim", while Wine needs its own rule. The others keep that name.
+        if (client_ == "xim" && isWineWindowClass(xFocusedWindowClass()))
+            windowClass_ = "wine";
     }
 
     Field IBusHost::field() const {

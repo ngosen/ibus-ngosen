@@ -18,6 +18,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
   bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt hoặc menu thanh trên cùng (#278).
 - Arch: gói AUR `ibus-ngosen` nay build nhanh hơn nhờ dùng Ninja và không chạy lại bộ test đã chạy trước khi phát hành (#286).
 
+### Sửa
+
+- Trên Wayland, chế độ Gõ Sen trong app Windows chạy qua Wine không còn rối chữ (như `tiêến` thay vì `tiếng`) khi tiện ích GNOME của Ngó Sen đang tắt (#276).
+
 ## [1.10.1-1] — 19/12/2026
 
 Cửa sổ cài đặt hiện logo cạnh tên và có trang Giới thiệu như bản fcitx5. Dùng lõi Ngó Sen `ngosen-1.18.0-1`. Tải gói
