@@ -436,8 +436,12 @@ class WindowTest(unittest.TestCase):
         self.window._refresh_apps()
         self.assertEqual(group.apps.get_row_at_index(0).get_title(), "discord")
         self.assertIn("` then t", group.hint.get_label())
+        status = self.window.rows.rows["ShowModeTeencode"].get_ancestor(Adw.ActionRow)
+        self.assertIn("discord", " ".join(label.get_label() for label in labels(status)))
         group.on_off("discord")
         self.assertNotIn("discord", read_text(path))
+        # The status line under Show teencode, in the same group, follows the list.
+        self.assertNotIn("discord", " ".join(label.get_label() for label in labels(status)))
         self.assertEqual(group.apps.get_row_at_index(0).get_title(), "Not on in any app.")
         self.assertIsNotNone(self.window.toast)
         self.window.undo()
@@ -1009,6 +1013,13 @@ class WindowTest(unittest.TestCase):
             results.append(row)
             i += 1
         return results
+
+    def test_the_fcitx5_edition_row_is_found_on_about(self):
+        results = self.search("Switch to the fcitx5")
+        found = [r.found[0] for r in results if hasattr(r, "found")]
+        self.assertEqual(
+            [row.get_ancestor(Adw.PreferencesPage) for row in found], [self.window.about]
+        )
 
     def test_a_found_setting_opens_on_its_page_with_the_focus(self):
         free = self.window.rows.rows["DoubleHyphenToEmDash"]

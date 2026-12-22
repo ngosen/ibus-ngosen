@@ -147,6 +147,8 @@ class Window(Adw.ApplicationWindow):
             self.convert.page,
             self.dictionary.page,
             self.keymap.page,
+            # Holds the way to the fcitx5 edition, which search found on the Typing page before.
+            self.about,
         ]
         # Header tabs cut the longer Vietnamese page names; a sidebar has room for them.
         self.split = Adw.NavigationSplitView(
@@ -496,6 +498,7 @@ class Window(Adw.ApplicationWindow):
             self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
             changed = False
         self.teencode.refresh()
+        self.modes.refresh_apps()
         if not changed:
             return
         toast = Adw.Toast(title=_("Teencode is off in {}.").format(app), button_label=_("_Undo"))
