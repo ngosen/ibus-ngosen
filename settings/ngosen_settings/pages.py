@@ -866,7 +866,7 @@ def show_switch_dialog(parent, show_toast, back_up=None):
         body=_(
             "Run this command in a terminal, then log out and back in. On Debian, Ubuntu and "
             "Fedora it replaces this edition. On openSUSE and Arch, copy the command, remove "
-            "ibus-ngosen (ibus-ngosen-bin if installed from the AUR), then run it; this window "
+            "ibus-ngosen (or ibus-ngosen-bin, the prebuilt AUR package), then run it; this window "
             "goes with the package."
         )
         + "\n\n"

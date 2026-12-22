@@ -21,8 +21,10 @@ source=("$pkgname-$pkgver-$pkgrel.tar.gz::$url/releases/download/$pkgname-$pkgve
 sha256sums=('SKIP')
 
 build() {
+    # makepkg keeps the folder of an earlier version, which may use another generator.
+    rm -rf build
     # CI ran the tests on Arch before the release.
-    cmake -S "$pkgname-$pkgver" -B build --fresh -G Ninja \
+    cmake -S "$pkgname-$pkgver" -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_INSTALL_LIBEXECDIR=lib/ibus \
