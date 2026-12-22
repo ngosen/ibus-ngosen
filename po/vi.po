@@ -1137,8 +1137,8 @@ msgid "What's new in Ngó Sen?"
 msgstr "Ngó Sen có gì mới?"
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.10: a dot after V in the top bar shows when you type in an old charset, and LaTeX symbols can be turned on per app. See What's new for more."
-msgstr "Phiên bản 1.10: chữ V trên thanh trên cùng có thêm chấm khi bạn gõ bằng bảng mã cũ, và bật được Ký hiệu LaTeX theo từng app. Xem thêm ở trang Có gì mới."
+msgid "Version 1.11: a simpler settings window with seven pages, as in the fcitx5 edition, and Short typing on the Quick typing page. See What's new for more."
+msgstr "Version 1.11: cửa sổ cài đặt gọn hơn, còn 7 trang như bản fcitx5, và có thêm Gõ ngắn ở trang Gõ nhanh. Xem thêm ở trang Có gì mới & mẹo."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
@@ -2183,3 +2183,47 @@ msgstr ""
 "Chữ gõ trượt phím được sửa, giữ đúng dấu bạn gõ. Ở hầu hết app, bấm Backspace ngay sau dấu cách là "
 "lấy lại đúng chữ đã gõ. Để sửa đúng hơn, Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này. Xem "
 "những gì đã học, quên hết hoặc tắt ở trang Gõ chữ."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "A simpler settings window"
+msgstr "Cửa sổ cài đặt gọn hơn"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "The window now has seven pages, as in the fcitx5 edition. Typing starts by saying whether Ngó Sen is running, then fixing mistyped words and learning; Quick typing holds macros, chat abbreviations and short typing; the rest of Advanced, Đoán dấu included, sits in groups you open when you need them. Your settings stay as they were, apart from a few options that were removed."
+msgstr "Cửa sổ nay còn 7 trang như bản fcitx5. Trang Gõ chữ mở đầu bằng dòng cho biết Ngó Sen đang chạy hay chưa, rồi tới Sửa chữ gõ sai và Học từ chữ bạn gõ. Trang Gõ nhanh gom gõ tắt, chữ viết tắt khi chat và Gõ ngắn. Các mục còn lại ở trang Nâng cao, kể cả Đoán dấu, được gom thành nhóm, mở khi cần. Cài đặt của bạn vẫn giữ nguyên, trừ vài mục đã bỏ."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "A new group on the Quick typing page, with two settings that are both off, for Telex and VNI. khoog (VNI kho6g) gives không, and zi gives đi. A few English words change too, such as log to long. If you turned them on in the fcitx5 edition, they come along."
+msgstr "Trang Gõ nhanh có thêm nhóm Gõ ngắn với hai mục đều tắt sẵn, dùng được với Telex và VNI. Bạn có thể gõ khoog (VNI là kho6g) ra không, zi ra đi. Vài từ tiếng Anh cũng đổi theo, như log ra long. Đã bật hai mục này ở bản fcitx5 thì cài đặt được mang sang."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Fixed top bar and ` menus"
+msgstr "Menu thanh trên cùng và menu ` cố định"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "The top bar menu always shows the same six items, as in the fcitx5 edition. The ` menu has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show on the Advanced page."
+msgstr "Menu trên thanh trên cùng luôn có cùng 6 mục như bản fcitx5. Trong menu `, các phím 1, q và e dùng để chọn chế độ gõ, còn t, v và l dành cho các mục bật thêm mà bạn chọn hiển thị ở trang Nâng cao."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Backups from Windows"
+msgstr "Sao lưu từ Windows"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Restore… also takes a backup made by Ngó Sen for Windows: settings, macros and your own words, which join the dictionary you have. Backups now also keep the chat abbreviations you turned off, such as ko."
+msgstr "Khôi phục… nay dùng được cả tệp sao lưu từ Ngó Sen trên Windows, gồm cài đặt, gõ tắt và chữ của tôi, được thêm vào từ điển đang có. Tệp sao lưu nay giữ cả những chữ viết tắt khi chat bạn đã tắt, như ko."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Macros in English too"
+msgstr "Gõ tắt cả khi gõ tiếng Anh"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "On new installs, macros also expand while you type English, except in terminals, code editors such as VS Code and apps set to Off in the ` menu. If you already use Ngó Sen, your choice stays."
+msgstr "Khi mới cài, gõ tắt nay vẫn bung khi bạn gõ tiếng Anh, trừ trong terminal, trình soạn code như VS Code và app đã chọn Tắt ở menu `. Ai đang dùng Ngó Sen vẫn giữ như cũ."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "No more emoji and word suggestions"
+msgstr "Không còn gợi ý emoji và gợi ý chữ"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Ngó Sen no longer suggests emoji, words or phrases, and Đoán dấu no longer has its list of sayings. For emoji, use your desktop's emoji picker, or add macros for the ones you use often."
+msgstr "Ngó Sen không còn gợi ý emoji, gợi ý chữ hay cụm chữ. Đoán dấu cũng bỏ danh sách ca dao. Bạn có thể dùng bảng chọn emoji của desktop hoặc thêm gõ tắt cho những emoji hay dùng."

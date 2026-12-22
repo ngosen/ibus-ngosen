@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.11.0-1] — 22/12/2026
+
+Cửa sổ cài đặt còn 7 trang như bản fcitx5, có thêm Gõ ngắn, menu cố định, và bỏ gợi ý emoji, khung gợi ý chữ cùng ca
+dao. Dùng lõi Ngó Sen `ngosen-1.20.1-1`. Tải gói ở
+[release ibus-ngosen-1.11.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.11.0-1).
+
 ### Thêm
 
 - **Gõ ngắn** nay có ở bản này, tắt sẵn: Âm cuối một phím (`ah` → `anh`) và Phụ âm đầu một phím (`zi` → `đi`). Đã bật ở
@@ -15,7 +21,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Khôi phục trong cửa sổ cài đặt nay nhận cả tệp sao lưu của Ngó Sen cho Windows: mang sang cài đặt, gõ tắt và chữ của
   tôi. Mục chưa từng đổi trên Windows thì giữ như đang đặt ở Linux, riêng Tự viết hoa thì tắt như trên Windows. Chữ của
   tôi được thêm vào từ điển đang có, không thay từ điển. Mục nào bản này không dùng được, kể cả chữ đã học, thì cửa sổ
-  báo trước khi khôi phục. Tệp sao lưu tạo ở đây nay ghi riêng những chữ bạn tự thêm vào từ điển. Chưa thử với tệp từ
+  báo trước khi khôi phục. Tệp sao lưu tạo ở đây nay ghi riêng những chữ bạn tự thêm vào từ điển. Chưa test với tệp từ
   máy Windows thật (#277).
 - Tệp sao lưu nay lưu cả những chữ viết tắt khi chat bạn đã tắt riêng, như `ko`. Khôi phục thì những chữ đó lại tắt,
   bấm **Hoàn tác** thì trở về như trước. Tệp cũ không có danh sách này thì những chữ đang tắt trên máy giữ nguyên. Tệp
@@ -71,6 +77,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Sửa
 
 - Trên GNOME, **Cứu chữ** không còn lấy nhầm chữ đã gõ ở app trước (#287).
+- Trên GNOME Wayland, chế độ Gõ Sen trong app Windows chạy qua Wine không còn rối chữ (như `tiêến` thay vì `tiếng`) khi tiện ích GNOME của Ngó Sen đang tắt (#293).
 
 ## [1.10.1-1] — 19/12/2026
 

@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.10.1
+Version:        1.11.0
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -86,6 +86,19 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Tue Dec 22 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.11.0-1
+- The settings window has seven pages as in the fcitx5 edition:
+  Typing, Quick typing and Advanced gather the settings.
+- Short typing, off by default: one key for ng, nh and ch at the
+  end of a word, and for đ, ph, gi and qu at the start.
+- Backups keep the chat abbreviations turned off, and backups of
+  Ngó Sen for Windows restore.
+- The top bar menu and the mode menu have fixed items and keys.
+- New installs expand macros while typing English and leave typo
+  fixing, chat abbreviations and capitals off.
+- Emoji suggestions, the suggestion box and sayings are gone.
+- Core ngosen-1.20.1-1.
+
 * Sat Dec 19 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.10.1-1
 - The settings window shows the logo next to the name and has
   an About page, as in the fcitx5 edition.

@@ -17,6 +17,74 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.11",
+        "title": N_("A simpler settings window"),
+        "how": N_(
+            "The window now has seven pages, as in the fcitx5 edition. Typing starts by saying whether"
+            " Ngó Sen is running, then fixing mistyped words and learning; Quick typing holds macros,"
+            " chat abbreviations and short typing; the rest of Advanced, Đoán dấu included, sits in"
+            " groups you open when you need them. Your settings stay as they were, apart from a few"
+            " options that were removed."
+        ),
+        "example": "",
+        "target": None,
+    },
+    {
+        "version": "1.11",
+        "title": N_("Short typing"),
+        "how": N_(
+            "A new group on the Quick typing page, with two settings that are both off, for Telex and"
+            " VNI. khoog (VNI kho6g) gives không, and zi gives đi. A few English words change too,"
+            " such as log to long. If you turned them on in the fcitx5 edition, they come along."
+        ),
+        "example": "ah → anh",
+        "target": ("setting", "ShortFinals"),
+    },
+    {
+        "version": "1.11",
+        "title": N_("Fixed top bar and ` menus"),
+        "how": N_(
+            "The top bar menu always shows the same six items, as in the fcitx5 edition. The ` menu"
+            " has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show"
+            " on the Advanced page."
+        ),
+        "example": "",
+        "target": ("setting", "ShowModeTeencode"),
+    },
+    {
+        "version": "1.11",
+        "title": N_("Backups from Windows"),
+        "how": N_(
+            "Restore… also takes a backup made by Ngó Sen for Windows: settings, macros and your own"
+            " words, which join the dictionary you have. Backups now also keep the chat abbreviations"
+            " you turned off, such as ko."
+        ),
+        "example": "",
+        "target": None,
+    },
+    {
+        "version": "1.11",
+        "title": N_("Macros in English too"),
+        "how": N_(
+            "On new installs, macros also expand while you type English, except in terminals, code"
+            " editors such as VS Code and apps set to Off in the ` menu. If you already use Ngó Sen,"
+            " your choice stays."
+        ),
+        "example": "",
+        "target": ("page", "macros"),
+    },
+    {
+        "version": "1.11",
+        "title": N_("No more emoji and word suggestions"),
+        "how": N_(
+            "Ngó Sen no longer suggests emoji, words or phrases, and Đoán dấu no longer has its list"
+            " of sayings. For emoji, use your desktop's emoji picker, or add macros for the ones you"
+            " use often."
+        ),
+        "example": "",
+        "target": ("page", "macros"),
+    },
+    {
         "version": "1.10",
         "title": N_("Ngó Sen for Windows"),
         "how": N_(

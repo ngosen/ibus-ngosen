@@ -1,3 +1,19 @@
+ibus-ngosen (1.11.0-1) unstable; urgency=medium
+
+  * The settings window has seven pages as in the fcitx5 edition:
+    Typing, Quick typing and Advanced gather the settings.
+  * Short typing, off by default: one key for ng, nh and ch at the
+    end of a word, and for đ, ph, gi and qu at the start.
+  * Backups keep the chat abbreviations turned off, and backups of
+    Ngó Sen for Windows restore.
+  * The top bar menu and the mode menu have fixed items and keys.
+  * New installs expand macros while typing English and leave typo
+    fixing, chat abbreviations and capitals off.
+  * Emoji suggestions, the suggestion box and sayings are gone.
+  * Core ngosen-1.20.1-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Tue, 22 Dec 2026 20:00:00 +0700
+
 ibus-ngosen (1.10.1-1) unstable; urgency=medium
 
   * The settings window shows the logo next to the name and has
