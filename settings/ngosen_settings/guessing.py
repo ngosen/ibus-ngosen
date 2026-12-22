@@ -175,7 +175,7 @@ STALE = object()
 
 
 class ChatShorthandGroup:
-    """The chat abbreviations on the Macro page, those the user took back first."""
+    """The chat abbreviations on the Quick typing page, those the user took back first."""
 
     def __init__(self, rows, ask, show_message):
         self.show_message = show_message

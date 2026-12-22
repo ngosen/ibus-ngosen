@@ -123,7 +123,7 @@ namespace {
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
         check(!readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
-        check(parseIni(text).top.size() == 40, "the file has every key");
+        check(parseIni(text).top.size() == 42, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -962,6 +962,43 @@ namespace {
         check(!dropDuplicateLayoutOnce(pathsIn(root / "failing"), true, store, noWrite) && stored == Sources{us, ngosen}, "an unwritable mark leaves the sources alone");
     }
 
+    // Gõ ngắn: off for everyone until turned on, here or in fcitx5.
+    void testShortTyping(const fs::path& root) {
+        const auto value = [](const SettingsPaths& paths, const char* key) { return valueOf(parseIni(read(paths.settingsFile())), key); };
+        const auto both  = [&value](const SettingsPaths& paths) { return value(paths, "ShortFinals") + " " + value(paths, "ShortOnsets"); };
+        check(!defaultSettings().options.shortFinals && !defaultSettings().options.shortOnsets, "short typing is off by default, as in the core");
+        const IBusSettings read = readSettings(parseIni("ShortFinals=True\nShortOnsets=True\n"));
+        check(read.options.shortFinals && read.options.shortOnsets, "ShortFinals and ShortOnsets are read");
+        IBusSettings on        = defaultSettings();
+        on.options.shortFinals = true;
+        check(readSettings(parseIni(settingsText(on))).options.shortFinals && !readSettings(parseIni(settingsText(on))).options.shortOnsets, "short typing round trip");
+
+        SettingsPaths paths = pathsIn(root / "fresh");
+        check(prepareSettings(paths) && both(paths) == "False False", "a new install writes short typing off");
+
+        const auto earlier = [](const SettingsPaths& at, const char* settings) {
+            write(at.settingsFile(), settings);
+            write(at.importedMark(), "");
+        };
+        paths = pathsIn(root / "earlier");
+        earlier(paths, "InputMethod=VNI\n");
+        check(prepareSettings(paths) && both(paths) == "False False", "an earlier file gets short typing off");
+
+        paths = pathsIn(root / "earlier-fcitx5");
+        earlier(paths, "InputMethod=VNI\n");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nShortFinals=True\n");
+        check(prepareSettings(paths) && both(paths) == "True False", "short typing turned on in fcitx5 comes over to an earlier file");
+
+        paths = pathsIn(root / "chosen-here");
+        earlier(paths, "ShortOnsets=False\n");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nShortOnsets=True\n");
+        check(prepareSettings(paths) && value(paths, "ShortOnsets") == "False", "short typing chosen in this edition is kept over fcitx5's");
+
+        paths = pathsIn(root / "import");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nShortOnsets=True\n");
+        check(prepareSettings(paths) && both(paths) == "False True", "importing from fcitx5 keeps its short typing");
+    }
+
 } // namespace
 
 int main() {
@@ -996,6 +1033,7 @@ int main() {
     testRemovedSettings(root / "removed");
     testMenuWithoutRemovedItems();
     testFixedMenus(root / "fixed");
+    testShortTyping(root / "short");
     fs::remove_all(root);
     if (failures == 0)
         std::cout << "all settings checks passed\n";

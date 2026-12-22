@@ -29,6 +29,7 @@ from . import (  # noqa: E402
     options,
     pages,
     per_app_page,
+    quick,
     search,
     whats_new,
 )
@@ -39,6 +40,8 @@ from .store import Engine, Store, read_text  # noqa: E402
 APP_ID = "io.github.ngosen.IBusNgoSen"
 # Pages that became a group of another, for --page and for links from older versions.
 OLD_PAGES = {"modes": ("advanced", options.MODE_GROUP)}
+# Pages that became part of another; the engine still opens the macros by this name.
+PAGE_ALIASES = {"macros": "quick"}
 # A file dialog the user closed; older GTK has no CANCELLED.
 CLOSED_DIALOG = [
     getattr(Gtk.DialogError, name)
@@ -59,18 +62,20 @@ class Window(Adw.ApplicationWindow):
         self.rows = pages.SettingRows(
             store, names, self.save, lambda: keys.gnome_chords(*sources.gnome_keys())
         )
-        self.macros = pages.MacroPage(
-            store,
-            self.rows,
-            self.save_macros,
-            (self.choose_macro_export, self.choose_macro_import, self.take_file_macros),
-        )
         # Asks the running engine what it learned; the tests pass their own.
         ask = ask or Asker()
         self.ask = ask
         self.chat_shorthand = guessing.ChatShorthandGroup(self.rows, ask, self.say)
-        self.macros.page.add(self.chat_shorthand.group)
-        self.macros.page.connect("map", lambda _page: self.chat_shorthand.show())
+        files = (self.choose_macro_export, self.choose_macro_import, self.take_file_macros)
+        self.quick = quick.QuickPage(
+            store,
+            self.rows,
+            lambda page: pages.MacroPage(
+                store, self.rows, self.save_macros, files, page, self.chat_shorthand.group
+            ),
+        )
+        self.macros = self.quick.macros
+        self.quick.page.connect("map", lambda _page: self.chat_shorthand.show())
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
         self.per_app = per_app_page.PerAppPage(store, self.notify, self._refresh_apps)
@@ -101,7 +106,7 @@ class Window(Adw.ApplicationWindow):
             {
                 "guessing": self.guessing.page.get_title(),
                 "convert": self.convert.page.get_title(),
-                "macros": self.macros.page.get_title(),
+                "macros": self.quick.page.get_title(),
                 "per-app": self.per_app.page.get_title(),
                 "check": self.check.page.get_title(),
             },
@@ -112,7 +117,7 @@ class Window(Adw.ApplicationWindow):
         self.named_pages = {
             "typing": typing,
             "guessing": self.guessing.page,
-            "macros": self.macros.page,
+            "quick": self.quick.page,
             "advanced": self.advanced.page,
             "convert": self.convert.page,
             "whats-new": self.whats_new.page,
@@ -142,7 +147,7 @@ class Window(Adw.ApplicationWindow):
         self.search_pages = [
             typing,
             self.guessing.page,
-            self.macros.page,
+            self.quick.page,
             self.advanced.page,
             self.convert.page,
             self.dictionary.page,
@@ -294,6 +299,7 @@ class Window(Adw.ApplicationWindow):
 
     def show_page(self, name):
         """Shows the named page; a name this window does not have is ignored."""
+        name = PAGE_ALIASES.get(name, name)
         if name in OLD_PAGES:
             page, group = OLD_PAGES[name]
             self._show_row(self.named_pages[page], self.advanced.open_fold(group))
@@ -355,6 +361,7 @@ class Window(Adw.ApplicationWindow):
 
     def refresh(self):
         self.rows.refresh()
+        self.quick.show_savings()
         self.macros.refresh()
         self.dictionary.refresh()
         self.keymap.refresh()
@@ -376,6 +383,7 @@ class Window(Adw.ApplicationWindow):
 
     def save(self, key, value):
         self._write(lambda: self.store.set(key, value), _(options.LABELS[key]))
+        self.quick.show_savings()
         # A switch leaves the mode menu while the settings it needs are off.
         self.modes.refresh()
         # The hint shows these settings.

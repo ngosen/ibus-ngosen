@@ -95,7 +95,7 @@ FEATURES = [
         "version": "1.9",
         "title": N_("Macros with symbols"),
         "how": N_(
-            "On the Macro page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±, or"
+            "On the Quick typing page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±, or"
             " symbols mixed with letters, such as g.h for GitHub. Type it at the start of a word and press"
             " Space. It works in apps that let Ngó Sen read the text"
             " in the field, which is most apps; terminals and password fields keep what you typed."
@@ -119,7 +119,7 @@ FEATURES = [
         "version": "1.8",
         "title": N_("Import and export macros"),
         "how": N_(
-            "On the Macro page, click “Add…” to bring your macros from Unikey, EVKey or"
+            "On the Quick typing page, click “Add…” to bring your macros from Unikey, EVKey or"
             " ibus-bamboo, or “Save…” to save a file all three can open. If the file gives a"
             " shortcut different text, Ngó Sen keeps yours unless you choose “Use the File's Text”."
             " Click “Undo” to restore the previous list."
@@ -132,7 +132,7 @@ FEATURES = [
         "title": N_("Keep a chat abbreviation as typed"),
         "how": N_(
             "Backspace right after a chat abbreviation gives back what you typed that once. To keep"
-            " one as typed for good, turn its switch off in the list on the Macro page."
+            " one as typed for good, turn its switch off in the list on the Quick typing page."
         ),
         "example": "ko → ko",
         "target": ("page", "macros"),

@@ -1115,6 +1115,29 @@ app.close()
 set_setting("DoubleSpaceToPeriod", "False")
 set_setting("DoubleHyphenToEmDash", "False")
 
+# Gõ ngắn: the core reads the two switches from the settings, off until turned on.
+check(
+    all(f"{key}=False" in first_run for key in ("ShortFinals", "ShortOnsets")),
+    "settings: a new install has short typing off",
+    first_run,
+)
+app = App("short-typing-off")
+app.type("ah bag zi ")
+check(app.text == "ah bag zi ", "short typing: off types the keys as they are", app.text)
+app.close()
+set_setting("ShortFinals", "True")
+app = App("short-finals")
+app.type("ah bag zi ")
+check(app.text == "anh bang zi ", "short typing: one key for the final", app.text)
+app.close()
+set_setting("ShortOnsets", "True")
+set_setting("ShortFinals", "False")
+app = App("short-onsets")
+app.type("zi fair ah ")
+check(app.text == "đi phải ah ", "short typing: one key for the onset", app.text)
+app.close()
+set_setting("ShortOnsets", "False")
+
 write_file(os.path.join(config_dir, "ngosen-macro-table.conf"), "[Macro/0]\nKey=ko\nValue=không\n")
 app = App("macro")
 app.type("ko ")

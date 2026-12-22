@@ -94,6 +94,8 @@ LABELS = {
     "AutoCapitalizeAfterPunctuation": N_("Capitalize the start of a sentence or line"),
     "DoubleSpaceToPeriod": N_("Double Space to Period"),
     "DoubleHyphenToEmDash": N_("Double Hyphen to Em-Dash (--)"),
+    "ShortFinals": N_("One key for ng, nh and ch at the end of a word"),
+    "ShortOnsets": N_("One key for đ, ph, gi and qu at the start of a word"),
     "EnableMacro": N_("Enable Macro"),
     "TimeFormat": N_("Time Format ($TIME in macro)"),
     "DateFormat": N_("Date Format ($DATE in macro)"),
@@ -156,6 +158,14 @@ HINTS = {
     "AutoCapitalizeAfterPunctuation": N_("ban. tooi → ban. Tôi. The same after Enter."),
     "DoubleSpaceToPeriod": N_("ban and Space twice gives “ban. ”."),
     "DoubleHyphenToEmDash": N_("a--b → a—b."),
+    "ShortFinals": N_(
+        "At the end of a word, g for ng, h for nh and k for ch: khoog → không, ah → anh."
+        " A few English words change too: log gives long."
+    ),
+    "ShortOnsets": N_(
+        "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, jos → gió."
+        " zalo and facebook stay as typed, but fair gives phải."
+    ),
     "TimeFormat": N_("Macros support dynamic placeholders: $TIME and $DATE."),
     "ChatShorthand": N_(
         "ko gives không, dc gives được. Backspace right after the space gives back what you typed."
@@ -188,6 +198,18 @@ HINTS = {
     ),
 }
 
+# In place of HINTS while the input method is VNI, as in fcitx5.
+VNI_HINTS = {
+    "ShortFinals": N_(
+        "At the end of a word, g for ng, h for nh and k for ch: kho6g → không, ah → anh."
+        " A few English words and codes change too: log gives long, log2 gives lòng."
+    ),
+    "ShortOnsets": N_(
+        "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, fai3 → phải."
+        " zalo and facebook stay as typed, but fan1 gives phán."
+    ),
+}
+
 # What a word looks like while typing it, shown under the input method.
 TYPING_EXAMPLES = {
     "Telex": "vieetj → việt",
@@ -200,7 +222,14 @@ TYPING_EXAMPLES = {
 # Pages and their groups, in the order they show.
 TYPING_GROUPS = [
     (None, ["InputMethod", "ToggleKey"]),
-    (N_("Typing keys"), ["W2U", "BracketTransform"]),
+]
+# The Quick typing page, as in fcitx5: the macros first, then these groups.
+MACROS_GROUP = N_("Macros")
+TYPING_KEYS_GROUP = N_("Typing keys")
+SHORT_TYPING_GROUP = N_("Short typing")
+QUICK_GROUPS = [
+    (TYPING_KEYS_GROUP, ["W2U", "BracketTransform"]),
+    (SHORT_TYPING_GROUP, ["ShortFinals", "ShortOnsets"]),
     (N_("Punctuation and capitals"), ["DoubleSpaceToPeriod", "AutoCapitalizeAfterPunctuation"]),
 ]
 # The Advanced page, as in fcitx5: each group starts folded.
@@ -230,7 +259,7 @@ ADVANCED_GROUPS = [
     ),
     (N_("Charset"), ["OutputCharset"]),
     (LISTS_GROUP, []),
-    (N_("Macros"), ["DoubleHyphenToEmDash"]),
+    (MACROS_GROUP, ["DoubleHyphenToEmDash"]),
     (LOOK_GROUP, ["UiLanguage"]),
 ]
 ADVANCED_LINE = N_("Settings you seldom need. Search finds every one of them.")

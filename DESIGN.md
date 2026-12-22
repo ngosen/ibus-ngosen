@@ -39,12 +39,15 @@ Vietnamese names are never cut.
   Kiểm tra, and its header holds the menu (Sao lưu, Khôi phục, Giới thiệu Ngó Sen); the page's header
   shows its name. Below 700sp wide only one side shows, with a back button to the list.
 - Gõ chữ: Kiểu gõ (with a keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, the
-  Gõ thử field; then the "Phím gõ" and "Dấu câu và viết hoa" groups.
+  Gõ thử field.
 - Nâng cao, as the fcitx5 edition's Advanced page: every group starts folded with its number of
   settings, and search opens the group it finds. Rows in "App chọn riêng" and "Từ điển và sơ đồ phím"
   open Theo từng app and the Từ điển & sơ đồ phím tabs, with a back button in the header.
-- Gõ tắt: the switches and $TIME/$DATE formats; two entries and a Thêm button (Cập nhật when the
-  abbreviation exists); a searchable list, click a row to edit it, the bin to remove it.
+- Gõ nhanh, as the fcitx5 edition's Quick typing page: a line with about how many fewer keys the
+  settings below take (Telex and VNI only); Gõ tắt with its switches and $TIME/$DATE formats, the
+  chat abbreviations with their list, two entries and a Thêm button (Cập nhật when the abbreviation
+  exists), the macro files and a searchable list (click a row to edit it, the bin to remove it);
+  then "Phím gõ", "Gõ ngắn" and "Dấu câu và viết hoa". `--page macros` opens this page.
 - Kiểm tra: the setup steps, each with a fix where the window can do it, and the report to copy.
 - Giới thiệu, the last sidebar entry: the large icon and name, the version, the source link, a
   feature request button, the credit line and the licence, as the fcitx5 edition's About page;
