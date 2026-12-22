@@ -17,6 +17,74 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.11",
+        "title": N_("A simpler settings window"),
+        "how": N_(
+            "The window now has seven pages, as in the fcitx5 edition. Typing starts by saying whether"
+            " Ngó Sen is running, then fixing mistyped words and learning; Quick typing holds macros,"
+            " chat abbreviations and short typing; the rest of Advanced, Đoán dấu included, sits in"
+            " groups you open when you need them. Your settings stay as they were, apart from a few"
+            " options that were removed."
+        ),
+        "example": "",
+        "target": None,
+    },
+    {
+        "version": "1.11",
+        "title": N_("Short typing"),
+        "how": N_(
+            "A new group on the Quick typing page, with two settings that are both off, for Telex and"
+            " VNI. khoog (VNI kho6g) gives không, and zi gives đi. A few English words change too,"
+            " such as log to long. If you turned them on in the fcitx5 edition, they come along."
+        ),
+        "example": "ah → anh",
+        "target": ("setting", "ShortFinals"),
+    },
+    {
+        "version": "1.11",
+        "title": N_("Fixed top bar and ` menus"),
+        "how": N_(
+            "The top bar menu always shows the same six items, as in the fcitx5 edition. The ` menu"
+            " has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show"
+            " on the Advanced page."
+        ),
+        "example": "",
+        "target": ("setting", "ShowModeTeencode"),
+    },
+    {
+        "version": "1.11",
+        "title": N_("Backups from Windows"),
+        "how": N_(
+            "Restore… also takes a backup made by Ngó Sen for Windows: settings, macros and your own"
+            " words, which join the dictionary you have. Backups now also keep the chat abbreviations"
+            " you turned off, such as ko."
+        ),
+        "example": "",
+        "target": None,
+    },
+    {
+        "version": "1.11",
+        "title": N_("Macros in English too"),
+        "how": N_(
+            "On new installs, macros also expand while you type English, except in terminals, code"
+            " editors such as VS Code and apps set to Off in the ` menu. If you already use Ngó Sen,"
+            " your choice stays."
+        ),
+        "example": "",
+        "target": ("page", "macros"),
+    },
+    {
+        "version": "1.11",
+        "title": N_("No more emoji and word suggestions"),
+        "how": N_(
+            "Ngó Sen no longer suggests emoji, words or phrases, and Đoán dấu no longer has its list"
+            " of sayings. For emoji, use your desktop's emoji picker, or add macros for the ones you"
+            " use often."
+        ),
+        "example": "",
+        "target": ("page", "macros"),
+    },
+    {
         "version": "1.10",
         "title": N_("Ngó Sen for Windows"),
         "how": N_(
@@ -49,19 +117,17 @@ FEATURES = [
             " what you type. It works in apps that let Ngó Sen read the text in the field."
         ),
         "example": "\\alpha → α",
-        "target": ("setting", "ShortcutLatex"),
+        "target": ("setting", "ShowModeLatex"),
     },
     {
         "version": "1.10",
-        "title": N_("The Modes page"),
+        "title": N_("Modes in Advanced"),
         "how": N_(
-            "The Modes page gathers the mode menu: its keys, the typing styles and the switches you"
-            " turn on per app, each saying which apps have it on. Typing styles now come first in the"
-            " ` menu. Focus a mode's check box or key box and press Alt+↑ or Alt+↓ to move it within"
-            " its list. Per app is its second tab."
+            "Open Advanced in Settings to set the key that opens the ` menu and to choose the extras it"
+            " lists after the typing modes. Each extra is turned on for an app on its own."
         ),
         "example": "",
-        "target": ("page", "modes"),
+        "target": ("setting", "ModeMenuKey"),
     },
     {
         "version": "1.10",
@@ -97,7 +163,7 @@ FEATURES = [
         "version": "1.9",
         "title": N_("Macros with symbols"),
         "how": N_(
-            "On the Macro page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±, or"
+            "On the Quick typing page, a macro key can be keyboard symbols, such as >= for ≥ or +- for ±, or"
             " symbols mixed with letters, such as g.h for GitHub. Type it at the start of a word and press"
             " Space. It works in apps that let Ngó Sen read the text"
             " in the field, which is most apps; terminals and password fields keep what you typed."
@@ -112,7 +178,7 @@ FEATURES = [
             "With Đoán dấu and Fix mistyped words both off, Ngó Sen keeps the words you type with marks"
             " on this computer and leaves everything as typed. This helps it add marks and fix typos more"
             " accurately when you turn those settings on. The “Learn from what you type” switch is on the"
-            " Word guessing page."
+            " Typing page."
         ),
         "example": "",
         "target": ("setting", "LearnDiacritics"),
@@ -121,7 +187,7 @@ FEATURES = [
         "version": "1.8",
         "title": N_("Import and export macros"),
         "how": N_(
-            "On the Macro page, click “Add…” to bring your macros from Unikey, EVKey or"
+            "On the Quick typing page, click “Add…” to bring your macros from Unikey, EVKey or"
             " ibus-bamboo, or “Save…” to save a file all three can open. If the file gives a"
             " shortcut different text, Ngó Sen keeps yours unless you choose “Use the File's Text”."
             " Click “Undo” to restore the previous list."
@@ -134,7 +200,7 @@ FEATURES = [
         "title": N_("Keep a chat abbreviation as typed"),
         "how": N_(
             "Backspace right after a chat abbreviation gives back what you typed that once. To keep"
-            " one as typed for good, turn its switch off in the list on the Macro page."
+            " one as typed for good, turn its switch off in the list on the Quick typing page."
         ),
         "example": "ko → ko",
         "target": ("page", "macros"),
@@ -145,9 +211,8 @@ FEATURES = [
         "how": N_(
             "Type without marks and Ngó Sen adds them when you press Space, and it learns the words "
             "you type, sharing what it learned with the fcitx5 edition. It is off by default, as it "
-            "also changes words meant without marks; turn it on on the Word guessing page. Fixing "
-            "slipped keys, such as xem phmi to xem phim, is on by default and has a switch of its "
-            "own there."
+            "also changes words meant without marks; turn it on on the Advanced page. Fixing "
+            "slipped keys, such as xem phmi to xem phim, has a switch of its own on the Typing page."
         ),
         "example": "toi di hoc → toi đi học",
         "target": ("setting", "GuessDiacritics"),
@@ -161,16 +226,6 @@ FEATURES = [
         ),
         "example": "ko → không",
         "target": ("setting", "ChatShorthand"),
-    },
-    {
-        "version": "1.7",
-        "title": N_("Word suggestions"),
-        "how": N_(
-            "With Đoán dấu on, turn them on for an app with g in the mode menu: a small list under "
-            "the cursor shows the words that usually come next."
-        ),
-        "example": "",
-        "target": ("page", "guessing"),
     },
     {
         "version": "1.7",
@@ -220,22 +275,10 @@ FEATURES = [
         "how": N_(
             "The switch key now changes all apps at once, as in UniKey. Apps set to OFF stay in "
             "English; the switch key there opens the ` menu to pick Sen or Preedit. For the old "
-            "behavior, choose Each app under Switch Applies To on the Typing page."
+            "behavior, choose Each app under Switch Applies To on the Advanced page."
         ),
         "example": "",
         "target": ("setting", "ToggleScope"),
-    },
-    {
-        "version": "1.5",
-        "title": N_("Emoji while typing"),
-        "how": N_(
-            "Turn emoji on for an app with w in the ` menu. Emoji for the words of a sentence then "
-            "show in a row as you type; after . ! ? or a pause, press Tab, then a number to pick "
-            "one. English words such as cat or thumbs up count too. The Emoji page lists every "
-            "emoji with its words, which you can change, export and import."
-        ),
-        "example": "",
-        "target": ("page", "emoji"),
     },
     {
         "version": "1.5",
@@ -263,11 +306,11 @@ FEATURES = [
         "version": "1.5",
         "title": N_("Teencode for chosen apps"),
         "how": N_(
-            "Turn teencode on for one app with the teencode key in the ` menu. Words like zậy, đag "
+            "Turn teencode on for one app with t in the ` menu. Words like zậy, đag "
             "and nhưg then keep their marks. It is off by default."
         ),
         "example": "nhuwgx → nhữg",
-        "target": ("setting", "ShortcutTeencode"),
+        "target": ("setting", "ShowModeTeencode"),
     },
     {
         "version": "1.5",
@@ -318,7 +361,7 @@ FEATURES = [
             "for chat commands and paths in a terminal."
         ),
         "example": "/cost, cd /usr/share",
-        "target": ("setting", "RawWordAfterSlash"),
+        "target": None,
     },
     {
         "version": "1.3",
@@ -349,16 +392,6 @@ FEATURES = [
         ),
         "example": "",
         "target": ("setting", "ToggleKey"),
-    },
-    {
-        "version": "1.3",
-        "title": N_("Your own mode menu"),
-        "how": N_(
-            "Reorder or hide the modes of the ` menu, and set a key that moves the app in use to "
-            "the next mode."
-        ),
-        "example": "",
-        "target": ("setting", "CycleModeKey"),
     },
     {
         "version": "1.3",
@@ -435,15 +468,8 @@ TIPS = [
         "target": ("setting", "DoubleHyphenToEmDash"),
     },
     {
-        "text": N_(
-            "A capital letter after . ! ? and Enter. Off by default; the top bar menu's Auto "
-            "Capitalize pauses it."
-        ),
+        "text": N_("A capital letter after . ! ? and Enter. Off by default."),
         "target": ("setting", "AutoCapitalizeAfterPunctuation"),
-    },
-    {
-        "text": N_("hoà or hòa? Pick with “Use oà, uý (Instead Of òa, úy)”."),
-        "target": ("setting", "ModernStyle"),
     },
     {
         "text": N_("$DATE and $TIME in a macro type today's date and time: hn → Hôm nay $DATE."),

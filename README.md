@@ -47,17 +47,16 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 ## ✨ Tính năng nổi bật
 
 - **Gõ thẳng không gạch chân (Gõ Sen):** bật mặc định ở mọi app như bản fcitx5, chữ vào thẳng ô gõ.
-- **Menu chế độ riêng cho từng app:** bấm `` ` `` để mở menu cạnh con trỏ, chọn **Gõ Sen**, **Gạch chân** hoặc **Tắt** riêng cho app đang dùng; Ngó Sen sẽ tự nhớ lựa chọn đó. Gặp app gõ sai thì chuyển app sang Gạch chân và báo lỗi giúp nhé. Trong cài đặt có thể đổi thứ tự/ẩn chế độ, đặt phím chuyển nhanh chế độ kế tiếp, hoặc đổi chế độ mặc định sang Gạch chân.
+- **Menu chế độ riêng cho từng app:** bấm `` ` `` để mở menu cạnh con trỏ, chọn **Gõ Sen (1)**, **Gạch chân (q)** hoặc **Tắt (e)** riêng cho app đang dùng; Ngó Sen sẽ tự nhớ lựa chọn đó. Gặp app gõ sai thì chuyển app sang Gạch chân và báo lỗi giúp nhé. Menu còn bật được **Teencode (t)**, **Vim mode (v)** và **Ký hiệu LaTeX (l)** cho từng app; ba mục này ẩn sẵn khi mới cài, muốn hiện thì bật ở **Nâng cao › Chế độ và menu `` ` ``**. Chế độ mặc định đổi được sang Gạch chân trong cài đặt.
 - **Phím chuyển Anh/Việt riêng (`Ctrl + Shift`):** nhấn để đổi Anh/Việt như UniKey (biểu tượng hiện chữ `V` hoặc `E`). Mặc định đổi mọi app cùng lúc (trừ app đã Tắt trong menu `` ` ``); có thể chỉnh sang "Từng app", đổi thành `Shift + Alt`, hoặc tắt đi. Muốn đổi cả khi chưa bấm vào ô nhập (như `Alt + Z` của UniKey), gán lệnh `ibus-ngosen-toggle` vào phím tắt tự chọn của desktop. `Super + Space` vẫn đổi nguồn nhập như bình thường của GNOME.
 - **Cứu chữ:** quên bật tiếng Việt mà gõ `vieetj`? Chuyển sang tiếng Việt, Cứu chữ sẽ sửa thành `việt`; nhấn `Tab` hoặc `Esc` để lấy lại chữ gốc.
 - **Cứu dấu:** ở chế độ Gõ Sen, bấm chuột ngay sau một từ rồi gõ phím dấu thanh để thêm, đổi hoặc bỏ dấu. Trên app X11, có thể bôi đen chữ rồi gõ phím dấu.
 - **Vim mode riêng cho từng app:** bật/tắt nhanh trong menu `` ` `` (tiện cho nvim và các app dùng phím Vim).
 - **Lệnh và đường dẫn:** từ bắt đầu bằng `/` được giữ nguyên (`/cost`, `cd /usr/share`).
-- **Gợi ý emoji khi gõ:** tắt sẵn; bật riêng cho từng app bằng mục **Gợi ý emoji (`w`)** trong menu `` ` ``. Gõ `cười`, `con mèo`, `haha` hay từ tiếng Anh (`cat`, `thumbs up`) sẽ hiện hàng emoji cạnh con trỏ; sau `. ! ?` hoặc khi dừng tay, bấm `;` (emoji 1), `Tab` (emoji 2), hoặc phím số cho các emoji sau (trừ khi gõ VNI). Backspace lấy lại chữ gốc, `Esc` ẩn hàng gợi ý. Trang **Emoji** cho phép tìm kiếm, bật/tắt từng từ, thêm từ riêng, xuất/nhập danh sách (dùng chung với bản fcitx5) và đổi kiểu hiện sang "Sau mỗi từ".
 - **Chuyển mã:** bôi đen chữ bảng mã cũ (TCVN3, VNI…) rồi bấm phím tắt để đổi sang Unicode hoặc bảng mã khác ngay tại chỗ (có thể đổi hoa/thường và bỏ dấu). Cấu hình và ô dán chuyển trực tiếp nằm ở trang **Chuyển mã**. Hoạt động trong app GTK và Firefox (LibreOffice chưa hỗ trợ).
-- **Gõ tắt, từ điển & bảng phím riêng:** hỗ trợ gõ tắt ký hiệu (`>=` → `≥`) hoặc trộn chữ (`g.h` → `GitHub`). Trang **Gõ tắt** nhập/xuất được tệp của UniKey, EVKey và ibus-bamboo. Chỉnh `ngosen.conf`, bảng gõ tắt hay bảng phím đều có hiệu lực ngay ở chữ tiếp theo.
+- **Gõ tắt, từ điển & bảng phím riêng:** hỗ trợ gõ tắt ký hiệu (`>=` → `≥`) hoặc trộn chữ (`g.h` → `GitHub`). Trang **Gõ nhanh** nhập/xuất được tệp của UniKey, EVKey và ibus-bamboo. Chỉnh `ngosen.conf`, bảng gõ tắt hay bảng phím đều có hiệu lực ngay ở chữ tiếp theo.
 - **Trang "Kiểm tra":** kiểm tra IBus, nguồn nhập và biến môi trường; có nút sửa nhanh một số lỗi và chép kết quả để gửi kèm báo lỗi.
-- **Sao lưu và khôi phục:** dùng chung dữ liệu sao lưu (thiết lập, từ điển, emoji) với bản fcitx5.
+- **Sao lưu và khôi phục:** dùng chung dữ liệu sao lưu (thiết lập, gõ tắt, từ điển) với bản fcitx5.
 - **Nhật ký gõ:** nếu gõ sai, chọn **Lưu nhật ký gõ** trong menu nguồn nhập để lưu vào `~/.local/state/ngosen/` (chỉ tài khoản của bạn đọc được) rồi gửi kèm báo lỗi.
 - **Gõ thừa phím & nhận diện tiếng Anh:** gõ thừa phím vẫn giữ dấu (`dduowjcd` → `đượcd`, bấm Space bỏ phím thừa thành `được`; `côngty` → `công ty`; `nhưg` → `nhưng`); Backspace ngay sau đó khôi phục chữ gốc. Từ tiếng Anh như `rose`, `case` giữ nguyên.
 
@@ -148,7 +147,7 @@ Mở cửa sổ cài đặt bằng cách tìm "Ngó Sen" trong danh sách app, h
 ## 🔄 Chuyển qua lại với bản fcitx5
 
 - **Từ bản fcitx5 sang bản này:** gỡ bản fcitx5 bằng `install.sh --uninstall` như hướng dẫn của nó, rồi cài bản này. Nếu đã gỡ bằng trình quản lý gói, lệnh cài fcitx5 có thể còn để lại biến môi trường hay mục tự chạy làm app vẫn đi qua fcitx5: mở tab "Kiểm tra" trong cửa sổ cài đặt, bấm "Xoá" ở bước "Tài khoản này còn cài đặt của bản fcitx5" rồi đăng xuất và đăng nhập lại. Nút chỉ xoá những tệp còn y nguyên như lệnh cài đã ghi; tệp đã sửa tay thì bước kế bên chỉ ra đường dẫn để tự sửa.
-- **Từ bản này sang bản fcitx5:** trong cửa sổ cài đặt, mục "Có ở bản fcitx5" có lệnh cài để chép. Trên Debian, Ubuntu và Fedora lệnh tự thay bản này; trên openSUSE và Arch, chép lệnh, gỡ `ibus-ngosen` (hoặc `ibus-ngosen-bin` nếu cài gói đó từ AUR) rồi mới chạy.
+- **Từ bản này sang bản fcitx5:** trong cửa sổ cài đặt, mục "Có ở bản fcitx5" ở trang Giới thiệu có lệnh cài để chép. Trên Debian, Ubuntu và Fedora lệnh tự thay bản này; trên openSUSE và Arch, chép lệnh, gỡ `ibus-ngosen` (hoặc `ibus-ngosen-bin` nếu cài gói đó từ AUR) rồi mới chạy.
 - **Đồng bộ cài đặt:** cài đặt chỉ được chép một lần, lúc bản này chạy lần đầu trên máy đã có bản fcitx5 (kiểu gõ, gõ tắt, bảng phím riêng và từ điển riêng được chép sang, từ điển vào `~/.local/share/ngosen/`; file của fcitx5 giữ nguyên). Sau đó hai bản không đồng bộ với nhau; muốn mang thay đổi sang bản kia thì sao lưu ở bản này rồi khôi phục ở bản kia. Trước khi khôi phục một bản sao lưu của bản này vào bản fcitx5, hãy sao lưu cài đặt của bản fcitx5: bản fcitx5 cũ hơn [ngosen/ngosen#648](https://github.com/ngosen/ngosen/pull/648) xoá các app đã chọn riêng tiếng Việt hay tiếng Anh.
 
 <a id="khac-phuc-su-co"></a>
@@ -171,7 +170,7 @@ Tab Kiểm tra đọc biến bộ gõ (`GTK_IM_MODULE`, `QT_IM_MODULE`, `XMODIFI
 
 ### Cấu hình và thiết lập
 
-Cài đặt nằm trong `~/.config/ngosen/`, cùng định dạng và tên khoá với `ngosen.conf` của Ngó Sen đầy đủ. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím thì có hiệu lực từ chữ gõ tiếp theo. Muốn về mặc định thì chọn **Đưa về mặc định…** trong menu ở góc trên cửa sổ cài đặt; xoá `ngosen.conf` chỉ đưa các cài đặt về mặc định, gõ tắt và các danh sách khác vẫn giữ.
+Cài đặt nằm trong `~/.config/ngosen/`, cùng định dạng và tên khoá với `ngosen.conf` của Ngó Sen đầy đủ. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím thì có hiệu lực từ chữ gõ tiếp theo. Vài cài đặt ít dùng không có trong cửa sổ cài đặt mà chỉ sửa trong `ngosen.conf`: `ModernStyle` (bỏ dấu kiểu mới `oà`, `uý`), `FreeMarking` (gõ dấu ở cuối chữ), `CapitalizeMacro` (gõ tắt chữ hoa), `RawWordAfterSlash` (giữ nguyên chữ bắt đầu bằng `/`), `EnableMacroInOffMode` (gõ tắt cả khi đang gõ tiếng Anh) và `GuessInTerminals` (Đoán dấu và Sửa chữ gõ sai cả trong terminal), ví dụ `ModernStyle=False`. Muốn về mặc định thì chọn **Đưa về mặc định…** trong menu ở góc trên cửa sổ cài đặt; xoá `ngosen.conf` chỉ đưa các cài đặt về mặc định, gõ tắt và các danh sách khác vẫn giữ.
 
 ### Báo lỗi
 
@@ -237,7 +236,7 @@ Key features include:
 - Gõ Sen (direct typing without underline) by default, with Preedit or Off configurable per app via the `` ` `` menu.
 - Per-application English/Vietnamese switching with `Ctrl + Shift`.
 - Cứu chữ (restoring mistyped words) and Cứu dấu (quick tone correction).
-- Emoji suggestions while typing and in-place charset conversion (TCVN3, VNI to Unicode).
+- In-place charset conversion (TCVN3, VNI to Unicode).
 - Per-app Vim mode, macros, custom keymaps, and typing logs.
 
 To install, run `curl -fsSL https://raw.githubusercontent.com/ngosen/ngosen/main/install.sh | bash -s -- --ibus`. It installs this edition's package, adds the Ngó Sen APT repository on Debian and Ubuntu, and adds the input source on GNOME; `--uninstall` removes what it added. Or download the package for your distribution from the [latest release](https://github.com/ngosen/ibus-ngosen/releases/latest) and install it using your package manager (`apt`, `dnf`, `pacman`, or `zypper`), or install from software repositories (COPR for Fedora, AUR for Arch via `yay -S ibus-ngosen`). Either way, log out and log back in. If the input source was not added for you, add "Tiếng Việt (Ngó Sen)": on GNOME under Settings → Keyboard → Input Sources; on Cinnamon, Xfce and KDE Plasma see [the setup section](#thiet-lap).

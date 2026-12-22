@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Ngó Sen contributors
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-import json
 import os
 import tempfile
 import time
@@ -15,15 +14,9 @@ try:
     from ngosen_settings import window  # Picks the GTK and libadwaita versions first.
 
     Adw, GLib = window.Adw, window.GLib
-    from gi.repository import Gtk, Pango
+    from gi.repository import Pango
 except (ImportError, ValueError):
     window = None
-
-
-def flow_box(spacing):
-    return Gtk.FlowBox(
-        selection_mode=Gtk.SelectionMode.NONE, column_spacing=spacing, row_spacing=spacing
-    )
 
 
 class Vietnamese:
@@ -55,24 +48,18 @@ class FakeEngine:
             "EnableMacro": "True",
             "EnableDictionary": "True",
             "ModeMenuKey": "grave",
-            "ShortcutSen": "1",
-            "ShortcutPreedit": "q",
-            "ShortcutOff": "e",
-            "ShortcutTeencode": "t",
             "UiLanguage": "Vietnamese",
             "ConvertKey": "",
             "ConvertFrom": "TCVN3 (ABC)",
             "ConvertTo": "Unicode",
             "ConvertCase": "Keep",
             "ConvertStripDiacritics": "False",
-            "EnglishEmojiKeywords": "True",
-            "EmojiBuiltinWords": "True",
-            "EmojiOfferAt": "At the end of a sentence",
             "GuessDiacritics": "True",
             "FixTypos": "True",
             "LearnDiacritics": "True",
-            "PhraseSuggestions": "True",
             "ChatShorthand": "True",
+            "ShortFinals": "False",
+            "ShortOnsets": "False",
         }
 
 
@@ -202,12 +189,14 @@ class WindowTest(unittest.TestCase):
         self.assertNotIn("ConvertFrom", self.settings())
 
     def test_switch_saves_and_undoes(self):
-        self.window.rows.rows["FreeMarking"].set_active(False)
-        self.assertEqual(self.settings(), {"FreeMarking": "False", "FutureKey": "kept"})
+        self.window.rows.rows["EnableMacro"].set_active(False)
+        self.assertEqual(
+            self.settings(), {"FreeMarking": "True", "FutureKey": "kept", "EnableMacro": "False"}
+        )
         self.assertIsNotNone(self.window.toast)
         self.window.undo()
-        self.assertEqual(self.settings()["FreeMarking"], "True")
-        self.assertTrue(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertNotIn("EnableMacro", self.settings())
+        self.assertTrue(self.window.rows.rows["EnableMacro"].get_active())
 
     def test_mode_buttons_save_sen_or_preedit(self):
         buttons = self.window.rows.mode_buttons
@@ -254,129 +243,437 @@ class WindowTest(unittest.TestCase):
         self.window.check.run()
         self.assertEqual(self.window.check.facts.output_charset, "VNI Windows")
 
-    def mode_window(self, order):
-        engine = FakeEngine(self.folder)
-        saved = engine.settings()
-        saved["ModeOrder"] = order
-        engine.settings = lambda: saved
-        names = {"InputMethod": ["Telex"], "OutputCharset": ["Unicode"]}
-        return window.Window(None, Store(engine, self.folder), names, "1.0.0", FakeSources())
-
-    def shown_modes(self, win):
-        return [
-            [modes.get_row_at_index(i).mode for i in range(len(modes.names))]
-            for modes in win.modes.lists
-        ]
-
-    def test_modes_show_typing_styles_first(self):
-        win = self.mode_window("Sen,Preedit,Emoji,Suggest,Teencode,Off,Vim")
-        self.assertEqual(
-            self.shown_modes(win),
-            [["Sen", "Preedit", "Off"], ["Emoji", "Suggest", "Teencode", "Vim", "Latex"]],
-        )
-        win = self.mode_window("Off,Vim,Sen,Bogus,Emoji")
-        self.assertEqual(
-            self.shown_modes(win),
-            [["Off", "Sen", "Preedit"], ["Vim", "Emoji", "Suggest", "Teencode", "Latex"]],
-        )
-
-    def test_a_mode_moves_only_within_its_group(self):
-        modes = self.window.modes
-        self.assertFalse(modes.move("Off", "Emoji"))
-        self.assertNotIn("ModeOrder", self.settings())
-        self.assertTrue(modes.move("Latex", "Emoji"))
-        self.assertEqual(
-            self.settings()["ModeOrder"], "Sen,Preedit,Off,Latex,Emoji,Suggest,Teencode,Vim"
-        )
-        self.assertEqual(self.shown_modes(self.window)[1][0], "Latex")
-        # Dragged down, a mode lands below the row it is dropped on.
-        self.assertTrue(modes.move("Sen", "Preedit"))
-        self.assertEqual(self.shown_modes(self.window)[0], ["Preedit", "Sen", "Off"])
-        self.window.undo()
-        self.assertEqual(self.shown_modes(self.window)[0], ["Sen", "Preedit", "Off"])
-
-    def test_alt_up_and_down_move_a_mode_and_keep_the_focus(self):
-        modes, rows = self.window.modes, self.window.rows.rows
-        Gdk = window.mode_page.Gdk
-        self.window.present()
-        rows["ShortcutVim"].grab_focus()
-        focus = self.window.get_focus()
-        self.assertTrue(focus is not None and focus.is_ancestor(rows["ShortcutVim"]))
-        self.assertTrue(modes.on_key("Vim", Gdk.KEY_Up, Gdk.ModifierType.ALT_MASK))
-        self.assertEqual(
-            self.shown_modes(self.window)[1], ["Emoji", "Suggest", "Vim", "Teencode", "Latex"]
-        )
-        self.assertIs(self.window.get_focus(), focus)
-        modes.on_key("Vim", Gdk.KEY_Down, Gdk.ModifierType.ALT_MASK)
-        self.assertEqual(
-            self.shown_modes(self.window)[1], ["Emoji", "Suggest", "Teencode", "Vim", "Latex"]
-        )
-        # The first of a list goes no higher, and never into the other list.
-        self.assertFalse(modes.step("Sen", -1))
-        self.assertFalse(modes.step("Off", 1))
-        self.assertFalse(modes.on_key("Vim", Gdk.KEY_Up, 0))
-        self.assertEqual(self.shown_modes(self.window)[0], ["Sen", "Preedit", "Off"])
-
-    def test_the_row_menu_moves_a_mode(self):
-        menu = self.window.modes.row_menu("Sen")
-        self.assertFalse(menu.up.get_sensitive())
-        self.assertTrue(menu.down.get_sensitive())
-        menu.down.emit("clicked")
-        self.assertEqual(self.shown_modes(self.window)[0], ["Preedit", "Sen", "Off"])
-        menu = self.window.modes.row_menu("Latex")
-        self.assertFalse(menu.down.get_sensitive())
-        menu.up.emit("clicked")
-        self.assertEqual(self.shown_modes(self.window)[1][-2:], ["Latex", "Vim"])
-
-    def test_mode_rows_save_whether_shown_and_their_key(self):
+    def test_the_switch_rows_save_whether_the_menu_shows_them(self):
         rows = self.window.rows.rows
-        self.assertIs(
-            rows["ShowModeLatex"].get_ancestor(Adw.ActionRow), self.window.modes.mode_rows["Latex"]
-        )
         rows["ShowModeLatex"].set_active(True)
         rows["ShowModeLatex"].set_active(False)
         self.assertEqual(self.settings()["ShowModeLatex"], "False")
-        rows["ShortcutLatex"].set_text("L")
-        self.assertEqual(self.settings()["ShortcutLatex"], "l")
-        # The menu keys moved to the Modes page.
-        page = self.window.modes.page
-        for key in ("ModeMenuKey", "CycleModeKey", "ShortcutSen", "ShowModeVim"):
+        page = self.window.advanced.page
+        for key in ("ModeMenuKey", *options.MODE_SWITCHES):
             self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
 
     def test_a_switch_row_names_the_apps_it_is_on_in(self):
         latex = os.path.join(self.folder, "ngosen-latex-apps.conf")
         write_text(latex, "texstudio\n")
-        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "a\nb\nc\nd\n")
+        write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "a\nb\nc\nd\n")
         self.window._refresh_apps()
-        rows = self.window.modes.mode_rows
-        self.assertEqual(rows["Latex"].get_subtitle(), "On in texstudio")
-        self.assertEqual(rows["Emoji"].get_subtitle(), "On in 4 apps")
-        self.assertEqual(rows["Vim"].get_subtitle(), "Not on in any app.")
-        self.assertEqual(rows["Sen"].get_subtitle() or "", "")
+        rows = self.window.modes.switch_rows
+        self.assertTrue(rows["ShowModeLatex"].get_subtitle().endswith("\nOn in texstudio"))
+        self.assertTrue(rows["ShowModeTeencode"].get_subtitle().endswith("\nOn in 4 apps"))
+        self.assertTrue(rows["ShowModeVim"].get_subtitle().endswith("\nNot on in any app."))
 
-    def test_a_switch_left_out_of_the_menu_says_why(self):
-        notes = self.window.modes.notes
-        # FakeEngine leaves Auto Restore off and Emoji suggestions unset, so both are left out.
-        self.assertTrue(notes["Emoji"].get_visible())
-        self.assertIn("Suggest emoji while typing", notes["Emoji"].text.get_label())
-        self.assertFalse(notes["Suggest"].get_visible())
-        self.window.rows.rows["EmojiSuggestions"].set_active(True)
-        self.assertFalse(notes["Emoji"].get_visible())
-        notes["Teencode"].button.emit("clicked")
-        self.assertIs(self.window.visible_page(), self.window.typing)
+    def test_teencode_left_out_of_the_menu_says_why(self):
+        note = self.window.modes.teencode_note
+        # FakeEngine leaves Auto Restore off, so teencode is left out.
+        self.assertTrue(note.get_visible())
+        note.button.emit("clicked")
+        self.assertIs(self.window.visible_page(), self.window.advanced.page)
+        self.assertTrue(self.window.advanced.folds[options.FIXING_GROUP].get_expanded())
+        self.settle(lambda: self.window.get_focus() is not None)
         focus = self.window.get_focus()
         self.assertTrue(
             focus.is_ancestor(self.window.rows.rows["AutoNonVnRestore"])
             or focus is self.window.rows.rows["AutoNonVnRestore"]
         )
+        self.window.save("AutoNonVnRestore", "True")
+        self.assertFalse(note.get_visible())
 
-    def test_per_app_is_a_tab_of_the_modes_page(self):
-        self.window.show_page("per-app")
-        self.assertIs(self.window.visible_page(), self.window.per_app.page)
-        self.window.show_page("modes")
-        self.assertIs(self.window.visible_page(), self.window.modes.page)
-        self.assertTrue(self.window.open_setting("ShortcutLatex"))
-        self.assertIs(self.window.visible_page(), self.window.modes.page)
+    def settle(self, done, seconds=5):
+        """Runs the main loop until done() holds, as a group slides open only then."""
+        self.window.present()
+        context = GLib.MainContext.default()
+        deadline = time.monotonic() + seconds
+        while not done() and time.monotonic() < deadline:
+            if not context.iteration(False):
+                time.sleep(0.01)
+
+    def sidebar_titles(self):
+        titles, i = [], 0
+        while (row := self.window.sidebar.get_row_at_index(i)) is not None:
+            titles.append(row.get_child().get_last_child().get_prev_sibling().get_label())
+            i += 1
+        return titles
+
+    def selected_sidebar_title(self):
+        return self.sidebar_titles()[self.window.sidebar.get_selected_row().get_index()]
+
+    def test_the_sidebar_after_the_regroup(self):
+        self.assertEqual(
+            self.sidebar_titles(),
+            [
+                "Typing",
+                "Quick typing",
+                "Advanced",
+                "Convert",
+                "What's new & tips",
+                "Check",
+                "About",
+            ],
+        )
+
+    def test_moved_settings_sit_in_their_folded_group(self):
+        rows, advanced = self.window.rows.rows, self.window.advanced
+        for title, keys in options.ADVANCED_GROUPS:
+            fold = advanced.folds[title]
+            self.assertFalse(fold.get_expanded(), title)
+            for key in keys:
+                self.assertIs(rows[key].get_ancestor(Adw.ExpanderRow), fold, key)
+        self.assertEqual(advanced.folds[options.MODE_GROUP].get_subtitle(), "6 settings")
+        self.assertEqual(advanced.folds[options.LISTS_GROUP].get_subtitle(), "2 settings")
+        self.assertEqual(advanced.folds[options.LOOK_GROUP].get_subtitle(), "1 setting")
+        # Đoán dấu leads Fixing words, as in fcitx5.
+        self.assertEqual(options.ADVANCED_GROUPS[0][1][0], "GuessDiacritics")
+        self.assertEqual(advanced.folds[options.FIXING_GROUP].get_subtitle(), "5 settings")
+        # The Cứu chữ switch stays where a user who turned it off can turn it back on.
+        fixing = advanced.folds[options.FIXING_GROUP]
+        self.assertIs(rows["RetypeAfterSwitch"].get_ancestor(Adw.ExpanderRow), fixing)
+        # Teencode per app sits with the mode menu that turns it on.
+        self.assertTrue(self.window.teencode.box.is_ancestor(advanced.folds[options.MODE_GROUP]))
+
+    def test_every_page_name_opens_its_place(self):
+        win = self.window
+        sidebar = {
+            "typing": (win.typing.page, "Typing"),
+            "quick": (win.quick.page, "Quick typing"),
+            "advanced": (win.advanced.page, "Advanced"),
+            "convert": (win.convert.page, "Convert"),
+            "whats-new": (win.whats_new.page, "What's new & tips"),
+            "check": (win.check.page, "Check"),
+            "about": (win.about, "About"),
+        }
+        for name, (page, title) in sidebar.items():
+            win.show_page(name)
+            self.assertIs(win.visible_page(), page, name)
+            self.assertEqual(self.selected_sidebar_title(), title, name)
+            self.assertEqual(win.content.get_title(), title, name)
+            self.assertFalse(win.back.get_visible(), name)
+        subpages = {
+            "per-app": (win.per_app.page, "Per app"),
+            "dictionary": (win.dictionary.page, "Dictionary & keymap"),
+            "keymap": (win.keymap.page, "Dictionary & keymap"),
+        }
+        for name, (page, title) in subpages.items():
+            win.show_page("typing")
+            win.show_page(name)
+            self.assertIs(win.visible_page(), page, name)
+            self.assertEqual(self.selected_sidebar_title(), "Advanced", name)
+            self.assertEqual(win.content.get_title(), title, name)
+            self.assertTrue(win.back.get_visible(), name)
+            win.back.emit("clicked")
+            self.assertIs(win.visible_page(), win.advanced.page, name)
+            self.assertFalse(win.back.get_visible(), name)
+        # The engine's notification and older links still open the macros, now on Quick typing.
+        win.show_page("typing")
+        win.show_page("macros")
+        self.assertIs(win.visible_page(), win.quick.page)
+        self.assertEqual(self.selected_sidebar_title(), "Quick typing")
+        self.assertEqual(window.PAGE_ALIASES, {"macros": "quick"})
+        # The Modes page is now a folded group of Advanced, opened for whoever asks for it.
+        win.show_page("typing")
+        win.show_page("modes")
+        self.assertIs(win.visible_page(), win.advanced.page)
+        folds = win.advanced.folds
+        self.assertTrue(folds[options.MODE_GROUP].get_expanded())
+        self.assertFalse(folds[options.FIXING_GROUP].get_expanded())
+        self.assertEqual(window.OLD_PAGES, {"modes": ("advanced", options.MODE_GROUP)})
+
+    def test_every_old_page_name_opens_its_new_place(self):
+        """Engine notifications, older links and --page still name the pages that went."""
+        win, rows = self.window, self.window.rows.rows
+        folds = win.advanced.folds
+        # name: (page shown, sidebar entry, row with the focus or None, group opened or None)
+        places = {
+            "guessing": (win.typing.page, "Typing", rows["LearnDiacritics"], None),
+            "macros": (win.quick.page, "Quick typing", None, None),
+            "modes": (win.advanced.page, "Advanced", None, options.MODE_GROUP),
+            "per-app": (win.per_app.page, "Advanced", None, None),
+            "dictionary": (win.dictionary.page, "Advanced", None, None),
+            "keymap": (win.keymap.page, "Advanced", None, None),
+        }
+        for name, (page, entry, row, group) in places.items():
+            with self.subTest(name):
+                win.show_page("whats-new")
+                win.show_page(name)
+                self.assertIs(win.visible_page(), page)
+                self.assertEqual(self.selected_sidebar_title(), entry)
+                if group is not None:
+                    self.assertEqual(
+                        [t for t, fold in folds.items() if fold.get_expanded()], [group]
+                    )
+                if row is not None:
+                    self.settle(lambda row=row: win.get_focus() is row)
+                    self.assertIs(win.get_focus(), row)
+        self.assertNotIn("guessing", win.named_pages)
+
+    def test_the_typing_page_holds_fixing_and_learning(self):
+        typing, rows = self.window.typing, self.window.rows.rows
+        self.assertEqual(
+            [title for title in self.group_titles(typing.page) if title],
+            ["Fixing typos", "Learning"],
+        )
+        for key in ("InputMethod", "ToggleKey", "FixTypos", "LearnDiacritics"):
+            self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), typing.page, key)
+        self.assertIs(typing.learned_row.get_ancestor(Adw.PreferencesPage), typing.page)
+        # The running line, then the tip, above the settings; neither is a setting to find.
+        header = typing.running_row.get_ancestor(Adw.PreferencesGroup)
+        self.assertTrue(typing.tip_row.is_ancestor(header))
+        self.assertTrue(typing.table_note.is_ancestor(header))
+        # Not the machine running the tests: an IBus another test started may not answer.
+        self.check_with()
+        self.assertEqual(typing.running_row.get_subtitle(), "Typing goes wrong in an app?")
+        # Đoán dấu went with the other fixes to Advanced.
+        fixing = self.window.advanced.folds[options.FIXING_GROUP]
+        self.assertIs(rows["GuessDiacritics"].get_ancestor(Adw.ExpanderRow), fixing)
+        for removed in ("KeepAfter", "GuessFixStrength", "WideFixing", "WordPhrases"):
+            self.assertNotIn(removed, rows)
+
+    def check_with(self, **kwargs):
+        from tests.test_system_check import facts
+
+        found = facts(**kwargs)
+        with mock.patch.object(window.check_page.system_check, "collect", return_value=found):
+            self.window.check.run()
+
+    def test_the_running_line_follows_the_check(self):
+        typing = self.window.typing
+        self.check_with()
+        self.assertEqual(typing.running_row.get_title(), "Ngó Sen is running, typing Telex.")
+        self.window.save("InputMethod", "VNI")
+        self.assertEqual(typing.running_row.get_title(), "Ngó Sen is running, typing VNI.")
+        # Switched to English or to another source, it still runs.
+        self.check_with(current_engine="xkb:us::eng")
+        self.assertIn("is running", typing.running_row.get_title())
+        self.check_with(in_gnome_sources=False)
+        self.assertEqual(typing.running_row.get_title(), "Ngó Sen is not running.")
+        self.check_with(engine_known=False)
+        self.assertEqual(typing.running_row.get_title(), "Ngó Sen is not running.")
+        typing.running_row.emit("activated")
+        self.assertIs(self.window.visible_page(), self.window.check.page)
+
+    def test_revisiting_typing_runs_no_check(self):
+        """A check can block on IBus for seconds; it runs when the window opens and on Check."""
+        win, ran = self.window, []
+        self.settle(lambda: win.typing.page.get_mapped())
+        with mock.patch.object(
+            window.check_page.system_check, "collect", side_effect=lambda *a, **k: ran.append(1)
+        ):
+            win.show_page("convert")
+            win.show_page("typing")
+            self.settle(lambda: False, 0.3)
+        self.assertEqual(ran, [])
+
+    def test_the_running_line_makes_no_claim_when_ibus_does_not_answer(self):
+        typing = self.window.typing
+        self.check_with(engine_list_read=False)
+        self.assertEqual(typing.running_row.get_title(), "Typing goes wrong in an app?")
+        # The Check page reports such a machine as before.
+        self.assertEqual(self.window.check.findings, [])
+
+    def test_long_hints_unfold_in_place(self):
+        rows = self.window.rows.rows
+        self.assertEqual(
+            sorted(options.MORE),
+            ["FixTypos", "GuessDiacritics", "LearnDiacritics", "OutputCharset"],
+        )
+        for key, more in options.MORE.items():
+            with self.subTest(key):
+                row = rows[key]
+                self.assertEqual(row.get_subtitle(), options.HINTS[key])
+                self.assertTrue(row.more_button.get_visible())
+                row.more_button.emit("clicked")
+                self.assertEqual(row.get_subtitle(), f"{options.HINTS[key]} {more}")
+                self.assertFalse(row.more_button.get_visible())
+
+    def test_dictionary_and_keymap_say_when_they_are_not_in_use(self):
+        win = self.window
+        dictionary, keymap_page = win.dictionary.status, win.keymap.status
+        self.assertFalse(dictionary.get_visible())
+        win.save("AutoNonVnRestore", "False")
+        self.assertTrue(dictionary.get_visible())
+        self.assertEqual(
+            dictionary.get_title(), "Not in use now: turn on Auto Restore Invalid Words."
+        )
+        self.assertIs(dictionary.get_ancestor(Adw.PreferencesPage), win.dictionary.page)
+        self.assertFalse(dictionary.searchable)
+        win.undo()
+        self.assertFalse(dictionary.get_visible())
+        self.assertEqual(keymap_page.get_title(), "Not in use now: choose Custom in Input Method.")
+        self.assertIs(keymap_page.get_ancestor(Adw.PreferencesPage), win.keymap.page)
+        win.rows.rows["EnableCustomKeymap"].set_active(True)
+        self.assertEqual(keymap_page.get_title(), "Not in use now: choose Custom in Input Method.")
+        win.rows.rows["EnableCustomKeymap"].set_active(False)
+        self.assertEqual(
+            keymap_page.get_title(),
+            "Not in use now: turn on Custom Keymap and choose Custom in Input Method.",
+        )
+        win.save("InputMethod", "Custom")
+        self.assertEqual(keymap_page.get_title(), "Not in use now: turn on Custom Keymap.")
+        win.rows.rows["EnableCustomKeymap"].set_active(True)
+        self.assertFalse(keymap_page.get_visible())
+
+    def test_moved_rows_are_found_where_they_are_now(self):
+        rows, win = self.window.rows.rows, self.window
+        for query, key, page in (
+            ("add marks", "GuessDiacritics", win.advanced.page),
+            ("learn from what", "LearnDiacritics", win.typing.page),
+            ("fix mistyped", "FixTypos", win.typing.page),
+        ):
+            with self.subTest(query):
+                results = [r for r in self.search(query) if hasattr(r, "found")]
+                self.assertEqual([r.found for r in results], [(rows[key], page)])
+        # The name of the page they were on finds them all.
+        results = [r for r in self.search("word guessing") if hasattr(r, "found")]
+        self.assertEqual(
+            [r.found[0] for r in results],
+            [rows["FixTypos"], rows["LearnDiacritics"], rows["GuessDiacritics"]],
+        )
+        win.open_result(results[-1])
+        self.assertTrue(win.advanced.folds[options.FIXING_GROUP].get_expanded())
+        self.settle(lambda: win.get_focus() is rows["GuessDiacritics"])
+        self.assertIs(win.get_focus(), rows["GuessDiacritics"])
+
+    def group_titles(self, page):
+        found = []
+        for widget in descendants(page):
+            if isinstance(widget, Adw.PreferencesGroup):
+                found.append(widget.get_title())
+        return found
+
+    def test_quick_typing_holds_the_macros_then_the_typing_keys(self):
+        quick = self.window.quick
+        self.assertEqual(
+            [title for title in self.group_titles(quick.page) if title],
+            [
+                "Macros",
+                "Chat abbreviations",
+                "Macro Files",
+                "Typing keys",
+                "Short typing",
+                "Punctuation and capitals",
+            ],
+        )
+        rows = self.window.rows.rows
+        for key in (
+            "EnableMacro",
+            "TimeFormat",
+            "DateFormat",
+            "ChatShorthand",
+            "ChatShorthandInTerminals",
+            "W2U",
+            "BracketTransform",
+            "ShortFinals",
+            "ShortOnsets",
+            "DoubleSpaceToPeriod",
+            "AutoCapitalizeAfterPunctuation",
+        ):
+            self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), quick.page, key)
+        # The savings line comes first, then the macro switches, the editor and the list.
+        first = [w for w in descendants(quick.page) if isinstance(w, Adw.PreferencesGroup)][0]
+        self.assertTrue(quick.savings_row.is_ancestor(first))
+        self.assertIs(self.window.macros.list.get_ancestor(Adw.PreferencesPage), quick.page)
+        typing = [label.get_label() for label in labels(self.window.typing.page)]
+        for gone in ("Typing keys", "Punctuation and capitals"):
+            self.assertNotIn(gone, typing)
+
+    def test_short_typing_switches_save_and_the_savings_line_follows(self):
+        quick, rows = self.window.quick, self.window.rows.rows
+        # W2U is Non-Start in the engine's settings.
+        self.assertEqual(
+            quick.savings_row.get_title(),
+            "You now press about 1% fewer keys than typing every word in full.",
+        )
+        rows["ShortFinals"].set_active(True)
+        self.assertEqual(self.settings()["ShortFinals"], "True")
+        self.assertEqual(
+            quick.savings_row.get_title(),
+            "You now press about 4% fewer keys than typing every word in full.",
+        )
+        self.assertTrue(rows["ShortFinals"].get_subtitle().endswith("Saves about 3% of the keys."))
+        self.assertEqual(
+            quick.short_typing.get_description(), "Words typed in full still come out right."
+        )
+        self.window.undo()
+        self.assertEqual(self.settings().get("ShortFinals", "False"), "False")
+        self.assertFalse(rows["ShortFinals"].get_active())
+        self.assertIn("1%", quick.savings_row.get_title())
+        # Short typing does nothing with VIQR, so the page says so instead of a saving.
+        self.window.save("InputMethod", "VIQR")
+        self.assertFalse(quick.savings_row.get_visible())
+        self.assertIn("choose Telex or VNI", quick.short_typing.get_description())
+        self.assertNotIn("Saves about", rows["ShortOnsets"].get_subtitle())
+
+    def test_a_short_typing_switch_is_found_and_opened(self):
+        row = self.window.rows.rows["ShortOnsets"]
+        results = [r for r in self.search("one key for đ start") if hasattr(r, "found")]
+        self.assertEqual([r.found[0] for r in results], [row])
+        self.window.open_result(results[0])
+        self.assertIs(self.window.visible_page(), self.window.quick.page)
+        self.settle(lambda: self.window.get_focus() is row)
+        self.assertIs(self.window.get_focus(), row)
+        # A moved row is found on its new page by its group's name too.
+        results = [r for r in self.search("typing keys") if hasattr(r, "found")]
+        self.assertEqual([r.found[0] for r in results], [self.window.rows.rows["W2U"]])
+
+    def test_advanced_rows_open_their_page_and_back_returns(self):
+        win = self.window
+        for name, page in (
+            ("per-app", win.per_app.page),
+            ("dictionary", win.dictionary.page),
+            ("keymap", win.keymap.page),
+        ):
+            win.show_page("advanced")
+            win.advanced.links[name].emit("activated")
+            self.assertIs(win.visible_page(), page, name)
+            win.back.emit("clicked")
+            self.assertIs(win.visible_page(), win.advanced.page, name)
+
+    def test_a_setting_in_a_folded_group_is_found_and_opened(self):
+        row = self.window.rows.rows["UiLanguage"]
+        results = [r for r in self.search("interface language") if hasattr(r, "found")]
+        self.assertEqual([r.found[0] for r in results], [row])
+        self.window.open_result(results[0])
+        self.assertIs(self.window.visible_page(), self.window.advanced.page)
+        self.assertTrue(self.window.advanced.folds[options.LOOK_GROUP].get_expanded())
+        self.settle(lambda: self.window.get_focus() is row)
+        self.assertIs(self.window.get_focus(), row)
+
+    def test_a_group_name_is_found_and_opens_its_folded_group(self):
+        results = [r for r in self.search("fixing words") if hasattr(r, "found")]
+        self.assertEqual(len(results), 1)
+        first = self.window.rows.rows["GuessDiacritics"]
+        self.assertIs(results[0].found[0], first)
+        self.window.open_result(results[0])
+        self.assertTrue(self.window.advanced.folds[options.FIXING_GROUP].get_expanded())
+        self.settle(lambda: self.window.get_focus() is first)
+        self.assertIs(self.window.get_focus(), first)
+        # A group with links only opens too.
+        results = [r for r in self.search("dictionary and keymap") if hasattr(r, "found")]
+        self.assertEqual(len(results), 1)
+        self.window.open_result(results[0])
+        self.assertTrue(self.window.advanced.folds[options.LISTS_GROUP].get_expanded())
+
+    def test_a_setting_on_a_subpage_is_found_and_back_returns(self):
+        row = self.window.rows.rows["EnableDictionary"]
+        results = [r for r in self.search("custom dictionary") if hasattr(r, "found")]
+        self.assertEqual([r.found[0] for r in results], [row])
+        self.window.open_result(results[0])
+        self.assertIs(self.window.visible_page(), self.window.dictionary.page)
+        self.assertEqual(self.selected_sidebar_title(), "Advanced")
+        self.settle(lambda: self.window.get_focus() is row)
+        self.assertIs(self.window.get_focus(), row)
+        self.window.back.emit("clicked")
+        self.assertIs(self.window.visible_page(), self.window.advanced.page)
+
+    def test_the_fcitx5_edition_group_is_on_about(self):
+        texts = [label.get_label() for label in labels(self.window.about)]
+        self.assertIn("In the fcitx5 edition", texts)
+        self.assertIn("Switch to the fcitx5 edition", texts)
+        typing = [label.get_label() for label in labels(self.window.typing.page)]
+        self.assertNotIn("In the fcitx5 edition", typing)
+
+    def test_hints_name_the_page_the_mode_menu_is_on(self):
+        self.assertIn("Advanced page", window.pages.teencode_hint("", "True"))
+        self.assertIn("Advanced page", window.per_app_page.empty_text({"ModeMenuKey": ""}))
 
     def test_teencode_off_in_an_app_and_undo(self):
         path = os.path.join(self.folder, "ngosen-teencode-apps.conf")
@@ -384,74 +681,69 @@ class WindowTest(unittest.TestCase):
         group = self.window.teencode
         self.window._refresh_apps()
         self.assertEqual(group.apps.get_row_at_index(0).get_title(), "discord")
-        self.assertIn("` then t", group.group.get_description())
+        self.assertIn("` then t", group.hint.get_label())
+        status = self.window.rows.rows["ShowModeTeencode"].get_ancestor(Adw.ActionRow)
+        self.assertIn("discord", " ".join(label.get_label() for label in labels(status)))
         group.on_off("discord")
         self.assertNotIn("discord", read_text(path))
+        # The status line under Show teencode, in the same group, follows the list.
+        self.assertNotIn("discord", " ".join(label.get_label() for label in labels(status)))
         self.assertEqual(group.apps.get_row_at_index(0).get_title(), "Not on in any app.")
         self.assertIsNotNone(self.window.toast)
         self.window.undo()
         self.assertIn("discord", read_text(path))
         self.assertEqual(group.apps.get_row_at_index(0).get_title(), "discord")
 
-    def test_guessing_page_shows_its_settings(self):
-        page = self.window.guessing.page
-        for title, names in options.GUESSING_GROUPS:
-            for key in names:
-                self.assertIs(self.window.rows.rows[key].get_ancestor(Adw.PreferencesPage), page)
-        for removed in ("KeepAfter", "GuessFixStrength", "WideFixing", "WordPhrases"):
-            self.assertNotIn(removed, self.window.rows.rows)
-        self.window.show_page("guessing")
-        self.assertIs(self.window.stack.get_visible_child(), page)
-
-    def test_settings_that_need_guessing_grey_out(self):
+    def test_settings_that_need_a_switch_grey_out(self):
         rows = self.window.rows.rows
-        rows["GuessDiacritics"].set_active(True)
-        self.assertTrue(rows["PhraseSuggestions"].get_sensitive())
         rows["GuessDiacritics"].set_active(False)
-        self.assertEqual(self.settings()["GuessDiacritics"], "False")
-        self.assertFalse(rows["GuessSayings"].get_sensitive())
-        # Fixing typos works, learns and suggests with Đoán dấu off.
-        for key in ("GuessInTerminals", "LearnDiacritics", "PhraseSuggestions"):
-            self.assertTrue(rows[key].get_sensitive(), key)
-        # Undo puts the switch back, and what needs it with it.
-        self.window.undo()
-        self.assertTrue(rows["GuessSayings"].get_sensitive())
-        rows["ChatShorthand"].set_active(False)
-        self.assertFalse(rows["ChatShorthandInTerminals"].get_sensitive())
-
-    def test_terminals_and_phrases_follow_the_switches_they_need(self):
-        rows = self.window.rows.rows
         rows["FixTypos"].set_active(False)
         self.assertEqual(self.settings()["FixTypos"], "False")
-        # Đoán dấu is still on: terminals need either one.
-        self.assertTrue(rows["GuessInTerminals"].get_sensitive())
-        rows["GuessDiacritics"].set_active(False)
-        self.assertFalse(rows["GuessInTerminals"].get_sensitive())
-        # Learning runs with both off, and suggests the words it learned.
-        for key in ("LearnDiacritics", "PhraseSuggestions"):
-            self.assertTrue(rows[key].get_sensitive(), key)
-        rows["LearnDiacritics"].set_active(False)
-        self.assertFalse(rows["PhraseSuggestions"].get_sensitive())
-        rows["LearnDiacritics"].set_active(True)
-        rows["FixTypos"].set_active(True)
-        for key in ("GuessInTerminals", "LearnDiacritics"):
-            self.assertTrue(rows[key].get_sensitive(), key)
-        self.assertFalse(rows["GuessSayings"].get_sensitive())
+        # Learning runs with both off.
+        self.assertTrue(rows["LearnDiacritics"].get_sensitive())
+        rows["ChatShorthand"].set_active(True)
+        self.assertTrue(rows["ChatShorthandInTerminals"].get_sensitive())
+        rows["ChatShorthand"].set_active(False)
+        self.assertFalse(rows["ChatShorthandInTerminals"].get_sensitive())
+        # Undo puts the switch back, and what needs it with it.
+        self.window.undo()
+        self.assertTrue(rows["ChatShorthandInTerminals"].get_sensitive())
 
-    def test_phrase_suggestions_are_a_switch(self):
-        row = self.window.rows.rows["PhraseSuggestions"]
-        row.set_active(False)
-        self.assertEqual(self.settings()["PhraseSuggestions"], "False")
+    def test_macros_in_english_and_guessing_in_terminals_are_hidden(self):
+        # As in fcitx5: the engine still reads them, and a value saved earlier stays.
+        for key in ("EnableMacroInOffMode", "GuessInTerminals"):
+            self.assertNotIn(key, self.window.rows.rows, key)
+            self.assertIn(key, options.HIDDEN_SETTINGS, key)
+        self.assertEqual(options.MACRO_SWITCHES, ["EnableMacro"])
 
-    def test_fix_typos_sits_with_the_fixing_settings(self):
+    def test_no_emoji_suggestion_box_or_sayings(self):
+        for key in (
+            "EmojiSuggestions",
+            "EmojiOfferAt",
+            "EmojiPlacement",
+            "EmojiBuiltinWords",
+            "YahooEmoticons",
+            "EnglishEmojiKeywords",
+            "ShowModeEmoji",
+            "ShortcutEmoji",
+            "ShowModeSuggest",
+            "ShortcutSuggest",
+            "PhraseSuggestions",
+            "GuessSayings",
+        ):
+            self.assertNotIn(key, self.window.rows.rows)
+        self.assertNotIn("emoji", self.window.named_pages)
+        self.assertEqual(window.search.find(self.window.search_pages, "emoji"), [])
+
+    def test_fix_typos_has_a_group_of_its_own(self):
         rows = self.window.rows.rows
         group = rows["FixTypos"].get_ancestor(Adw.PreferencesGroup)
-        self.assertIs(rows["GuessInTerminals"].get_ancestor(Adw.PreferencesGroup), group)
         self.assertIsNot(rows["GuessDiacritics"].get_ancestor(Adw.PreferencesGroup), group)
 
     def test_learned_and_corrections_come_from_the_engine(self):
-        page = self.window.guessing
+        page = self.window.typing
         page.show_learned()
+        self.settle(lambda: page.learned_row.get_subtitle())
         self.assertEqual(page.learned_row.get_subtitle(), "Nothing learned yet.")
         self.assertFalse(page.table_note.get_visible())
         self.assertEqual(page.corrections_list.get_subtitle(), "Words it changes: 1.")
@@ -463,31 +755,57 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.window.toast.get_title(), "cvais stays as typed from now on.")
         self.assertEqual(page.correction_rows, [])
         page.show_learned()
+        self.settle(lambda: page.table_note.get_visible())
         self.assertTrue(page.table_note.get_visible())
+        self.assertEqual(
+            page.table_note.get_title(),
+            "The guessing table is not installed, so Đoán dấu cannot add marks yet.",
+        )
+
+    def learned_asks(self):
+        return [c for c, _a in self.asked if c in ("DiacriticsStatus", "LearnedCorrections")]
+
+    def test_the_engine_is_asked_only_once_the_main_loop_runs(self):
+        """An engine that does not answer must not hold the first page from showing."""
+        typing = self.window.typing
+        self.assertEqual(self.learned_asks(), [])
+        self.window.present()
+        self.assertEqual(self.learned_asks(), [])
+        self.settle(lambda: typing.learned_row.get_subtitle())
+        self.assertEqual(self.learned_asks(), ["DiacriticsStatus", "LearnedCorrections"])
+        self.assertEqual(typing.learned_row.get_subtitle(), "Nothing learned yet.")
+
+    def test_stop_changing_then_a_refresh_keeps_the_removal(self):
+        win, page = self.window, self.window.typing
+        self.settle(lambda: page.correction_rows)
+        win.show_page("convert")
+        win.show_page("typing")
+        self.answers["LearnedCorrections"] = ("true", "")
+        page.drop_correction("cvais")
+        self.settle(lambda: False, 0.3)
+        self.assertEqual(page.correction_rows, [])
+        self.assertEqual(
+            page.corrections_list.get_subtitle(), "It changes no word you typed over yet."
+        )
+
+    def test_a_hidden_typing_page_asks_nothing(self):
+        win = self.window
+        self.settle(lambda: win.typing.learned_row.get_subtitle())
+        asked = len(self.asked)
+        win.show_page("convert")
+        win.show_page("typing")
+        win.show_page("convert")
+        self.settle(lambda: False, 0.3)
+        self.assertEqual(self.asked[asked:], [])
 
     def test_forget_asks_first(self):
-        page = self.window.guessing
+        page = self.window.typing
         dialog = page.confirm_forget()
         self.assertNotIn(("ForgetLearned", ""), self.asked)
         self.answers["ForgetLearned"] = ("true", "")
         dialog.emit("response", "forget")
         self.assertIn(("ForgetLearned", ""), self.asked)
         self.assertEqual(self.window.toast.get_title(), "Forgot everything Đoán dấu learned.")
-
-    def test_suggest_off_in_an_app_and_undo(self):
-        path = os.path.join(self.folder, "ngosen-suggest-apps.conf")
-        write_text(path, "# Apps where Ngó Sen suggests words, one per line\nzalo\n")
-        page = self.window.guessing
-        self.window._refresh_apps()
-        self.assertEqual(page.apps.get_row_at_index(0).get_title(), "zalo")
-        self.window.rows.rows["ShortcutSuggest"].set_text("g")
-        self.assertIn("` then g", page.suggest_hint.get_title())
-        page.on_suggest_off("zalo")
-        self.assertNotIn("zalo", read_text(path))
-        self.assertEqual(page.apps.get_row_at_index(0).get_title(), "Not on in any app.")
-        self.window.undo()
-        self.assertIn("zalo", read_text(path))
-        self.assertEqual(page.apps.get_row_at_index(0).get_title(), "zalo")
 
     def per_app_rows(self):
         rows, child = [], self.window.per_app.rows.get_first_child()
@@ -503,7 +821,7 @@ class WindowTest(unittest.TestCase):
             os.path.join(self.folder, "ngosen-app-switch.conf"),
             "[Switches]\n[Switches/0]\nApp=gedit\nVietnamese=False\n\n",
         )
-        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
+        write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "zalo\n")
         page = self.window.per_app
         page.refresh()
         # The language is left out while the switch applies to all apps.
@@ -522,16 +840,16 @@ class WindowTest(unittest.TestCase):
         self.assertIn("firefox=5", read_text(rules))
         self.assertIn(("firefox", "mode"), page.buttons)
 
-    def test_per_app_turning_off_emoji_updates_the_emoji_page(self):
+    def test_per_app_leaves_out_emoji_and_word_suggestions(self):
         write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
-        self.window._refresh_apps()
-        self.assertEqual(self.window.store.emoji_apps, ["zalo"])
-        self.window.per_app.buttons[("zalo", "emoji")].emit("clicked")
-        self.assertEqual(self.window.store.emoji_apps, [])
+        write_text(os.path.join(self.folder, "ngosen-suggest-apps.conf"), "kate\n")
+        self.window.per_app.refresh()
+        self.assertEqual(self.window.per_app.buttons, {})
+        self.assertIn("No app has anything", self.per_app_rows()[0].get_title())
 
     def test_per_app_shows_an_unreadable_file_and_no_buttons(self):
         os.mkdir(os.path.join(self.folder, "ngosen-vim-apps.conf"))
-        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
+        write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "zalo\n")
         page = self.window.per_app
         page.refresh()
         self.assertEqual(page.buttons, {})
@@ -587,7 +905,7 @@ class WindowTest(unittest.TestCase):
         for key in options.CHAT_SHORTHAND_SWITCHES:
             self.assertIs(
                 self.window.rows.rows[key].get_ancestor(Adw.PreferencesPage),
-                self.window.macros.page,
+                self.window.quick.page,
             )
 
     def test_languages_are_named_in_their_own_language(self):
@@ -596,145 +914,10 @@ class WindowTest(unittest.TestCase):
             [model.get_string(i) for i in range(model.get_n_items())], ["Tiếng Việt", "English"]
         )
 
-    def test_mode_menu_shortcut_must_be_free(self):
-        row = self.window.rows.rows["ShortcutOff"]
-        self.assertEqual(row.get_text(), "e")
-        row.set_text("q")
-        self.assertNotIn("ShortcutOff", self.settings())
-        self.assertTrue(row.has_css_class("error"))
-        row.set_text(";")
-        self.assertNotIn("ShortcutOff", self.settings())
-        row.set_text("x")
-        self.assertEqual(self.settings()["ShortcutOff"], "x")
-        self.assertFalse(row.has_css_class("error"))
-        row.set_text("Z")
-        self.assertEqual(self.settings()["ShortcutOff"], "z")
-
     def test_hand_written_value_is_kept(self):
         row = self.window.rows.rows["TimeFormat"]
         self.assertEqual(row.get_model().get_string(row.get_selected()), "%H:%M:%S %Z")
         self.assertNotIn("TimeFormat", self.settings())
-
-    def test_emoji_words_export_and_import_with_undo(self):
-        page = self.window.emoji
-        page.toggle("😂", "cười")
-        path = os.path.join(self.folder, "shared.json")
-        self.window.export_emoji_words(path)
-        self.assertEqual(json.load(open(path, encoding="utf-8"))["emoji_words"], [])
-        write_text(
-            path,
-            json.dumps(
-                {
-                    "meta": {"kind": "ngosen-emoji-words"},
-                    "emoji_words": [
-                        {"Keyword": "sếp", "Emoji": "😂"},
-                        {"Keyword": "cười", "Emoji": "😂"},
-                    ],
-                }
-            ),
-        )
-        self.window.import_emoji_words(path)
-        chips = dict(page.words.chips("😂"))
-        self.assertTrue(chips["sếp"])
-        self.assertFalse(chips["cười"])
-        self.window.undo()
-        self.assertNotIn("sếp", dict(page.words.chips("😂")))
-
-    def test_emoji_word_saves_and_undoes(self):
-        page = self.window.emoji
-        page.toggle("😂", "cười")
-        path = os.path.join(self.folder, "ngosen-emoji-words.conf")
-        self.assertIn("Keyword=cười\nEmoji=😂\nOn=False", read_text(path))
-        self.window.undo()
-        self.assertFalse(os.path.exists(path))
-        self.assertTrue(dict(page.words.chips("😂"))["cười"])
-
-    def test_emoji_off_in_an_app_and_undo(self):
-        path = os.path.join(self.folder, "ngosen-emoji-apps.conf")
-        write_text(path, "# Apps where Ngó Sen offers emoji, one per line\nfirefox\n")
-        self.window.emoji.refresh_apps()
-        self.assertEqual(self.window.emoji.apps.get_row_at_index(0).get_title(), "firefox")
-        self.window.emoji.disable_app("firefox")
-        self.assertNotIn("firefox", read_text(path))
-        self.assertIsNotNone(self.window.toast)
-        self.window.undo()
-        self.assertIn("firefox", read_text(path))
-        self.assertEqual(self.window.emoji.apps.get_row_at_index(0).get_title(), "firefox")
-
-    def test_emoji_word_editor_moves_between_rows_without_wrap_box(self):
-        # libadwaita 1.5 has no WrapBox, so the rows hold their words in a FlowBox.
-        with mock.patch.object(window.emoji, "_wrap_box", flow_box):
-            page = self.window.emoji
-            first, second = window.emoji._EmojiRow(page), window.emoji._EmojiRow(page)
-        first.show("😂")
-        second.show("🤣")
-        page.editor.open(first)
-        # As a GTK wrapper still referenced elsewhere would hold it.
-        held = page.editor.get_parent()
-        page.editor.open(second)
-        self.assertIsNot(page.editor.get_parent(), held)
-        self.assertTrue(page.editor.is_ancestor(second.words))
-
-    def test_emoji_filter_follows_an_undo(self):
-        page = self.window.emoji
-        # Almost every emoji has an English word on.
-        self.window.rows.rows["EnglishEmojiKeywords"].set_active(False)
-        page.only_on.set_active(True)
-        self.assertNotIn("📱", page.shown)
-        page.toggle("📱", "điện thoại")
-        self.window.undo()
-        self.assertNotIn("📱", page.shown)
-        self.store.set_emoji_edits({("📱", "điện thoại"): True})
-        self.window.refresh()
-        self.assertIn("📱", page.shown)
-
-    def test_emoji_example_shows_the_keys_that_pick(self):
-        for removed in ("EmojiPickKeys", "EmojiShown"):
-            self.assertNotIn(removed, self.window.rows.rows)
-        self.assertIn(
-            "; 😂  Tab 🤣  1. 😄", [label.get_label() for label in labels(self.window.emoji.page)]
-        )
-
-    def test_builtin_keywords_off_leaves_only_the_users_words(self):
-        page = self.window.emoji
-        rows = self.window.rows.rows
-        self.assertTrue(page.words.is_on("😂", "cười"))
-        rows["EmojiBuiltinWords"].set_active(False)
-        self.assertEqual(self.settings()["EmojiBuiltinWords"], "False")
-        self.assertFalse(page.words.is_on("😂", "cười"))
-        # They only add to the built-in words.
-        for key in ("YahooEmoticons", "EnglishEmojiKeywords"):
-            self.assertFalse(rows[key].get_sensitive(), key)
-        page.only_on.set_active(True)
-        self.assertNotIn("😂", page.shown)
-
-    def test_turn_all_sets_every_word_of_the_emoji(self):
-        page = self.window.emoji
-        row = window.emoji._EmojiRow(page)
-        row.show("😂")
-        self.assertEqual(row.every.get_label(), "Turn all off")
-        row.every.emit("clicked")
-        self.assertFalse(page.words.any_on("😂"))
-        row.show("😂")
-        self.assertEqual(row.every.get_label(), "Turn all on")
-        row.every.emit("clicked")
-        self.assertTrue(page.words.is_on("😂", "cười"))
-        self.assertEqual(self.store.emoji_edits, {})
-
-    def test_emoji_example_follows_the_switch(self):
-        self.window.rows.rows["EmojiSuggestions"].set_active(True)
-        self.assertTrue(self.window.emoji.example.get_visible())
-        self.window.rows.rows["EmojiSuggestions"].set_active(False)
-        self.assertFalse(self.window.emoji.example.get_visible())
-        self.assertEqual(self.settings()["EmojiSuggestions"], "False")
-
-    def test_emoji_settings_are_found_by_search(self):
-        titles = [
-            t
-            for t, _row, page in window.search.find(self.window.search_pages, "emoji")
-            if page is self.window.emoji.page
-        ]
-        self.assertIn("Suggest emoji while typing", titles)
 
     def test_macro_add_and_remove(self):
         macros = self.window.macros
@@ -1069,11 +1252,9 @@ class WindowTest(unittest.TestCase):
         self.assertIn("menu bar", capture.note.get_label())
 
     def test_about_is_the_last_sidebar_entry(self):
-        tabs = self.window.stack.get_pages()
-        titles = [tabs.get_item(i).get_title() for i in range(tabs.get_n_items())]
-        self.assertEqual(titles[-2:], ["Check", "About"])
+        self.assertEqual(self.sidebar_titles()[-2:], ["Check", "About"])
         self.assertIsNone(self.window.lookup_action("about"))
-        about = self.window.named_pages["about"]
+        about = self.window.about
         texts = [label.get_label() for label in labels(about)]
         self.assertIn("Version 1.0.0", texts)
         for name, url in (window.pages.FORK, window.pages.VMK):
@@ -1088,21 +1269,14 @@ class WindowTest(unittest.TestCase):
         self.assertIn("Ngó Sen", [label.get_label() for label in labels(header)])
 
     def test_pages_are_listed_in_a_sidebar(self):
-        tabs = self.window.stack.get_pages()
-        titles = [tabs.get_item(i).get_title() for i in range(tabs.get_n_items())]
+        titles = self.sidebar_titles()
         sidebar = self.window.sidebar
-        names = []
-        row = sidebar.get_row_at_index(0)
-        while row is not None:
-            names.append(row.get_child().get_last_child().get_prev_sibling().get_label())
-            row = sidebar.get_row_at_index(len(names))
-        self.assertEqual(names, titles)
         sidebar.select_row(sidebar.get_row_at_index(titles.index("Check")))
         self.assertIs(self.window.stack.get_visible_child(), self.window.check.page)
         self.assertEqual(self.window.content.get_title(), "Check")
         # Shown another way, the page still names itself and its row follows.
-        self.window.stack.set_visible_child(self.window.macros.page)
-        index = titles.index(self.window.macros.page.get_title())
+        self.window.stack.set_visible_child(self.window.quick.page)
+        index = titles.index(self.window.quick.page.get_title())
         self.assertEqual(self.window.content.get_title(), titles[index])
         self.assertEqual(sidebar.get_selected_row().get_index(), index)
         left = len(self.window.check.findings)
@@ -1118,33 +1292,98 @@ class WindowTest(unittest.TestCase):
             i += 1
         return results
 
+    def test_the_fcitx5_edition_row_is_found_on_about(self):
+        results = self.search("Switch to the fcitx5")
+        found = [r.found[0] for r in results if hasattr(r, "found")]
+        self.assertEqual(
+            [row.get_ancestor(Adw.PreferencesPage) for row in found], [self.window.about]
+        )
+
     def test_a_found_setting_opens_on_its_page_with_the_focus(self):
-        free = self.window.rows.rows["FreeMarking"]
-        results = self.search("more freedom")
+        free = self.window.rows.rows["DoubleHyphenToEmDash"]
+        results = self.search("hyphen to em")
         self.assertEqual([r.found[0] for r in results if hasattr(r, "found")], [free])
         self.assertEqual(self.window.side_stack.get_visible_child_name(), "results")
         self.window.stack.set_visible_child(self.window.check.page)
         self.window.search_entry.emit("activate")
-        self.assertIs(self.window.stack.get_visible_child(), free.get_ancestor(Adw.PreferencesPage))
+        self.assertIs(self.window.visible_page(), free.get_ancestor(Adw.PreferencesPage))
+        self.settle(lambda: self.window.get_focus() is free)
         self.assertIs(self.window.get_focus(), free)
         self.assertEqual(self.window.side_stack.get_visible_child_name(), "pages")
         self.assertEqual(self.window.search_entry.get_text(), "")
 
     def test_search_ignores_tone_marks_and_case(self):
         self.assertEqual(window.search.fold("Chính TẢ Đúng"), "chinh ta dung")
-        self.assertTrue(any(hasattr(r, "found") for r in self.search("FREEDOM")))
+        self.assertTrue(any(hasattr(r, "found") for r in self.search("HYPHEN TO EM")))
+
+    def lock_window(self, value):
+        engine = FakeEngine(self.folder)
+        saved = engine.settings()
+        saved["LockWordModifier"] = value
+        engine.settings = lambda: saved
+        names = {"InputMethod": ["Telex"], "OutputCharset": ["Unicode"]}
+        return window.Window(None, Store(engine, self.folder), names, "1.0.0", FakeSources())
+
+    def test_menu_choices_and_rare_switches_are_not_rows(self):
+        for key in (
+            *(f"Shortcut{m}" for m in ("Sen", "Preedit", "Off", "Teencode", "Vim", "Latex")),
+            *(f"ShowMode{m}" for m in ("Sen", "Preedit", "Off")),
+            *(
+                f"ShowMenu{m}"
+                for m in (
+                    "InputMethod",
+                    "Charset",
+                    "Macro",
+                    "CapitalizeMacro",
+                    "AutoCapitalize",
+                    "AutoRestore",
+                    "Dictionary",
+                )
+            ),
+            "ModeOrder",
+            "CycleModeKey",
+            "BackspaceRemovesTone",
+            *options.HIDDEN_SETTINGS,
+        ):
+            self.assertNotIn(key, self.window.rows.rows, key)
+
+    def test_the_mode_group_shows_the_menu_key_and_the_switches(self):
+        rows, page = self.window.rows.rows, self.window.advanced.page
+        for key in ("ModeMenuKey", "ShowModeTeencode", "ShowModeVim", "ShowModeLatex"):
+            self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
+        rows["ShowModeVim"].set_active(True)
+        self.assertEqual(self.settings()["ShowModeVim"], "True")
+
+    def test_the_lock_word_key_is_a_check_box_for_ctrl(self):
+        row = self.window.rows.rows["LockWordModifier"]
+        self.assertIsInstance(row, Adw.SwitchRow)
+        self.assertTrue(row.get_active())
+        self.assertEqual(row.get_title(), "Tap Ctrl to keep the word as typed")
+        row.set_active(False)
+        self.assertEqual(self.settings()["LockWordModifier"], "Disabled")
+        row.set_active(True)
+        self.assertEqual(self.settings()["LockWordModifier"], "Ctrl")
+
+    def test_shift_or_alt_set_before_is_kept(self):
+        win = self.lock_window("Alt")
+        row = win.rows.rows["LockWordModifier"]
+        self.assertTrue(row.get_active())
+        self.assertEqual(row.get_title(), "Tap Alt to keep the word as typed")
+        self.assertNotIn("LockWordModifier", self.settings())
+        self.assertFalse(self.lock_window("Disabled").rows.rows["LockWordModifier"].get_active())
 
     def test_spell_check_is_not_a_setting(self):
         self.assertIn("AutoNonVnRestore", self.window.rows.rows)
-        self.assertIn("ShowMenuAutoRestore", self.window.rows.rows)
         self.assertNotIn("SpellCheck", self.window.rows.rows)
         self.assertNotIn("ShowMenuSpellCheck", self.window.rows.rows)
 
     def test_enter_right_after_typing_opens_what_was_typed(self):
         self.search("macro")
-        self.window.search_entry.set_text("more freedom")
+        self.window.search_entry.set_text("hyphen to em")
         self.window.search_entry.emit("activate")
-        self.assertIs(self.window.get_focus(), self.window.rows.rows["FreeMarking"])
+        row = self.window.rows.rows["DoubleHyphenToEmDash"]
+        self.settle(lambda: self.window.get_focus() is row)
+        self.assertIs(self.window.get_focus(), row)
 
     def test_the_users_own_entries_are_not_settings(self):
         # A macro row's title is its abbreviation.
@@ -1165,16 +1404,36 @@ class WindowTest(unittest.TestCase):
         )
 
     def test_every_whats_new_button_leads_somewhere(self):
+        win = self.window
+        # Where each page a button names is now; a new target has to be added here.
+        places = {
+            "convert": win.convert.page,
+            "macros": win.quick.page,
+            "per-app": win.per_app.page,
+            "check": win.check.page,
+        }
         targets = [f["target"] for f in window.whats_new.FEATURES + window.whats_new.TIPS]
         for kind, name in filter(None, targets):
             if kind == "setting":
-                self.assertTrue(self.window.open_setting(name), name)
+                win.show_page("typing")
+                self.assertTrue(win.open_setting(name), name)
+                row = win.rows.rows[name]
+                self.assertIs(win.visible_page(), row.get_ancestor(Adw.PreferencesPage), name)
+                fold = row.get_ancestor(Adw.ExpanderRow)
+                self.assertTrue(fold is None or fold.get_expanded(), name)
                 # An entry row hands focus to the text inside it.
-                focus, row = self.window.get_focus(), self.window.rows.rows[name]
+                self.settle(
+                    lambda: (
+                        win.get_focus() is not None
+                        and (win.get_focus() is row or win.get_focus().is_ancestor(row))
+                    )
+                )
+                focus = win.get_focus()
                 self.assertTrue(focus is row or focus.is_ancestor(row), name)
             else:
-                self.window.show_page(name)
-                self.assertIs(self.window.visible_page(), self.window.named_pages[name])
+                self.assertIn(name, places)
+                win.show_page(name)
+                self.assertIs(win.visible_page(), places[name], name)
 
     def test_a_feature_link_opens_its_web_page(self):
         page = self.window.whats_new.page
@@ -1263,6 +1522,51 @@ class WindowTest(unittest.TestCase):
         context = GLib.MainContext.default()
         while context.pending():
             context.iteration(False)
+
+
+@unittest.skipUnless(
+    CAN_RUN and os.environ.get("NGOSEN_IBUS_ENGINE"), "needs the built engine and a display"
+)
+class EngineWindowTest(unittest.TestCase):
+    """The window with the real engine behind it."""
+
+    def setUp(self):
+        Adw.init()
+        self.home = tempfile.mkdtemp()
+        for name in ("CONFIG", "DATA", "STATE"):
+            os.environ[f"XDG_{name}_HOME"] = os.path.join(self.home, name.lower())
+        engine = window.Engine(os.environ["NGOSEN_IBUS_ENGINE"])
+        store, names, error = window.load(engine)
+        self.assertIsNone(error)
+        self.engine = engine
+        self.window = window.Window(None, store, names, "1.0.0", FakeSources(), engine=engine)
+
+    def test_every_written_setting_is_shown_once_or_listed_as_hidden(self):
+        # Counted on the pages, as a second row built for a key replaces the first in rows.
+        shown = {}
+        for widget in descendants(self.window.stack):
+            key = getattr(widget, "setting_key", None)
+            if key is not None:
+                shown.setdefault(key, []).append(widget)
+        for key in self.engine.default_settings():
+            with self.subTest(key=key):
+                count = len(shown.get(key, []))
+                self.assertEqual(count, 0 if key in options.HIDDEN_SETTINGS else 1)
+        self.assertEqual(sorted(set(shown) - set(self.engine.default_settings())), [])
+
+    def test_short_typing_is_backed_up_and_reset_like_any_setting(self):
+        rows, paths = self.window.rows.rows, window.backup.Paths(self.window.store)
+        self.assertEqual(self.engine.default_settings()["ShortFinals"], "False")
+        rows["ShortFinals"].set_active(True)
+        self.assertEqual(self.engine.settings()["ShortFinals"], "True")
+        target = os.path.join(self.home, "backup.json")
+        window.backup.export(self.engine, paths, target)
+        self.window.restore_defaults()
+        self.assertEqual(self.engine.settings()["ShortFinals"], "False")
+        self.assertFalse(rows["ShortFinals"].get_active())
+        changes, _notes = window.backup.plan(window.backup.load(target), paths, self.engine)
+        window.backup.replace(changes)
+        self.assertEqual(self.engine.settings()["ShortFinals"], "True")
 
 
 if __name__ == "__main__":

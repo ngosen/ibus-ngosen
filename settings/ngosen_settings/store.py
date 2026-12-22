@@ -7,7 +7,7 @@ import os
 import subprocess
 import tempfile
 
-from . import emoji_words, ini
+from . import app_lists, ini
 
 MACRO_LIST = "Macro"
 KEYMAP_LIST = "CustomKeymap"
@@ -119,14 +119,8 @@ class Store:
         self.words = read_words(self.dictionary_file if own else self.bundled_dictionary)
         self.keymap_file = os.path.join(self.folder, "ngosen-custom-keymap.conf")
         self.keymap = ini.read_list(ini.parse(read_text(self.keymap_file) or "")[1], KEYMAP_LIST)
-        self.emoji_words_file = os.path.join(self.folder, "ngosen-emoji-words.conf")
-        self.emoji_edits = emoji_words.parse_edits(read_text(self.emoji_words_file))
-        self.emoji_apps_file = os.path.join(self.folder, "ngosen-emoji-apps.conf")
-        self.emoji_apps = emoji_words.parse_apps(read_text(self.emoji_apps_file))
         self.teencode_apps_file = os.path.join(self.folder, "ngosen-teencode-apps.conf")
-        self.teencode_apps = emoji_words.parse_apps(read_text(self.teencode_apps_file))
-        self.suggest_apps_file = os.path.join(self.folder, "ngosen-suggest-apps.conf")
-        self.suggest_apps = emoji_words.parse_apps(read_text(self.suggest_apps_file))
+        self.teencode_apps = app_lists.parse_apps(read_text(self.teencode_apps_file))
         self.latex_apps_file = os.path.join(self.folder, "ngosen-latex-apps.conf")
         self._undo = None
 
@@ -180,47 +174,28 @@ class Store:
         self.keymap = list(keymap)
         return True
 
-    def set_emoji_edits(self, edits):
-        if edits == self.emoji_edits:
-            return False
-        before = read_text(self.emoji_words_file)
-        if edits:
-            write_text(self.emoji_words_file, emoji_words.edits_text(edits))
-        else:
-            restore_text(self.emoji_words_file, None)
-        self._undo = (self.emoji_words_file, before, "emoji_edits", dict(self.emoji_edits))
-        self.emoji_edits = dict(edits)
-        return True
-
-    def disable_emoji_in(self, app):
-        """Stops offering emoji in app, starting from the file the engine may have changed since."""
-        return self._drop_app("emoji_apps", emoji_words.ON_APPS_HEADER, app)
-
     def teencode_off_in(self, app):
-        """Restores the keys of teencode words in app again."""
-        return self._drop_app("teencode_apps", emoji_words.TEENCODE_APPS_HEADER, app)
-
-    def suggest_off_in(self, app):
-        """Stops suggesting words in app."""
-        return self._drop_app("suggest_apps", emoji_words.SUGGEST_APPS_HEADER, app)
+        """Restores the keys of teencode words in app again, starting from the file the engine may
+        have changed since."""
+        return self._drop_app("teencode_apps", app_lists.TEENCODE_APPS_HEADER, app)
 
     def _drop_app(self, field, header, app):
         path = getattr(self, field + "_file")
-        app = emoji_words.app_name(app)
-        current = emoji_words.parse_apps(read_text(path))
+        app = app_lists.app_name(app)
+        current = app_lists.parse_apps(read_text(path))
         apps = [a for a in current if a != app]
         if apps == current:
             setattr(self, field, current)
             return False
-        write_text(path, emoji_words.apps_text(apps, header))
+        write_text(path, app_lists.apps_text(apps, header))
         place = current.index(app)
 
         # Puts the app back where it was, keeping apps the engine added since.
         def undo():
-            now = emoji_words.parse_apps(read_text(path))
+            now = app_lists.parse_apps(read_text(path))
             if app not in now:
                 now[place:place] = [app]
-                write_text(path, emoji_words.apps_text(now, header))
+                write_text(path, app_lists.apps_text(now, header))
             setattr(self, field, now)
 
         self._undo = undo
@@ -229,9 +204,7 @@ class Store:
 
     def reload_app_lists(self):
         """The apps the engine switched from its menu while the window was open."""
-        self.emoji_apps = emoji_words.parse_apps(read_text(self.emoji_apps_file))
-        self.teencode_apps = emoji_words.parse_apps(read_text(self.teencode_apps_file))
-        self.suggest_apps = emoji_words.parse_apps(read_text(self.suggest_apps_file))
+        self.teencode_apps = app_lists.parse_apps(read_text(self.teencode_apps_file))
 
     def can_undo(self):
         return self._undo is not None

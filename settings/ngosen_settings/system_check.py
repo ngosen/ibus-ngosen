@@ -57,6 +57,8 @@ class Facts:
     switch_keys: list = None
     # False when IBus started before Ngó Sen was installed, so it does not know the engine yet.
     engine_known: bool = True
+    # False when ibus list-engine printed no engine, as when IBus hangs and the command times out.
+    engine_list_read: bool = True
     engine_replaced: bool = False
     # None outside GNOME, where IBus keeps its own list.
     in_gnome_sources: bool = None
@@ -461,6 +463,17 @@ FIX_ORDER = (
 )
 
 
+def ready(facts):
+    """Whether IBus has Ngó Sen to type with: it knows the engine and an input source lists it.
+    Typing English, with Ngó Sen or another source, does not count against it."""
+    return (
+        facts.ibus_running
+        and facts.engine_known
+        and facts.in_gnome_sources is not False
+        and facts.in_ibus_engines is not False
+    )
+
+
 def summary(found, failed=frozenset()):
     """Heading and text above the steps; failed fixes have no button left."""
     problems = steps_left(found)
@@ -726,7 +739,9 @@ def collect(
     facts.fcitx_owns_session = owner == "fcitx5"
     if facts.ibus_running:
         facts.ibus_version = _output(["ibus", "version"]).strip().removeprefix("IBus ")
-        facts.engine_known = engine_listed(_output(["ibus", "list-engine"]))
+        engines = _output(["ibus", "list-engine"])
+        facts.engine_known = engine_listed(engines)
+        facts.engine_list_read = bool(engine_names(engines))
         facts.current_engine = engine_in_use()
     modes = app_modes(_read(app_modes_file)) if app_modes_file else {}
     facts.picked_apps = len(modes)

@@ -7,16 +7,14 @@ and taking one thing off. The engine reads each file again when it changes."""
 import os
 from dataclasses import dataclass, field
 
-from . import emoji_words, ini, store
+from . import app_lists, ini, store
 
 MODE = "mode"
 LANGUAGE = "language"
-EMOJI = "emoji"
 TEENCODE = "teencode"
-SUGGEST = "suggest"
 VIM = "vim"
 LATEX = "latex"
-ORDER = (MODE, LANGUAGE, EMOJI, TEENCODE, SUGGEST, VIM, LATEX)
+ORDER = (MODE, LANGUAGE, TEENCODE, VIM, LATEX)
 
 VIM_APPS_HEADER = "# Apps where Ngó Sen follows Vim's normal-mode keys, one per line"
 MODES_HEADER = "# The typing mode picked for each app: 0 = Off, 2 = Sen, 5 = Preedit\n"
@@ -24,18 +22,14 @@ SWITCHES = "Switches"
 FILES = {
     MODE: "ngosen-app-rules.conf",
     LANGUAGE: "ngosen-app-switch.conf",
-    EMOJI: "ngosen-emoji-apps.conf",
     TEENCODE: "ngosen-teencode-apps.conf",
-    SUGGEST: "ngosen-suggest-apps.conf",
     VIM: "ngosen-vim-apps.conf",
     LATEX: "ngosen-latex-apps.conf",
 }
 LIST_HEADERS = {
-    EMOJI: emoji_words.ON_APPS_HEADER,
-    TEENCODE: emoji_words.TEENCODE_APPS_HEADER,
-    SUGGEST: emoji_words.SUGGEST_APPS_HEADER,
+    TEENCODE: app_lists.TEENCODE_APPS_HEADER,
     VIM: VIM_APPS_HEADER,
-    LATEX: emoji_words.LATEX_APPS_HEADER,
+    LATEX: app_lists.LATEX_APPS_HEADER,
 }
 
 
@@ -62,7 +56,7 @@ def _app_of_line(line):
     app, equals, _mode = line.partition("=")
     if not line or line.startswith("#") or not equals:
         return ""
-    return emoji_words.app_name(app)
+    return app_lists.app_name(app)
 
 
 def modes(text):
@@ -81,7 +75,7 @@ def switches(text):
     # The engine stops at the first missing index, as fcitx5 does.
     index = 0
     while (values := sections.get(f"{SWITCHES}/{index}")) is not None:
-        app = emoji_words.app_name(values.get("App", ""))
+        app = app_lists.app_name(values.get("App", ""))
         if app and values.get("Vietnamese") in ("True", "False"):
             found[app] = values["Vietnamese"] == "True"
         index += 1
@@ -106,7 +100,7 @@ def _values(table, text):
         return modes(text)
     if table == LANGUAGE:
         return switches(text)
-    return dict.fromkeys(emoji_words.parse_apps(text), True)
+    return dict.fromkeys(app_lists.parse_apps(text), True)
 
 
 def read(folder):
@@ -137,7 +131,7 @@ def remove(folder, table, name):
         store.write_text(path, switches_text({a: v for a, v in values.items() if a != name}))
     else:
         apps = [app for app in values if app != name]
-        store.write_text(path, emoji_words.apps_text(apps, LIST_HEADERS[table]))
+        store.write_text(path, app_lists.apps_text(apps, LIST_HEADERS[table]))
     value = values[name]
     mode_path = _path(folder, MODE)
     mode = modes(store.read_text(mode_path)).get(name)
@@ -155,8 +149,8 @@ def remove(folder, table, name):
         elif table == LANGUAGE:
             store.write_text(path, switches_text({**switches(now), name: value}))
         else:
-            apps = emoji_words.parse_apps(now) + [name]
-            store.write_text(path, emoji_words.apps_text(apps, LIST_HEADERS[table]))
+            apps = app_lists.parse_apps(now) + [name]
+            store.write_text(path, app_lists.apps_text(apps, LIST_HEADERS[table]))
         return True
 
     return undo

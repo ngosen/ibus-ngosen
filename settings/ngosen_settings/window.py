@@ -15,23 +15,23 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402,F401
 
 from . import (  # noqa: E402
+    advanced,
     backup,
     brand,
     check_page,
     convert,
     defaults,
-    emoji,
-    emoji_words,
-    guessing,
     i18n,
     ini,
     keys,
     macro_file,
-    mode_page,
     options,
+    page_status,
     pages,
     per_app_page,
+    quick,
     search,
+    typing_page,
     whats_new,
 )
 from .i18n import _  # noqa: E402
@@ -39,6 +39,13 @@ from .learned import Asker  # noqa: E402
 from .store import Engine, Store, read_text  # noqa: E402
 
 APP_ID = "io.github.ngosen.IBusNgoSen"
+# Pages that became a group of another, for --page and for links from older versions.
+OLD_PAGES = {"modes": ("advanced", options.MODE_GROUP)}
+# Pages that became part of another; the engine still opens the macros by this name.
+PAGE_ALIASES = {"macros": "quick"}
+# Pages that went, opened at the setting their name stands for now. The engine's notice about
+# learning opens "guessing".
+OLD_SETTINGS = {"guessing": "LearnDiacritics"}
 # A file dialog the user closed; older GTK has no CANCELLED.
 CLOSED_DIALOG = [
     getattr(Gtk.DialogError, name)
@@ -59,21 +66,23 @@ class Window(Adw.ApplicationWindow):
         self.rows = pages.SettingRows(
             store, names, self.save, lambda: keys.gnome_chords(*sources.gnome_keys())
         )
-        self.macros = pages.MacroPage(
-            store,
-            self.rows,
-            self.save_macros,
-            (self.choose_macro_export, self.choose_macro_import, self.take_file_macros),
-        )
         # Asks the running engine what it learned; the tests pass their own.
         ask = ask or Asker()
-        self.chat_shorthand = guessing.ChatShorthandGroup(self.rows, ask, self.say)
-        self.macros.page.add(self.chat_shorthand.group)
-        self.macros.page.connect("map", lambda _page: self.chat_shorthand.show())
+        self.ask = ask
+        self.chat_shorthand = quick.ChatShorthandGroup(self.rows, ask, self.say)
+        files = (self.choose_macro_export, self.choose_macro_import, self.take_file_macros)
+        self.quick = quick.QuickPage(
+            store,
+            self.rows,
+            lambda page: pages.MacroPage(
+                store, self.rows, self.save_macros, files, page, self.chat_shorthand.group
+            ),
+        )
+        self.macros = self.quick.macros
+        self.quick.page.connect("map", lambda _page: self.chat_shorthand.show())
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
         self.per_app = per_app_page.PerAppPage(store, self.notify, self._refresh_apps)
-        self.modes = mode_page.ModePage(store, self.rows, self.save, self.open_setting)
         self.check = check_page.CheckPage(
             sources,
             version,
@@ -87,73 +96,78 @@ class Window(Adw.ApplicationWindow):
         )
 
         self.stack = stack = Adw.ViewStack()
-        self.typing = typing = pages.typing_page(self.rows, whats_new.random_tip(), self.show_tips)
-        self.teencode = pages.TeencodeGroup(store, self.teencode_off)
-        typing.add(self.teencode.group)
-        typing.add(pages.fcitx5_group(self._show, self.choose_backup_file))
-        self.emoji = emoji.EmojiPage(
-            store,
+        self.typing = typing_page.TypingPage(
             self.rows,
-            self.save_emoji_words,
-            self.disable_emoji,
-            (self.choose_emoji_export, self.choose_emoji_import),
+            ask,
+            self.say,
+            whats_new.random_tip(),
+            self.show_tips,
+            lambda: self.show_page("check"),
         )
+        self.typing.page.connect("map", lambda _page: self._typing_shown())
+        self.advanced = advanced.AdvancedPage(
+            store, self.rows, self.show_page, self.open_setting, self.teencode_off
+        )
+        self.modes = self.advanced.modes
+        self.teencode = self.advanced.teencode
         self.convert = convert.ConvertPage(self.rows, self.convert_text, self.swap_charsets)
-        self.guessing = guessing.GuessingPage(store, self.rows, ask, self.say, self.suggest_off)
         self.whats_new = whats_new.WhatsNewPage(
             self.open_setting,
             self.show_page,
             {
-                "emoji": self.emoji.page.get_title(),
-                "guessing": self.guessing.page.get_title(),
                 "convert": self.convert.page.get_title(),
-                "macros": self.macros.page.get_title(),
-                "modes": self.modes.page.get_title(),
+                "macros": self.quick.page.get_title(),
                 "per-app": self.per_app.page.get_title(),
                 "check": self.check.page.get_title(),
             },
         )
+        self.about = pages.about_page(
+            version, pages.fcitx5_group(self._show, self.choose_backup_file)
+        )
         self.named_pages = {
-            "typing": typing,
-            "guessing": self.guessing.page,
-            "emoji": self.emoji.page,
+            "typing": self.typing.page,
+            "quick": self.quick.page,
+            "advanced": self.advanced.page,
             "convert": self.convert.page,
-            "macros": self.macros.page,
-            "dictionary": self.dictionary.page,
-            "keymap": self.keymap.page,
-            "modes": self.modes.page,
-            "per-app": self.per_app.page,
             "whats-new": self.whats_new.page,
             "check": self.check.page,
-            "about": pages.about_page(version),
+            "about": self.about,
         }
-        # The Modes entry holds the per-app list as its second tab, as in the fcitx5 edition.
-        self.tab_holder = {}
-        modes = self._tabs(self.modes.page, self.per_app.page)
         for page in self.named_pages.values():
-            if page is self.per_app.page:
-                continue
-            if page is self.modes.page:
-                stack.add_titled_with_icon(modes, None, page.get_title(), page.get_icon_name())
-                continue
             tab = stack.add_titled_with_icon(page, None, page.get_title(), page.get_icon_name())
             if page is self.check.page:
                 self.check_tab = tab
+        self.side_pages = list(self.named_pages.values())
+        # Opened from a row of Advanced, with a back button to it, as in the fcitx5 edition.
+        self.tab_holder = {}
+        self.parents = {}
+        self._tabs(self.dictionary.page, self.keymap.page)
+        for name, page, title in (
+            ("per-app", self.per_app.page, self.per_app.page.get_title()),
+            ("dictionary", self.dictionary.page, _("Dictionary & keymap")),
+            ("keymap", self.keymap.page, _("Dictionary & keymap")),
+        ):
+            self.named_pages[name] = page
+            shown = self.tab_holder.get(page, page)
+            if shown not in self.parents:
+                stack.add_titled(shown, None, title)
+                self.parents[shown] = self.advanced.page
         # The check page lists findings, not settings.
         self.search_pages = [
-            typing,
-            self.guessing.page,
-            self.emoji.page,
+            self.typing.page,
+            self.quick.page,
+            self.advanced.page,
             self.convert.page,
-            self.modes.page,
-            self.macros.page,
             self.dictionary.page,
             self.keymap.page,
+            # Holds the way to the fcitx5 edition, which search found on the Typing page before.
+            self.about,
         ]
         # Header tabs cut the longer Vietnamese page names; a sidebar has room for them.
         self.split = Adw.NavigationSplitView(
             sidebar=self._sidebar_page(version), content=self._content_page()
         )
+        self._name_old_pages()
         self._count(len(self.check.findings))
         stack.connect("notify::visible-child", self._page_shown)
         self._page_shown(stack, None)
@@ -163,18 +177,34 @@ class Window(Adw.ApplicationWindow):
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 700sp"))
         narrow.add_setter(self.split, "collapsed", True)
         self.add_breakpoint(narrow)
-        # The engine's menu can switch emoji or teencode for an app while another window has the focus.
+        # The engine's menu can switch teencode for an app while another window has the focus.
         self.connect("notify::is-active", lambda w, _p: w.is_active() and w._refresh_apps())
         self.refresh()
 
+    def _name_old_pages(self):
+        # Search finds a setting by the name of the page it was on.
+        for name, moved in options.OLD_PAGE_NAMES.items():
+            for key in moved:
+                self.rows.rows[key].old_page = _(name)
+
+    def _typing_shown(self):
+        # The check may block on IBus, so it is not run again here.
+        self._show_running()
+
+    def _show_running(self):
+        page = getattr(self, "typing", None)
+        if page is not None:
+            method = self.store.values.get("InputMethod", "")
+            page.show_running(page_status.running_line(self.check.facts, method))
+
     def _sidebar_page(self, version):
         self.sidebar = Gtk.ListBox(css_classes=["navigation-sidebar"])
-        tabs = self.stack.get_pages()
-        for i in range(tabs.get_n_items()):
-            self.sidebar.append(self._sidebar_row(tabs.get_item(i)))
+        for page in self.side_pages:
+            self.sidebar.append(self._sidebar_row(self.stack.get_page(page)))
         self.sidebar.connect("row-selected", self._page_selected)
-        # Clicking the row already shown still opens it when the split view is collapsed.
-        self.sidebar.connect("row-activated", lambda _l, _r: self.split.set_show_content(True))
+        # Clicking the row already shown still opens it when the split view is collapsed, and
+        # brings back Advanced from a page opened from it.
+        self.sidebar.connect("row-activated", lambda _l, row: self._page_activated(row))
         self.results = Gtk.ListBox(css_classes=["navigation-sidebar"])
         self.results.connect("row-activated", lambda _l, row: self.open_result(row))
         self.side_stack = Gtk.Stack()
@@ -248,19 +278,19 @@ class Window(Adw.ApplicationWindow):
         self._show_row(page, row)
 
     def _tabs(self, *pages):
-        """Pages that share a sidebar entry, as tabs."""
-        self.mode_tabs = Adw.ViewStack(vexpand=True)
+        """Pages that share an entry, as tabs."""
+        self.list_tabs = Adw.ViewStack(vexpand=True)
         for page in pages:
-            self.mode_tabs.add_titled_with_icon(page, None, page.get_title(), page.get_icon_name())
+            self.list_tabs.add_titled_with_icon(page, None, page.get_title(), page.get_icon_name())
         switcher = Adw.ViewSwitcher(
-            stack=self.mode_tabs,
+            stack=self.list_tabs,
             policy=Adw.ViewSwitcherPolicy.WIDE,
             halign=Gtk.Align.CENTER,
             margin_top=6,
         )
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(switcher)
-        box.append(self.mode_tabs)
+        box.append(self.list_tabs)
         for page in pages:
             self.tab_holder[page] = box
         return box
@@ -269,7 +299,7 @@ class Window(Adw.ApplicationWindow):
         """Shows a page, opening its tab first when it is one."""
         holder = self.tab_holder.get(page)
         if holder is not None:
-            self.mode_tabs.set_visible_child(page)
+            self.list_tabs.set_visible_child(page)
             page = holder
         self.stack.set_visible_child(page)
         self.split.set_show_content(True)
@@ -278,12 +308,12 @@ class Window(Adw.ApplicationWindow):
         """The page on screen, the tab when the entry holds tabs."""
         shown = self.stack.get_visible_child()
         if shown in self.tab_holder.values():
-            return self.mode_tabs.get_visible_child()
+            return self.list_tabs.get_visible_child()
         return shown
 
     def _show_row(self, page, row):
         self._open_page(page)
-        search.focus_when_laid_out(row)
+        search.focus_when_opened(row)
 
     def open_setting(self, key):
         row = self.rows.rows.get(key)
@@ -294,7 +324,13 @@ class Window(Adw.ApplicationWindow):
 
     def show_page(self, name):
         """Shows the named page; a name this window does not have is ignored."""
-        if name in self.named_pages:
+        name = PAGE_ALIASES.get(name, name)
+        if name in OLD_SETTINGS:
+            self.open_setting(OLD_SETTINGS[name])
+        elif name in OLD_PAGES:
+            page, group = OLD_PAGES[name]
+            self._show_row(self.named_pages[page], self.advanced.open_fold(group))
+        elif name in self.named_pages:
             self._open_page(self.named_pages[name])
 
     def show_tips(self):
@@ -313,65 +349,82 @@ class Window(Adw.ApplicationWindow):
 
     def _content_page(self):
         view = Adw.ToolbarView(content=self.stack)
-        view.add_top_bar(Adw.HeaderBar())
+        header = Adw.HeaderBar()
+        # Shown on a page opened from a row of another, to go back to that one.
+        self.back = Gtk.Button(
+            icon_name="go-previous-symbolic", tooltip_text=_("Back"), visible=False
+        )
+        self.back.connect("clicked", lambda _b: self._open_page(self.parents[self.shown_page()]))
+        header.pack_start(self.back)
+        view.add_top_bar(header)
         self.content = Adw.NavigationPage(title="", child=view)
         return self.content
 
     def _page_selected(self, _sidebar, row):
         if row is None:
             return
-        self.stack.set_visible_child(self.stack.get_pages().get_item(row.get_index()).get_child())
+        page = self.side_pages[row.get_index()]
+        # Selecting the row of Advanced while one of its pages shows keeps that page.
+        if self.parents.get(self.shown_page()) is not page:
+            self.stack.set_visible_child(page)
         self.split.set_show_content(True)
 
+    def _page_activated(self, row):
+        self.stack.set_visible_child(self.side_pages[row.get_index()])
+        self.split.set_show_content(True)
+
+    def shown_page(self):
+        """The child of the page stack on screen: a page, or the tabs that hold one."""
+        return self.stack.get_visible_child()
+
     def _page_shown(self, stack, _param):
-        tab = stack.get_page(stack.get_visible_child())
-        self.content.set_title(tab.get_title())
-        tabs = stack.get_pages()
-        index = next(i for i in range(tabs.get_n_items()) if tabs.get_item(i) is tab)
+        shown = stack.get_visible_child()
+        self.content.set_title(stack.get_page(shown).get_title())
+        parent = self.parents.get(shown)
+        self.back.set_visible(parent is not None)
+        # The sidebar keeps the entry a page was opened from.
+        index = self.side_pages.index(parent or shown)
         self.sidebar.select_row(self.sidebar.get_row_at_index(index))
 
     def refresh(self):
         self.rows.refresh()
+        self.quick.show_savings()
         self.macros.refresh()
         self.dictionary.refresh()
         self.keymap.refresh()
-        self.emoji.reload()
         self.teencode.refresh()
-        self.guessing.refresh()
         self.per_app.refresh()
         self.modes.refresh()
         self.modes.refresh_apps()
         self.convert.refresh()
+        self._show_running()
         # An undo or a restore may change the charset the Check page notes.
         facts = getattr(self.check, "facts", None)
         if facts is not None and facts.output_charset != self._output_charset():
             self.check.run()
 
     def _refresh_apps(self):
-        self.emoji.refresh_apps()
+        self.store.reload_app_lists()
         self.teencode.refresh()
-        self.guessing.refresh()
         self.per_app.refresh()
         self.modes.refresh_apps()
 
     def save(self, key, value):
         self._write(lambda: self.store.set(key, value), _(options.LABELS[key]))
-        # The example and the hint show these settings.
-        if key in ("EnglishEmojiKeywords", "EmojiBuiltinWords"):
-            # These words decide which emoji have a word on.
-            self.emoji.reload()
-        elif key in (*options.EMOJI_SETTINGS, "ModeMenuKey", "ShortcutEmoji"):
-            self.emoji.refresh()
+        self.quick.show_savings()
         # A switch leaves the mode menu while the settings it needs are off.
         self.modes.refresh()
-        if key in ("ModeMenuKey", "ShortcutTeencode"):
+        # The hint shows these settings.
+        if key in ("ModeMenuKey", "ShowModeTeencode"):
             self.teencode.refresh()
-        if key in ("ModeMenuKey", "ShortcutSuggest"):
-            self.guessing.refresh()
         if key in ("DirectTyping", "OutputCharset"):
             self.check.run()
         if key in convert.SETTING_KEYS:
             self.convert.refresh()
+        self.dictionary.refresh_status()
+        self.keymap.refresh_status()
+        if key == "InputMethod":
+            self._show_running()
 
     def swap_charsets(self, values):
         self._write(lambda: self.store.set_values(values), _("Charsets"))
@@ -478,41 +531,6 @@ class Window(Adw.ApplicationWindow):
         self.keymap.refresh()
         return saved
 
-    def choose_emoji_export(self):
-        dialog = self._file_dialog(_("Export Emoji Words"), _("Emoji words"))
-        dialog.set_initial_name("ngosen-emoji-words.json")
-        dialog.save(self, None, self._on_file, dialog.save_finish, self.export_emoji_words)
-
-    def choose_emoji_import(self):
-        dialog = self._file_dialog(_("Import Emoji Words"), _("Emoji words"))
-        dialog.open(self, None, self._on_file, dialog.open_finish, self.import_emoji_words)
-
-    def export_emoji_words(self, path):
-        try:
-            count = emoji_words.export_words(self.store.emoji_edits, path)
-        except OSError as error:
-            self._show(Adw.Toast(title=_("Could not export: {}").format(reason(error)), timeout=0))
-            return
-        self._show(Adw.Toast(title=_("Saved {} words to {}.").format(count, path)))
-
-    def import_emoji_words(self, path):
-        try:
-            pairs = emoji_words.read_shared(path)
-        except (OSError, ValueError) as error:
-            self._show(Adw.Toast(title=_("Could not import: {}").format(reason(error)), timeout=0))
-            return
-        edits, added = self.emoji.words.merged(pairs)
-        if not added:
-            self._show(Adw.Toast(title=_("You already have every word in that file.")))
-            return
-        self.save_emoji_words(edits, _("{} words from the file").format(added))
-        self.emoji.reload()
-
-    def save_emoji_words(self, edits, label):
-        saved = self._write(lambda: self.store.set_emoji_edits(edits), label)
-        self.emoji.refresh()
-        return saved
-
     def teencode_off(self, app):
         try:
             changed = self.store.teencode_off_in(app)
@@ -520,41 +538,15 @@ class Window(Adw.ApplicationWindow):
             self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
             changed = False
         self.teencode.refresh()
+        self.modes.refresh_apps()
         if not changed:
             return
         toast = Adw.Toast(title=_("Teencode is off in {}.").format(app), button_label=_("_Undo"))
         toast.connect("button-clicked", lambda _t: self.undo())
         self._show(toast)
 
-    def suggest_off(self, app):
-        try:
-            changed = self.store.suggest_off_in(app)
-        except OSError as error:
-            self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
-            changed = False
-        self.guessing.refresh()
-        if not changed:
-            return
-        toast = Adw.Toast(
-            title=_("Word suggestions are off in {}.").format(app), button_label=_("_Undo")
-        )
-        toast.connect("button-clicked", lambda _t: self.undo())
-        self._show(toast)
-
     def say(self, text):
         self._show(Adw.Toast(title=text))
-
-    def disable_emoji(self, app):
-        try:
-            if not self.store.disable_emoji_in(app):
-                return
-        except OSError as error:
-            self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
-            self.refresh()
-            return
-        toast = Adw.Toast(title=_("Emoji are off in {}.").format(app), button_label=_("_Undo"))
-        toast.connect("button-clicked", lambda _t: self.undo())
-        self._show(toast)
 
     def _write(self, write, label):
         try:
@@ -570,6 +562,8 @@ class Window(Adw.ApplicationWindow):
         return True
 
     def _count(self, left):
+        # Called each time the check runs.
+        self._show_running()
         if self.check_tab is not None:
             self.check_tab.set_badge_number(left)
             self.check_tab.set_needs_attention(left > 0)
@@ -646,7 +640,7 @@ class Window(Adw.ApplicationWindow):
 
     def export_backup(self, path):
         try:
-            backup.export(self.engine, backup.Paths(self.store), path)
+            backup.export(self.engine, backup.Paths(self.store), path, self.ask)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             self._show(Adw.Toast(title=_("Cannot back up: {}").format(reason(error)), timeout=0))
             return
@@ -683,6 +677,8 @@ class Window(Adw.ApplicationWindow):
             changes, _notes = backup.plan(
                 data, backup.Paths(self.store), self.engine, self.rows.taken_keys()
             )
+            # Asked first, so an engine that does not answer stops the restore before any write.
+            kept = backup.kept_shorthand(data, self.ask)
             before = backup.replace(changes)
         except backup.RestoreError as error:
             self._show(Adw.Toast(title=str(error), timeout=0))
@@ -691,9 +687,18 @@ class Window(Adw.ApplicationWindow):
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             self._cannot_restore(error)
             return
+        if backup.restore_kept(data, self.ask):
+            toast = Adw.Toast(title=_("Restored from {}.").format(name))
+        else:
+            text = _(
+                "Restored from {}, except the chat abbreviations turned off. Type something with"
+                " Ngó Sen, then restore again."
+            )
+            toast = Adw.Toast(title=text.format(name), timeout=0)
         self._reload()
-        toast = Adw.Toast(title=_("Restored from {}.").format(name), button_label=_("_Undo"))
-        toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes))
+        self.chat_shorthand.show()
+        toast.set_button_label(_("_Undo"))
+        toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes, kept))
         self._show(toast)
 
     def confirm_defaults(self):
@@ -740,14 +745,28 @@ class Window(Adw.ApplicationWindow):
             self._show(Adw.Toast(title=text, timeout=0))
         self._reload()
 
-    def undo_restore(self, before, restored):
+    def undo_restore(self, before, restored, kept=None):
+        """kept holds the chat abbreviations turned off before a restore that replaced them."""
         try:
             if not backup.undo(before, restored):
                 text = _("The settings changed after the restore, so nothing was undone.")
                 self._show(Adw.Toast(title=text, timeout=0))
+            elif kept is not None:
+                self.undo_kept(kept)
         except OSError as error:
             self._show(Adw.Toast(title=_("Cannot save: {}").format(reason(error)), timeout=0))
         self._reload()
+
+    def undo_kept(self, kept):
+        """Puts back the abbreviations turned off before a restore; the files are already back."""
+        if backup.restore_kept({"kept_shorthand": kept}, self.ask):
+            self.chat_shorthand.show()
+            return
+        # The engine may just be busy, and nothing else holds the list from before.
+        text = _("Undone, except the chat abbreviations turned off.")
+        toast = Adw.Toast(title=text, button_label=_("_Try Again"), timeout=0)
+        toast.connect("button-clicked", lambda _t: self.undo_kept(kept))
+        self._show(toast)
 
     def _cannot_restore(self, error):
         text = _("Cannot restore: {}. Nothing was changed.").format(reason(error).rstrip("."))

@@ -23,14 +23,10 @@ namespace ngosen {
 
     IniFile parseIni(const std::string& text);
     // The spaces fcitx5 strips around a line.
-    std::string trimIni(const std::string& text);
-    // ModeOrder with the typing modes first, then the switches for an app, as fcitx5 orders the menu.
-    std::string              groupedModeOrder(const std::string& saved);
+    std::string              trimIni(const std::string& text);
     std::string              escapeIniValue(const std::string& value);
 
     std::vector<KeymapEntry> iniList(const IniFile& ini, const std::string& name);
-    // fcitx5's ngosen-emoji-words.conf: the user's changes to the default emoji keywords.
-    std::vector<EmojiWordEdit> emojiWordEdits(const IniFile& ini);
     // The values of [name], keyed 0, 1, …, as fcitx5 stores a key list.
     std::vector<std::string> iniKeyList(const IniFile& ini, const std::string& name);
 
@@ -50,37 +46,13 @@ namespace ngosen {
         bool toggleEachApp = false;
         // Opens the menu of typing modes; empty when the user turned it off.
         std::vector<std::string> modeMenuKeys;
-        // The keys that pick each mode in that menu: one letter or digit.
-        std::string shortcutSen      = "1";
-        std::string shortcutPreedit  = "q";
-        std::string shortcutOff      = "e";
-        std::string shortcutVim      = "v";
-        std::string shortcutEmoji    = "w";
-        std::string shortcutTeencode = "t";
-        std::string shortcutSuggest  = "g";
-        std::string shortcutLatex    = "l";
-        // Which modes the menu shows, and in what order; fcitx5's names.
-        bool        showModeSen      = true;
-        bool        showModePreedit  = true;
-        bool        showModeOff      = true;
-        bool        showModeVim      = true;
-        bool        showModeEmoji    = true;
-        bool        showModeTeencode = true;
-        bool        showModeSuggest  = true;
-        bool        showModeLatex    = true;
-        std::string modeOrder        = "Sen,Preedit,Off,Emoji,Suggest,Teencode,Vim,Latex";
-        // Which items the top bar menu shows, as fcitx5 hides items of its tray menu.
-        bool showMenuInputMethod     = true;
-        bool showMenuCharset         = true;
-        bool showMenuMacro           = true;
-        bool showMenuCapitalizeMacro = true;
-        bool showMenuAutoCapitalize  = true;
-        bool showMenuAutoRestore     = true;
-        bool showMenuDictionary      = true;
+        // Which per-app switches the menu lists; one the app in use has on is listed anyway. Hidden by
+        // default, as in fcitx5.
+        bool showModeVim      = false;
+        bool showModeTeencode = false;
+        bool showModeLatex    = false;
         // Menus and notices in English when "English"; Vietnamese otherwise, as in fcitx5.
         std::string uiLanguage = "Vietnamese";
-        // Moves the app to the next mode in that order; off by default, as in fcitx5.
-        std::vector<std::string> cycleModeKeys;
         // Converts the selected text with the convert options; off by default, as in fcitx5.
         std::vector<std::string> convertKeys;
     };
@@ -94,6 +66,9 @@ namespace ngosen {
     // Sets one key and keeps the rest of the file as the user or the settings window wrote it.
     std::string withSetting(const std::string& text, const std::string& key, const std::string& value);
     std::string withoutSetting(const std::string& text, const std::string& key);
+    // fcitx5 upgrades its file only when it runs, so one it left at an older SettingsVersion gets the
+    // upgrades of fcitx5's upgradeSettings() for a saved file before it is imported.
+    IniFile upgradedFcitxSettings(IniFile fcitx);
 
     struct SettingsPaths {
         std::string          configDir;      // ~/.config/ngosen
@@ -110,10 +85,7 @@ namespace ngosen {
         std::string          appModesFile() const;
         std::string          appSwitchesFile() const;
         std::string          vimAppsFile() const;
-        std::string          emojiWordsFile() const;
-        std::string          emojiAppsFile() const;
         std::string          teencodeAppsFile() const;
-        std::string          suggestAppsFile() const;
         std::string          latexAppsFile() const;
         std::string          webTerminalAppsFile() const;
         // Marks the import as done, so deleting ngosen.conf brings back the defaults.

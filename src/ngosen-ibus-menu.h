@@ -12,7 +12,7 @@
 
 namespace ngosen {
 
-    // The items of the fcitx5 edition's tray menu, shown in the GNOME input source menu.
+    // The six items of the fcitx5 edition's tray menu, the same for everyone, shown in the GNOME input source menu.
     IBusPropList*         newSettingsMenu(const IBusSettings& settings, bool english = false);
 
     constexpr const char* SettingsWindowItem = "Settings";

@@ -8,19 +8,76 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.11.0-1] — 22/12/2026
+
+Cửa sổ cài đặt còn 7 trang như bản fcitx5, có thêm Gõ ngắn, menu cố định, và bỏ gợi ý emoji, khung gợi ý chữ cùng ca
+dao. Dùng lõi Ngó Sen `ngosen-1.20.1-1`. Tải gói ở
+[release ibus-ngosen-1.11.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.11.0-1).
+
 ### Thêm
 
+- **Gõ ngắn** nay có ở bản này, tắt sẵn: Âm cuối một phím (`ah` → `anh`) và Phụ âm đầu một phím (`zi` → `đi`). Đã bật ở
+  bản fcitx5 thì mang sang (#290).
+- Khôi phục trong cửa sổ cài đặt nay nhận cả tệp sao lưu của Ngó Sen cho Windows: mang sang cài đặt, gõ tắt và chữ của
+  tôi. Mục chưa từng đổi trên Windows thì giữ như đang đặt ở Linux, riêng Tự viết hoa thì tắt như trên Windows. Chữ của
+  tôi được thêm vào từ điển đang có, không thay từ điển. Mục nào bản này không dùng được, kể cả chữ đã học, thì cửa sổ
+  báo trước khi khôi phục. Tệp sao lưu tạo ở đây nay ghi riêng những chữ bạn tự thêm vào từ điển. Chưa test với tệp từ
+  máy Windows thật (#277).
+- Tệp sao lưu nay lưu cả những chữ viết tắt khi chat bạn đã tắt riêng, như `ko`. Khôi phục thì những chữ đó lại tắt,
+  bấm **Hoàn tác** thì trở về như trước. Tệp cũ không có danh sách này thì những chữ đang tắt trên máy giữ nguyên. Tệp
+  của bản fcitx5 và của Ngó Sen cho Windows cũng mang theo danh sách này (#285).
 - Arch: gói AUR mới `ibus-ngosen-bin` tải thẳng gói đã dựng sẵn của release, không phải build trên máy (#286).
 
 ### Thay đổi
 
+- Trang **Gõ nhanh** thay trang Gõ tắt, như bản fcitx5: gõ tắt, chữ viết tắt khi chat, Phím gõ, Gõ ngắn, Dấu câu và viết
+  hoa, kèm dòng cho biết đang bớt khoảng bao nhiêu phần trăm số phím (#290).
+- Cửa sổ cài đặt nay còn 7 trang như bản fcitx5. Trang **Gõ chữ** mở đầu bằng dòng cho biết Ngó Sen đang chạy hay
+  chưa, rồi tới Sửa chữ gõ sai và Học từ chữ bạn gõ; trang Đoán chữ bỏ đi, **Đoán dấu** dời vào Nâng cao › Sửa chữ. Chú
+  thích dài có nút **Tìm hiểu thêm**, Từ điển và Sơ đồ phím báo khi chưa có tác dụng (#291).
+
 - **Tự viết hoa đầu câu và đầu dòng** nay tắt sẵn khi mới cài. Ai đang dùng Ngó Sen vẫn giữ như cũ, kể cả người cài từ
-  bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt hoặc menu thanh trên cùng (#278).
+  bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt (#278).
 - Arch: gói AUR `ibus-ngosen` nay build nhanh hơn nhờ dùng Ninja và không chạy lại bộ test đã chạy trước khi phát hành (#286).
+
+- **Sửa chữ gõ sai**, **Bung chữ viết tắt khi chat** và ba mục **Hiển thị Teencode**, **Hiển thị Vim mode**, **Hiển thị Ký hiệu LaTeX** nay tắt sẵn khi mới cài. Ai đang dùng vẫn giữ như cũ, kể cả cài đặt mang sang từ bản fcitx5 (#284).
+
+- Cập nhật lõi Ngó Sen `ngosen-1.20.0-1`: Đoán dấu giữ chữ tiếng Anh như `it`, `that`; gõ nhầm một phím giữa chữ không còn mất đuôi chữ. Cài đặt đang có giữ nguyên (#282).
+
+- Menu nguồn nhập nay có đúng sáu mục như bản fcitx5: Tiếng Việt, kiểu gõ, bảng mã, **Gõ tắt**, **Lưu nhật ký gõ** và
+  Cài đặt; không còn ẩn hay thêm mục (#283).
+
+- Menu `` ` `` nay có phím cố định: `1` Gõ Sen, `q` Gạch chân, `e` Tắt, `t` Teencode, `v` Vim mode, `l` Ký hiệu LaTeX.
+  App đang bật Teencode, Vim mode hay LaTeX vẫn thấy mục đó dù đã ẩn. Phím mở menu trùng một phím trên thì bấm `f` để gõ ra nó (#283).
+
+- Cửa sổ cài đặt có trang **Nâng cao** mới, gom Chế độ, Theo từng app, Từ điển, Sơ đồ phím, Bảng mã, Sửa chữ và Giao
+  diện thành các nhóm thu gọn như bản fcitx5. Nhóm **Có ở bản fcitx5** dời sang trang Giới thiệu. Mọi cài đặt giữ
+  nguyên, ô tìm kiếm mở đúng nhóm (#289).
+
+- **Phím chốt chữ** nay là ô **Nhấp Ctrl để giữ nguyên chữ**. Ai đã chọn Shift hay Alt vẫn giữ phím đó (#283).
+
+- Cửa sổ cài đặt không còn hiện **Bỏ dấu kiểu mới (oà, uý)**, **Gõ tự do**, **Gõ tắt chữ hoa** và **Gõ thô sau dấu /
+  đầu từ**. Các mục này vẫn chạy như đang đặt và sửa được trong `~/.config/ngosen/ngosen.conf` (#283).
+
+- Khi mới cài, gõ tắt nay vẫn bung khi đổi sang tiếng Anh, trừ trong terminal, trình soạn code như VS Code và app đã
+  chọn Tắt ở menu `` ` ``. Ai đang dùng vẫn giữ như cũ. Cửa sổ cài đặt bỏ mục **Gõ tắt cả khi đang gõ tiếng Anh** (#287).
+
+- Bỏ mục **Đoán cả trong terminal**. Đoán dấu và Sửa chữ gõ sai vẫn tắt trong terminal theo mặc định. Ai đã bật mục này
+  vẫn giữ như cũ (#287).
+
+### Bỏ
+
+- Bỏ gợi ý emoji, khung gợi ý chữ và ca dao trong Đoán dấu. Bản sao lưu cũ vẫn khôi phục được; phần không còn dùng
+  thì bỏ qua và báo trước (#281).
+
+- Bỏ đổi thứ tự và ẩn chế độ trong menu `` ` ``, phím riêng cho từng chế độ, phím chuyển chế độ kế tiếp và **Backspace
+  xoá dấu thanh**. Ai gõ VIQR hay bảng phím riêng có dùng `` ` `` thì không mở được menu này; đổi Gõ Sen trong cửa sổ cài
+  đặt (#283).
 
 ### Sửa
 
-- Trên GNOME Wayland, chế độ Gõ Sen trong app Windows chạy qua Wine không còn rối chữ (như `tiêến` thay vì `tiếng`) khi tiện ích GNOME của Ngó Sen đang tắt (#276).
+- Trên GNOME, **Cứu chữ** không còn lấy nhầm chữ đã gõ ở app trước (#287).
+- Trên GNOME Wayland, chế độ Gõ Sen trong app Windows chạy qua Wine không còn rối chữ (như `tiêến` thay vì `tiếng`) khi tiện ích GNOME của Ngó Sen đang tắt (#293).
 
 ## [1.10.1-1] — 19/12/2026
 

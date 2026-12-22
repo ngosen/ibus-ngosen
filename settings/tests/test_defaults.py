@@ -31,7 +31,7 @@ class UserChanges(UserFiles):
         self.engine = DefaultsEngine(self.folder)
         write_text(
             os.path.join(self.folder, "ngosen.conf"),
-            "FreeMarking=False\nFutureKey=kept\nToggleKey=Alt+z\n"
+            "FreeMarking=False\nEnableMacro=False\nFutureKey=kept\nToggleKey=Alt+z\n"
             "LearnDiacritics=False\nRetypeAfterSwitch=False\n",
         )
         own = {
@@ -54,8 +54,12 @@ class UserChanges(UserFiles):
         self.paths = backup.Paths(self.store)
         self.kept = {
             name: backup.read_bytes(os.path.join(self.folder, name))
-            # The fcitx5 edition's reset keeps Vim mode and LaTeX symbols too.
+            # The fcitx5 edition's reset keeps Vim mode and LaTeX symbols too. The lists of earlier
+            # releases' emoji and word suggestions are left as they are.
             for name in (
+                "ngosen-emoji-words.conf",
+                "ngosen-emoji-apps.conf",
+                "ngosen-suggest-apps.conf",
                 "ngosen-vim-apps.conf",
                 "ngosen-latex-apps.conf",
                 "ngosen-web-terminal-apps.conf",
@@ -96,10 +100,7 @@ class DefaultsTest(UserChanges, unittest.TestCase):
                 self.paths.dictionary,
                 self.paths.app_modes,
                 self.paths.app_switches,
-                self.paths.emoji_words,
-                self.paths.emoji_apps,
                 self.paths.teencode_apps,
-                self.paths.suggest_apps,
             },
         )
         self.assert_kept()
@@ -159,15 +160,15 @@ class WindowDefaultsTest(UserChanges, unittest.TestCase):
         self.assertIn("Ctrl+Shift", dialog.get_body())
         dialog.emit("response", "cancel")
         self.assertEqual(self.files(), before)
-        self.assertFalse(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertFalse(self.window.rows.rows["EnableMacro"].get_active())
         self.window.confirm_defaults().emit("response", "reset")
         self.assertEqual(self.window.toast.get_title(), "Defaults restored.")
-        self.assertTrue(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertTrue(self.window.rows.rows["EnableMacro"].get_active())
         self.assertEqual(self.store.macros, [])
         self.assert_kept()
         self.window.toast.emit("button-clicked")
         self.assertEqual(self.files(), before)
-        self.assertFalse(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertFalse(self.window.rows.rows["EnableMacro"].get_active())
         self.assertEqual(self.store.macros, [("dt", "điện thoại")])
 
     def test_undo_after_the_engine_rewrote_a_file(self):
@@ -176,7 +177,7 @@ class WindowDefaultsTest(UserChanges, unittest.TestCase):
         self.window.toast.emit("button-clicked")
         self.assertIn("ngosen-app-rules.conf", self.window.toast.get_title())
         self.assertEqual(self.store.macros, [("dt", "điện thoại")])
-        self.assertFalse(self.window.rows.rows["FreeMarking"].get_active())
+        self.assertFalse(self.window.rows.rows["EnableMacro"].get_active())
 
     def test_unreadable_file_is_said_and_nothing_changes(self):
         before = self.unreadable_dictionary()

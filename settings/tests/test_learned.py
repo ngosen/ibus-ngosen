@@ -92,6 +92,23 @@ class AskerTest(unittest.TestCase):
         self.assertTrue(ask.ran)
         self.assertEqual(os.listdir(self.folder), [])
 
+    def test_an_answer_that_cannot_be_read_is_no_answer(self):
+        def engine():
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline:
+                for name in os.listdir(self.folder):
+                    if name.startswith(learned.REQUEST_PREFIX):
+                        reply = learned.REPLY_PREFIX + name[len(learned.REQUEST_PREFIX) :]
+                        os.mkdir(os.path.join(self.folder, reply))
+                        return
+                time.sleep(0.01)
+
+        thread = threading.Thread(target=engine)
+        thread.start()
+        ask = learned.Asker(self.folder, running=lambda: True, wait=0.5)
+        self.assertIsNone(ask("ChatShorthandList"))
+        thread.join()
+
     def test_engine_running_finds_only_the_engine(self):
         proc = tempfile.mkdtemp()
         for pid, name in (("12", "bash"), ("34", "ibus-engine-ngo"), ("self", "x")):
