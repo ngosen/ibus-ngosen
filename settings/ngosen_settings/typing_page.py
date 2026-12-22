@@ -4,28 +4,11 @@
 """The Typing page, as in the fcitx5 edition: whether Ngó Sen runs, the settings everyone needs,
 fixing typos, and what Đoán dấu learned."""
 
-import threading
-
 from gi.repository import Adw, GLib, Gtk
 
 from . import learned, options
 from .i18n import _
 from .pages import preferences_group, show_status, status_row
-
-
-def in_background(work, then):
-    """Runs work() off the main loop and hands its result to then() on it."""
-
-    def run():
-        result = work()
-
-        def done():
-            then(result)
-            return GLib.SOURCE_REMOVE
-
-        GLib.idle_add(done)
-
-    threading.Thread(target=run, daemon=True).start()
 
 
 class TypingPage:
@@ -38,8 +21,7 @@ class TypingPage:
         self.corrections = learned.Corrections(ask)
         self.correction_entries = None
         self.correction_rows = []
-        self.asking = False
-        self.ask_again = False
+        self.pending = None
         self.page = Adw.PreferencesPage(title=_("Typing"), icon_name="input-keyboard-symbolic")
         self._add_header(tip, on_tip, open_check)
         for title, names in options.TYPING_GROUPS:
@@ -54,14 +36,13 @@ class TypingPage:
                 self._add_learned(group)
             self.page.add(group)
         # What the engine holds changes as the user types, so it is read each time the page shows.
-        self.page.connect("map", lambda _page: self.show_learned())
+        self.page.connect("map", lambda _page: self._ask_soon())
 
     def _add_header(self, tip, on_tip, open_check):
         group = preferences_group()
         # Lines about the setup, not settings to find.
         group.searchable = False
         self.running_row = Adw.ActionRow(use_markup=False, activatable=True)
-        self.running_row.set_subtitle(_("Typing goes wrong in an app?"))
         self.running_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
         if open_check is not None:
             self.running_row.connect("activated", lambda _r: open_check())
@@ -80,7 +61,10 @@ class TypingPage:
         self.page.add(group)
 
     def show_running(self, line):
-        self.running_row.set_title(line)
+        # With nothing known, the way to the Check page is the whole row.
+        hint = _("Typing goes wrong in an app?")
+        self.running_row.set_title(line or hint)
+        self.running_row.set_subtitle(hint if line else "")
 
     def _add_learned(self, group):
         # Not greyed with learning off: what was learned can still be seen and forgotten.
@@ -130,22 +114,27 @@ class TypingPage:
             how.add_row(label)
         group.add(how)
 
-    def show_learned(self):
-        """Asks the engine away from the main loop: this is the first page, and an engine that
-        does not answer would hold the window for seconds."""
-        if self.asking:
-            self.ask_again = True
-            return
-        self.asking = True
-        in_background(lambda: (self.learned.status(), self.corrections.entries()), self._answered)
+    def _ask_soon(self):
+        # Not while the window is being shown: this is the first page, and an engine that does
+        # not answer would keep it from drawing. The Asker's cooldown makes that one wait.
+        if self.pending is None:
+            self.pending = GLib.idle_add(self._ask_now)
 
-    def _answered(self, answers):
-        self.asking = False
-        if self.ask_again:
-            self.ask_again = False
+    def _ask_now(self):
+        self.pending = None
+        if self._on_screen():
             self.show_learned()
-            return
-        status, corrections = answers
+        return GLib.SOURCE_REMOVE
+
+    def _on_screen(self):
+        # Left or closed before the main loop came back to it; a page being switched away
+        # from stays mapped while the switch animates.
+        stack = self.page.get_ancestor(Adw.ViewStack)
+        shown = stack is None or stack.get_visible_child() is self.page
+        return shown and self.page.get_mapped()
+
+    def show_learned(self):
+        status = self.learned.status()
         self.learned_row.set_subtitle(status.line)
         show_status(
             self.table_note,
@@ -153,7 +142,7 @@ class TypingPage:
             if status.table_missing
             else "",
         )
-        self._show_corrections(*corrections)
+        self._show_corrections(*self.corrections.entries())
         if self.learned_view.get_visible():
             self._fill_view()
 

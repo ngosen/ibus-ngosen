@@ -40,11 +40,15 @@ Vietnamese names are never cut.
   left next to Kiểm tra, and its header holds the menu (Sao lưu, Khôi phục, Đưa về mặc định); the
   page's header shows its name. Below 700sp wide only one side shows, with a back button to the list.
 - Gõ chữ, as the fcitx5 edition's Typing page: a line saying whether Ngó Sen runs, from the steps of
-  Kiểm tra (IBus knows the engine and an input source lists it, whatever the English/Vietnamese state),
-  checked again each time the page shows and opening Kiểm tra on a click; a tip; Kiểu gõ (with a
+  Kiểm tra (IBus knows the engine and an input source lists it, whatever the English/Vietnamese state)
+  and opening Kiểm tra on a click. The check runs when the window opens and from Kiểm tra, not again
+  when the page shows, since it can wait on IBus; showing the page rereads only the input method
+  from the settings file, which the IBus menu may have changed. When IBus listed no engine the line
+  claims nothing and the row reads only "Gõ bị sai ở một app?". Then a tip; Kiểu gõ (with a
   keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, the Gõ thử field; then Sửa
-  lỗi gõ and Học, with what Đoán dấu learned. The engine is asked for that after the page shows,
-  away from the main loop, so an engine that does not answer never holds the window. `--page
+  lỗi gõ and Học, with what Đoán dấu learned. The engine is asked for that once the main loop runs
+  after the page shows, never while the window is built, and an engine that does not answer holds
+  the window at most once per cooldown. `--page
   guessing`, the old Đoán chữ page, opens Học từ chữ bạn gõ, and search finds its settings by that name.
 - A long hint shows its first sentences, with a "Tìm hiểu thêm" button that shows the rest in place.
 - Nâng cao, as the fcitx5 edition's Advanced page: every group starts folded with its number of

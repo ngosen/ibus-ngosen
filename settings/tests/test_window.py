@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest import mock
 
-from ngosen_settings import ini, keymap, learned, options
+from ngosen_settings import ini, keymap, options
 from ngosen_settings.store import Store, read_text, write_text
 
 try:
@@ -418,6 +418,8 @@ class WindowTest(unittest.TestCase):
         header = typing.running_row.get_ancestor(Adw.PreferencesGroup)
         self.assertTrue(typing.tip_row.is_ancestor(header))
         self.assertTrue(typing.table_note.is_ancestor(header))
+        # Not the machine running the tests: an IBus another test started may not answer.
+        self.check_with()
         self.assertEqual(typing.running_row.get_subtitle(), "Typing goes wrong in an app?")
         # Đoán dấu went with the other fixes to Advanced.
         fixing = self.window.advanced.folds[options.FIXING_GROUP]
@@ -448,25 +450,37 @@ class WindowTest(unittest.TestCase):
         typing.running_row.emit("activated")
         self.assertIs(self.window.visible_page(), self.window.check.page)
 
-    def test_the_running_line_is_checked_again_when_the_page_shows(self):
-        from tests.test_system_check import facts
-
+    def test_revisiting_typing_runs_no_check(self):
+        """A check can block on IBus for seconds; it runs when the window opens and on Check."""
         win, ran = self.window, []
-        self.check_with(in_gnome_sources=False)
-
-        def collect(*_args, **_kwargs):
-            ran.append(True)
-            return facts()
-
-        with mock.patch.object(window.check_page.system_check, "collect", side_effect=collect):
-            self.settle(lambda: win.typing.page.get_mapped())
-            shown = len(ran)
+        self.settle(lambda: win.typing.page.get_mapped())
+        with mock.patch.object(
+            window.check_page.system_check, "collect", side_effect=lambda *a, **k: ran.append(1)
+        ):
             win.show_page("convert")
             win.show_page("typing")
-            self.settle(lambda: len(ran) > shown)
-        self.assertEqual(shown, 0)
-        self.assertGreater(len(ran), shown)
+            self.settle(lambda: False, 0.3)
+        self.assertEqual(ran, [])
+
+    def test_a_tray_change_of_the_input_method_shows_on_the_next_visit(self):
+        win = self.window
+        self.check_with()
+        self.settle(lambda: win.typing.page.get_mapped())
         self.assertEqual(win.typing.running_row.get_title(), "Ngó Sen is running, typing Telex.")
+        win.show_page("convert")
+        # As the engine saves a choice from the IBus menu.
+        path = self.store.settings_file
+        write_text(path, ini.set_value(read_text(path), "InputMethod", "VNI"))
+        win.show_page("typing")
+        self.settle(lambda: "VNI" in win.typing.running_row.get_title(), 1)
+        self.assertEqual(win.typing.running_row.get_title(), "Ngó Sen is running, typing VNI.")
+
+    def test_the_running_line_makes_no_claim_when_ibus_does_not_answer(self):
+        typing = self.window.typing
+        self.check_with(engine_list_read=False)
+        self.assertEqual(typing.running_row.get_title(), "Typing goes wrong in an app?")
+        # The Check page reports such a machine as before.
+        self.assertEqual(self.window.check.findings, [])
 
     def test_long_hints_unfold_in_place(self):
         rows = self.window.rows.rows
@@ -761,33 +775,41 @@ class WindowTest(unittest.TestCase):
             "The guessing table is not installed, so Đoán dấu cannot add marks yet.",
         )
 
-    def test_opening_the_window_does_not_wait_for_the_engine(self):
-        """What was learned shows on the first page; an engine that never answers must not hold it."""
+    def learned_asks(self):
+        return [c for c, _a in self.asked if c in ("DiacriticsStatus", "LearnedCorrections")]
 
-        # As the real Asker: the first request waits it out, the next ones give up at once.
-        def silent(command, argument=""):
-            if not silent.missed:
-                silent.missed = True
-                time.sleep(learned.WAIT_SECONDS)
-
-        silent.missed = False
-
-        silent.ran = True
-        silent.fcitx5_runs = lambda: False
-        self.window.destroy()
-        started = time.monotonic()
-        self.window = window.Window(
-            None, self.store, self.window.rows.names, "1.0.0", FakeSources(), ask=silent
-        )
+    def test_the_engine_is_asked_only_once_the_main_loop_runs(self):
+        """An engine that does not answer must not hold the first page from showing."""
         typing = self.window.typing
-        self.settle(lambda: typing.page.get_mapped())
-        self.assertTrue(typing.page.get_mapped())
-        self.assertLess(time.monotonic() - started, learned.WAIT_SECONDS / 2)
-        self.settle(lambda: typing.learned_row.get_subtitle(), learned.WAIT_SECONDS * 3)
+        self.assertEqual(self.learned_asks(), [])
+        self.window.present()
+        self.assertEqual(self.learned_asks(), [])
+        self.settle(lambda: typing.learned_row.get_subtitle())
+        self.assertEqual(self.learned_asks(), ["DiacriticsStatus", "LearnedCorrections"])
+        self.assertEqual(typing.learned_row.get_subtitle(), "Nothing learned yet.")
+
+    def test_stop_changing_then_a_refresh_keeps_the_removal(self):
+        win, page = self.window, self.window.typing
+        self.settle(lambda: page.correction_rows)
+        win.show_page("convert")
+        win.show_page("typing")
+        self.answers["LearnedCorrections"] = ("true", "")
+        page.drop_correction("cvais")
+        self.settle(lambda: False, 0.3)
+        self.assertEqual(page.correction_rows, [])
         self.assertEqual(
-            typing.learned_row.get_subtitle(),
-            "Ngó Sen did not answer, so this may not show all it learned. Try again.",
+            page.corrections_list.get_subtitle(), "It changes no word you typed over yet."
         )
+
+    def test_a_hidden_typing_page_asks_nothing(self):
+        win = self.window
+        self.settle(lambda: win.typing.learned_row.get_subtitle())
+        asked = len(self.asked)
+        win.show_page("convert")
+        win.show_page("typing")
+        win.show_page("convert")
+        self.settle(lambda: False, 0.3)
+        self.assertEqual(self.asked[asked:], [])
 
     def test_forget_asks_first(self):
         page = self.window.typing

@@ -36,6 +36,10 @@ class RunningTest(unittest.TestCase):
                     page_status.running_line(missing, "Telex"), "Ngó Sen is not running."
                 )
 
+    def test_no_claim_when_ibus_gave_no_engine_list(self):
+        # IBus timed out or printed nothing: whether Ngó Sen runs is not known.
+        self.assertEqual(page_status.running_line(facts(engine_list_read=False), "Telex"), "")
+
     def test_outside_gnome_an_unknown_list_does_not_stop_it(self):
         self.assertTrue(sc.ready(facts(env={}, in_gnome_sources=None, in_ibus_engines=None)))
         self.assertTrue(sc.ready(facts(in_gnome_sources=None, in_ibus_engines=True)))

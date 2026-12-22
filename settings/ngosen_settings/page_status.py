@@ -8,7 +8,10 @@ from .i18n import _
 
 
 def running_line(facts, method):
-    """The Typing page opens with this, from what the Check page found."""
+    """The Typing page opens with this, from what the Check page found; empty when IBus gave
+    no answer to tell by."""
+    if facts.ibus_running and not facts.engine_list_read:
+        return ""
     if not system_check.ready(facts):
         return _("Ngó Sen is not running.")
     return _("Ngó Sen is running, typing {method}.").format(method=method)
