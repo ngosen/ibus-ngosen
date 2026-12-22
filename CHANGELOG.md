@@ -36,7 +36,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - Cửa sổ cài đặt có trang **Nâng cao** mới, gom Chế độ, Theo từng app, Từ điển, Sơ đồ phím, Bảng mã, Sửa chữ và Giao
   diện thành các nhóm thu gọn như bản fcitx5. Nhóm **Có ở bản fcitx5** dời sang trang Giới thiệu. Mọi cài đặt giữ
-  nguyên, ô tìm kiếm mở đúng nhóm (#PRA).
+  nguyên, ô tìm kiếm mở đúng nhóm (#289).
 
 - **Phím chốt chữ** nay là ô **Nhấp Ctrl để giữ nguyên chữ**. Ai đã chọn Shift hay Alt vẫn giữ phím đó (#283).
 
