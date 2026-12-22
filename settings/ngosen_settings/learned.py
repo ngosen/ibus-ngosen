@@ -10,6 +10,7 @@ what was learned in the same files, so either reads what the other learned.
 
 import os
 import tempfile
+import threading
 import time
 from collections import namedtuple
 
@@ -98,8 +99,14 @@ class Asker:
         # An engine that missed one request misses the next ones too, so a page asking a few
         # in a row does not wait for each.
         self.silent_until = 0.0
+        # The Typing page asks from a thread while other pages ask from the main loop.
+        self.lock = threading.Lock()
 
     def __call__(self, command, argument=""):
+        with self.lock:
+            return self._ask(command, argument)
+
+    def _ask(self, command, argument):
         self.ran = self.running()
         if not self.ran or time.monotonic() < self.silent_until:
             return None

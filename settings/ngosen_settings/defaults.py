@@ -49,8 +49,8 @@ def warning(current, defaults):
         " except Vim mode and LaTeX symbols, are cleared too. You can undo this right after."
     )
     kept = _(
-        "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Word"
-        " guessing page clears it."
+        "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Typing"
+        " page clears it."
     )
     text = f"{cleared} {kept}"
     if current.get("ToggleKey") == defaults.get("ToggleKey"):

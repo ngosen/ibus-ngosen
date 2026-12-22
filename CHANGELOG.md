@@ -25,6 +25,9 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - Trang **Gõ nhanh** thay trang Gõ tắt, như bản fcitx5: gõ tắt, chữ viết tắt khi chat, Phím gõ, Gõ ngắn, Dấu câu và viết
   hoa, kèm dòng cho biết đang bớt khoảng bao nhiêu phần trăm số phím (#290).
+- Cửa sổ cài đặt nay còn 7 trang như bản fcitx5. Trang **Gõ chữ** mở đầu bằng dòng cho biết Ngó Sen đang chạy hay
+  chưa, rồi tới Sửa chữ gõ sai và Học từ chữ bạn gõ; trang Đoán chữ bỏ đi, **Đoán dấu** dời vào Nâng cao › Sửa chữ. Chú
+  thích dài có nút **Tìm hiểu thêm**, Từ điển và Sơ đồ phím báo khi chưa có tác dụng (#PRC).
 
 - **Tự viết hoa đầu câu và đầu dòng** nay tắt sẵn khi mới cài. Ai đang dùng Ngó Sen vẫn giữ như cũ, kể cả người cài từ
   bản 1.10 đang được bật sẵn. Muốn bật thì vào cửa sổ cài đặt (#278).

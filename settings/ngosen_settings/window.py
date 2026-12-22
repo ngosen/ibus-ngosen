@@ -21,16 +21,17 @@ from . import (  # noqa: E402
     check_page,
     convert,
     defaults,
-    guessing,
     i18n,
     ini,
     keys,
     macro_file,
     options,
+    page_status,
     pages,
     per_app_page,
     quick,
     search,
+    typing_page,
     whats_new,
 )
 from .i18n import _  # noqa: E402
@@ -42,6 +43,9 @@ APP_ID = "io.github.ngosen.IBusNgoSen"
 OLD_PAGES = {"modes": ("advanced", options.MODE_GROUP)}
 # Pages that became part of another; the engine still opens the macros by this name.
 PAGE_ALIASES = {"macros": "quick"}
+# Pages that went, opened at the setting their name stands for now. The engine's notice about
+# learning opens "guessing".
+OLD_SETTINGS = {"guessing": "LearnDiacritics"}
 # A file dialog the user closed; older GTK has no CANCELLED.
 CLOSED_DIALOG = [
     getattr(Gtk.DialogError, name)
@@ -65,7 +69,7 @@ class Window(Adw.ApplicationWindow):
         # Asks the running engine what it learned; the tests pass their own.
         ask = ask or Asker()
         self.ask = ask
-        self.chat_shorthand = guessing.ChatShorthandGroup(self.rows, ask, self.say)
+        self.chat_shorthand = quick.ChatShorthandGroup(self.rows, ask, self.say)
         files = (self.choose_macro_export, self.choose_macro_import, self.take_file_macros)
         self.quick = quick.QuickPage(
             store,
@@ -92,19 +96,26 @@ class Window(Adw.ApplicationWindow):
         )
 
         self.stack = stack = Adw.ViewStack()
-        self.typing = typing = pages.typing_page(self.rows, whats_new.random_tip(), self.show_tips)
+        self.typing = typing_page.TypingPage(
+            self.rows,
+            ask,
+            self.say,
+            whats_new.random_tip(),
+            self.show_tips,
+            lambda: self.show_page("check"),
+        )
+        self.typing_shown = False
+        self.typing.page.connect("map", lambda _page: self._typing_shown())
         self.advanced = advanced.AdvancedPage(
             store, self.rows, self.show_page, self.open_setting, self.teencode_off
         )
         self.modes = self.advanced.modes
         self.teencode = self.advanced.teencode
         self.convert = convert.ConvertPage(self.rows, self.convert_text, self.swap_charsets)
-        self.guessing = guessing.GuessingPage(self.rows, ask, self.say)
         self.whats_new = whats_new.WhatsNewPage(
             self.open_setting,
             self.show_page,
             {
-                "guessing": self.guessing.page.get_title(),
                 "convert": self.convert.page.get_title(),
                 "macros": self.quick.page.get_title(),
                 "per-app": self.per_app.page.get_title(),
@@ -115,8 +126,7 @@ class Window(Adw.ApplicationWindow):
             version, pages.fcitx5_group(self._show, self.choose_backup_file)
         )
         self.named_pages = {
-            "typing": typing,
-            "guessing": self.guessing.page,
+            "typing": self.typing.page,
             "quick": self.quick.page,
             "advanced": self.advanced.page,
             "convert": self.convert.page,
@@ -145,8 +155,7 @@ class Window(Adw.ApplicationWindow):
                 self.parents[shown] = self.advanced.page
         # The check page lists findings, not settings.
         self.search_pages = [
-            typing,
-            self.guessing.page,
+            self.typing.page,
             self.quick.page,
             self.advanced.page,
             self.convert.page,
@@ -159,6 +168,7 @@ class Window(Adw.ApplicationWindow):
         self.split = Adw.NavigationSplitView(
             sidebar=self._sidebar_page(version), content=self._content_page()
         )
+        self._name_old_pages()
         self._count(len(self.check.findings))
         stack.connect("notify::visible-child", self._page_shown)
         self._page_shown(stack, None)
@@ -171,6 +181,24 @@ class Window(Adw.ApplicationWindow):
         # The engine's menu can switch teencode for an app while another window has the focus.
         self.connect("notify::is-active", lambda w, _p: w.is_active() and w._refresh_apps())
         self.refresh()
+
+    def _name_old_pages(self):
+        # Search finds a setting by the name of the page it was on.
+        for name, moved in options.OLD_PAGE_NAMES.items():
+            for key in moved:
+                self.rows.rows[key].old_page = _(name)
+
+    def _typing_shown(self):
+        # The window opens on this page right after the check ran; later it may have changed.
+        if self.typing_shown:
+            self.check.run()
+        self.typing_shown = True
+
+    def _show_running(self):
+        page = getattr(self, "typing", None)
+        if page is not None:
+            method = self.store.values.get("InputMethod", "")
+            page.show_running(page_status.running_line(self.check.facts, method))
 
     def _sidebar_page(self, version):
         self.sidebar = Gtk.ListBox(css_classes=["navigation-sidebar"])
@@ -300,7 +328,9 @@ class Window(Adw.ApplicationWindow):
     def show_page(self, name):
         """Shows the named page; a name this window does not have is ignored."""
         name = PAGE_ALIASES.get(name, name)
-        if name in OLD_PAGES:
+        if name in OLD_SETTINGS:
+            self.open_setting(OLD_SETTINGS[name])
+        elif name in OLD_PAGES:
             page, group = OLD_PAGES[name]
             self._show_row(self.named_pages[page], self.advanced.open_fold(group))
         elif name in self.named_pages:
@@ -370,6 +400,7 @@ class Window(Adw.ApplicationWindow):
         self.modes.refresh()
         self.modes.refresh_apps()
         self.convert.refresh()
+        self._show_running()
         # An undo or a restore may change the charset the Check page notes.
         facts = getattr(self.check, "facts", None)
         if facts is not None and facts.output_charset != self._output_charset():
@@ -393,6 +424,10 @@ class Window(Adw.ApplicationWindow):
             self.check.run()
         if key in convert.SETTING_KEYS:
             self.convert.refresh()
+        self.dictionary.refresh_status()
+        self.keymap.refresh_status()
+        if key == "InputMethod":
+            self._show_running()
 
     def swap_charsets(self, values):
         self._write(lambda: self.store.set_values(values), _("Charsets"))
@@ -530,6 +565,8 @@ class Window(Adw.ApplicationWindow):
         return True
 
     def _count(self, left):
+        # Called each time the check runs.
+        self._show_running()
         if self.check_tab is not None:
             self.check_tab.set_badge_number(left)
             self.check_tab.set_needs_attention(left > 0)
