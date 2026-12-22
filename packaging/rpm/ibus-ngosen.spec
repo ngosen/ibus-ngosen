@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.11.0
+Version:        1.11.1
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -81,6 +81,15 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Wed Dec 23 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.11.1-1
+- Tone marks go wrong less often in Windows apps run through Wine or
+  Proton on Wayland.
+- With Teencode on, a word whose tone mark was changed at the end no
+  longer turns back into keys on Space.
+- Macros with symbols expand after Space in Sublime Text, and right
+  after another expansion in Excel Online on Chrome.
+- Core ngosen-1.20.2-1.
+
 * Tue Dec 22 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.11.0-1
 - The settings window has seven pages as in the fcitx5 edition:
   Typing, Quick typing and Advanced gather the settings.
