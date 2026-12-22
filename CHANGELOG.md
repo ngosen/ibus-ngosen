@@ -77,6 +77,7 @@ dao. Dùng lõi Ngó Sen `ngosen-1.20.1-1`. Tải gói ở
 ### Sửa
 
 - Trên GNOME, **Cứu chữ** không còn lấy nhầm chữ đã gõ ở app trước (#287).
+- Trên GNOME Wayland, chế độ Gõ Sen trong app Windows chạy qua Wine không còn rối chữ (như `tiêến` thay vì `tiếng`) khi tiện ích GNOME của Ngó Sen đang tắt (#293).
 
 ## [1.10.1-1] — 19/12/2026
 
