@@ -8,6 +8,18 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.11.1-1] — 23/12/2026
+
+Sửa chữ Teencode bung thành phím và gõ tắt có ký hiệu không bung. Dùng lõi Ngó Sen `ngosen-1.20.2-1`. Tải gói ở
+[release ibus-ngosen-1.11.1-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.11.1-1).
+
+### Sửa
+
+- Trong app bật **Teencode**, chữ được đổi dấu ngay cuối từ nay không bung thành phím khi bấm dấu cách, như `gofr` ra
+  `gỏ` (ngosen/ngosen#1568).
+- Gõ tắt có ký hiệu, như `g.h` hay `>=`, nay bung được sau dấu cách trong Sublime Text, và ngay sau một chữ vừa bung
+  trong Excel Online trên Chrome, như `vn g.h` (ngosen/ngosen#1397).
+
 ## [1.11.0-1] — 22/12/2026
 
 Cửa sổ cài đặt còn 7 trang như bản fcitx5, có thêm Gõ ngắn, menu cố định, và bỏ gợi ý emoji, khung gợi ý chữ cùng ca
