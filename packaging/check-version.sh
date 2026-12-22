@@ -31,6 +31,14 @@ check rpm "$(spec_version rpm/ibus-ngosen.spec)" "$want"
 check rpm/opensuse "$(spec_version rpm/opensuse/ibus-ngosen.spec)" "$want"
 check arch/PKGBUILD "$(pkgbuild_version arch/PKGBUILD)" "$want"
 check aur/PKGBUILD "$(pkgbuild_version aur/PKGBUILD)" "$want"
+check aur/bin/PKGBUILD "$(pkgbuild_version aur/bin/PKGBUILD)" "$want"
+
+# The prebuilt package installs what packaging/arch built, so it needs the same packages.
+depends_of() {
+    sed -n '/^depends=/,/)$/p' "$1"
+}
+check "aur/bin/PKGBUILD depends" "$(depends_of aur/bin/PKGBUILD)" "$(depends_of arch/PKGBUILD)"
+
 # rpmbuild warns about a changelog date whose weekday is wrong, and dpkg does not check at all.
 weekday_of() {
     LC_ALL=C date -d "$1" +%a
