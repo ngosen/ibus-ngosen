@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.11.0-1] — 22/12/2026
+
+Cửa sổ cài đặt còn 7 trang như bản fcitx5, có thêm Gõ ngắn, menu cố định, và bỏ gợi ý emoji, khung gợi ý chữ cùng ca
+dao. Dùng lõi Ngó Sen `ngosen-1.20.1-1`. Tải gói ở
+[release ibus-ngosen-1.11.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.11.0-1).
+
 ### Thêm
 
 - **Gõ ngắn** nay có ở bản này, tắt sẵn: Âm cuối một phím (`ah` → `anh`) và Phụ âm đầu một phím (`zi` → `đi`). Đã bật ở
