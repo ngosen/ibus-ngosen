@@ -894,6 +894,35 @@ if no_x:
     check(app.text == "xin việt ", "portal, Alacritty: the words", app.text)
     check(not any("\x7f" in c for c in app.commits), "portal, Alacritty: no DEL", app.commits)
 
+    # GNOME Shell relays the next app through the same context: what was typed in the app left
+    # behind is neither Cứu chữ's to retype nor the start of a macro.
+    write_file(
+        os.path.join(config_dir, "ngosen-macro-table.conf"), "[Macro/0]\nKey=ko\nValue=không\n"
+    )
+
+    def typed_before_app_change(keys, then, change):
+        portal.focus("org.gnome.TextEditor.desktop")
+        app = App("gnome-shell")
+        tap_ctrl_shift(app)
+        app.type(keys)
+        if change:
+            portal.focus("org.gnome.Calculator.desktop")
+        then(app)
+        pump(300)
+        if os.path.exists(english_mark_path):
+            tap_ctrl_shift(app)
+        app.close()
+        return app.text
+
+    got = typed_before_app_change("vieetj", tap_ctrl_shift, False)
+    check(got == "việt", "portal, same app: Cứu chữ retypes", got)
+    got = typed_before_app_change("vieetj", tap_ctrl_shift, True)
+    check(got == "vieetj", "portal, another app: Cứu chữ leaves the earlier app's text", got)
+    got = typed_before_app_change("k", lambda app: app.type("o "), False)
+    check(got == "không ", "portal, same app: a macro in English expands", got)
+    got = typed_before_app_change("k", lambda app: app.type("o "), True)
+    check(got == "ko ", "portal, another app: keys from the earlier app start no macro", got)
+
     # The app is named with the underline too.
     set_setting("DirectTyping", "False")
     write_file(
@@ -934,10 +963,28 @@ if no_x:
     check(not any("\x7f" in c for c in app.commits), "portal, Shell restarted: named", app.commits)
     # A click in the top bar menu reaches the engine through the fake context, about the app the
     # portal names then: an app closed since it had the focus keeps its own choice.
-    set_setting("ToggleScope", "Each app")
     tray = TrayPanel()
     bus.request_name(IBus.SERVICE_PANEL, 0)
     pump(300)
+    # Cứu chữ's offer is still in the panel after the app changed; a click must not change the new app.
+    portal.focus("org.gnome.TextEditor.desktop")
+    app = App("gnome-shell")
+    tap_ctrl_shift(app)
+    app.type("xin chaof the")
+    tray.tables = 0
+    tap_ctrl_shift(app)
+    offered = tray.tables
+    portal.focus("org.gnome.Calculator.desktop")
+    pump(300)
+    tray.candidate_clicked(0, 1, 0)
+    pump(300)
+    check(
+        offered > 0 and app.text == "xin chaof the",
+        "portal, another app: a click on the earlier app's offer changes nothing",
+        (offered, app.text),
+    )
+    app.close()
+    set_setting("ToggleScope", "Each app")
     portal.focus("org.gnome.TextEditor.desktop")
     app = App("gnome-shell")
     tap_ctrl_shift(app)
@@ -1821,11 +1868,27 @@ def macro_in_english(name, before="", between=None, after="", **kwargs):
     return app.text
 
 
-got = macro_in_english("macro-english-off")
-check(got == "ko ", "macro in English: off by default", got)
-set_setting("EnableMacroInOffMode", "True")
 got = macro_in_english("macro-english")
-check(got == "không ", "macro in English: expands", got)
+check(got == "không ", "macro in English: expands by default, as in fcitx5", got)
+got = macro_in_english("macro-english-terminal", purpose=IBus.InputPurpose.TERMINAL)
+check(got == "ko ", "macro in English: not in a terminal", got)
+got = macro_in_english("gtk3-im:code")
+check(got == "ko ", "macro in English: not in a code editor", got)
+# An app set to Off from the mode menu, such as a game, gets its keys untouched.
+app = App("macro-english-app-off")
+app.key(IBus.KEY_grave)
+pump(200)
+app.key(IBus.KEY_e)
+pump(500)
+app.type("ko ")
+with open(os.path.join(config_dir, "ngosen-app-rules.conf")) as f:
+    rules = f.read().splitlines()
+check(
+    app.text == "ko " and "macro-english-app-off=0" in rules,
+    "macro in English: not in an app set to Off",
+    (app.text, rules),
+)
+app.close()
 got = macro_in_english("macro-english-no-text", surrounding=False)
 check(got == "không ", "macro in English: a field without text deletes with keys", got)
 got = macro_in_english("gnome-shell", surrounding=False)

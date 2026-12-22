@@ -259,6 +259,9 @@ namespace {
         bool latexHere    = false;
         // Where this field's choices are kept when it loses focus.
         std::string context;
+        // The app the last key went to. GNOME Shell relays every app through one context, so the app
+        // can change with no focus change.
+        std::string app;
         guint       menuCursor = 0;
         guint       menuTimer  = 0;
         guint       clickTimer = 0;
@@ -281,6 +284,19 @@ namespace {
             if (realMode == ngosen::Mode::Sen)
                 state->activate(ngosen::Mode::Sen, false);
             return typesEnglish() != wasEnglish;
+        }
+
+        // As fcitx5 does when GNOME Shell focuses another app: nothing typed in the app left behind is Cứu
+        // chữ's to offer here, and keys it got in English are no abbreviation here.
+        bool leaveAppIfChanged() {
+            std::string now = currentApp(*host);
+            if (now == app)
+                return false;
+            app = std::move(now);
+            state->leaveApp();
+            if (typesEnglish())
+                state->reset();
+            return true;
         }
 
         // GNOME's portal may name the app only after focus-in, so the mode follows the app between words.
@@ -796,6 +812,8 @@ namespace {
         applyPendingReset(*session);
         if (session->applyNewSettings())
             showLanguageItem(engine);
+        // Before the toggle key, which would offer the previous app's text to Cứu chữ.
+        session->leaveAppIfChanged();
         if ((state & IBUS_RELEASE_MASK) == 0 && !ngosen::IBusKeyPress(keyval, keycode, state).isModifier() && session->followApp())
             showLanguageItem(engine);
         // Shown until the next key typed, not the release of the toggle key itself.
@@ -829,6 +847,7 @@ namespace {
         // The portal may name the app after focus-in, so its switches are looked up at each key.
         session->state->setVimKeys(vimModeHere(*session));
         session->state->setTeencodeOn(teencodeHere(*session));
+        session->state->setAppKeptOff(appModes().find(currentApp(*session->host)) == ngosen::AppMode::Off);
         // Setting it drops a command typed so far, so only a change is passed on.
         if (const bool latex = latexHere(*session); latex != session->state->latexOn())
             session->state->setLatexOn(latex);
@@ -1178,7 +1197,9 @@ namespace {
         if (session == nullptr)
             return;
         if (!session->menuOpen) {
-            session->host->clickCandidate(index);
+            // The panel may still show the offer of the app GNOME Shell left.
+            if (!session->leaveAppIfChanged())
+                session->host->clickCandidate(index);
             return;
         }
         const auto items = menuItems(*session);

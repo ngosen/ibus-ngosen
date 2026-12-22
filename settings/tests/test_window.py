@@ -307,34 +307,27 @@ class WindowTest(unittest.TestCase):
         self.window.show_page("guessing")
         self.assertIs(self.window.stack.get_visible_child(), page)
 
-    def test_settings_that_need_guessing_grey_out(self):
+    def test_settings_that_need_a_switch_grey_out(self):
         rows = self.window.rows.rows
         rows["GuessDiacritics"].set_active(False)
-        self.assertEqual(self.settings()["GuessDiacritics"], "False")
-        # Fixing typos works and learns with Đoán dấu off.
-        for key in ("GuessInTerminals", "LearnDiacritics"):
-            self.assertTrue(rows[key].get_sensitive(), key)
-        rows["FixTypos"].set_active(False)
-        self.assertFalse(rows["GuessInTerminals"].get_sensitive())
-        # Undo puts the switch back, and what needs it with it.
-        self.window.undo()
-        self.assertTrue(rows["GuessInTerminals"].get_sensitive())
-        rows["ChatShorthand"].set_active(False)
-        self.assertFalse(rows["ChatShorthandInTerminals"].get_sensitive())
-
-    def test_terminals_follow_the_switches_they_need(self):
-        rows = self.window.rows.rows
         rows["FixTypos"].set_active(False)
         self.assertEqual(self.settings()["FixTypos"], "False")
-        # Đoán dấu is still on: terminals need either one.
-        self.assertTrue(rows["GuessInTerminals"].get_sensitive())
-        rows["GuessDiacritics"].set_active(False)
-        self.assertFalse(rows["GuessInTerminals"].get_sensitive())
         # Learning runs with both off.
         self.assertTrue(rows["LearnDiacritics"].get_sensitive())
-        rows["FixTypos"].set_active(True)
-        for key in ("GuessInTerminals", "LearnDiacritics"):
-            self.assertTrue(rows[key].get_sensitive(), key)
+        rows["ChatShorthand"].set_active(True)
+        self.assertTrue(rows["ChatShorthandInTerminals"].get_sensitive())
+        rows["ChatShorthand"].set_active(False)
+        self.assertFalse(rows["ChatShorthandInTerminals"].get_sensitive())
+        # Undo puts the switch back, and what needs it with it.
+        self.window.undo()
+        self.assertTrue(rows["ChatShorthandInTerminals"].get_sensitive())
+
+    def test_macros_in_english_and_guessing_in_terminals_are_hidden(self):
+        # As in fcitx5: the engine still reads them, and a value saved earlier stays.
+        for key in ("EnableMacroInOffMode", "GuessInTerminals"):
+            self.assertNotIn(key, self.window.rows.rows, key)
+            self.assertIn(key, options.HIDDEN_SETTINGS, key)
+        self.assertEqual(options.MACRO_SWITCHES, ["EnableMacro"])
 
     def test_no_emoji_suggestion_box_or_sayings(self):
         for key in (
@@ -355,10 +348,9 @@ class WindowTest(unittest.TestCase):
         self.assertNotIn("emoji", self.window.named_pages)
         self.assertEqual(window.search.find(self.window.search_pages, "emoji"), [])
 
-    def test_fix_typos_sits_with_the_fixing_settings(self):
+    def test_fix_typos_has_a_group_of_its_own(self):
         rows = self.window.rows.rows
         group = rows["FixTypos"].get_ancestor(Adw.PreferencesGroup)
-        self.assertIs(rows["GuessInTerminals"].get_ancestor(Adw.PreferencesGroup), group)
         self.assertIsNot(rows["GuessDiacritics"].get_ancestor(Adw.PreferencesGroup), group)
 
     def test_learned_and_corrections_come_from_the_engine(self):

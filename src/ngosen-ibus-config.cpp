@@ -264,17 +264,16 @@ namespace ngosen {
         IBusSettings settings;
         settings.toggleKeys   = defaultToggleKeys();
         settings.modeMenuKeys = defaultModeMenuKeys();
-        // The default from before the core changed it, until new installs move to the core's.
-        settings.options.enableMacroInOffMode = false;
         return settings;
     }
 
     namespace {
         // What a file from an earlier release meant by leaving out a key it did not have yet.
         IBusSettings earlierDefaults() {
-            IBusSettings settings          = defaultSettings();
-            settings.options.fixTypos      = true;
-            settings.options.chatShorthand = true;
+            IBusSettings settings                 = defaultSettings();
+            settings.options.fixTypos             = true;
+            settings.options.chatShorthand        = true;
+            settings.options.enableMacroInOffMode = false;
             for (const auto& item : ShownItems)
                 settings.*item.second = true;
             return settings;

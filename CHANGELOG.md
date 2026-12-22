@@ -39,6 +39,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Cửa sổ cài đặt không còn hiện **Bỏ dấu kiểu mới (oà, uý)**, **Gõ tự do**, **Gõ tắt chữ hoa** và **Gõ thô sau dấu /
   đầu từ**. Các mục này vẫn chạy như đang đặt và sửa được trong `~/.config/ngosen/ngosen.conf` (#283).
 
+- Khi mới cài, gõ tắt nay vẫn bung khi đổi sang tiếng Anh, trừ trong terminal, trình soạn code như VS Code và app đã
+  chọn Tắt ở menu `` ` ``. Ai đang dùng vẫn giữ như cũ. Cửa sổ cài đặt bỏ mục **Gõ tắt cả khi đang gõ tiếng Anh** (#287).
+
+- Bỏ mục **Đoán cả trong terminal**. Đoán dấu và Sửa chữ gõ sai vẫn tắt trong terminal theo mặc định. Ai đã bật mục này
+  vẫn giữ như cũ (#287).
+
 ### Bỏ
 
 - Bỏ gợi ý emoji, khung gợi ý chữ và ca dao trong Đoán dấu. Bản sao lưu cũ vẫn khôi phục được; phần không còn dùng
@@ -47,6 +53,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Bỏ đổi thứ tự và ẩn chế độ trong menu `` ` ``, phím riêng cho từng chế độ, phím chuyển chế độ kế tiếp và **Backspace
   xoá dấu thanh**. Ai gõ VIQR hay bảng phím riêng có dùng `` ` `` thì không mở được menu này; đổi Gõ Sen trong cửa sổ cài
   đặt (#283).
+
+### Sửa
+
+- Trên GNOME, **Cứu chữ** không còn lấy nhầm chữ đã gõ ở app trước (#287).
 
 ## [1.10.1-1] — 19/12/2026
 

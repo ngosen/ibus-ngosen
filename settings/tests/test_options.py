@@ -33,10 +33,8 @@ class ChoicesTest(unittest.TestCase):
 
 
 class DependsTest(unittest.TestCase):
-    def test_terminals_need_either_switch(self):
-        self.assertEqual(
-            set(options.controllers("GuessInTerminals")), {"GuessDiacritics", "FixTypos"}
-        )
+    def test_terminal_abbreviations_need_chat_abbreviations(self):
+        self.assertEqual(tuple(options.controllers("ChatShorthandInTerminals")), ("ChatShorthand",))
 
     def test_learning_needs_neither_switch(self):
         self.assertEqual(tuple(options.controllers("LearnDiacritics")), ())

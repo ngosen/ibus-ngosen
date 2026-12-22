@@ -150,14 +150,6 @@ msgid "Enable Macro"
 msgstr "Bật gõ tắt"
 
 #: settings/ngosen_settings/options.py
-msgid "Macros while typing English"
-msgstr "Gõ tắt cả khi đang gõ tiếng Anh"
-
-#: settings/ngosen_settings/options.py
-msgid "With Enable Macro on, a macro such as ko → không expands even in English."
-msgstr "Khi đã bật gõ tắt, từ gõ tắt như ko → không vẫn ra cả khi đang gõ tiếng Anh."
-
-#: settings/ngosen_settings/options.py
 msgid "Time Format ($TIME in macro)"
 msgstr "Định dạng giờ ($TIME trong gõ tắt)"
 
@@ -1651,9 +1643,6 @@ msgstr "Cả trong terminal, kèm sửa phím gõ nhầm"
 msgid "Add marks to words typed without them"
 msgstr "Thêm dấu cho chữ gõ không dấu (Đoán dấu)"
 
-msgid "Guess in terminals too"
-msgstr "Đoán cả trong terminal"
-
 msgid "Learn from what you type"
 msgstr "Học từ chữ bạn gõ"
 
@@ -1665,9 +1654,6 @@ msgstr "Cho ai chat trong app terminal, ở kiểu Gõ Sen. Lệnh gõ ra cũng 
 
 msgid "Adds marks to words typed without them: toi di hoc becomes toi đi học, tôi khong biet becomes tôi không biết. It also changes words meant without marks, such as mac, so it is off by default. Once a sentence has a word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday typing; do not expect much from whole sentences typed without marks. Never in password fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and type it again."
 msgstr "Thêm dấu cho chữ gõ không dấu: toi di hoc thành toi đi học, tôi khong biet thành tôi không biết. Nó cũng đổi cả chữ bạn cố ý gõ không dấu, như mac, nên được tắt sẵn. Khi câu đã có chữ bạn gõ có dấu, chữ không dấu vốn đã là một chữ đúng thì giữ nguyên: tôi thay pin vẫn là thay. Chữ đầu câu giữ dấu như bạn gõ. Làm cho việc gõ hằng ngày; đừng trông nhiều vào cả câu gõ không dấu. Không đoán trong ô mật khẩu. Trên IBus, chữ đã đoán không trả lại được bằng Backspace hay Ctrl: xoá chữ đó rồi gõ lại."
-
-msgid "Adds marks and fixes typos in terminals too. A terminal does not let Ngó Sen read back what you typed, so changes there are wrong more often."
-msgstr "Thêm dấu và sửa chữ gõ sai cả trong terminal. Terminal không cho Ngó Sen đọc lại chữ đã gõ, nên ở đó chữ bị đổi sai nhiều hơn."
 
 msgid "Words you type with marks are kept on this computer so guesses fit how you write, even while adding marks and fixing typos are off. Never in password fields, and never sent anywhere."
 msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán hợp cách bạn viết, kể cả khi đang tắt Đoán dấu và Sửa chữ gõ sai. Không học ô mật khẩu, không gửi đi đâu."
