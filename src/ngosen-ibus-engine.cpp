@@ -288,14 +288,15 @@ namespace {
 
         // As fcitx5 does when GNOME Shell focuses another app: nothing typed in the app left behind is Cứu
         // chữ's to offer here, and keys it got in English are no abbreviation here.
-        void leaveAppIfChanged() {
+        bool leaveAppIfChanged() {
             std::string now = currentApp(*host);
             if (now == app)
-                return;
+                return false;
             app = std::move(now);
             state->leaveApp();
             if (typesEnglish())
                 state->reset();
+            return true;
         }
 
         // GNOME's portal may name the app only after focus-in, so the mode follows the app between words.
@@ -1196,7 +1197,9 @@ namespace {
         if (session == nullptr)
             return;
         if (!session->menuOpen) {
-            session->host->clickCandidate(index);
+            // The panel may still show the offer of the app GNOME Shell left.
+            if (!session->leaveAppIfChanged())
+                session->host->clickCandidate(index);
             return;
         }
         const auto items = menuItems(*session);

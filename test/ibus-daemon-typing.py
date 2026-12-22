@@ -963,10 +963,28 @@ if no_x:
     check(not any("\x7f" in c for c in app.commits), "portal, Shell restarted: named", app.commits)
     # A click in the top bar menu reaches the engine through the fake context, about the app the
     # portal names then: an app closed since it had the focus keeps its own choice.
-    set_setting("ToggleScope", "Each app")
     tray = TrayPanel()
     bus.request_name(IBus.SERVICE_PANEL, 0)
     pump(300)
+    # Cứu chữ's offer is still in the panel after the app changed; a click must not change the new app.
+    portal.focus("org.gnome.TextEditor.desktop")
+    app = App("gnome-shell")
+    tap_ctrl_shift(app)
+    app.type("xin chaof the")
+    tray.tables = 0
+    tap_ctrl_shift(app)
+    offered = tray.tables
+    portal.focus("org.gnome.Calculator.desktop")
+    pump(300)
+    tray.candidate_clicked(0, 1, 0)
+    pump(300)
+    check(
+        offered > 0 and app.text == "xin chaof the",
+        "portal, another app: a click on the earlier app's offer changes nothing",
+        (offered, app.text),
+    )
+    app.close()
+    set_setting("ToggleScope", "Each app")
     portal.focus("org.gnome.TextEditor.desktop")
     app = App("gnome-shell")
     tap_ctrl_shift(app)
