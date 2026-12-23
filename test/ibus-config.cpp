@@ -432,7 +432,7 @@ namespace {
         const std::string  old    = std::string("InputMethod=VNI\nFreeMarking=False\nGuessDiacritics=True\nFixTypos=True\nShowModeVim=False\n") + RemovedKeys;
         const IBusSettings loaded = readSettings(parseIni(old));
         check(loaded.options.inputMethod == "VNI" && !loaded.options.freeMarking && loaded.options.guessDiacritics && !loaded.showModeVim,
-              "a file with removed keys keeps every other value");
+                           "a file with removed keys keeps every other value");
         const IniFile written = parseIni(settingsText(loaded));
         for (const char* removed : RemovedNames)
             check(written.top.count(removed) == 0, std::string(removed) + " is no longer written");
@@ -446,7 +446,7 @@ namespace {
         check(prepareSettings(paths), "prepare a file with removed keys");
         const IniFile kept = parseIni(read(paths.settingsFile()));
         check(valueOf(kept, "EmojiSuggestions") == "True" && valueOf(kept, "GuessSayings") == "True" && valueOf(kept, "InputMethod") == "VNI",
-              "the removed lines stay in the file as they were");
+                           "the removed lines stay in the file as they were");
 
         paths = pathsIn(root / "not-added");
         write(paths.settingsFile(), "InputMethod=VNI\n");
