@@ -9,6 +9,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ## [Chưa phát hành]
 
 ### Thay đổi
+- Cửa sổ cài đặt đồng bộ hơn với bản fcitx5: dùng màu xanh men Ngó Sen, mục **Theo từng app** ra cột trái, trang Kiểm tra đổi tên thành **Kiểm tra máy** và nút menu sang góc phải. (#304)
 
 - Trang **Có gì mới & mẹo** nay đưa **Mẹo hay** lên ngay sau bản mới nhất. Các bản cũ thu gọn trong **Các bản trước**
   (#302).
