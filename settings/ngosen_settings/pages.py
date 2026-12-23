@@ -375,8 +375,9 @@ class MacroPage:
         self.page.add(group)
         if chat is not None:
             self.page.add(chat)
-        self.page.add(self._editor())
+        # The files come first: below a long list they would be out of reach.
         self.page.add(self._files())
+        self.page.add(self._editor())
         self.page.add(self._list())
 
     def _files(self):
@@ -410,7 +411,7 @@ class MacroPage:
         self.use_file_button.set_visible(bool(self.differing))
 
     def _editor(self):
-        group = preferences_group()
+        group = preferences_group(N_("Your macros"))
         self.key_row = Adw.EntryRow(title=_("Abbreviation (e.g. kg)"))
         self.key_note = note_row()
         self.value_row = Adw.EntryRow(title=_("Full text (e.g. khô gà)"))

@@ -451,6 +451,12 @@ msgstr "{} từ. Gõ vào ô tìm để xem."
 msgid "This word is already in the dictionary."
 msgstr "Từ này đã có trong từ điển."
 
+msgid "Your macros"
+msgstr "Gõ tắt của bạn"
+
+msgid "Earlier versions"
+msgstr "Các bản trước"
+
 msgid "No macros found."
 msgstr "Không tìm thấy gõ tắt nào."
 
