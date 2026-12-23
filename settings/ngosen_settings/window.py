@@ -142,6 +142,7 @@ class Window(Adw.ApplicationWindow):
             "typing": self.typing.page,
             "quick": self.quick.page,
             "advanced": self.advanced.page,
+            "per-app": self.per_app.page,
             "convert": self.convert.page,
             "whats-new": self.whats_new.page,
             "check": self.check.page,
@@ -157,7 +158,6 @@ class Window(Adw.ApplicationWindow):
         self.parents = {}
         self._tabs(self.dictionary.page, self.keymap.page)
         for name, page, title in (
-            ("per-app", self.per_app.page, self.per_app.page.get_title()),
             ("dictionary", self.dictionary.page, _("Dictionary & keymap")),
             ("keymap", self.keymap.page, _("Dictionary & keymap")),
         ):
@@ -244,7 +244,6 @@ class Window(Adw.ApplicationWindow):
         mark.append(Gtk.Image(icon_name=pages.LOGO, pixel_size=28))
         mark.append(Gtk.Label(label="Ngó Sen", css_classes=["wordmark"]))
         header.pack_start(mark)
-        header.pack_end(self._menu())
         view = Adw.ToolbarView(content=self.side_stack)
         view.add_top_bar(header)
         view.add_top_bar(self.search_entry)
@@ -378,6 +377,7 @@ class Window(Adw.ApplicationWindow):
         )
         self.back.connect("clicked", lambda _b: self._open_page(self.parents[self.shown_page()]))
         header.pack_start(self.back)
+        header.pack_end(self._menu())
         view.add_top_bar(header)
         self.content = Adw.NavigationPage(title="", child=view)
         return self.content

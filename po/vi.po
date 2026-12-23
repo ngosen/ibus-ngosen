@@ -956,8 +956,8 @@ msgid "Older X11 apps use fcitx5"
 msgstr "App X11 cũ gõ qua fcitx5"
 
 #: settings/ngosen_settings/check_page.py
-msgid "Check"
-msgstr "Kiểm tra"
+msgid "Check my machine"
+msgstr "Kiểm tra máy"
 
 #: settings/ngosen_settings/pages.py
 msgid "Run this command in a terminal, then log out and back in. On Debian, Ubuntu and Fedora it replaces this edition. On openSUSE and Arch, copy the command, remove ibus-ngosen (or ibus-ngosen-bin, the prebuilt AUR package), then run it; this window goes with the package."
@@ -2028,10 +2028,6 @@ msgid "Fixing words"
 msgstr "Sửa chữ"
 
 #: settings/ngosen_settings/options.py
-msgid "Apps set apart"
-msgstr "App chọn riêng"
-
-#: settings/ngosen_settings/options.py
 msgid "Modes and the ` menu"
 msgstr "Chế độ và menu `"
 
@@ -2062,14 +2058,6 @@ msgstr "Gõ tắt"
 #: settings/ngosen_settings/options.py
 msgid "1 setting"
 msgstr "1 mục"
-
-#: settings/ngosen_settings/options.py
-msgid "Open the app list…"
-msgstr "Mở danh sách app…"
-
-#: settings/ngosen_settings/options.py
-msgid "What each app keeps of its own, such as its mode or language."
-msgstr "Những gì mỗi app giữ riêng, như chế độ hay ngôn ngữ."
 
 #: settings/ngosen_settings/options.py
 msgid "Custom dictionary…"
