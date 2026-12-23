@@ -58,10 +58,10 @@ class SettingRows:
             row.set_title(options.on_off_label(self.store.values.get(key, "")))
         else:
             row.set_title(_(options.LABELS[key]))
-        if key in options.HINTS:
-            row.set_subtitle(_(options.HINTS[key]))
+        hint, shown = _(options.HINTS[key]) if key in options.HINTS else "", options.example(key)
+        row.set_subtitle(options.with_example(hint, shown))
         if key in options.MORE:
-            _offer_more(row, _(options.HINTS[key]), _(options.MORE[key]))
+            _offer_more(row, hint, _(options.MORE[key]), shown)
         # Search opens the setting itself, and tests count where each key shows.
         row.setting_key = key
         row.search_words = self._search_words(key)
@@ -193,7 +193,7 @@ class SettingRows:
             self.loading = False
 
 
-def _offer_more(row, short, more):
+def _offer_more(row, short, more, shown=""):
     """A button that shows the rest of a hint in place, as in fcitx5."""
     button = Gtk.Button(
         icon_name="help-about-symbolic",
@@ -204,7 +204,7 @@ def _offer_more(row, short, more):
     button.update_property([Gtk.AccessibleProperty.LABEL], [_("Learn more")])
 
     def show_all(_button):
-        row.set_subtitle(f"{short} {more}")
+        row.set_subtitle(options.with_example(f"{short} {more}", shown))
         button.set_visible(False)
 
     button.connect("clicked", show_all)

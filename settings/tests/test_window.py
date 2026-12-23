@@ -479,16 +479,40 @@ class WindowTest(unittest.TestCase):
         rows = self.window.rows.rows
         self.assertEqual(
             sorted(options.MORE),
-            ["FixTypos", "GuessDiacritics", "LearnDiacritics", "OutputCharset"],
+            [
+                "ChatShorthandInTerminals",
+                "FixTypos",
+                "GuessDiacritics",
+                "LearnDiacritics",
+                "ModeMenuKey",
+                "OutputCharset",
+                "RetoneSelection",
+                "RetypeAfterSwitch",
+            ],
         )
         for key, more in options.MORE.items():
             with self.subTest(key):
-                row = rows[key]
-                self.assertEqual(row.get_subtitle(), options.HINTS[key])
+                row, keys_to_try = rows[key], options.example(key)
+                short = options.with_example(options.HINTS[key], keys_to_try)
+                self.assertEqual(row.get_subtitle(), short)
                 self.assertTrue(row.more_button.get_visible())
                 row.more_button.emit("clicked")
-                self.assertEqual(row.get_subtitle(), f"{options.HINTS[key]} {more}")
+                self.assertEqual(
+                    row.get_subtitle(),
+                    options.with_example(f"{options.HINTS[key]} {more}", keys_to_try),
+                )
                 self.assertFalse(row.more_button.get_visible())
+
+    def test_the_keys_to_try_end_the_hint_on_a_line_of_their_own(self):
+        rows = self.window.rows.rows
+        for key, keys_to_try in options.EXAMPLES.items():
+            with self.subTest(key):
+                self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)
+        self.assertEqual(rows["AutoNonVnRestore"].get_subtitle(), "windows → windows")
+        self.assertEqual(
+            rows["FixTypos"].get_subtitle(),
+            "Fixes a word whose keys slipped, keeping the marks you typed.\nxem phmi → xem phim",
+        )
 
     def test_dictionary_and_keymap_say_when_they_are_not_in_use(self):
         win = self.window
@@ -595,7 +619,11 @@ class WindowTest(unittest.TestCase):
             quick.savings_row.get_title(),
             "You now press about 4% fewer keys than typing every word in full.",
         )
-        self.assertTrue(rows["ShortFinals"].get_subtitle().endswith("Saves about 3% of the keys."))
+        self.assertTrue(
+            rows["ShortFinals"]
+            .get_subtitle()
+            .endswith("Saves about 3% of the keys.\nkhoog → không    ah → anh")
+        )
         self.assertEqual(
             quick.short_typing.get_description(), "Words typed in full still come out right."
         )

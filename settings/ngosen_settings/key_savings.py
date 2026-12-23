@@ -64,6 +64,6 @@ def hint(key, value_of):
     """The hint under one of KEYS, with what it saves alone."""
     vni = value_of("InputMethod") == "VNI"
     text = _(options.VNI_HINTS[key] if vni and key in options.VNI_HINTS else options.HINTS[key])
-    if not _has_short_typing(value_of):
-        return text
-    return text + " " + _("Saves about {} of the keys.").format(f"{alone(key)}%")
+    if _has_short_typing(value_of):
+        text += " " + _("Saves about {} of the keys.").format(f"{alone(key)}%")
+    return options.with_example(text, options.example(key, vni))
