@@ -135,6 +135,7 @@ HINTS = {
     "EnableDictionary": N_(
         "Check spelling against the list below. Off: the list that comes with Ngó Sen."
     ),
+    "AutoNonVnRestore": N_("Typing google still gives google, not gôgle."),
     "LockWordModifier": N_(
         "Tap the key alone to keep the word as shown, with no restore or macro."
     ),
@@ -209,6 +210,8 @@ MORE = {
 
 # In place of HINTS while the input method is VNI, as in fcitx5.
 VNI_HINTS = {
+    # google comes out right in VNI with or without the setting.
+    "AutoNonVnRestore": N_("Typing iphone17 still gives iphone17, not iphoné7."),
     "ShortFinals": N_(
         "At the end of a word, g for ng, h for nh and k for ch. A few English words and codes"
         " change too: log gives long, log2 gives lòng."
@@ -230,7 +233,6 @@ EXAMPLES = {
     "ShortOnsets": "zi → đi    jos → gió",
     "AutoCapitalizeAfterPunctuation": "ban. tooi → ban. Tôi",
     "GuessDiacritics": "toi di hoc → toi đi học",
-    "AutoNonVnRestore": "windows → windows",
     "LockWordModifier": "tunx, Ctrl → tũn",
     "DoubleHyphenToEmDash": "a--b → a—b",
     "ConvertStripDiacritics": "Tiếng Việt → Tieng Viet",

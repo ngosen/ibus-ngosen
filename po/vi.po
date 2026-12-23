@@ -2251,3 +2251,11 @@ msgstr "Lỡ gõ vieetj lúc tiếng Anh? Chuyển sang tiếng Việt là thàn
 #: settings/ngosen_settings/options.py
 msgid "Where a word may be English on purpose, Enter retypes and Tab or Esc keeps it."
 msgstr "Chữ có thể cố ý gõ tiếng Anh thì Enter để gõ lại, Tab hoặc Esc để giữ."
+
+#: settings/ngosen_settings/options.py
+msgid "Typing google still gives google, not gôgle."
+msgstr "Gõ google vẫn ra google, không thành gôgle."
+
+#: settings/ngosen_settings/options.py
+msgid "Typing iphone17 still gives iphone17, not iphoné7."
+msgstr "Gõ iphone17 vẫn ra iphone17, không thành iphoné7."

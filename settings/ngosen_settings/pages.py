@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
-from . import keymap, keys, macro_file, options, page_status
+from . import key_savings, keymap, keys, macro_file, options, page_status
 from .i18n import N_, _
 
 # The last toggle key choice, which asks for keys instead of saving.
@@ -171,6 +171,13 @@ class SettingRows:
     def refresh(self):
         self.loading = True
         try:
+            vni = self.store.values.get("InputMethod") == "VNI"
+            # The hints that count saved keys follow the input method on the Quick typing page.
+            for key in options.VNI_HINTS.keys() - set(key_savings.KEYS) & self.rows.keys():
+                hint = options.VNI_HINTS[key] if vni else options.HINTS[key]
+                self.rows[key].set_subtitle(
+                    options.with_example(_(hint), options.example(key, vni))
+                )
             for key, row in self.rows.items():
                 value = self.store.values.get(key, "")
                 if key in options.ON_OFF:

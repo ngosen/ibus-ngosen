@@ -509,11 +509,15 @@ class WindowTest(unittest.TestCase):
 
     def test_the_keys_to_try_end_the_hint_on_a_line_of_their_own(self):
         rows = self.window.rows.rows
-        self.assertEqual(len(options.EXAMPLES), 13)
+        self.assertEqual(len(options.EXAMPLES), 12)
         for key, keys_to_try in options.EXAMPLES.items():
             with self.subTest(key):
                 self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)
-        self.assertEqual(rows["AutoNonVnRestore"].get_subtitle(), "windows → windows")
+        row = rows["AutoNonVnRestore"]
+        self.assertEqual(row.get_subtitle(), "Typing google still gives google, not gôgle.")
+        self.window.store.values["InputMethod"] = "VNI"
+        self.window.rows.refresh()
+        self.assertEqual(row.get_subtitle(), "Typing iphone17 still gives iphone17, not iphoné7.")
         self.assertEqual(
             rows["FixTypos"].get_subtitle(),
             "Fixes a word whose keys slipped, keeping the marks you typed.\nxem phmi → xem phim",
