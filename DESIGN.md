@@ -46,8 +46,9 @@ Vietnamese names are never cut.
   when the page shows, since it can wait on IBus. When IBus listed no engine the line
   claims nothing and the row reads only "Gõ bị sai ở một app?". When it does not run, the line carries a
   warning icon and reads "Xem cách sửa." underneath. Then a tip; Kiểu gõ (with a
-  keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, the Gõ thử field; then Sửa
-  lỗi gõ and Học, with what Đoán dấu learned. The engine is asked for that once the main loop runs
+  keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt; then Sửa lỗi gõ; Học, with a row
+  that opens Chữ đã học (what Đoán dấu learned and the words it changes, with a back button); and the
+  Gõ thử field last, below the settings it tests. The engine is asked for what it learned once the main loop runs
   after the page shows, never while the window is built, and an engine that does not answer holds
   the window at most once per cooldown. `--page
   guessing`, the old Đoán chữ page, opens Học từ chữ bạn gõ, and search finds its settings by that name.

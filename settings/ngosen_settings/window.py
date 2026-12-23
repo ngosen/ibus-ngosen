@@ -24,6 +24,7 @@ from . import (  # noqa: E402
     i18n,
     ini,
     keys,
+    learned_page,
     macro_file,
     options,
     page_status,
@@ -113,11 +114,12 @@ class Window(Adw.ApplicationWindow):
         self.typing = typing_page.TypingPage(
             self.rows,
             ask,
-            self.say,
             whats_new.random_tip(),
             self.show_tips,
             lambda: self.show_page("check"),
+            lambda: self.show_page("learned"),
         )
+        self.learned = learned_page.LearnedPage(ask, self.say)
         self.typing.page.connect("map", lambda _page: self._typing_shown())
         self.advanced = advanced.AdvancedPage(
             store, self.rows, self.show_page, self.open_setting, self.teencode_off
@@ -157,6 +159,9 @@ class Window(Adw.ApplicationWindow):
         self.tab_holder = {}
         self.parents = {}
         self._tabs(self.dictionary.page, self.keymap.page)
+        stack.add_titled(self.learned.page, None, self.learned.page.get_title())
+        self.parents[self.learned.page] = self.typing.page
+        self.named_pages["learned"] = self.learned.page
         for name, page, title in (
             ("dictionary", self.dictionary.page, _("Dictionary & keymap")),
             ("keymap", self.keymap.page, _("Dictionary & keymap")),
@@ -169,6 +174,7 @@ class Window(Adw.ApplicationWindow):
         # The check page lists findings, not settings.
         self.search_pages = [
             self.typing.page,
+            self.learned.page,
             self.quick.page,
             self.advanced.page,
             self.convert.page,

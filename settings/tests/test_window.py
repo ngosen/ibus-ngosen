@@ -410,11 +410,16 @@ class WindowTest(unittest.TestCase):
         typing, rows = self.window.typing, self.window.rows.rows
         self.assertEqual(
             [title for title in self.group_titles(typing.page) if title],
-            ["Fixing typos", "Learning"],
+            ["Fixing typos", "Learning", "Try it"],
         )
         for key in ("InputMethod", "ToggleKey", "FixTypos", "LearnDiacritics"):
             self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), typing.page, key)
         self.assertIs(typing.learned_row.get_ancestor(Adw.PreferencesPage), typing.page)
+        typing.learned_row.emit("activated")
+        self.assertIs(self.window.visible_page(), self.window.learned.page)
+        self.assertTrue(self.window.back.get_visible())
+        self.window.back.emit("clicked")
+        self.assertIs(self.window.visible_page(), typing.page)
         # The running line, then the tip, above the settings; neither is a setting to find.
         header = typing.running_row.get_ancestor(Adw.PreferencesGroup)
         self.assertTrue(typing.tip_row.is_ancestor(header))
@@ -743,11 +748,15 @@ class WindowTest(unittest.TestCase):
         self.assertIsNot(rows["GuessDiacritics"].get_ancestor(Adw.PreferencesGroup), group)
 
     def test_learned_and_corrections_come_from_the_engine(self):
-        page = self.window.typing
+        typing, page = self.window.typing, self.window.learned
+        typing.show_learned()
         page.show_learned()
         self.settle(lambda: page.learned_row.get_subtitle())
         self.assertEqual(page.learned_row.get_subtitle(), "Nothing learned yet.")
-        self.assertFalse(page.table_note.get_visible())
+        self.assertEqual(
+            typing.learned_row.get_subtitle(), "Nothing learned yet. Words it changes: 1."
+        )
+        self.assertFalse(typing.table_note.get_visible())
         self.assertEqual(page.corrections_list.get_subtitle(), "Words it changes: 1.")
         self.assertEqual(page.correction_rows[0].get_title(), "cvais")
         self.answers["DiacriticsStatus"] = ("missing", "")
@@ -756,11 +765,11 @@ class WindowTest(unittest.TestCase):
         self.assertIn(("DropCorrection", "cvais"), self.asked)
         self.assertEqual(self.window.toast.get_title(), "cvais stays as typed from now on.")
         self.assertEqual(page.correction_rows, [])
-        page.show_learned()
-        self.settle(lambda: page.table_note.get_visible())
-        self.assertTrue(page.table_note.get_visible())
+        typing.show_learned()
+        self.settle(lambda: typing.table_note.get_visible())
+        self.assertTrue(typing.table_note.get_visible())
         self.assertEqual(
-            page.table_note.get_title(),
+            typing.table_note.get_title(),
             "The guessing table is not installed, so Đoán dấu cannot add marks yet.",
         )
 
@@ -775,13 +784,17 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.learned_asks(), [])
         self.settle(lambda: typing.learned_row.get_subtitle())
         self.assertEqual(self.learned_asks(), ["DiacriticsStatus", "LearnedCorrections"])
-        self.assertEqual(typing.learned_row.get_subtitle(), "Nothing learned yet.")
+        self.assertEqual(
+            typing.learned_row.get_subtitle(),
+            "Nothing learned yet. Words it changes: 1.",
+        )
 
     def test_stop_changing_then_a_refresh_keeps_the_removal(self):
-        win, page = self.window, self.window.typing
+        win, page = self.window, self.window.learned
+        win.show_page("learned")
         self.settle(lambda: page.correction_rows)
         win.show_page("convert")
-        win.show_page("typing")
+        win.show_page("learned")
         self.answers["LearnedCorrections"] = ("true", "")
         page.drop_correction("cvais")
         self.settle(lambda: False, 0.3)
@@ -801,7 +814,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.asked[asked:], [])
 
     def test_forget_asks_first(self):
-        page = self.window.typing
+        page = self.window.learned
         dialog = page.confirm_forget()
         self.assertNotIn(("ForgetLearned", ""), self.asked)
         self.answers["ForgetLearned"] = ("true", "")
