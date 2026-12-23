@@ -248,7 +248,7 @@ QUICK_GROUPS = [
     (SHORT_TYPING_GROUP, ["ShortFinals", "ShortOnsets"]),
     (N_("Punctuation and capitals"), ["DoubleSpaceToPeriod", "AutoCapitalizeAfterPunctuation"]),
 ]
-# The Advanced page, as in fcitx5: each group starts folded.
+# The Advanced page, as in fcitx5: groups start folded, except Other.
 FIXING_GROUP = N_("Fixing words")
 MODE_GROUP = N_("Modes and the ` menu")
 LISTS_GROUP = N_("Dictionary and keymap")
@@ -315,6 +315,7 @@ SEARCH_WORDS = {
     "EnableDictionary": [N_("Spelling")],
     "EnableMacro": ["macro"],
     "EnableCustomKeymap": ["Custom", N_("Keymap")],
+    "UiLanguage": [N_("Appearance")],
 }
 # Choices nearly every setting has, so finding a setting by them would find them all.
 COMMON_CHOICES = ("Disabled", "None")

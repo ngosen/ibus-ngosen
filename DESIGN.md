@@ -54,7 +54,7 @@ Vietnamese names are never cut.
 - A long hint shows its first sentences, with a "Tìm hiểu thêm" button that shows the rest in place.
 - Nâng cao, as the fcitx5 edition's Advanced page: groups start folded with their number of
   settings, and search opens the group it finds. Khác, last and not folded, holds what would be
-  groups of one: Bảng mã, Hai gạch nối ra gạch dài and Ngôn ngữ giao diện. Rows in "Từ điển và sơ đồ phím"
+  groups of one: Bảng mã, Hai gạch nối thành gạch dài and Ngôn ngữ giao diện. Rows in "Từ điển và sơ đồ phím"
   open the Từ điển & sơ đồ phím tabs, with a back button in the header. Those tabs
   start with a "Chưa có tác dụng" line naming what to turn on while they are not in use.
 - Gõ nhanh, as the fcitx5 edition's Quick typing page: a line with about how many fewer keys the

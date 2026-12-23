@@ -648,8 +648,9 @@ class WindowTest(unittest.TestCase):
 
     def test_a_setting_below_the_folded_groups_is_found_and_focused(self):
         row = self.window.rows.rows["UiLanguage"]
-        results = [r for r in self.search("interface language") if hasattr(r, "found")]
-        self.assertEqual([r.found[0] for r in results], [row])
+        for query in ("appearance", "interface language"):
+            results = [r for r in self.search(query) if hasattr(r, "found")]
+            self.assertEqual([r.found[0] for r in results], [row], query)
         self.window.open_result(results[0])
         self.assertIs(self.window.visible_page(), self.window.advanced.page)
         self.settle(lambda: self.window.get_focus() is row)

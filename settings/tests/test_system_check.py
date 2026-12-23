@@ -57,6 +57,7 @@ class StepsTest(unittest.TestCase):
         found = sc.steps(f)
         (step,) = [x for x in found if x.level == sc.INFO]
         self.assertEqual(step.title, "Output charset is TCVN3 (ABC), not Unicode")
+        self.assertIn("Advanced › Output Charset", step.fix)
         self.assertEqual(sc.summary(found)[0], "This machine is ready")
         self.assertIn("[i] Output charset is TCVN3 (ABC), not Unicode", sc.report(f, found))
         self.assertEqual(titles(sc.steps(facts()), sc.INFO), [])

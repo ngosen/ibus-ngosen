@@ -30,6 +30,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Thu hẹp cửa sổ cài đặt không còn làm nội dung bị cắt bên phải (#301).
 - Trong cửa sổ cài đặt, phím Tab nay đi qua cột trái trong một lần bấm, không còn nhảy sang trang **Giới thiệu**
   (#303).
+- Lời nhắc về bảng mã ở trang **Kiểm tra máy** nay chỉ đúng chỗ đổi: **Nâng cao › Bảng mã** (#306).
 
 ## [1.11.1-1] — 23/12/2026
 
