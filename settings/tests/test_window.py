@@ -1316,6 +1316,135 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(window.search.fold("Chính TẢ Đúng"), "chinh ta dung")
         self.assertTrue(any(hasattr(r, "found") for r in self.search("HYPHEN TO EM")))
 
+    def found_titles(self, text):
+        return [
+            r.get_child().get_first_child().get_label()
+            for r in self.search(text)
+            if r.get_activatable()
+        ]
+
+    def test_search_knows_the_words_people_use(self):
+        rows = self.window.rows.rows
+        for text, key in (
+            ("vni", "InputMethod"),
+            ("ctrl shift", "ToggleKey"),
+            ("unicode", "OutputCharset"),
+            ("tcvn3", "OutputCharset"),
+            ("preedit", "DirectTyping"),
+            ("spelling", "AutoNonVnRestore"),
+            ("switch ctrl", "ToggleKey"),
+            ("shift+alt", "ToggleKey"),
+            ("ctrl+shift+f6", "ConvertKey"),
+            ("mọi nơi", "W2U"),
+        ):
+            with self.subTest(text):
+                found = [r.found[0] for r in self.search(text) if hasattr(r, "found")]
+                self.assertIn(rows[key], found)
+        # Nearly every choice can be off, so that says nothing about a setting.
+        found = [r.found[0] for r in self.search("disabled") if hasattr(r, "found")]
+        self.assertNotIn(rows["ToggleKey"], found)
+        # A title that holds the words still comes first.
+        self.assertEqual(self.found_titles("charset")[0], "Output Charset")
+
+    def test_search_finds_the_menu_commands(self):
+        ran = []
+        for text, title, name in (
+            ("back up", "Back Up…", "backup"),
+            ("restore…", "Restore…", "restore-backup"),
+            ("defaults", "Restore defaults…", "restore-defaults"),
+        ):
+            with self.subTest(text):
+                self.assertIn(title, self.found_titles(text))
+                results = [r for r in self.search(text) if getattr(r, "command", None) == name]
+                with mock.patch.object(
+                    self.window, "activate_action", side_effect=lambda *a: ran.append(a[0])
+                ):
+                    self.window.open_result(results[0])
+                self.assertEqual(self.window.search_entry.get_text(), "")
+        self.assertEqual(ran, ["win.backup", "win.restore-backup", "win.restore-defaults"])
+
+    def test_a_stopped_engine_stands_out(self):
+        typing = self.window.typing
+        self.check_with()
+        self.assertIsNone(typing.running_warning.get_parent())
+        self.check_with(engine_known=False)
+        self.assertIsNotNone(typing.running_warning.get_parent())
+        self.assertEqual(typing.running_row.get_subtitle(), "See how to fix it.")
+        self.check_with(engine_list_read=False)
+        self.assertIsNone(typing.running_warning.get_parent())
+        self.assertEqual(typing.running_row.get_subtitle(), "")
+
+    def test_a_refused_entry_says_why_on_the_page(self):
+        win = self.window
+        for entry, note, bad, good in (
+            (win.macros.key_row, win.macros.key_note, "a b", "ab"),
+            (win.dictionary.word_row, win.dictionary.word_note, "hai từ", "từ"),
+            (win.keymap.key_row, win.keymap.key_note, "ab", "a"),
+        ):
+            with self.subTest(bad):
+                self.assertFalse(note.get_visible())
+                entry.set_text(bad)
+                self.assertTrue(note.get_visible())
+                self.assertEqual(note.get_title(), entry.get_tooltip_text())
+                entry.set_text(good)
+                self.assertFalse(note.get_visible())
+
+    def test_a_word_already_listed_says_so(self):
+        dictionary = self.window.dictionary
+        dictionary.word_row.set_text(self.store.words[0])
+        self.assertFalse(dictionary.add_button.get_sensitive())
+        self.assertTrue(dictionary.word_note.get_visible())
+        self.assertEqual(
+            dictionary.word_note.get_title(), "This word is already in the dictionary."
+        )
+        self.assertFalse(dictionary.word_row.has_css_class("error"))
+
+    def test_an_empty_list_says_so(self):
+        win = self.window
+        for name, page, empty in (
+            ("quick", win.macros, "No macros yet."),
+            ("keymap", win.keymap, "No keys yet."),
+        ):
+            with self.subTest(name):
+                win.show_page(name)
+                self.settle(lambda page=page: page.list.get_mapped())
+                self.assertEqual(
+                    [x.get_label() for x in labels(page.list) if x.get_mapped()], [empty]
+                )
+        self.store.set_macros([("kg", "khô gà")])
+        win.macros.refresh()
+        win.show_page("quick")
+        win.macros.search.set_text("zzz")
+        win.macros.search.emit("search-changed")
+        self.settle(lambda: win.macros.list.get_mapped())
+        self.assertEqual(
+            [x.get_label() for x in labels(win.macros.list) if x.get_mapped()], ["No macros found."]
+        )
+
+    def test_the_fix_leads_the_check_page(self):
+        check = self.window.check
+
+        def leading():
+            return [
+                b.get_label()
+                for b in descendants(check.page)
+                if isinstance(b, window.Gtk.Button)
+                and b.has_css_class("suggested-action")
+                and b.get_visible()
+                and b.get_label()
+            ]
+
+        self.check_with()
+        self.assertEqual(leading(), [])
+        self.check_with(ibus_running=False)
+        self.assertEqual(leading(), [r.button.get_label() for r in check.rows if r.button])
+        self.assertEqual(len(leading()), 1)
+
+    def test_the_check_page_fits_a_narrow_window(self):
+        # The widest page sets how narrow every page can get.
+        page = self.window.check.page
+        self.assertLessEqual(page.measure(window.Gtk.Orientation.HORIZONTAL, -1)[0], 360)
+
     def lock_window(self, value):
         engine = FakeEngine(self.folder)
         saved = engine.settings()

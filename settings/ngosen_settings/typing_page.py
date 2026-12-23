@@ -43,6 +43,9 @@ class TypingPage:
         # Lines about the setup, not settings to find.
         group.searchable = False
         self.running_row = Adw.ActionRow(use_markup=False, activatable=True)
+        self.running_warning = Gtk.Image(
+            icon_name="dialog-warning-symbolic", css_classes=["warning"]
+        )
         self.running_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
         if open_check is not None:
             self.running_row.connect("activated", lambda _r: open_check())
@@ -60,9 +63,15 @@ class TypingPage:
             group.add(self.tip_row)
         self.page.add(group)
 
-    def show_running(self, line):
+    def show_running(self, line, stopped=False):
         # With nothing known, the way to the Check page is the whole row.
-        hint = _("Typing goes wrong in an app?")
+        hint = _("See how to fix it.") if stopped else _("Typing goes wrong in an app?")
+        # Taken out rather than hidden: a hidden one still pushes the title in.
+        shown = self.running_warning.get_parent() is not None
+        if stopped and not shown:
+            self.running_row.add_prefix(self.running_warning)
+        elif shown and not stopped:
+            self.running_row.remove(self.running_warning)
         self.running_row.set_title(line or hint)
         self.running_row.set_subtitle(hint if line else "")
 
