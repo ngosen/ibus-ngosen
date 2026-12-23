@@ -2240,3 +2240,7 @@ msgstr "Không còn gợi ý emoji và gợi ý chữ"
 #: settings/ngosen_settings/whats_new.py
 msgid "Ngó Sen no longer suggests emoji, words or phrases, and Đoán dấu no longer has its list of sayings. For emoji, use your desktop's emoji picker, or add macros for the ones you use often."
 msgstr "Ngó Sen không còn gợi ý emoji, gợi ý chữ hay cụm chữ. Đoán dấu cũng bỏ danh sách ca dao. Bạn có thể dùng bảng chọn emoji của desktop hoặc thêm gõ tắt cho những emoji hay dùng."
+
+#: settings/ngosen_settings/learned_page.py
+msgid "Learned words"
+msgstr "Chữ đã học"
