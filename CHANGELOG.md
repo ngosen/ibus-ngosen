@@ -8,6 +8,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- **Sửa lỗi hỏi, ngã**: gõ `chổ` rồi bấm dấu cách nay ra `chỗ`. Bấm Backspace ngay sau đó để lấy lại chữ đã gõ. Có sẵn khi cài hoặc cập nhật, tắt ở trang **Gõ chữ**. (#309)
+
 ### Thay đổi
 - Gõ tiếng Anh không cần đổi chế độ: từ rất hay gặp như `is`, `of`, `now` nay giữ nguyên thay vì thành `í`, `ò`, `nơ`. Muốn chữ Việt đó thì xoá phím cuối rồi gõ lại. (#309)
 - Ngay sau một từ tiếng Anh, từ như `this`, `has`, `last` nay giữ nguyên thay vì thành `thí`, `há`, `lát`: `I think this`. (#309)

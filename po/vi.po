@@ -1713,6 +1713,10 @@ msgid "Undone, except files changed since: {}."
 msgstr "Đã hoàn tác, trừ các tệp đã đổi sau đó: {}."
 
 #: settings/ngosen_settings/options.py
+msgid "Fix mixed-up hỏi and ngã"
+msgstr "Sửa lỗi hỏi, ngã"
+
+#: settings/ngosen_settings/options.py
 msgid "Fix mistyped words"
 msgstr "Sửa chữ gõ sai"
 
@@ -2211,6 +2215,10 @@ msgstr "Bấm chuột ngay sau chao (hay bôi đen chao ở app X11) rồi gõ f
 #: settings/ngosen_settings/options.py
 msgid "Commands get them too. Two keys swapped or one too many are fixed when sure."
 msgstr "Lệnh gõ ra cũng bị bung. Gõ đảo hai phím hay thừa một phím thì sửa khi chắc."
+
+#: settings/ngosen_settings/options.py
+msgid "Backspace right after the space gives back what you typed. Words you added to the dictionary stay."
+msgstr "Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ. Chữ bạn tự thêm vào từ điển được giữ nguyên."
 
 #: settings/ngosen_settings/options.py
 msgid "Fixes a word whose keys slipped, keeping the marks you typed."

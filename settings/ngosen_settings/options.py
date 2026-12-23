@@ -102,6 +102,7 @@ LABELS = {
     "ChatShorthand": N_("Expand chat abbreviations"),
     "ChatShorthandInTerminals": N_("Also in terminals, with slip fixes"),
     "GuessDiacritics": N_("Add marks to words typed without them"),
+    "FixMisspellings": N_("Fix mixed-up hỏi and ngã"),
     "FixTypos": N_("Fix mistyped words"),
     "LearnDiacritics": N_("Learn from what you type"),
 }
@@ -164,6 +165,9 @@ HINTS = {
         "Adds marks to words typed without them. It also changes words meant without marks, such"
         " as mac, so it is off by default."
     ),
+    "FixMisspellings": N_(
+        "Backspace right after the space gives back what you typed. Words you added to the dictionary stay."
+    ),
     "FixTypos": N_("Fixes a word whose keys slipped, keeping the marks you typed."),
     "LearnDiacritics": N_(
         "Words you type with marks are kept on this computer so guesses fit how you write. Never"
@@ -224,6 +228,7 @@ VNI_HINTS = {
 
 # The keys typed and what they give, on a line of its own under the hint, as in fcitx5.
 EXAMPLES = {
+    "FixMisspellings": "chổ → chỗ    cũa → của",
     "FixTypos": "xem phmi → xem phim",
     "ChatShorthand": "ko → không    dc → được",
     "ChatShorthandInTerminals": "cd ko → cd không    xin hcaof → xin chào",
@@ -272,7 +277,7 @@ TYPING_EXAMPLES = {
 LEARNING_GROUP = N_("Learning")
 TYPING_GROUPS = [
     (None, ["InputMethod", "ToggleKey"]),
-    (N_("Fixing typos"), ["FixTypos"]),
+    (N_("Fixing typos"), ["FixMisspellings", "FixTypos"]),
     (LEARNING_GROUP, ["LearnDiacritics"]),
 ]
 # The Quick typing page, as in fcitx5: the macros first, then these groups.
@@ -347,6 +352,7 @@ SEARCH_WORDS = {
     "ToggleKey": [N_("English"), N_("Vietnamese")],
     "DirectTyping": [N_("Sen"), N_("Preedit")],
     "AutoNonVnRestore": [N_("Spelling"), N_("English")],
+    "FixMisspellings": [N_("Spelling")],
     "FixTypos": [N_("Spelling")],
     "EnableDictionary": [N_("Spelling")],
     "EnableMacro": ["macro"],

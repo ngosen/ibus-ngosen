@@ -267,6 +267,7 @@ class EngineTest(unittest.TestCase):
     def test_defaults_of_the_fixing_settings(self):
         defaults = self.engine.default_settings()
         self.assertEqual(defaults["GuessDiacritics"], "False")
+        self.assertEqual(defaults["FixMisspellings"], "True")
         self.assertEqual(defaults["FixTypos"], "False")
         self.assertEqual(defaults["ChatShorthand"], "False")
         for removed in ("PhraseSuggestions", "GuessSayings", "EmojiSuggestions", "ShowModeEmoji"):
