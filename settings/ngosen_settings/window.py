@@ -469,6 +469,7 @@ class Window(Adw.ApplicationWindow):
         self.keymap.refresh_status()
         if key == "InputMethod":
             self._show_running()
+            self.rows.show_method_hints()
 
     def swap_charsets(self, values):
         self._write(lambda: self.store.set_values(values), _("Charsets"))

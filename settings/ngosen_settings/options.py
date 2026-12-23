@@ -243,6 +243,10 @@ VNI_EXAMPLES = {
     "BracketTransform": "ch]a → chưa    m[2 → mờ",
     "ShortFinals": "kho6g → không    ah → anh",
     "ShortOnsets": "zi → đi    fai3 → phải",
+    # A slip with a tone digit in it is left alone, so the word fixed here has none.
+    "ChatShorthandInTerminals": "cd ko → cd không    hoc5 snih → học sinh",
+    "AutoCapitalizeAfterPunctuation": "ban. to6i → ban. Tôi",
+    "LockWordModifier": "tun4, Ctrl → tũn",
 }
 
 

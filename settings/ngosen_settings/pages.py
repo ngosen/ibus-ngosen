@@ -58,10 +58,10 @@ class SettingRows:
             row.set_title(options.on_off_label(self.store.values.get(key, "")))
         else:
             row.set_title(_(options.LABELS[key]))
-        hint, shown = _(options.HINTS[key]) if key in options.HINTS else "", options.example(key)
-        row.set_subtitle(options.with_example(hint, shown))
+        vni = self.store.values.get("InputMethod") == "VNI"
+        show_hint(row, key, _(options.HINTS[key]) if key in options.HINTS else "", vni)
         if key in options.MORE:
-            _offer_more(row, hint, _(options.MORE[key]), shown)
+            _offer_more(row, key)
         # Search opens the setting itself, and tests count where each key shows.
         row.setting_key = key
         row.search_words = self._search_words(key)
@@ -168,16 +168,18 @@ class SettingRows:
         if row is not None:
             row.set_subtitle(options.TYPING_EXAMPLES.get(self._choice("InputMethod", row), ""))
 
+    def show_method_hints(self):
+        vni = self.store.values.get("InputMethod") == "VNI"
+        # The hints that count saved keys follow the input method on the Quick typing page.
+        follows = options.VNI_HINTS.keys() | options.VNI_EXAMPLES.keys()
+        for key in follows - set(key_savings.KEYS) & self.rows.keys():
+            names = options.VNI_HINTS if vni and key in options.VNI_HINTS else options.HINTS
+            show_hint(self.rows[key], key, _(names[key]) if key in names else "", vni)
+
     def refresh(self):
         self.loading = True
         try:
-            vni = self.store.values.get("InputMethod") == "VNI"
-            # The hints that count saved keys follow the input method on the Quick typing page.
-            for key in options.VNI_HINTS.keys() - set(key_savings.KEYS) & self.rows.keys():
-                hint = options.VNI_HINTS[key] if vni else options.HINTS[key]
-                self.rows[key].set_subtitle(
-                    options.with_example(_(hint), options.example(key, vni))
-                )
+            self.show_method_hints()
             for key, row in self.rows.items():
                 value = self.store.values.get(key, "")
                 if key in options.ON_OFF:
@@ -200,7 +202,15 @@ class SettingRows:
             self.loading = False
 
 
-def _offer_more(row, short, more, shown=""):
+def show_hint(row, key, hint, vni=False):
+    """Sets a row's hint and keys to try, keeping the rest of the hint once it was asked for."""
+    row.hint_parts = (hint, vni)
+    if getattr(row, "rest_shown", False):
+        hint = f"{hint} {_(options.MORE[key])}"
+    row.set_subtitle(options.with_example(hint, options.example(key, vni)))
+
+
+def _offer_more(row, key):
     """A button that shows the rest of a hint in place, as in fcitx5."""
     button = Gtk.Button(
         icon_name="help-about-symbolic",
@@ -211,7 +221,8 @@ def _offer_more(row, short, more, shown=""):
     button.update_property([Gtk.AccessibleProperty.LABEL], [_("Learn more")])
 
     def show_all(_button):
-        row.set_subtitle(options.with_example(f"{short} {more}", shown))
+        row.rest_shown = True
+        show_hint(row, key, *row.hint_parts)
         button.set_visible(False)
 
     button.connect("clicked", show_all)

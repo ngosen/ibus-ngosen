@@ -515,9 +515,22 @@ class WindowTest(unittest.TestCase):
                 self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)
         row = rows["AutoNonVnRestore"]
         self.assertEqual(row.get_subtitle(), "Typing google still gives google, not gôgle.")
-        self.window.store.values["InputMethod"] = "VNI"
-        self.window.rows.refresh()
+        rows["ChatShorthandInTerminals"].more_button.emit("clicked")
+        rows["InputMethod"].set_selected(1)
+        self.assertEqual(self.settings()["InputMethod"], "VNI")
         self.assertEqual(row.get_subtitle(), "Typing iphone17 still gives iphone17, not iphoné7.")
+        for key, keys_to_try in {
+            "ChatShorthandInTerminals": "cd ko → cd không    hoc5 snih → học sinh",
+            "AutoCapitalizeAfterPunctuation": "ban. to6i → ban. Tôi",
+            "LockWordModifier": "tun4, Ctrl → tũn",
+        }.items():
+            with self.subTest(key):
+                self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)
+        # The rest of a hint, once asked for, stays when the keys change.
+        self.assertIn(
+            options.MORE["ChatShorthandInTerminals"],
+            rows["ChatShorthandInTerminals"].get_subtitle().split("\n")[0],
+        )
         self.assertEqual(
             rows["FixTypos"].get_subtitle(),
             "Fixes a word whose keys slipped, keeping the marks you typed.\nxem phmi → xem phim",
