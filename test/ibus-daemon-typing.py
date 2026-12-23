@@ -682,6 +682,19 @@ if os.environ.get("NGOSEN_TEST_GUESS"):
     app.type("toi di hoc ko ")
     check(app.text == "toi di hoc ko ", "guess: off in the settings types as typed", app.text)
     app.close()
+
+    for key in ("FixTypos", "LearnDiacritics"):
+        set_setting(key, "False")
+    write_file(
+        os.path.join(os.environ["XDG_DATA_HOME"], "ngosen", "my-words"),
+        "ngosen-my-words 1\nchổ\n",
+    )
+    pump(500)
+    app = App("gedit")
+    app.type("ddi choor cuxa ")
+    check("chỗ" not in app.text, "misspellings: a word the user added stays", app.text)
+    check(app.text.endswith(" của "), "misspellings: others are fixed beside it", app.text)
+    app.close()
     finish()
 check(
     os.path.exists(os.path.join(config_dir, ".sen-default")),
@@ -1804,8 +1817,8 @@ set_setting("RetoneSelection", "True")
 
 # A word that starts with / is a chat command or a path, so it stays as typed unless turned off.
 app = App("slash")
-app.type("/cost ")
-check(app.text == "/cost ", "a word after / stays as typed", app.text)
+app.type("/vieetj ")
+check(app.text == "/vieetj ", "a word after / stays as typed", app.text)
 app.close()
 set_setting("RawWordAfterSlash", "False")
 app = App("slash-off")
