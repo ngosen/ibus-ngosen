@@ -252,7 +252,8 @@ QUICK_GROUPS = [
 FIXING_GROUP = N_("Fixing words")
 MODE_GROUP = N_("Modes and the ` menu")
 LISTS_GROUP = N_("Dictionary and keymap")
-LOOK_GROUP = N_("Appearance")
+# Settings that would each be a group of one, below the folded groups.
+OTHER_GROUP = N_("Other")
 ADVANCED_GROUPS = [
     # Cứu chữ keeps its switch here: unlike fcitx5, nothing turned it back on for those who
     # turned it off.
@@ -277,10 +278,8 @@ ADVANCED_GROUPS = [
             "ShowModeLatex",
         ],
     ),
-    (N_("Charset"), ["OutputCharset"]),
     (LISTS_GROUP, []),
-    (MACROS_GROUP, ["DoubleHyphenToEmDash"]),
-    (LOOK_GROUP, ["UiLanguage"]),
+    (OTHER_GROUP, ["OutputCharset", "DoubleHyphenToEmDash", "UiLanguage"]),
 ]
 ADVANCED_LINE = N_("Settings you seldom need. Search finds every one of them.")
 # Rows that open a page of their own, as (page name, button, hint): the lists need the room.

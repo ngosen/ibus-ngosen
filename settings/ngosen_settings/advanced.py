@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Ngó Sen contributors
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Advanced page: settings few people change, each group folded, as in the fcitx5 edition."""
+"""The Advanced page: settings few people change, in folded groups, as in the fcitx5 edition."""
 
 from gi.repository import Adw, Gtk
 
 from . import mode_page, options
 from .i18n import _
-from .pages import TeencodeGroup
+from .pages import TeencodeGroup, preferences_group
 
 
 class _Fold:
@@ -34,6 +34,12 @@ class AdvancedPage:
         self.modes = None
         self.teencode = None
         for title, keys in options.ADVANCED_GROUPS:
+            if title == options.OTHER_GROUP:
+                group = preferences_group(title)
+                for key in keys:
+                    group.add(rows.build(key))
+                self.page.add(group)
+                continue
             links = options.PAGE_LINKS.get(title, [])
             fold = Adw.ExpanderRow(
                 title=_(title),

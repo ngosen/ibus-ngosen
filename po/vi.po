@@ -2036,8 +2036,8 @@ msgid "Dictionary and keymap"
 msgstr "Từ điển và sơ đồ phím"
 
 #: settings/ngosen_settings/options.py
-msgid "Appearance"
-msgstr "Giao diện"
+msgid "Other"
+msgstr "Khác"
 
 #: settings/ngosen_settings/options.py
 msgid "Settings you seldom need. Search finds every one of them."
