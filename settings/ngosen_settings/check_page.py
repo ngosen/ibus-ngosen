@@ -58,7 +58,9 @@ class CheckPage:
         self.on_count = on_count
         self.fixes = system_check.Fixes(sources, config_dir=config_dir)
         self.rows = []
-        page = Adw.PreferencesPage(title=_("Check"), icon_name="preferences-system-symbolic")
+        page = Adw.PreferencesPage(
+            title=_("Check my machine"), icon_name="preferences-system-symbolic"
+        )
         page.add(self._summary_group())
         self.steps = Adw.PreferencesGroup(title=_("Steps to type Vietnamese"))
         page.add(self.steps)

@@ -14,7 +14,7 @@ try:
     from ngosen_settings import window  # Picks the GTK and libadwaita versions first.
 
     Adw, GLib = window.Adw, window.GLib
-    from gi.repository import Pango
+    from gi.repository import Gtk, Pango
 except (ImportError, ValueError):
     window = None
 
@@ -304,9 +304,10 @@ class WindowTest(unittest.TestCase):
                 "Typing",
                 "Quick typing",
                 "Advanced",
+                "Per app",
                 "Convert",
                 "What's new & tips",
-                "Check",
+                "Check my machine",
                 "About",
             ],
         )
@@ -336,9 +337,10 @@ class WindowTest(unittest.TestCase):
             "typing": (win.typing.page, "Typing"),
             "quick": (win.quick.page, "Quick typing"),
             "advanced": (win.advanced.page, "Advanced"),
+            "per-app": (win.per_app.page, "Per app"),
             "convert": (win.convert.page, "Convert"),
             "whats-new": (win.whats_new.page, "What's new & tips"),
-            "check": (win.check.page, "Check"),
+            "check": (win.check.page, "Check my machine"),
             "about": (win.about, "About"),
         }
         for name, (page, title) in sidebar.items():
@@ -348,7 +350,6 @@ class WindowTest(unittest.TestCase):
             self.assertEqual(win.content.get_title(), title, name)
             self.assertFalse(win.back.get_visible(), name)
         subpages = {
-            "per-app": (win.per_app.page, "Per app"),
             "dictionary": (win.dictionary.page, "Dictionary & keymap"),
             "keymap": (win.keymap.page, "Dictionary & keymap"),
         }
@@ -386,7 +387,7 @@ class WindowTest(unittest.TestCase):
             "guessing": (win.typing.page, "Typing", rows["LearnDiacritics"], None),
             "macros": (win.quick.page, "Quick typing", None, None),
             "modes": (win.advanced.page, "Advanced", None, options.MODE_GROUP),
-            "per-app": (win.per_app.page, "Advanced", None, None),
+            "per-app": (win.per_app.page, "Per app", None, None),
             "dictionary": (win.dictionary.page, "Advanced", None, None),
             "keymap": (win.keymap.page, "Advanced", None, None),
         }
@@ -617,8 +618,8 @@ class WindowTest(unittest.TestCase):
 
     def test_advanced_rows_open_their_page_and_back_returns(self):
         win = self.window
+        self.assertNotIn("per-app", win.advanced.links)
         for name, page in (
-            ("per-app", win.per_app.page),
             ("dictionary", win.dictionary.page),
             ("keymap", win.keymap.page),
         ):
@@ -1252,8 +1253,16 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(capture.dialog.get_response_enabled("save"))
         self.assertIn("menu bar", capture.note.get_label())
 
+    def test_the_menu_is_on_the_page_header(self):
+        menu = next(
+            w for w in descendants(self.window.split.get_content()) if isinstance(w, Gtk.MenuButton)
+        )
+        self.assertEqual(menu.get_tooltip_text(), "Menu")
+        side = descendants(self.window.split.get_sidebar())
+        self.assertFalse([w for w in side if isinstance(w, Gtk.MenuButton)])
+
     def test_about_is_the_last_sidebar_entry(self):
-        self.assertEqual(self.sidebar_titles()[-2:], ["Check", "About"])
+        self.assertEqual(self.sidebar_titles()[-2:], ["Check my machine", "About"])
         self.assertIsNone(self.window.lookup_action("about"))
         about = self.window.about
         texts = [label.get_label() for label in labels(about)]
@@ -1272,9 +1281,9 @@ class WindowTest(unittest.TestCase):
     def test_pages_are_listed_in_a_sidebar(self):
         titles = self.sidebar_titles()
         sidebar = self.window.sidebar
-        sidebar.select_row(sidebar.get_row_at_index(titles.index("Check")))
+        sidebar.select_row(sidebar.get_row_at_index(titles.index("Check my machine")))
         self.assertIs(self.window.stack.get_visible_child(), self.window.check.page)
-        self.assertEqual(self.window.content.get_title(), "Check")
+        self.assertEqual(self.window.content.get_title(), "Check my machine")
         # Shown another way, the page still names itself and its row follows.
         self.window.stack.set_visible_child(self.window.quick.page)
         index = titles.index(self.window.quick.page.get_title())
@@ -1646,6 +1655,24 @@ class WindowTest(unittest.TestCase):
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
         self.window.show_page("no-such-page")
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
+
+    def test_search_opens_the_per_app_page_by_its_name(self):
+        results = [r for r in self.search("per app") if hasattr(r, "page")]
+        self.assertEqual(len(results), 1)
+        self.window.open_result(results[0])
+        self.assertIs(self.window.visible_page(), self.window.per_app.page)
+        self.assertFalse([r for r in self.search("convert") if hasattr(r, "page")])
+
+    def test_the_check_count_stays_in_a_narrow_sidebar(self):
+        box = self.window.check_badge.get_parent()
+        name = box.get_first_child().get_next_sibling()
+        self.assertEqual(name.get_ellipsize(), Pango.EllipsizeMode.END)
+
+    def test_the_chosen_mode_takes_the_enamel(self):
+        for minor in (5, 9):
+            css = window.brand.css(False, minor)
+            self.assertIn(".mode-button:checked { background: #1c6b5f;", css)
+            self.assertNotIn("@accent_bg_color", css)
 
     def test_whats_new_and_tips_are_not_settings(self):
         self.assertFalse([r for r in self.search("per app") if hasattr(r, "found")])

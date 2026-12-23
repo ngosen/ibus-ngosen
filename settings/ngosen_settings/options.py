@@ -250,7 +250,6 @@ QUICK_GROUPS = [
 ]
 # The Advanced page, as in fcitx5: each group starts folded.
 FIXING_GROUP = N_("Fixing words")
-APPS_GROUP = N_("Apps set apart")
 MODE_GROUP = N_("Modes and the ` menu")
 LISTS_GROUP = N_("Dictionary and keymap")
 LOOK_GROUP = N_("Appearance")
@@ -267,7 +266,6 @@ ADVANCED_GROUPS = [
             "RetypeAfterSwitch",
         ],
     ),
-    (APPS_GROUP, []),
     (
         MODE_GROUP,
         [
@@ -287,13 +285,6 @@ ADVANCED_GROUPS = [
 ADVANCED_LINE = N_("Settings you seldom need. Search finds every one of them.")
 # Rows that open a page of their own, as (page name, button, hint): the lists need the room.
 PAGE_LINKS = {
-    APPS_GROUP: [
-        (
-            "per-app",
-            N_("Open the app list…"),
-            N_("What each app keeps of its own, such as its mode or language."),
-        )
-    ],
     LISTS_GROUP: [
         (
             "dictionary",
