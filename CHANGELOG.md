@@ -9,6 +9,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ## [Chưa phát hành]
 
 ### Thay đổi
+- Gõ tiếng Anh không cần đổi chế độ: từ rất hay gặp như `is`, `of`, `now` nay giữ nguyên thay vì thành `í`, `ò`, `nơ`. Muốn chữ Việt đó thì xoá phím cuối rồi gõ lại. (#309)
+- Ngay sau một từ tiếng Anh, từ như `this`, `has`, `last` nay giữ nguyên thay vì thành `thí`, `há`, `lát`: `I think this`. (#309)
+- Tên riêng tiếng Anh có chữ đúp nay giữ đủ chữ: `Russia`, `Larry`, `Mississippi` thay vì `Rusia`, `Lary`, `Misissippi`. (#309)
+- Khi bật **Teencode**, tên và từ tiếng Anh như `wifi`, `fifa`, `ios` nay giữ nguyên thay vì thành `wìi`, `fìa`, `ió`. (#309)
+- Danh sách chính tả tiếng Việt được làm lại: nhiều chữ sai như `phầm` không còn được coi là đúng, nên gõ xong sẽ hiện lại phím đã gõ. Từ điển bạn tự sửa được giữ nguyên. (#309)
+- Cửa sổ cài đặt gọi tên một số mục giống bản fcitx5, như **Dùng gõ tắt**, **Đoán dấu** và **Sơ đồ phím**. Các cài đặt đã lưu vẫn như cũ. (#309)
 - Cửa sổ cài đặt nay có chú thích ngắn gọn hơn và dòng riêng cho ví dụ gõ như `xem phmi → xem phim`. Bấm **Tìm hiểu thêm** để xem chi tiết. (#307)
 - Trang **Gõ chữ** gọn hơn: các mục xem và quên chữ đã học chuyển sang trang riêng **Chữ đã học**, ô **Gõ thử** nằm ở cuối trang. (#305)
 - Cửa sổ cài đặt đồng bộ hơn với bản fcitx5: dùng màu xanh men Ngó Sen, mục **Theo từng app** ra cột trái, trang Kiểm tra đổi tên thành **Kiểm tra máy** và nút menu sang góc phải. (#304)
