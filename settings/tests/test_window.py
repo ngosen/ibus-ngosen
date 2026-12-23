@@ -1533,6 +1533,32 @@ class WindowTest(unittest.TestCase):
             self.window.get_focus().get_ancestor(window.Gtk.SearchEntry), self.window.search_entry
         )
 
+    def test_tab_passes_the_sidebar_in_one_step(self):
+        sidebar = self.window.sidebar
+        row = sidebar.get_row_at_index(2)
+        sidebar.select_row(row)
+        self.window.present()
+        for direction in (
+            window.Gtk.DirectionType.TAB_FORWARD,
+            window.Gtk.DirectionType.TAB_BACKWARD,
+        ):
+            with self.subTest(direction=direction.value_nick):
+                self.assertTrue(row.grab_focus())
+                self.window.child_focus(direction)
+                self.assertIsNone(sidebar.get_focus_child())
+                self.assertIs(sidebar.get_selected_row(), row)
+
+    def test_the_arrow_keys_keep_the_sidebar_of_a_narrow_window(self):
+        sidebar = self.window.sidebar
+        self.window.split.set_collapsed(True)
+        self.window.split.set_show_content(False)
+        row = sidebar.get_row_at_index(1)
+        sidebar.select_row(row)
+        self.assertIs(self.window.stack.get_visible_child(), self.window.side_pages[1])
+        self.assertFalse(self.window.split.get_show_content())
+        sidebar.emit("row-activated", row)
+        self.assertTrue(self.window.split.get_show_content())
+
     def test_every_whats_new_button_leads_somewhere(self):
         win = self.window
         # Where each page a button names is now; a new target has to be added here.

@@ -54,6 +54,20 @@ CLOSED_DIALOG = [
 ]
 
 
+class PageList(Gtk.ListBox):
+    """The pages of the window, passed with one Tab; the arrow keys move between them."""
+
+    def __init__(self):
+        super().__init__(css_classes=["navigation-sidebar"])
+
+    def do_focus(self, direction):
+        # GtkListBox stops at each row and selects it. Its tab-behavior needs GTK 4.18.
+        tab = direction in (Gtk.DirectionType.TAB_FORWARD, Gtk.DirectionType.TAB_BACKWARD)
+        if tab and self.get_focus_child() is not None:
+            return False
+        return Gtk.ListBox.do_focus(self, direction)
+
+
 class Window(Adw.ApplicationWindow):
     def __init__(self, app, store, names, version, sources=None, engine=None, ask=None):
         super().__init__(application=app, title="Ngó Sen", default_width=800, default_height=720)
@@ -199,7 +213,7 @@ class Window(Adw.ApplicationWindow):
             page.show_running(page_status.running_line(facts, method), page_status.stopped(facts))
 
     def _sidebar_page(self, version):
-        self.sidebar = Gtk.ListBox(css_classes=["navigation-sidebar"])
+        self.sidebar = PageList()
         for page in self.side_pages:
             self.sidebar.append(self._sidebar_row(self.stack.get_page(page)))
         self.sidebar.connect("row-selected", self._page_selected)
@@ -375,7 +389,9 @@ class Window(Adw.ApplicationWindow):
         # Selecting the row of Advanced while one of its pages shows keeps that page.
         if self.parents.get(self.shown_page()) is not page:
             self.stack.set_visible_child(page)
-        self.split.set_show_content(True)
+        # A narrow window shows one side alone; the arrow keys and Tab have to stay in this one.
+        if not self.split.get_collapsed():
+            self.split.set_show_content(True)
 
     def _page_activated(self, row):
         self.stack.set_visible_child(self.side_pages[row.get_index()])
