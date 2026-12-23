@@ -168,15 +168,18 @@ class SettingRows:
         if row is not None:
             row.set_subtitle(options.TYPING_EXAMPLES.get(self._choice("InputMethod", row), ""))
 
+    def show_method_hints(self):
+        vni = self.store.values.get("InputMethod") == "VNI"
+        # The hints that count saved keys follow the input method on the Quick typing page.
+        follows = options.VNI_HINTS.keys() | options.VNI_EXAMPLES.keys()
+        for key in follows - set(key_savings.KEYS) & self.rows.keys():
+            names = options.VNI_HINTS if vni and key in options.VNI_HINTS else options.HINTS
+            show_hint(self.rows[key], key, _(names[key]) if key in names else "", vni)
+
     def refresh(self):
         self.loading = True
         try:
-            vni = self.store.values.get("InputMethod") == "VNI"
-            # The hints that count saved keys follow the input method on the Quick typing page.
-            follows = options.VNI_HINTS.keys() | options.VNI_EXAMPLES.keys()
-            for key in follows - set(key_savings.KEYS) & self.rows.keys():
-                names = options.VNI_HINTS if vni and key in options.VNI_HINTS else options.HINTS
-                show_hint(self.rows[key], key, _(names[key]) if key in names else "", vni)
+            self.show_method_hints()
             for key, row in self.rows.items():
                 value = self.store.values.get(key, "")
                 if key in options.ON_OFF:

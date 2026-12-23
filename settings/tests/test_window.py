@@ -516,8 +516,8 @@ class WindowTest(unittest.TestCase):
         row = rows["AutoNonVnRestore"]
         self.assertEqual(row.get_subtitle(), "Typing google still gives google, not gôgle.")
         rows["ChatShorthandInTerminals"].more_button.emit("clicked")
-        self.window.store.values["InputMethod"] = "VNI"
-        self.window.rows.refresh()
+        rows["InputMethod"].set_selected(1)
+        self.assertEqual(self.settings()["InputMethod"], "VNI")
         self.assertEqual(row.get_subtitle(), "Typing iphone17 still gives iphone17, not iphoné7.")
         for key, keys_to_try in {
             "ChatShorthandInTerminals": "cd ko → cd không    hoc5 snih → học sinh",
