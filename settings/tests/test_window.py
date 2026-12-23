@@ -789,6 +789,15 @@ class WindowTest(unittest.TestCase):
             "Nothing learned yet. Words it changes: 1.",
         )
 
+    def test_the_learned_page_reads_the_engine_when_it_shows(self):
+        win, page = self.window, self.window.learned
+        self.window.present()
+        self.assertEqual(page.learned_row.get_subtitle(), "")
+        win.show_page("learned")
+        self.settle(lambda: page.correction_rows)
+        self.assertEqual(page.learned_row.get_subtitle(), "Nothing learned yet.")
+        self.assertEqual([row.get_title() for row in page.correction_rows], ["cvais"])
+
     def test_stop_changing_then_a_refresh_keeps_the_removal(self):
         win, page = self.window, self.window.learned
         win.show_page("learned")
