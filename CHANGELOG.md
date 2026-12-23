@@ -12,6 +12,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Trong cửa sổ cài đặt, ví dụ gõ như `xem phmi → xem phim` nay nằm trên dòng riêng dưới chú thích, dễ thấy hơn. Chú thích ngắn lại; phần còn lại xem ở **Tìm hiểu thêm**. (#307)
 - Trang **Gõ chữ** gọn hơn: các mục xem và quên chữ đã học chuyển sang trang riêng **Chữ đã học**, ô **Gõ thử** nằm ở cuối trang. (#305)
 - Cửa sổ cài đặt đồng bộ hơn với bản fcitx5: dùng màu xanh men Ngó Sen, mục **Theo từng app** ra cột trái, trang Kiểm tra đổi tên thành **Kiểm tra máy** và nút menu sang góc phải. (#304)
+- Trang **Nâng cao** còn 3 nhóm gập lại; **Bảng mã**, **Hai gạch nối thành gạch dài** và **Ngôn ngữ giao diện** nay hiện sẵn dưới
+  **Khác** ở cuối trang (#306).
 
 - Trang **Có gì mới & mẹo** nay đưa **Mẹo hay** lên ngay sau bản mới nhất. Các bản cũ thu gọn trong **Các bản trước**
   (#302).
@@ -30,6 +32,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Thu hẹp cửa sổ cài đặt không còn làm nội dung bị cắt bên phải (#301).
 - Trong cửa sổ cài đặt, phím Tab nay đi qua cột trái trong một lần bấm, không còn nhảy sang trang **Giới thiệu**
   (#303).
+- Lời nhắc về bảng mã ở trang **Kiểm tra máy** nay chỉ đúng chỗ đổi: **Nâng cao › Bảng mã** (#306).
 
 ## [1.11.1-1] — 23/12/2026
 
