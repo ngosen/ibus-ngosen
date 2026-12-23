@@ -25,6 +25,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Khi Ngó Sen chưa chạy, đầu trang **Gõ chữ** có biểu tượng cảnh báo và lối tới cách sửa. Trang **Kiểm tra** nay tô
   nổi nút sửa lỗi (#301).
 - Thu hẹp cửa sổ cài đặt không còn làm nội dung bị cắt bên phải (#301).
+- Trong cửa sổ cài đặt, phím Tab nay đi qua cột trái trong một lần bấm, không còn nhảy sang trang **Giới thiệu**
+  (#303).
 
 ## [1.11.1-1] — 23/12/2026
 
