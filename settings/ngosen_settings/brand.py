@@ -15,7 +15,7 @@ ENAMEL_TEXT = ("#1c6b5f", "#5fb8a6")
 MARKS = """
 .typed text { font-size: 17px; }
 .wordmark { font-size: 26px; }
-.mode-button:checked { background: @accent_bg_color; color: @accent_fg_color; }
+.mode-button:checked { background: %(bg)s; color: %(fg)s; }
 """
 
 
@@ -33,7 +33,7 @@ def css(dark, adw_minor):
             "@define-color accent_fg_color %(fg)s;\n"
             "@define-color accent_color %(text)s;"
         )
-    return accent % colors + MARKS
+    return (accent + MARKS) % colors
 
 
 def install_css():

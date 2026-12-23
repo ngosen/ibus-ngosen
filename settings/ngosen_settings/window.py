@@ -12,7 +12,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("PangoCairo", "1.0")
 
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402,F401
+from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402,F401
 
 from . import (  # noqa: E402
     advanced,
@@ -257,6 +257,10 @@ class Window(Adw.ApplicationWindow):
             return
         for title, row, page in search.find(self.search_pages, text):
             self._add_result(title, page.get_title()).found = (row, page)
+        # Per app lists the user's apps, so it has no setting to be found by.
+        title = self.per_app.page.get_title()
+        if all(word in search.fold(title) for word in search.fold(text).split()):
+            self._add_result(title, "").page = self.per_app.page
         for title, name in search.find_commands(self.commands, text):
             self._add_result(title, _("Menu")).command = name
         if self.results.get_row_at_index(0) is None:
@@ -267,7 +271,8 @@ class Window(Adw.ApplicationWindow):
     def _add_result(self, title, where):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4, margin_bottom=4)
         box.append(Gtk.Label(label=title, xalign=0, wrap=True))
-        box.append(Gtk.Label(label=where, xalign=0, css_classes=["dim-label"]))
+        if where:
+            box.append(Gtk.Label(label=where, xalign=0, css_classes=["dim-label"]))
         result = Gtk.ListBoxRow(child=box)
         self.results.append(result)
         return result
@@ -287,11 +292,15 @@ class Window(Adw.ApplicationWindow):
 
     def open_result(self, result):
         """Shows the page holding a found row and puts the focus on it, or runs a menu command."""
-        command = getattr(result, "command", None)
-        if command is None and not hasattr(result, "found"):
+        command, page = getattr(result, "command", None), getattr(result, "page", None)
+        if command is None and page is None and not hasattr(result, "found"):
             return
         self.search_entry.set_text("")
         self.side_stack.set_visible_child_name("pages")
+        if page is not None:
+            self.stack.set_visible_child(page)
+            self.split.set_show_content(True)
+            return
         if command is not None:
             self.activate_action(f"win.{command}", None)
             return
@@ -361,7 +370,12 @@ class Window(Adw.ApplicationWindow):
     def _sidebar_row(self, tab):
         box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
         box.append(Gtk.Image(icon_name=tab.get_icon_name()))
-        box.append(Gtk.Label(label=tab.get_title(), xalign=0, hexpand=True))
+        # A long page name gives way to the count beside it.
+        box.append(
+            Gtk.Label(
+                label=tab.get_title(), xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END
+            )
+        )
         badge = Gtk.Label(css_classes=["numeric", "accent"], visible=False)
         box.append(badge)
         if tab is self.check_tab:

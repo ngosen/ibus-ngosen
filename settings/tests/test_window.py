@@ -1656,6 +1656,24 @@ class WindowTest(unittest.TestCase):
         self.window.show_page("no-such-page")
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
 
+    def test_search_opens_the_per_app_page_by_its_name(self):
+        results = [r for r in self.search("per app") if hasattr(r, "page")]
+        self.assertEqual(len(results), 1)
+        self.window.open_result(results[0])
+        self.assertIs(self.window.visible_page(), self.window.per_app.page)
+        self.assertFalse([r for r in self.search("convert") if hasattr(r, "page")])
+
+    def test_the_check_count_stays_in_a_narrow_sidebar(self):
+        box = self.window.check_badge.get_parent()
+        name = box.get_first_child().get_next_sibling()
+        self.assertEqual(name.get_ellipsize(), Pango.EllipsizeMode.END)
+
+    def test_the_chosen_mode_takes_the_enamel(self):
+        for minor in (5, 9):
+            css = window.brand.css(False, minor)
+            self.assertIn(".mode-button:checked { background: #1c6b5f;", css)
+            self.assertNotIn("@accent_bg_color", css)
+
     def test_whats_new_and_tips_are_not_settings(self):
         self.assertFalse([r for r in self.search("per app") if hasattr(r, "found")])
         # The tip above the typing settings is picked at random; a short one is short enough to match.
