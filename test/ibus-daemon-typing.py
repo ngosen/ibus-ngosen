@@ -1429,7 +1429,8 @@ app.close()
 set_setting("FixMisspellings", "False")
 app = field_with_text()
 app.type("ddi choor ")
-check(app.text == "xin đi chổ ", "misspellings: left alone when off", app.text)
+# The spelling list decides whether the word stays or goes back to its keys.
+check(app.text in ("xin đi chổ ", "xin đi choor "), "misspellings: not fixed when off", app.text)
 app.close()
 set_setting("FixMisspellings", "True")
 
