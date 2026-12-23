@@ -22,6 +22,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Sửa
 
+- Trong cửa sổ cài đặt, khi chọn VNI, ví dụ ở ba mục tự viết hoa, chốt chữ và gõ tắt chat trong terminal nay dùng đúng phím VNI, như `ban. to6i → ban. Tôi`. (#308)
 - Ô tìm kiếm trong cửa sổ cài đặt nay tìm được theo những tên quen dùng như Telex, VNI, Unicode, TCVN3, macro, chính
   tả, gạch chân và cả các mục Sao lưu, Khôi phục, Đưa về mặc định trong menu (#301).
 - Khi nhập chữ gõ tắt, chữ trong từ điển hay phím không hợp lệ, lý do hiện ngay dưới ô nhập. Chữ đã có trong từ điển
