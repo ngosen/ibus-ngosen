@@ -17,7 +17,7 @@ def fold(text):
 
 def find(pages, query):
     """Returns (title, row, page) for each row whose title, or old_page, holds every word of the
-    query.
+    query, then for those whose title and search_words together hold them.
 
     A group whose title matches comes after those, and leads to its first row. A widget with
     searchable = False is skipped with everything inside it, so lists of the user's own entries
@@ -26,16 +26,18 @@ def find(pages, query):
     words = fold(query).split()
     if not words:
         return []
-    found, groups = [], []
+    found, known, groups = [], [], []
     for page in pages:
         first_rows = {}
         for row in _rows(page):
             first_rows.setdefault(_fold_of(row) or row.get_ancestor(Adw.PreferencesGroup), row)
             if not getattr(row, "group_only", False):
-                _match(found, words, row, row, page)
+                if not _match(found, words, row, row, page):
+                    _match_known(known, words, row, page)
         for group, row in first_rows.items():
             if group is not None:
                 _match(groups, words, group, row, page)
+    found += known
     shown = {(title, page) for title, _row, page in found}
     return found + [g for g in groups if (g[0], g[2]) not in shown]
 
@@ -48,12 +50,29 @@ def _fold_of(row):
 def _match(found, words, titled, row, page):
     title = (titled.get_title() or "").strip().rstrip(":")
     if not title or len(title) > 80:
-        return
+        return False
     # A setting moved off a page that went is also found by that page's name.
     for name in (title, getattr(titled, "old_page", "")):
         if name and all(w in fold(name) for w in words):
             found.append((title, row, page))
-            return
+            return True
+    return False
+
+
+def _match_known(found, words, row, page):
+    title = (row.get_title() or "").strip().rstrip(":")
+    names = [fold(name) for name in getattr(row, "search_words", ())]
+    if title and all(any(w in name for name in (fold(title), *names)) for w in words):
+        found.append((title, row, page))
+
+
+def find_commands(commands, query):
+    """The (label, name) pairs of the window menu whose label holds every word of the query."""
+    words = fold(query).split()
+    plain = [(label.replace("_", ""), name) for label, name in commands]
+    return [
+        (label, name) for label, name in plain if words and all(w in fold(label) for w in words)
+    ]
 
 
 def _rows(widget, expander=None):

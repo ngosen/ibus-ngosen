@@ -316,6 +316,18 @@ CHAT_SHORTHAND_SWITCHES = ["ChatShorthand", "ChatShorthandInTerminals"]
 OLD_PAGE_NAMES = {
     N_("Word guessing"): ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
 }
+# Words people search a setting by that its title does not hold; each is found in both languages.
+SEARCH_WORDS = {
+    "ToggleKey": [N_("English"), N_("Vietnamese")],
+    "DirectTyping": [N_("Sen"), N_("Preedit")],
+    "AutoNonVnRestore": [N_("Spelling"), N_("English")],
+    "FixTypos": [N_("Spelling")],
+    "EnableDictionary": [N_("Spelling")],
+    "EnableMacro": ["macro"],
+    "EnableCustomKeymap": ["Custom", N_("Keymap")],
+}
+# Choices nearly every setting has, so finding a setting by them would find them all.
+COMMON_CHOICES = ("Disabled", "None")
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
 # A tuple names settings of which any one will do.
 DEPENDS = {

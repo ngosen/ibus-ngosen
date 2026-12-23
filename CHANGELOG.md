@@ -8,6 +8,17 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Sửa
+
+- Ô tìm kiếm trong cửa sổ cài đặt nay tìm được theo những tên quen dùng như Telex, VNI, Unicode, TCVN3, macro, chính
+  tả, gạch chân và cả các mục Sao lưu, Khôi phục, Đưa về mặc định trong menu (#301).
+- Khi nhập chữ gõ tắt, chữ trong từ điển hay phím không hợp lệ, lý do hiện ngay dưới ô nhập. Chữ đã có trong từ điển
+  cũng được báo (#301).
+- Danh sách gõ tắt và Sơ đồ phím có dòng báo khi chưa có mục nào (#301).
+- Khi Ngó Sen chưa chạy, đầu trang **Gõ chữ** có biểu tượng cảnh báo và lối tới cách sửa. Trang **Kiểm tra** nay tô
+  nổi nút sửa lỗi (#301).
+- Thu hẹp cửa sổ cài đặt không còn làm nội dung bị cắt bên phải (#301).
+
 ## [1.11.1-1] — 23/12/2026
 
 Sửa chữ Teencode bung thành phím và gõ tắt có ký hiệu không bung. Dùng lõi Ngó Sen `ngosen-1.20.2-1`. Tải gói ở

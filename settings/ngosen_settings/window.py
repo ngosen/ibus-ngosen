@@ -195,7 +195,8 @@ class Window(Adw.ApplicationWindow):
         page = getattr(self, "typing", None)
         if page is not None:
             method = self.store.values.get("InputMethod", "")
-            page.show_running(page_status.running_line(self.check.facts, method))
+            facts = self.check.facts
+            page.show_running(page_status.running_line(facts, method), page_status.stopped(facts))
 
     def _sidebar_page(self, version):
         self.sidebar = Gtk.ListBox(css_classes=["navigation-sidebar"])
@@ -242,18 +243,21 @@ class Window(Adw.ApplicationWindow):
         if not text.strip():
             return
         for title, row, page in search.find(self.search_pages, text):
-            result = Gtk.ListBoxRow()
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4, margin_bottom=4)
-            box.append(Gtk.Label(label=title, xalign=0, wrap=True))
-            where = page.get_title()
-            box.append(Gtk.Label(label=where, xalign=0, css_classes=["dim-label"]))
-            result.set_child(box)
-            result.found = (row, page)
-            self.results.append(result)
+            self._add_result(title, page.get_title()).found = (row, page)
+        for title, name in search.find_commands(self.commands, text):
+            self._add_result(title, _("Menu")).command = name
         if self.results.get_row_at_index(0) is None:
             empty = Gtk.ListBoxRow(activatable=False, selectable=False)
             empty.set_child(Gtk.Label(label=_("No settings found"), css_classes=["dim-label"]))
             self.results.append(empty)
+
+    def _add_result(self, title, where):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4, margin_bottom=4)
+        box.append(Gtk.Label(label=title, xalign=0, wrap=True))
+        box.append(Gtk.Label(label=where, xalign=0, css_classes=["dim-label"]))
+        result = Gtk.ListBoxRow(child=box)
+        self.results.append(result)
+        return result
 
     def focus_search(self):
         # A narrow window shows the page alone, so the search field has to be brought back.
@@ -265,16 +269,20 @@ class Window(Adw.ApplicationWindow):
         # Results follow typing after a short delay; Enter must not open the previous query's.
         self._on_search(entry)
         first = self.results.get_row_at_index(0)
-        if first is not None and hasattr(first, "found"):
+        if first is not None:
             self.open_result(first)
 
     def open_result(self, result):
-        """Shows the page holding a found row and puts the focus on it."""
-        if not hasattr(result, "found"):
+        """Shows the page holding a found row and puts the focus on it, or runs a menu command."""
+        command = getattr(result, "command", None)
+        if command is None and not hasattr(result, "found"):
             return
-        row, page = result.found
         self.search_entry.set_text("")
         self.side_stack.set_visible_child_name("pages")
+        if command is not None:
+            self.activate_action(f"win.{command}", None)
+            return
+        row, page = result.found
         self._show_row(page, row)
 
     def _tabs(self, *pages):
@@ -596,12 +604,14 @@ class Window(Adw.ApplicationWindow):
 
     def _menu(self):
         backups = Gio.Menu()
+        self.commands = []
         for section, label, name, run in (
             (backups, _("Back _Up…"), "backup", self.choose_backup_file),
             (backups, _("_Restore…"), "restore-backup", self.choose_restore_file),
             (backups, _("Restore defaults…"), "restore-defaults", self.confirm_defaults),
         ):
             section.append(label, f"win.{name}")
+            self.commands.append((label, name))
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda *_args, run=run: run())
             self.add_action(action)

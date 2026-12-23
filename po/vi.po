@@ -448,6 +448,21 @@ msgstr "Mỗi lần một từ, không có dấu cách."
 msgid "{} words. Search to see them."
 msgstr "{} từ. Gõ vào ô tìm để xem."
 
+msgid "This word is already in the dictionary."
+msgstr "Từ này đã có trong từ điển."
+
+msgid "No macros found."
+msgstr "Không tìm thấy gõ tắt nào."
+
+msgid "No keys found."
+msgstr "Không tìm thấy phím nào."
+
+msgid "See how to fix it."
+msgstr "Xem cách sửa."
+
+msgid "Spelling"
+msgstr "Chính tả"
+
 msgid "No words found."
 msgstr "Không tìm thấy từ nào."
 
@@ -502,8 +517,8 @@ msgstr "Gõ vào đây để thử"
 msgid "Send the result to Ngó Sen"
 msgstr "Gửi kết quả cho Ngó Sen"
 
-msgid "The result lists the steps above. Nothing is sent until you press a button below."
-msgstr "Kết quả liệt kê các bước ở trên. Chưa có gì được gửi đi cho tới khi bấm một nút bên dưới."
+msgid "The result lists the steps above. Nothing is sent until you pick one below."
+msgstr "Kết quả liệt kê các bước ở trên. Chưa có gì được gửi đi cho tới khi chọn một mục bên dưới."
 
 msgid "Message on Facebook…"
 msgstr "Nhắn qua Facebook…"

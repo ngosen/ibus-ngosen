@@ -43,7 +43,8 @@ Vietnamese names are never cut.
   Kiểm tra (IBus knows the engine and an input source lists it, whatever the English/Vietnamese state)
   and opening Kiểm tra on a click. The check runs when the window opens and from Kiểm tra, not again
   when the page shows, since it can wait on IBus. When IBus listed no engine the line
-  claims nothing and the row reads only "Gõ bị sai ở một app?". Then a tip; Kiểu gõ (with a
+  claims nothing and the row reads only "Gõ bị sai ở một app?". When it does not run, the line carries a
+  warning icon and reads "Xem cách sửa." underneath. Then a tip; Kiểu gõ (with a
   keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, the Gõ thử field; then Sửa
   lỗi gõ and Học, with what Đoán dấu learned. The engine is asked for that once the main loop runs
   after the page shows, never while the window is built, and an engine that does not answer holds
@@ -59,7 +60,10 @@ Vietnamese names are never cut.
   chat abbreviations with their list, two entries and a Thêm button (Cập nhật when the abbreviation
   exists), the macro files and a searchable list (click a row to edit it, the bin to remove it);
   then "Phím gõ", "Gõ ngắn" and "Dấu câu và viết hoa". `--page macros` opens this page.
-- Kiểm tra: the setup steps, each with a fix where the window can do it, and the report to copy.
+- Kiểm tra: the setup steps, each with a fix where the window can do it, and the report to send or copy,
+  as rows so the page fits a narrow window. Only a fix gets the accent colour.
+- Search also finds a setting by the names of its choices and the words in `options.SEARCH_WORDS`, and the
+  commands of the window menu. An entry that cannot be added says why in a row under it.
 - Giới thiệu, the last sidebar entry: the large icon and name, the version, the source link, a
   feature request button, the credit line and the licence, as the fcitx5 edition's About page;
   below them "Có ở bản fcitx5": what the GNOME edition does not have, a row that shows the fcitx5
