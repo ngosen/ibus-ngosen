@@ -492,19 +492,17 @@ class WindowTest(unittest.TestCase):
         )
         for key, more in options.MORE.items():
             with self.subTest(key):
-                row, keys_to_try = rows[key], options.example(key)
-                short = options.with_example(options.HINTS[key], keys_to_try)
-                self.assertEqual(row.get_subtitle(), short)
+                row = rows[key]
+                last = "\n" + options.EXAMPLES[key] if key in options.EXAMPLES else ""
+                self.assertEqual(row.get_subtitle(), options.HINTS[key] + last)
                 self.assertTrue(row.more_button.get_visible())
                 row.more_button.emit("clicked")
-                self.assertEqual(
-                    row.get_subtitle(),
-                    options.with_example(f"{options.HINTS[key]} {more}", keys_to_try),
-                )
+                self.assertEqual(row.get_subtitle(), f"{options.HINTS[key]} {more}{last}")
                 self.assertFalse(row.more_button.get_visible())
 
     def test_the_keys_to_try_end_the_hint_on_a_line_of_their_own(self):
         rows = self.window.rows.rows
+        self.assertEqual(len(options.EXAMPLES), 13)
         for key, keys_to_try in options.EXAMPLES.items():
             with self.subTest(key):
                 self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)
