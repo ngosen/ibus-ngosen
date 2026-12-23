@@ -8,6 +8,13 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thay đổi
+
+- Trang **Có gì mới & mẹo** nay đưa **Mẹo hay** lên ngay sau bản mới nhất. Các bản cũ thu gọn trong **Các bản trước**
+  (#302).
+- Trang **Gõ nhanh** nay đưa **Tệp gõ tắt** lên trước **Gõ tắt của bạn**, nơi ô thêm nằm ngay trên danh sách gõ tắt
+  (#302).
+
 ### Sửa
 
 - Ô tìm kiếm trong cửa sổ cài đặt nay tìm được theo những tên quen dùng như Telex, VNI, Unicode, TCVN3, macro, chính

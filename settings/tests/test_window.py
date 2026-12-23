@@ -547,6 +547,7 @@ class WindowTest(unittest.TestCase):
                 "Macros",
                 "Chat abbreviations",
                 "Macro Files",
+                "Your macros",
                 "Typing keys",
                 "Short typing",
                 "Punctuation and capitals",
@@ -1563,6 +1564,32 @@ class WindowTest(unittest.TestCase):
                 self.assertIn(name, places)
                 win.show_page(name)
                 self.assertIs(win.visible_page(), places[name], name)
+
+    def test_a_new_macro_is_typed_right_above_the_list(self):
+        macros = self.window.macros
+        groups = [w for w in descendants(macros.page) if isinstance(w, Adw.PreferencesGroup)]
+        editor = macros.key_row.get_ancestor(Adw.PreferencesGroup)
+        self.assertIs(
+            groups[groups.index(editor) + 1], macros.list.get_ancestor(Adw.PreferencesGroup)
+        )
+
+    def test_the_tips_come_before_earlier_versions(self):
+        news = self.window.whats_new
+        newest = window.whats_new.FEATURES[0]["version"]
+        self.assertEqual(
+            self.group_titles(news.page),
+            [window.whats_new._("New in {}").format(newest), "Tips", ""],
+        )
+        self.assertFalse(news.earlier.get_expanded())
+        shown = {w.get_title(): w for w in descendants(news.page) if isinstance(w, Adw.ActionRow)}
+        for feature in window.whats_new.FEATURES:
+            row = shown[feature["title"]]
+            self.assertEqual(
+                row.is_ancestor(news.earlier), feature["version"] != newest, feature["title"]
+            )
+        # Folded away, but each version still has its heading there.
+        for version in {f["version"] for f in window.whats_new.FEATURES} - {newest}:
+            self.assertTrue(shown[f"New in {version}"].is_ancestor(news.earlier))
 
     def test_a_feature_link_opens_its_web_page(self):
         page = self.window.whats_new.page

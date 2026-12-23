@@ -57,9 +57,11 @@ Vietnamese names are never cut.
   start with a "Chưa có tác dụng" line naming what to turn on while they are not in use.
 - Gõ nhanh, as the fcitx5 edition's Quick typing page: a line with about how many fewer keys the
   settings below take (Telex and VNI only); Gõ tắt with its switches and $TIME/$DATE formats, the
-  chat abbreviations with their list, two entries and a Thêm button (Cập nhật when the abbreviation
-  exists), the macro files and a searchable list (click a row to edit it, the bin to remove it);
+  chat abbreviations with their list, the macro files, then Gõ tắt của bạn: two entries and a Thêm
+  button (Cập nhật when the abbreviation exists) right above a searchable list (click a row to edit it,
+  the bin to remove it);
   then "Phím gõ", "Gõ ngắn" and "Dấu câu và viết hoa". `--page macros` opens this page.
+- Có gì mới & mẹo: the newest version, the tips, then the earlier versions folded in one row.
 - Kiểm tra: the setup steps, each with a fix where the window can do it, and the report to send or copy,
   as rows so the page fits a narrow window. Only a fix gets the accent colour.
 - Search also finds a setting by the names of its choices and the words in `options.SEARCH_WORDS`, and the
