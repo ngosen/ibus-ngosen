@@ -118,16 +118,8 @@ msgid "ban and Space twice gives “ban. ”."
 msgstr "Gõ ban rồi hai dấu cách ra “ban. ”."
 
 #: settings/ngosen_settings/options.py
-msgid "a--b → a—b."
-msgstr "a--b → a—b."
-
-#: settings/ngosen_settings/options.py
 msgid "Retype text typed before switching on"
 msgstr "Cứu chữ: gõ lại có dấu khi quên bật tiếng Việt"
-
-#: settings/ngosen_settings/options.py
-msgid "Typed vieetj in English? Switch to Vietnamese and it becomes việt; Tab or Esc puts it back. Where a word may be English on purpose, Enter retypes and Tab or Esc keeps it."
-msgstr "Lỡ gõ vieetj lúc tiếng Anh? Chuyển sang tiếng Việt là thành việt; Tab hoặc Esc trả lại. Chữ có thể cố ý gõ tiếng Anh thì Enter để gõ lại, Tab hoặc Esc để giữ."
 
 #: settings/ngosen_settings/options.py
 msgid "Change the tone of a typed word"
@@ -165,34 +157,6 @@ msgstr "Các phím bên dưới, dùng khi kiểu gõ là Custom."
 #: settings/ngosen_settings/options.py
 msgid "Check spelling against the list below. Off: the list that comes with Ngó Sen."
 msgstr "Kiểm chính tả theo danh sách bên dưới. Tắt: dùng danh sách có sẵn của Ngó Sen."
-
-#: settings/ngosen_settings/options.py
-msgid "Typing windows still gives windows."
-msgstr "Gõ windows vẫn ra windows."
-
-#: settings/ngosen_settings/options.py
-msgid "Tap the key alone to keep the word as shown: tunx, Ctrl → tũn, with no restore or macro."
-msgstr "Bấm rồi thả riêng phím để giữ nguyên từ: tunx, Ctrl → tũn, không khôi phục hay bung macro."
-
-#: settings/ngosen_settings/options.py
-msgid "Click right after chao, or select it in an X11 app, and type f to get chào; Tab or Esc puts the key back. In the underline mode, select chao in a GTK 4 app or Chrome and type f; f again puts the key back."
-msgstr "Bấm chuột ngay sau chao (hay bôi đen chao ở app X11) rồi gõ f để ra chào; Tab hay Esc trả lại phím vừa gõ. Ở chế độ gạch chân, bôi đen chao trong app GTK 4 hay Chrome rồi gõ f; gõ f lần nữa để trả lại phím."
-
-#: settings/ngosen_settings/options.py
-msgid "Non-Start: nhw → như, but w alone stays w. Everywhere: w alone gives ư too. uw always gives ư."
-msgstr "Trong từ: nhw → như, còn w đứng riêng vẫn là w. Mọi nơi: w đứng riêng cũng ra ư. uw thì luôn ra ư."
-
-#: settings/ngosen_settings/options.py
-msgid "ch]a → chưa, m[f → mờ. Type a bracket twice to get it back: [[ → [."
-msgstr "ch]a → chưa, m[f → mờ. Gõ ngoặc hai lần để lấy lại dấu ngoặc: [[ → [."
-
-#: settings/ngosen_settings/options.py
-msgid "ch]a → chưa, m[2 → mờ. Type a bracket twice to get it back: [[ → [."
-msgstr "ch]a → chưa, m[2 → mờ. Gõ ngoặc hai lần để lấy lại dấu ngoặc: [[ → [."
-
-#: settings/ngosen_settings/options.py
-msgid "ban. tooi → ban. Tôi. The same after Enter."
-msgstr "ban. tooi → ban. Tôi. Sau Enter cũng vậy."
 
 #: settings/ngosen_settings/options.py
 msgid "Macros support dynamic placeholders: $TIME and $DATE."
@@ -901,9 +865,6 @@ msgstr "Gạch chân"
 msgid "Mode Menu Hotkey"
 msgstr "Phím tắt menu chế độ gõ"
 
-msgid "Opens a menu to pick Sen, underlined typing or Off for the app in use. Press it twice to type the key itself; while typing English it types as usual."
-msgstr "Mở menu để chọn Gõ Sen, gạch chân hay Tắt cho app đang dùng. Bấm hai lần để gõ ra chính phím đó; lúc gõ tiếng Anh phím gõ như thường."
-
 msgid "Sen, Preedit, OFF"
 msgstr "Gõ Sen, Gạch chân, Tắt"
 
@@ -1295,10 +1256,6 @@ msgid "Old documents are often TCVN3."
 msgstr "Văn bản cũ thường gõ bằng TCVN3."
 
 #: settings/ngosen_settings/options.py
-msgid "Tiếng Việt becomes Tieng Viet."
-msgstr "Tiếng Việt thành Tieng Viet."
-
-#: settings/ngosen_settings/options.py
 msgid "Keep"
 msgstr "Giữ nguyên"
 
@@ -1653,12 +1610,6 @@ msgstr "Thêm dấu cho chữ gõ không dấu (Đoán dấu)"
 
 msgid "Learn from what you type"
 msgstr "Học từ chữ bạn gõ"
-
-msgid "ko gives không, dc gives được. Backspace right after the space gives back what you typed."
-msgstr "ko thành không, dc thành được. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
-
-msgid "For chatting in a terminal app, in Gõ Sen. Commands get them too: cd ko becomes cd không. Two keys swapped or one too many are fixed when sure: xin hcaof becomes xin chào."
-msgstr "Cho ai chat trong app terminal, ở kiểu Gõ Sen. Lệnh gõ ra cũng bị bung: cd ko thành cd không. Gõ đảo hai phím hay thừa một phím thì sửa khi chắc: xin hcaof thành xin chào."
 
 msgid "Adding marks"
 msgstr "Thêm dấu"
@@ -2103,18 +2054,6 @@ msgstr "Âm cuối một phím"
 msgid "One key for đ, ph, gi and qu at the start of a word"
 msgstr "Phụ âm đầu một phím"
 
-msgid "At the end of a word, g for ng, h for nh and k for ch: khoog → không, ah → anh. A few English words change too: log gives long."
-msgstr "Cuối chữ, g thay ng, h thay nh, k thay ch: khoog → không, ah → anh. Vài từ tiếng Anh cũng đổi theo: log ra long."
-
-msgid "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, jos → gió. zalo and facebook stay as typed, but fair gives phải."
-msgstr "Đầu chữ, z thay đ, f thay ph, j thay gi, q thay qu: zi → đi, jos → gió. zalo, facebook vẫn giữ nguyên, nhưng fair ra phải."
-
-msgid "At the end of a word, g for ng, h for nh and k for ch: kho6g → không, ah → anh. A few English words and codes change too: log gives long, log2 gives lòng."
-msgstr "Cuối chữ, g thay ng, h thay nh, k thay ch: kho6g → không, ah → anh. Vài từ tiếng Anh và mã cũng đổi theo: log ra long, log2 ra lòng."
-
-msgid "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, fai3 → phải. zalo and facebook stay as typed, but fan1 gives phán."
-msgstr "Đầu chữ, z thay đ, f thay ph, j thay gi, q thay qu: zi → đi, fai3 → phải. zalo, facebook vẫn giữ nguyên, nhưng fan1 ra phán."
-
 msgid "Words typed in full still come out right."
 msgstr "Gõ đủ chữ vẫn ra đúng."
 
@@ -2136,16 +2075,8 @@ msgid "Unicode tổ hợp sends tone marks apart from their letters, which termi
 msgstr "Unicode tổ hợp gửi dấu thanh tách khỏi chữ, nên terminal và nhiều app hiện sai. Cứu dấu chỉ chạy với Unicode."
 
 #: settings/ngosen_settings/options.py
-msgid "Adds marks to words typed without them: toi di hoc becomes toi đi học. It also changes words meant without marks, such as mac, so it is off by default."
-msgstr "Thêm dấu cho chữ gõ không dấu: toi di hoc ra toi đi học. Nó cũng đổi cả chữ bạn cố ý gõ không dấu, như mac, nên được tắt sẵn."
-
-#: settings/ngosen_settings/options.py
 msgid "tôi khong biet becomes tôi không biết. Once a sentence has a word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday typing; do not expect much from whole sentences typed without marks. Never in password fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and type it again."
 msgstr "tôi khong biet thành tôi không biết. Khi câu đã có chữ bạn gõ có dấu, chữ không dấu vốn đã là một chữ đúng thì giữ nguyên: tôi thay pin vẫn là thay. Chữ đầu câu giữ dấu như bạn gõ. Làm cho việc gõ hằng ngày; đừng trông nhiều vào cả câu gõ không dấu. Không đoán trong ô mật khẩu. Trên IBus, chữ đã đoán không trả lại được bằng Backspace hay Ctrl: xoá chữ đó rồi gõ lại."
-
-#: settings/ngosen_settings/options.py
-msgid "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim."
-msgstr "Sửa chữ gõ trượt phím, giữ đúng dấu bạn gõ: xem phmi ra xem phim."
 
 #: settings/ngosen_settings/options.py
 msgid "mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it and type it again."
@@ -2244,3 +2175,87 @@ msgstr "Ngó Sen không còn gợi ý emoji, gợi ý chữ hay cụm chữ. Đo
 #: settings/ngosen_settings/learned_page.py
 msgid "Learned words"
 msgstr "Chữ đã học"
+
+#: settings/ngosen_settings/options.py
+msgid "Adds marks to words typed without them. It also changes words meant without marks, such as mac, so it is off by default."
+msgstr "Thêm dấu cho chữ gõ không dấu. Nó cũng đổi cả chữ bạn cố ý gõ không dấu, như mac, nên được tắt sẵn."
+
+#: settings/ngosen_settings/options.py
+msgid "At the end of a word, g for ng, h for nh and k for ch. A few English words and codes change too: log gives long, log2 gives lòng."
+msgstr "Cuối chữ, g thay ng, h thay nh, k thay ch. Vài từ tiếng Anh và mã cũng đổi theo: log ra long, log2 ra lòng."
+
+#: settings/ngosen_settings/options.py
+msgid "At the end of a word, g for ng, h for nh and k for ch. A few English words change too: log gives long."
+msgstr "Cuối chữ, g thay ng, h thay nh, k thay ch. Vài từ tiếng Anh cũng đổi theo: log ra long."
+
+#: settings/ngosen_settings/options.py
+msgid "At the start of a word, z for đ, f for ph, j for gi and q for qu. zalo and facebook stay as typed, but fair gives phải."
+msgstr "Đầu chữ, z thay đ, f thay ph, j thay gi, q thay qu. zalo, facebook vẫn giữ nguyên, nhưng fair ra phải."
+
+#: settings/ngosen_settings/options.py
+msgid "At the start of a word, z for đ, f for ph, j for gi and q for qu. zalo and facebook stay as typed, but fan1 gives phán."
+msgstr "Đầu chữ, z thay đ, f thay ph, j thay gi, q thay qu. zalo, facebook vẫn giữ nguyên, nhưng fan1 ra phán."
+
+#: settings/ngosen_settings/options.py
+msgid "Backspace right after the space gives back what you typed."
+msgstr "Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
+
+#: settings/ngosen_settings/options.py
+msgid "Capitalizes after Enter too."
+msgstr "Sau Enter cũng viết hoa."
+
+#: settings/ngosen_settings/options.py
+msgid "Click right after chao, or select it in an X11 app, and type f to get chào; Tab or Esc puts the key back."
+msgstr "Bấm chuột ngay sau chao (hay bôi đen chao ở app X11) rồi gõ f để ra chào; Tab hay Esc trả lại phím vừa gõ."
+
+#: settings/ngosen_settings/options.py
+msgid "Commands get them too. Two keys swapped or one too many are fixed when sure."
+msgstr "Lệnh gõ ra cũng bị bung. Gõ đảo hai phím hay thừa một phím thì sửa khi chắc."
+
+#: settings/ngosen_settings/options.py
+msgid "Fixes a word whose keys slipped, keeping the marks you typed."
+msgstr "Sửa chữ gõ trượt phím, giữ đúng dấu bạn gõ."
+
+#: settings/ngosen_settings/options.py
+msgid "For chatting in a terminal app, in Gõ Sen."
+msgstr "Cho ai chat trong app terminal, ở kiểu Gõ Sen."
+
+#: settings/ngosen_settings/options.py
+msgid "In the underline mode, select chao in a GTK 4 app or Chrome and type f; f again puts the key back."
+msgstr "Ở chế độ gạch chân, bôi đen chao trong app GTK 4 hay Chrome rồi gõ f; gõ f lần nữa để trả lại phím."
+
+#: settings/ngosen_settings/options.py
+msgid "Non-Start: w alone stays w. Everywhere: w alone gives ư too. uw always gives ư."
+msgstr "Trong từ: w đứng riêng vẫn là w. Mọi nơi: w đứng riêng cũng ra ư. uw thì luôn ra ư."
+
+#: settings/ngosen_settings/options.py
+msgid "Opens a menu to pick Sen, underlined typing or Off for the app in use."
+msgstr "Mở menu để chọn Gõ Sen, gạch chân hay Tắt cho app đang dùng."
+
+#: settings/ngosen_settings/options.py
+msgid "Press it twice to type the key itself; while typing English it types as usual."
+msgstr "Bấm hai lần để gõ ra chính phím đó; lúc gõ tiếng Anh phím gõ như thường."
+
+#: settings/ngosen_settings/options.py
+msgid "Tap the key alone to keep the word as shown, with no restore or macro."
+msgstr "Bấm rồi thả riêng phím để giữ nguyên từ, không khôi phục hay bung macro."
+
+#: settings/ngosen_settings/options.py
+msgid "Type a bracket twice to get it back: [[ → [."
+msgstr "Gõ ngoặc hai lần để lấy lại dấu ngoặc: [[ → [."
+
+#: settings/ngosen_settings/options.py
+msgid "Typed vieetj in English? Switch to Vietnamese and it becomes việt; Tab or Esc puts it back."
+msgstr "Lỡ gõ vieetj lúc tiếng Anh? Chuyển sang tiếng Việt là thành việt; Tab hoặc Esc trả lại."
+
+#: settings/ngosen_settings/options.py
+msgid "Where a word may be English on purpose, Enter retypes and Tab or Esc keeps it."
+msgstr "Chữ có thể cố ý gõ tiếng Anh thì Enter để gõ lại, Tab hoặc Esc để giữ."
+
+#: settings/ngosen_settings/options.py
+msgid "Typing google still gives google, not gôgle."
+msgstr "Gõ google vẫn ra google, không thành gôgle."
+
+#: settings/ngosen_settings/options.py
+msgid "Typing iphone17 still gives iphone17, not iphoné7."
+msgstr "Gõ iphone17 vẫn ra iphone17, không thành iphoné7."

@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
-from . import keymap, keys, macro_file, options, page_status
+from . import key_savings, keymap, keys, macro_file, options, page_status
 from .i18n import N_, _
 
 # The last toggle key choice, which asks for keys instead of saving.
@@ -58,10 +58,10 @@ class SettingRows:
             row.set_title(options.on_off_label(self.store.values.get(key, "")))
         else:
             row.set_title(_(options.LABELS[key]))
-        if key in options.HINTS:
-            row.set_subtitle(_(options.HINTS[key]))
+        hint, shown = _(options.HINTS[key]) if key in options.HINTS else "", options.example(key)
+        row.set_subtitle(options.with_example(hint, shown))
         if key in options.MORE:
-            _offer_more(row, _(options.HINTS[key]), _(options.MORE[key]))
+            _offer_more(row, hint, _(options.MORE[key]), shown)
         # Search opens the setting itself, and tests count where each key shows.
         row.setting_key = key
         row.search_words = self._search_words(key)
@@ -171,6 +171,13 @@ class SettingRows:
     def refresh(self):
         self.loading = True
         try:
+            vni = self.store.values.get("InputMethod") == "VNI"
+            # The hints that count saved keys follow the input method on the Quick typing page.
+            for key in options.VNI_HINTS.keys() - set(key_savings.KEYS) & self.rows.keys():
+                hint = options.VNI_HINTS[key] if vni else options.HINTS[key]
+                self.rows[key].set_subtitle(
+                    options.with_example(_(hint), options.example(key, vni))
+                )
             for key, row in self.rows.items():
                 value = self.store.values.get(key, "")
                 if key in options.ON_OFF:
@@ -193,7 +200,7 @@ class SettingRows:
             self.loading = False
 
 
-def _offer_more(row, short, more):
+def _offer_more(row, short, more, shown=""):
     """A button that shows the rest of a hint in place, as in fcitx5."""
     button = Gtk.Button(
         icon_name="help-about-symbolic",
@@ -204,7 +211,7 @@ def _offer_more(row, short, more):
     button.update_property([Gtk.AccessibleProperty.LABEL], [_("Learn more")])
 
     def show_all(_button):
-        row.set_subtitle(f"{short} {more}")
+        row.set_subtitle(options.with_example(f"{short} {more}", shown))
         button.set_visible(False)
 
     button.connect("clicked", show_all)

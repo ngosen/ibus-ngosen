@@ -9,6 +9,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ## [Chưa phát hành]
 
 ### Thay đổi
+- Cửa sổ cài đặt nay có chú thích ngắn gọn hơn và dòng riêng cho ví dụ gõ như `xem phmi → xem phim`. Bấm **Tìm hiểu thêm** để xem chi tiết. (#307)
 - Trang **Gõ chữ** gọn hơn: các mục xem và quên chữ đã học chuyển sang trang riêng **Chữ đã học**, ô **Gõ thử** nằm ở cuối trang. (#305)
 - Cửa sổ cài đặt đồng bộ hơn với bản fcitx5: dùng màu xanh men Ngó Sen, mục **Theo từng app** ra cột trái, trang Kiểm tra đổi tên thành **Kiểm tra máy** và nút menu sang góc phải. (#304)
 - Trang **Nâng cao** còn 3 nhóm gập lại; **Bảng mã**, **Hai gạch nối thành gạch dài** và **Ngôn ngữ giao diện** nay hiện sẵn dưới

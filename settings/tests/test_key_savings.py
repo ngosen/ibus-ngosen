@@ -56,7 +56,13 @@ class KeySavingsTest(unittest.TestCase):
             key_savings.short_typing_line(values.get), "Words typed in full still come out right."
         )
         self.assertTrue(
-            key_savings.hint("ShortFinals", values.get).endswith("Saves about 3% of the keys.")
+            key_savings.hint("ShortFinals", values.get).endswith(
+                "Saves about 3% of the keys.\nkhoog → không    ah → anh"
+            )
+        )
+        values["InputMethod"] = "VNI"
+        self.assertTrue(
+            key_savings.hint("ShortFinals", values.get).endswith("\nkho6g → không    ah → anh")
         )
         values["InputMethod"] = "VIQR"
         self.assertEqual(key_savings.savings_line(values.get), "")
