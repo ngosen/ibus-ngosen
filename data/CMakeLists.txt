@@ -21,6 +21,14 @@ install(FILES ${PROJECT_SOURCE_DIR}/ngosen/data/dictionaries/vietnamese.cm.dict
               ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.timsen.license
               ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.names
               ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.names.license
+              # These lists are built into the engine, so only their sources are installed.
+              ${PROJECT_SOURCE_DIR}/ngosen/data/misspellings.tsv.license
+              ${PROJECT_SOURCE_DIR}/ngosen/bamboo-rs/src/engine/english-after-english.txt.license
+              ${PROJECT_SOURCE_DIR}/ngosen/bamboo-rs/src/engine/english-over-syllables.txt.license
+              ${PROJECT_SOURCE_DIR}/ngosen/bamboo-rs/src/engine/english-suggestions.txt.license
+              ${PROJECT_SOURCE_DIR}/ngosen/bamboo-rs/src/engine/english-sure.txt.license
+              ${PROJECT_SOURCE_DIR}/ngosen/bamboo-rs/src/engine/english-words-doubled.txt.license
+              ${PROJECT_SOURCE_DIR}/ngosen/bamboo-rs/src/engine/teencode-also-english.txt.license
         DESTINATION ${CMAKE_INSTALL_DATADIR}/ibus-ngosen)
 # systemd reads environment.d from /usr/lib on every distro, whatever the libdir.
 install(FILES 60-ibus-ngosen.conf DESTINATION lib/environment.d)

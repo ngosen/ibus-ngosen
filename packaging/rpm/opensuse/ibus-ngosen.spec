@@ -7,7 +7,7 @@ Name:           ibus-ngosen
 Version:        1.11.1
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
-License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND GPL-2.0-or-later AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
+License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
 URL:            https://github.com/ngosen/ibus-ngosen
 # Release tarballs carry the ngosen submodule, which GitHub's own archives leave out.
 Source0:        %{url}/releases/download/%{name}-%{version}-1/%{name}-%{version}.tar.gz
