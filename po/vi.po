@@ -1383,8 +1383,8 @@ msgid "Bind the ibus-ngosen-toggle command to a desktop shortcut to switch betwe
 msgstr "Gán lệnh ibus-ngosen-toggle cho một phím tắt của desktop để chuyển Anh/Việt, kể cả khi không có ô nhập nào đang focus."
 
 #: settings/ngosen_settings/system_check.py
-msgid "Most apps expect Unicode. With another charset, terminals and web pages can show stray tone marks or lose letters. Keep it only for an old document or app that needs it; otherwise choose Unicode under Typing › Output Charset."
-msgstr "Hầu hết app cần Unicode. Với bảng mã khác, terminal và trang web có thể hiện dấu lạc hoặc mất chữ. Chỉ giữ bảng mã này cho văn bản hay app cũ cần nó; còn lại hãy chọn Unicode ở Gõ chữ › Bảng mã."
+msgid "Most apps expect Unicode. With another charset, terminals and web pages can show stray tone marks or lose letters. Keep it only for an old document or app that needs it; otherwise choose Unicode under Advanced › Output Charset."
+msgstr "Hầu hết app cần Unicode. Với bảng mã khác, terminal và trang web có thể hiện dấu lạc hoặc mất chữ. Chỉ giữ bảng mã này cho văn bản hay app cũ cần nó; còn lại hãy chọn Unicode ở Nâng cao › Bảng mã."
 
 #: settings/ngosen_settings/system_check.py
 msgid "Output charset is {charset}, not Unicode"
@@ -2034,6 +2034,10 @@ msgstr "Chế độ và menu `"
 #: settings/ngosen_settings/options.py
 msgid "Dictionary and keymap"
 msgstr "Từ điển và sơ đồ phím"
+
+#: settings/ngosen_settings/options.py
+msgid "Other"
+msgstr "Khác"
 
 #: settings/ngosen_settings/options.py
 msgid "Appearance"

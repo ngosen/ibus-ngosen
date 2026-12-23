@@ -314,14 +314,14 @@ class WindowTest(unittest.TestCase):
 
     def test_moved_settings_sit_in_their_folded_group(self):
         rows, advanced = self.window.rows.rows, self.window.advanced
-        for title, keys in options.ADVANCED_GROUPS:
+        folded = [group for group in options.ADVANCED_GROUPS if group[0] != options.OTHER_GROUP]
+        for title, keys in folded:
             fold = advanced.folds[title]
             self.assertFalse(fold.get_expanded(), title)
             for key in keys:
                 self.assertIs(rows[key].get_ancestor(Adw.ExpanderRow), fold, key)
         self.assertEqual(advanced.folds[options.MODE_GROUP].get_subtitle(), "6 settings")
         self.assertEqual(advanced.folds[options.LISTS_GROUP].get_subtitle(), "2 settings")
-        self.assertEqual(advanced.folds[options.LOOK_GROUP].get_subtitle(), "1 setting")
         # Đoán dấu leads Fixing words, as in fcitx5.
         self.assertEqual(options.ADVANCED_GROUPS[0][1][0], "GuessDiacritics")
         self.assertEqual(advanced.folds[options.FIXING_GROUP].get_subtitle(), "5 settings")
@@ -330,6 +330,13 @@ class WindowTest(unittest.TestCase):
         self.assertIs(rows["RetypeAfterSwitch"].get_ancestor(Adw.ExpanderRow), fixing)
         # Teencode per app sits with the mode menu that turns it on.
         self.assertTrue(self.window.teencode.box.is_ancestor(advanced.folds[options.MODE_GROUP]))
+
+    def test_no_folded_group_hides_a_single_setting(self):
+        rows, folds = self.window.rows.rows, self.window.advanced.folds
+        self.assertNotIn("1 setting", [fold.get_subtitle() for fold in folds.values()])
+        for key in ("OutputCharset", "DoubleHyphenToEmDash", "UiLanguage"):
+            self.assertIsNone(rows[key].get_ancestor(Adw.ExpanderRow), key)
+            self.assertEqual(rows[key].get_ancestor(Adw.PreferencesGroup).get_title(), "Other")
 
     def test_every_page_name_opens_its_place(self):
         win = self.window
@@ -635,12 +642,22 @@ class WindowTest(unittest.TestCase):
             self.assertIs(win.visible_page(), win.advanced.page, name)
 
     def test_a_setting_in_a_folded_group_is_found_and_opened(self):
-        row = self.window.rows.rows["UiLanguage"]
-        results = [r for r in self.search("interface language") if hasattr(r, "found")]
+        row = self.window.rows.rows["LockWordModifier"]
+        results = [r for r in self.search(row.get_title()) if hasattr(r, "found")]
         self.assertEqual([r.found[0] for r in results], [row])
         self.window.open_result(results[0])
         self.assertIs(self.window.visible_page(), self.window.advanced.page)
-        self.assertTrue(self.window.advanced.folds[options.LOOK_GROUP].get_expanded())
+        self.assertTrue(self.window.advanced.folds[options.FIXING_GROUP].get_expanded())
+        self.settle(lambda: self.window.get_focus() is row)
+        self.assertIs(self.window.get_focus(), row)
+
+    def test_a_setting_below_the_folded_groups_is_found_and_focused(self):
+        row = self.window.rows.rows["UiLanguage"]
+        for query in ("appearance", "interface language"):
+            results = [r for r in self.search(query) if hasattr(r, "found")]
+            self.assertEqual([r.found[0] for r in results], [row], query)
+        self.window.open_result(results[0])
+        self.assertIs(self.window.visible_page(), self.window.advanced.page)
         self.settle(lambda: self.window.get_focus() is row)
         self.assertIs(self.window.get_focus(), row)
 
