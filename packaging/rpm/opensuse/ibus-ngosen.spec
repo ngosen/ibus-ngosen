@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.11.1
+Version:        1.12.0
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -86,6 +86,17 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Thu Dec 24 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.12.0-1
+- Mixed-up hỏi and ngã are fixed at the space; Backspace gives the
+  typed word back.
+- Common English words, and English names inside a sentence, stay as
+  typed.
+- With Teencode on, English and plain words stay as typed.
+- The spelling list was rebuilt; common misspellings keep their marks.
+- The settings window has shorter notes, a Learned words page, a
+  better search and Per app in the left column.
+- Core ngosen-1.21.0-1.
+
 * Wed Dec 23 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.11.1-1
 - With Teencode on, a word whose tone mark was changed at the end no
   longer turns back into keys on Space.

@@ -1119,8 +1119,8 @@ msgid "What's new in Ngó Sen?"
 msgstr "Ngó Sen có gì mới?"
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.11: a simpler settings window with seven pages, as in the fcitx5 edition, and Short typing on the Quick typing page. See What's new for more."
-msgstr "Version 1.11: cửa sổ cài đặt gọn hơn, còn 7 trang như bản fcitx5, và có thêm Gõ ngắn ở trang Gõ nhanh. Xem thêm ở trang Có gì mới & mẹo."
+msgid "Version 1.12: mixed-up hỏi and ngã are fixed, and common English words and names stay as typed. See What's new for more."
+msgstr "Version 1.12: sửa lỗi gõ nhầm dấu hỏi và dấu ngã, giữ nguyên từ và tên tiếng Anh thường gặp. Xem thêm ở trang Có gì mới & mẹo."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
@@ -2131,6 +2131,30 @@ msgstr ""
 "Chữ gõ trượt phím được sửa, giữ đúng dấu bạn gõ. Ở hầu hết app, bấm Backspace ngay sau dấu cách là "
 "lấy lại đúng chữ đã gõ. Để sửa đúng hơn, Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này. Xem "
 "những gì đã học, quên hết hoặc tắt ở trang Gõ chữ."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Hỏi and ngã put right"
+msgstr "Sửa lỗi hỏi, ngã"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Words with hỏi written for ngã, or ngã for hỏi, are fixed at the space. Backspace right after gives back what you typed. It is on for everyone; words you added to the dictionary stay."
+msgstr "Ngó Sen sửa dấu hỏi và dấu ngã gõ nhầm khi bạn bấm dấu cách. Bấm Backspace ngay sau đó để lấy lại chữ đã gõ. Mục này bật sẵn cho mọi người. Những từ bạn đã thêm vào từ điển vẫn được giữ nguyên."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "English without switching"
+msgstr "Gõ tiếng Anh không cần đổi chế độ"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Common English words and names whose keys also make a Vietnamese word stay as typed, such as is, now, virus, or Mary inside a sentence. For í or nơ, delete the last key and type it again."
+msgstr "Từ tiếng Anh hay gặp như is, now, virus và tên viết hoa ở giữa câu như Mary nay giữ nguyên, dù cùng phím đó cũng ra một từ tiếng Việt. Muốn ra í hay nơ, xoá phím cuối rồi gõ lại."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Learned words on their own page"
+msgstr "Chữ đã học có trang riêng"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "See, forget, save and import the words Ngó Sen learned from your typing. The settings that were on the Typing page work as before."
+msgstr "Ở trang Chữ đã học, bạn có thể xem, quên, lưu và nhập những chữ Ngó Sen học được khi bạn gõ. Các mục chuyển từ trang Gõ chữ vẫn dùng như trước."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "A simpler settings window"

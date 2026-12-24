@@ -8,23 +8,30 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.12.0-1] — 24/12/2026
+
+Sửa lỗi gõ nhầm dấu hỏi và dấu ngã khi bấm dấu cách, giữ nguyên từ và tên tiếng Anh thường gặp. Cửa sổ cài đặt có chú
+thích ngắn hơn và trang riêng cho chữ đã học. Dùng lõi Ngó Sen `ngosen-1.21.0-1`. Tải gói ở
+[release ibus-ngosen-1.12.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.12.0-1).
+
 ### Thêm
 
 - **Sửa lỗi hỏi, ngã**: gõ `chổ` rồi bấm dấu cách nay ra `chỗ`. Bấm Backspace ngay sau đó để lấy lại chữ đã gõ. Có sẵn khi cài hoặc cập nhật, tắt ở trang **Gõ chữ**. (#309)
 
 ### Thay đổi
+
 - Gõ tiếng Anh không cần đổi chế độ: từ rất hay gặp như `is`, `of`, `now` nay giữ nguyên thay vì thành `í`, `ò`, `nơ`. Muốn chữ Việt đó thì xoá phím cuối rồi gõ lại. (#309)
 - Ngay sau một từ tiếng Anh, từ như `this`, `has`, `last` nay giữ nguyên thay vì thành `thí`, `há`, `lát`: `I think this`. (#309)
 - Tên riêng tiếng Anh có chữ đúp nay giữ đủ chữ: `Russia`, `Larry`, `Mississippi` thay vì `Rusia`, `Lary`, `Misissippi`. (#309)
 - Khi bật **Teencode**, tên và từ tiếng Anh như `wifi`, `fifa`, `ios` nay giữ nguyên thay vì thành `wìi`, `fìa`, `ió`. (#309)
-- Danh sách chính tả tiếng Việt được làm lại: nhiều chữ sai như `phầm` không còn được coi là đúng, nên gõ xong sẽ hiện lại phím đã gõ. Từ điển bạn tự sửa được giữ nguyên. (#309)
+- Khi bật **Teencode**, `was`, `fair`, `ask` và các từ tiếng Anh khác nay luôn giữ nguyên. Muốn `wá` thì gõ `was`, nhấp `Ctrl` rồi gõ dấu cách. (ngosen/ngosen#1618)
+- Danh sách chính tả tiếng Việt được làm lại: bỏ nhiều chữ sai như `phầm`. Những chữ sai hay gặp này vẫn giữ nguyên dấu, trừ khi **Sửa chữ gõ sai** đổi thành chữ đúng. Từ điển bạn tự sửa được giữ nguyên. (#309, ngosen/ngosen#1616)
 - Cửa sổ cài đặt gọi tên một số mục giống bản fcitx5, như **Dùng gõ tắt**, **Đoán dấu** và **Sơ đồ phím**. Các cài đặt đã lưu vẫn như cũ. (#309)
 - Cửa sổ cài đặt nay có chú thích ngắn gọn hơn và dòng riêng cho ví dụ gõ như `xem phmi → xem phim`. Bấm **Tìm hiểu thêm** để xem chi tiết. (#307)
 - Trang **Gõ chữ** gọn hơn: các mục xem và quên chữ đã học chuyển sang trang riêng **Chữ đã học**, ô **Gõ thử** nằm ở cuối trang. (#305)
 - Cửa sổ cài đặt đồng bộ hơn với bản fcitx5: dùng màu xanh men Ngó Sen, mục **Theo từng app** ra cột trái, trang Kiểm tra đổi tên thành **Kiểm tra máy** và nút menu sang góc phải. (#304)
 - Trang **Nâng cao** còn 3 nhóm gập lại; **Bảng mã**, **Hai gạch nối thành gạch dài** và **Ngôn ngữ giao diện** nay hiện sẵn dưới
   **Khác** ở cuối trang (#306).
-
 - Trang **Có gì mới & mẹo** nay đưa **Mẹo hay** lên ngay sau bản mới nhất. Các bản cũ thu gọn trong **Các bản trước**
   (#302).
 - Trang **Gõ nhanh** nay đưa **Tệp gõ tắt** lên trước **Gõ tắt của bạn**, nơi ô thêm nằm ngay trên danh sách gõ tắt
@@ -32,6 +39,9 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Sửa
 
+- Từ như `honor`, `virus`, `visa`, `tips`, `reset` nay giữ nguyên thay vì thành `hổn`, `víu`. Tên viết hoa ở giữa câu như `Mary`, `Luis`, `Host` cũng vậy. (ngosen/ngosen#1622)
+- Khi bật **Teencode**, gõ `goyf` nay ra `gòy` thay vì `goỳ`. (ngosen/ngosen#1620)
+- Khi bật **Teencode**, từ không dấu hay gặp như `axit`, `osin`, `maroc` và từ bạn đã thêm vào từ điển nay giữ nguyên. (ngosen/ngosen#1617, ngosen/ngosen#1619)
 - Trong cửa sổ cài đặt, khi chọn VNI, ví dụ ở ba mục tự viết hoa, chốt chữ và gõ tắt chat trong terminal nay dùng đúng phím VNI, như `ban. to6i → ban. Tôi`. (#308)
 - Ô tìm kiếm trong cửa sổ cài đặt nay tìm được theo những tên quen dùng như Telex, VNI, Unicode, TCVN3, macro, chính
   tả, gạch chân và cả các mục Sao lưu, Khôi phục, Đưa về mặc định trong menu (#301).
