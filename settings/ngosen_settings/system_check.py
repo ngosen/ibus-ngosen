@@ -31,6 +31,7 @@ IBUS_GENERAL = "org.freedesktop.ibus.general"
 FORWARD_KEYS = "forward-keys@ngosen.github.io"
 
 START_IBUS, RESTART_IBUS, ADD_SOURCE = "start-ibus", "restart-ibus", "add-source"
+START_IBUS_X11 = "start-ibus-x11"
 ENABLE_FORWARD_KEYS = "enable-forward-keys"
 CLEAN_FCITX5 = "clean-fcitx5"
 ONLY_NGOSEN = "only-ngosen"
@@ -41,6 +42,8 @@ MANUAL_ONLY = {CLEAN_FCITX5, ONLY_NGOSEN}
 SEN, PREEDIT = "sen", "preedit"
 # As the engine reads ngosen-app-rules.conf (src/ngosen-ibus-app-modes.cpp).
 APP_MODE_NUMBERS = {1: SEN, 2: SEN, 3: SEN, 4: SEN, 6: SEN, 8: SEN, 5: PREEDIT}
+# GNOME runs it once, when Xwayland starts; restarting IBus stops ibus-x11 and nothing starts it again.
+XWAYLAND_IBUS_SCRIPTS = "/etc/xdg/Xwayland-session.d/*ibus-x11*"
 NOT_APPS = ("gnome-shell", "QIBusInputContext", "xim")
 INI_SPACE = " \t\r\f\v"
 
@@ -51,6 +54,8 @@ class Facts:
     ibus_running: bool = False
     # fcitx5 wrote its pid into this session's IBus address file, so apps reach fcitx5.
     fcitx_owns_session: bool = False
+    # Xwayland runs without ibus-x11, which hands X11 apps to IBus on GNOME Wayland.
+    ibus_x11_stopped: bool = False
     # The engine ibus engine names, empty when it could not tell.
     current_engine: str = ""
     # The keys GNOME switches input sources with, as the user reads them.
@@ -329,7 +334,17 @@ def _variable_findings(facts):
                 ),
             )
         )
-    if facts.env.get("XMODIFIERS") == "@im=ibus":
+    if facts.env.get("XMODIFIERS") == "@im=ibus" and facts.ibus_x11_stopped:
+        found.append(
+            Finding(
+                WARN,
+                _("Games and older X11 apps cannot reach IBus"),
+                _("Log out and back in. Restarting IBus on GNOME stops ibus-x11, which they need."),
+                START_IBUS_X11,
+                _ibus_x11_script(),
+            )
+        )
+    elif facts.env.get("XMODIFIERS") == "@im=ibus":
         found.append(Finding(OK, _("Older X11 apps use IBus")))
     elif facts.env.get("XMODIFIERS") == "@im=fcitx":
         found.append(
@@ -415,6 +430,7 @@ def fix_label(action):
     return {
         START_IBUS: _("Start IBus"),
         RESTART_IBUS: _("Restart IBus"),
+        START_IBUS_X11: _("Turn on"),
         ADD_SOURCE: _("Add Ngó Sen"),
         ADD_ENGINE: _("Add Ngó Sen"),
         ENABLE_FORWARD_KEYS: _("Turn on"),
@@ -437,6 +453,7 @@ def fixed_message(action, removed=()):
     return {
         START_IBUS: _("Started IBus."),
         RESTART_IBUS: _("Restarted IBus."),
+        START_IBUS_X11: _("Turned on. Reopen the games and apps that could not type."),
         ADD_SOURCE: _("Added Ngó Sen to the input sources."),
         # The IBus tray reads its list only when it starts.
         ADD_ENGINE: _(
@@ -448,7 +465,7 @@ def fixed_message(action, removed=()):
 
 
 # IBus takes a moment to come back on the bus after starting.
-SETTLE_MS = {START_IBUS: 1500, RESTART_IBUS: 1500, ENABLE_FORWARD_KEYS: 500}
+SETTLE_MS = {START_IBUS: 1500, RESTART_IBUS: 1500, START_IBUS_X11: 500, ENABLE_FORWARD_KEYS: 500}
 # A slow machine may need longer; check again this often before calling the fix failed.
 RETRY_MS, RETRIES = 500, 8
 # Restarting last, so it also picks up the input source just added.
@@ -459,6 +476,7 @@ FIX_ORDER = (
     ADD_ENGINE,
     ONLY_NGOSEN,
     ENABLE_FORWARD_KEYS,
+    START_IBUS_X11,
     RESTART_IBUS,
 )
 
@@ -551,6 +569,9 @@ def run_fix(action, sources, config_dir=None):
         return _succeeds(["ibus", "restart"]), None
     if action == START_IBUS:
         return _succeeds(["ibus", "start"]), None
+    if action == START_IBUS_X11:
+        script = _ibus_x11_script()
+        return bool(script) and _succeeds([script]), None
     if action == ENABLE_FORWARD_KEYS:
         if not _succeeds(["gnome-extensions", "enable", FORWARD_KEYS]):
             return False, None
@@ -591,7 +612,9 @@ def _succeeds(cmd):
     # Not pipes: a daemon it starts keeps them open, and reading them would wait for it.
     out = subprocess.DEVNULL
     try:
-        return subprocess.run(cmd, stdout=out, stderr=out, timeout=10).returncode == 0
+        # Its own session, so a daemon it starts outlives the terminal this window came from.
+        run = subprocess.run(cmd, stdout=out, stderr=out, timeout=10, start_new_session=True)
+        return run.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
 
@@ -633,6 +656,11 @@ class Fixes:
         """ms to wait before checking again while a slow fix may still be taking effect, or 0."""
         left = {f.action for f in findings}
         slow = set(done) & set(SETTLE_MS)
+        # ibus-x11 quits unless IBus is back on the bus, so it starts only now.
+        if slow & {START_IBUS, RESTART_IBUS} and START_IBUS_X11 in left and START_IBUS not in left:
+            if self._retries < RETRIES:
+                run_fix(START_IBUS_X11, self.sources, self.config_dir)
+            slow = slow | {START_IBUS_X11}
         # A restarted IBus shows as not running until it is back on the bus.
         if slow and left & (slow | {START_IBUS}) and self._retries < RETRIES:
             self._retries += 1
@@ -747,6 +775,7 @@ def collect(
     facts.picked_apps = len(modes)
     facts.sen_apps = sum(1 for mode in modes.values() if mode == SEN)
     facts.engine_replaced = runs_replaced_engine(proc)
+    facts.ibus_x11_stopped = facts.ibus_running and ibus_x11_stopped(facts, proc)
     facts.fcitx_running = bool(_pids_named("fcitx5", proc))
     facts.fcitx_gtk_module = bool(_fcitx_gtk_modules())
     if facts.gnome:
@@ -1006,6 +1035,24 @@ def session_environ(env, proc="/proc", machine_id=None):
         return {}
     pairs = (item.decode("utf-8", "replace").partition("=") for item in data.split(b"\0") if item)
     return {name: value for name, _sep, value in pairs if name}
+
+
+def _ibus_x11_script():
+    return next(iter(sorted(glob.glob(XWAYLAND_IBUS_SCRIPTS))), "")
+
+
+def ibus_x11_stopped(facts, proc="/proc"):
+    """Whether X11 apps run on GNOME Wayland without the ibus-x11 GNOME started for them.
+
+    Before the first X11 app opens there is no Xwayland, and so no ibus-x11 either.
+    """
+    return bool(
+        facts.gnome
+        and facts.session == "wayland"
+        and _ibus_x11_script()
+        and _pids_named("Xwayland", proc)
+        and not _pids_named("ibus-x11", proc)
+    )
 
 
 def runs_replaced_engine(proc="/proc"):
