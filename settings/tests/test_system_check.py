@@ -217,6 +217,22 @@ class FixesTest(unittest.TestCase):
         message, _undo = fixes.finish([sc.RESTART_IBUS], {}, [lost])
         self.assertEqual(message, "Restarted IBus.")
 
+    def test_ibus_x11_starts_without_the_wayland_backend(self):
+        with (
+            mock.patch.dict(os.environ, {"GDK_BACKEND": "wayland", "DISPLAY": ":7"}),
+            mock.patch.object(sc, "_ibus_x11_script", return_value="/x/10-ibus-x11"),
+            mock.patch.object(sc.subprocess, "run") as run,
+        ):
+            run.return_value.returncode = 0
+            self.assertEqual(sc.run_fix(sc.START_IBUS_X11, FakeSources([])), (True, None))
+        env = run.call_args.kwargs["env"]
+        self.assertEqual((env.get("GDK_BACKEND"), env["DISPLAY"]), (None, ":7"))
+
+    def test_ibus_x11_is_not_called_fixed_while_ibus_is_stopped(self):
+        fixes = sc.Fixes(FakeSources([]))
+        stopped = sc.Finding(sc.FAIL, "x", action=sc.START_IBUS)
+        self.assertEqual(fixes.finish([sc.START_IBUS_X11], {}, [stopped]), ("", None))
+
     def test_restart_that_left_ibus_stopped_failed(self):
         fixes = sc.Fixes(FakeSources([]))
         stopped = sc.Finding(sc.FAIL, "x", action=sc.START_IBUS)
@@ -283,19 +299,23 @@ class FactsTest(unittest.TestCase):
         self.assertTrue(sc.runs_replaced_engine(self.proc))
 
     def test_ibus_x11_is_missed_only_next_to_xwayland_on_gnome_wayland(self):
-        script = os.path.join(self.proc, "10-ibus-x11")
+        folder = os.path.join(self.proc, "xdg", "Xwayland-session.d")
+        os.makedirs(folder)
+        script = os.path.join(folder, "10-ibus-x11")
         open(script, "w").close()
+        os.chmod(script, 0o755)
         gnome = facts({**READY, "XDG_SESSION_TYPE": "wayland"})
-        with mock.patch.object(sc, "XWAYLAND_IBUS_SCRIPTS", script):
+        dirs = "/nonexistent:" + os.path.join(self.proc, "xdg")
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_DIRS": dirs}):
             self.assertFalse(sc.ibus_x11_stopped(gnome, self.proc))
             self.make_proc("30", "Xwayland")
             self.assertTrue(sc.ibus_x11_stopped(gnome, self.proc))
             self.assertFalse(sc.ibus_x11_stopped(facts(), self.proc))
             kde = {"XDG_CURRENT_DESKTOP": "KDE", "XDG_SESSION_TYPE": "wayland"}
             self.assertFalse(sc.ibus_x11_stopped(facts(kde), self.proc))
-            os.remove(script)
+            os.chmod(script, 0o644)
             self.assertFalse(sc.ibus_x11_stopped(gnome, self.proc))
-            open(script, "w").close()
+            os.chmod(script, 0o755)
             self.make_proc("31", "ibus-x11")
             self.assertFalse(sc.ibus_x11_stopped(gnome, self.proc))
 

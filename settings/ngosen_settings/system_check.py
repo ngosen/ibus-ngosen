@@ -43,7 +43,7 @@ SEN, PREEDIT = "sen", "preedit"
 # As the engine reads ngosen-app-rules.conf (src/ngosen-ibus-app-modes.cpp).
 APP_MODE_NUMBERS = {1: SEN, 2: SEN, 3: SEN, 4: SEN, 6: SEN, 8: SEN, 5: PREEDIT}
 # GNOME runs it once, when Xwayland starts; restarting IBus stops ibus-x11 and nothing starts it again.
-XWAYLAND_IBUS_SCRIPTS = "/etc/xdg/Xwayland-session.d/*ibus-x11*"
+XWAYLAND_IBUS_SCRIPTS = "Xwayland-session.d/*ibus-x11*"
 NOT_APPS = ("gnome-shell", "QIBusInputContext", "xim")
 INI_SPACE = " \t\r\f\v"
 
@@ -571,7 +571,9 @@ def run_fix(action, sources, config_dir=None):
         return _succeeds(["ibus", "start"]), None
     if action == START_IBUS_X11:
         script = _ibus_x11_script()
-        return bool(script) and _succeeds([script]), None
+        # It runs on X11 only, and quits when the window was told to use Wayland.
+        env = {k: v for k, v in os.environ.items() if k != "GDK_BACKEND"}
+        return bool(script) and _succeeds([script], env), None
     if action == ENABLE_FORWARD_KEYS:
         if not _succeeds(["gnome-extensions", "enable", FORWARD_KEYS]):
             return False, None
@@ -608,12 +610,14 @@ def _add_back_layout(sources, index):
     return sources.set(current[:index] + [US_LAYOUT] + current[index:])
 
 
-def _succeeds(cmd):
+def _succeeds(cmd, env=None):
     # Not pipes: a daemon it starts keeps them open, and reading them would wait for it.
     out = subprocess.DEVNULL
     try:
         # Its own session, so a daemon it starts outlives the terminal this window came from.
-        run = subprocess.run(cmd, stdout=out, stderr=out, timeout=10, start_new_session=True)
+        run = subprocess.run(
+            cmd, stdout=out, stderr=out, timeout=10, start_new_session=True, env=env
+        )
         return run.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
@@ -674,10 +678,11 @@ class Fixes:
         left = {f.action for f in findings}
         # A fix that ran but left its step did not work.
         self.failed |= left & set(done)
-        # A restart that left IBus stopped shows only the start step.
-        if RESTART_IBUS in done and START_IBUS in left:
-            self.failed.add(RESTART_IBUS)
-            left = left | {RESTART_IBUS}
+        # While IBus is stopped only the start step shows, whatever these did.
+        if START_IBUS in left:
+            unproven = set(done) & {RESTART_IBUS, START_IBUS_X11}
+            self.failed |= unproven
+            left = left | unproven
         self.failed &= left
         fixed = [a for a in done if a not in left]
         if not fixed:
@@ -1038,7 +1043,13 @@ def session_environ(env, proc="/proc", machine_id=None):
 
 
 def _ibus_x11_script():
-    return next(iter(sorted(glob.glob(XWAYLAND_IBUS_SCRIPTS))), "")
+    """The script GNOME runs for ibus-x11, from the folders it searches."""
+    folders = os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg"
+    for folder in folders.split(":"):
+        for path in sorted(glob.glob(os.path.join(folder, XWAYLAND_IBUS_SCRIPTS))):
+            if os.access(path, os.X_OK):
+                return path
+    return ""
 
 
 def ibus_x11_stopped(facts, proc="/proc"):
