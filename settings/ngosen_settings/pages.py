@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
-from . import keymap, keys, macro_file, options, page_status
+from . import key_savings, keymap, keys, macro_file, options, page_status
 from .i18n import N_, _
 
 # The last toggle key choice, which asks for keys instead of saving.
@@ -58,14 +58,26 @@ class SettingRows:
             row.set_title(options.on_off_label(self.store.values.get(key, "")))
         else:
             row.set_title(_(options.LABELS[key]))
-        if key in options.HINTS:
-            row.set_subtitle(_(options.HINTS[key]))
+        vni = self.store.values.get("InputMethod") == "VNI"
+        show_hint(row, key, _(options.HINTS[key]) if key in options.HINTS else "", vni)
         if key in options.MORE:
-            _offer_more(row, _(options.HINTS[key]), _(options.MORE[key]))
+            _offer_more(row, key)
         # Search opens the setting itself, and tests count where each key shows.
         row.setting_key = key
+        row.search_words = self._search_words(key)
         self.rows[key] = row
         return row
+
+    def _search_words(self, key):
+        words = list(options.SEARCH_WORDS.get(key, []))
+        words += [
+            label
+            for _value, label in options.CHOICES.get(key, [])
+            if label not in options.COMMON_CHOICES
+        ]
+        # The names the engine knows, such as VNI or TCVN3, are what people look for.
+        names = self.names.get("OutputCharset" if key in options.CHARSET_KEYS else key, [])
+        return [*words, *(_(word) for word in words), *names]
 
     def _mode_row(self, key):
         """Linked buttons, as the fcitx5 edition shows its Mode, so the other choice is in view."""
@@ -156,9 +168,18 @@ class SettingRows:
         if row is not None:
             row.set_subtitle(options.TYPING_EXAMPLES.get(self._choice("InputMethod", row), ""))
 
+    def show_method_hints(self):
+        vni = self.store.values.get("InputMethod") == "VNI"
+        # The hints that count saved keys follow the input method on the Quick typing page.
+        follows = options.VNI_HINTS.keys() | options.VNI_EXAMPLES.keys()
+        for key in follows - set(key_savings.KEYS) & self.rows.keys():
+            names = options.VNI_HINTS if vni and key in options.VNI_HINTS else options.HINTS
+            show_hint(self.rows[key], key, _(names[key]) if key in names else "", vni)
+
     def refresh(self):
         self.loading = True
         try:
+            self.show_method_hints()
             for key, row in self.rows.items():
                 value = self.store.values.get(key, "")
                 if key in options.ON_OFF:
@@ -181,7 +202,15 @@ class SettingRows:
             self.loading = False
 
 
-def _offer_more(row, short, more):
+def show_hint(row, key, hint, vni=False):
+    """Sets a row's hint and keys to try, keeping the rest of the hint once it was asked for."""
+    row.hint_parts = (hint, vni)
+    if getattr(row, "rest_shown", False):
+        hint = f"{hint} {_(options.MORE[key])}"
+    row.set_subtitle(options.with_example(hint, options.example(key, vni)))
+
+
+def _offer_more(row, key):
     """A button that shows the rest of a hint in place, as in fcitx5."""
     button = Gtk.Button(
         icon_name="help-about-symbolic",
@@ -192,7 +221,8 @@ def _offer_more(row, short, more):
     button.update_property([Gtk.AccessibleProperty.LABEL], [_("Learn more")])
 
     def show_all(_button):
-        row.set_subtitle(f"{short} {more}")
+        row.rest_shown = True
+        show_hint(row, key, *row.hint_parts)
         button.set_visible(False)
 
     button.connect("clicked", show_all)
@@ -206,6 +236,30 @@ def status_row():
     # It explains a state; search should not offer it as a setting.
     row.searchable = False
     return row
+
+
+def note_row():
+    """A row under an entry saying why what is typed there cannot be added."""
+    row = Adw.ActionRow(use_markup=False, visible=False)
+    row.searchable = False
+    return row
+
+
+def show_refusal(entry, note, error, text=""):
+    """Marks the entry for an error; text alone says why there is nothing to add."""
+    for widget in (entry, note):
+        if error:
+            widget.add_css_class("error")
+        else:
+            widget.remove_css_class("error")
+    entry.set_tooltip_text(error or None)
+    show_status(note, error or text)
+
+
+def clear_list(box):
+    """remove_all() takes the placeholder away with the rows."""
+    while (row := box.get_row_at_index(0)) is not None:
+        box.remove(row)
 
 
 def show_status(row, text):
@@ -339,8 +393,9 @@ class MacroPage:
         self.page.add(group)
         if chat is not None:
             self.page.add(chat)
-        self.page.add(self._editor())
+        # The files come first: below a long list they would be out of reach.
         self.page.add(self._files())
+        self.page.add(self._editor())
         self.page.add(self._list())
 
     def _files(self):
@@ -374,8 +429,9 @@ class MacroPage:
         self.use_file_button.set_visible(bool(self.differing))
 
     def _editor(self):
-        group = preferences_group()
+        group = preferences_group(N_("Your macros"))
         self.key_row = Adw.EntryRow(title=_("Abbreviation (e.g. kg)"))
+        self.key_note = note_row()
         self.value_row = Adw.EntryRow(title=_("Full text (e.g. khô gà)"))
         self.value_row.add_css_class("typed")
         self.add_button = Gtk.Button(label=_("Add"), valign=Gtk.Align.CENTER)
@@ -385,6 +441,7 @@ class MacroPage:
         for row in (self.key_row, self.value_row):
             row.connect("changed", lambda _r: self._check())
             row.connect("entry-activated", lambda _r: self._add())
+        for row in (self.key_row, self.key_note, self.value_row):
             group.add(row)
         self._check()
         return group
@@ -392,15 +449,14 @@ class MacroPage:
     def _list(self):
         group = preferences_group()
         self.search = Gtk.SearchEntry(placeholder_text=_("Search macros..."))
-        self.search.connect("search-changed", lambda _s: self.list.invalidate_filter())
+        self.search.connect("search-changed", lambda _s: self._filter())
         group.set_header_suffix(self.search)
         # The user's own entries are not settings to find.
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         self.list.searchable = False
         self.list.add_css_class("boxed-list")
-        self.list.set_placeholder(
-            Gtk.Label(label=_("No macros yet."), margin_top=12, margin_bottom=12)
-        )
+        self.empty = Gtk.Label(margin_top=12, margin_bottom=12)
+        self.list.set_placeholder(self.empty)
         self.list.set_filter_func(self._matches)
         group.add(self.list)
         return group
@@ -408,19 +464,10 @@ class MacroPage:
     def _check(self):
         key = self.key_row.get_text()
         bad = bool(key) and not options.valid_macro_key(key)
-        if bad:
-            self.key_row.add_css_class("error")
-        else:
-            self.key_row.remove_css_class("error")
-        self.key_row.set_tooltip_text(
-            (
-                _(
-                    "A macro key is either letters and digits, or keyboard symbols such as >= that may mix with plain letters and digits, as in g.h. It has no spaces or colons and cannot begin with # or ;."
-                )
-                if bad
-                else None
-            )
+        error = _(
+            "A macro key is either letters and digits, or keyboard symbols such as >= that may mix with plain letters and digits, as in g.h. It has no spaces or colons and cannot begin with # or ;."
         )
+        show_refusal(self.key_row, self.key_note, error if bad else "")
         exists = any(k == key for k, _v in self.store.macros)
         self.add_button.set_label(_("Update") if exists else _("Add"))
         self.add_button.set_sensitive(bool(key) and not bad and bool(self.value_row.get_text()))
@@ -452,10 +499,15 @@ class MacroPage:
         needle = self.search.get_text().casefold()
         return not needle or needle in row.macro[0].casefold() or needle in row.macro[1].casefold()
 
+    def _filter(self):
+        self.empty.set_label(_("No macros found.") if self.store.macros else _("No macros yet."))
+        self.list.invalidate_filter()
+
     def refresh(self):
-        self.list.remove_all()
+        clear_list(self.list)
         for key, value in self.store.macros:
             self.list.append(self._macro_row(key, value))
+        self._filter()
         self._check()
 
     def _macro_row(self, key, value):
@@ -501,6 +553,8 @@ class DictionaryPage:
         self.word_row.connect("changed", lambda _r: self._check())
         self.word_row.connect("entry-activated", lambda _r: self._add())
         self.editor.add(self.word_row)
+        self.word_note = note_row()
+        self.editor.add(self.word_note)
         self.page.add(self.editor)
         self.page.add(self._list())
         self.switch.connect("notify::active", lambda _r, _p: self._enable())
@@ -519,12 +573,14 @@ class DictionaryPage:
     def _check(self):
         word = self.word_row.get_text().strip()
         bad = any(c.isspace() for c in word)
-        if bad:
-            self.word_row.add_css_class("error")
-        else:
-            self.word_row.remove_css_class("error")
-        self.word_row.set_tooltip_text(_("One word, without spaces.") if bad else None)
-        self.add_button.set_sensitive(bool(word) and not bad and word not in self.store.words)
+        listed = word in self.store.words
+        show_refusal(
+            self.word_row,
+            self.word_note,
+            _("One word, without spaces.") if bad else "",
+            _("This word is already in the dictionary.") if listed else "",
+        )
+        self.add_button.set_sensitive(bool(word) and not bad and not listed)
 
     def _add(self):
         if not self.add_button.get_sensitive():
@@ -616,6 +672,8 @@ class KeymapPage:
         self.key_row.connect("changed", lambda _r: self._check())
         self.key_row.connect("entry-activated", lambda _r: self._add())
         self.editor.add(self.key_row)
+        self.key_note = note_row()
+        self.editor.add(self.key_note)
         self.action = Adw.ComboRow(title=_("Action"), use_markup=False)
         self.action.set_model(Gtk.StringList.new([_(label) for _code, label in keymap.ACTIONS]))
         self.action.connect("notify::selected", lambda _r, _p: self._check())
@@ -625,14 +683,13 @@ class KeymapPage:
     def _list(self):
         group = preferences_group()
         self.search = Gtk.SearchEntry(placeholder_text=_("Search keys..."))
-        self.search.connect("search-changed", lambda _s: self.list.invalidate_filter())
+        self.search.connect("search-changed", lambda _s: self._filter())
         group.set_header_suffix(self.search)
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         self.list.searchable = False
         self.list.add_css_class("boxed-list")
-        self.list.set_placeholder(
-            Gtk.Label(label=_("No keys yet."), margin_top=12, margin_bottom=12)
-        )
+        self.empty = Gtk.Label(margin_top=12, margin_bottom=12)
+        self.list.set_placeholder(self.empty)
         self.list.set_filter_func(self._matches)
         group.add(self.list)
         return group
@@ -640,11 +697,8 @@ class KeymapPage:
     def _check(self):
         key = self.key_row.get_text()
         bad = bool(key) and not keymap.valid_key(key)
-        if bad:
-            self.key_row.add_css_class("error")
-        else:
-            self.key_row.remove_css_class("error")
-        self.key_row.set_tooltip_text(_("A key is one character, not a space.") if bad else None)
+        error = _("A key is one character, not a space.") if bad else ""
+        show_refusal(self.key_row, self.key_note, error)
         action = next((v for k, v in self.store.keymap if k == key), None) if key else None
         # Adding a key that is already listed replaces its action instead of adding it twice.
         self.editor.set_description(
@@ -706,10 +760,15 @@ class KeymapPage:
         key = row.entry[0]
         return not needle or needle in key.casefold() or needle in row.get_subtitle().casefold()
 
+    def _filter(self):
+        self.empty.set_label(_("No keys found.") if self.store.keymap else _("No keys yet."))
+        self.list.invalidate_filter()
+
     def refresh(self):
-        self.list.remove_all()
+        clear_list(self.list)
         for key, action in self.store.keymap:
             self.list.append(self._key_row(key, action))
+        self._filter()
         self._drop_unknown_action()
         self._check()
         self.refresh_status()

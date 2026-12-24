@@ -310,6 +310,7 @@ namespace ngosen {
         read.boolean("ChatShorthand", o.chatShorthand);
         read.boolean("ChatShorthandInTerminals", o.chatShorthandInTerminals);
         read.boolean("GuessDiacritics", o.guessDiacritics);
+        read.boolean("FixMisspellings", o.fixMisspellings);
         read.boolean("FixTypos", o.fixTypos);
         read.boolean("GuessInTerminals", o.guessInTerminals);
         read.boolean("LearnDiacritics", o.learnDiacritics);
@@ -361,6 +362,7 @@ namespace ngosen {
         line("ChatShorthand", boolText(o.chatShorthand));
         line("ChatShorthandInTerminals", boolText(o.chatShorthandInTerminals));
         line("GuessDiacritics", boolText(o.guessDiacritics));
+        line("FixMisspellings", boolText(o.fixMisspellings));
         line("FixTypos", boolText(o.fixTypos));
         line("GuessInTerminals", boolText(o.guessInTerminals));
         line("LearnDiacritics", boolText(o.learnDiacritics));
@@ -589,7 +591,7 @@ namespace ngosen {
                 "RetypeAfterSwitch", "DoubleSpaceToPeriod", "DoubleHyphenToEmDash", "EnableMacroInOffMode",   "UiLanguage",  "RawWordAfterSlash", ConvertKeyName,
                 "ConvertFrom",       "ConvertTo",           "ConvertCase",          "ConvertStripDiacritics", "ToggleScope", "ChatShorthand",     "ChatShorthandInTerminals",
                 "GuessDiacritics",   "GuessInTerminals",    "LearnDiacritics"};
-            later.insert(later.end(), {"ShortFinals", "ShortOnsets"});
+            later.insert(later.end(), {"ShortFinals", "ShortOnsets", "FixMisspellings"});
             for (const auto& item : ShownItems)
                 later.push_back(item.first);
             std::string text;

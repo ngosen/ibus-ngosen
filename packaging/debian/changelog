@@ -1,3 +1,18 @@
+ibus-ngosen (1.12.0-1) unstable; urgency=medium
+
+  * Mixed-up hỏi and ngã are fixed at the space; Backspace gives the
+    typed word back.
+  * Common English words, and English names inside a sentence, stay as
+    typed.
+  * With Teencode on, English and plain words stay as typed.
+  * The spelling list was rebuilt; common misspellings keep their
+    marks.
+  * The settings window has shorter notes, a Learned words page, a
+    better search and Per app in the left column.
+  * Core ngosen-1.21.0-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Thu, 24 Dec 2026 17:00:00 +0700
+
 ibus-ngosen (1.11.1-1) unstable; urgency=medium
 
   * With Teencode on, a word whose tone mark was changed at the end no

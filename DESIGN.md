@@ -9,8 +9,8 @@ typography:
 
 # Design: Ngó Sen for IBus settings window
 
-The window is a GNOME app first: stock libadwaita widgets, the system accent colour, light and dark
-from the system. Ngó Sen shows itself in three places only: the icon, which stands with the name at the
+The window is a GNOME app first: stock libadwaita widgets, light and dark from the system. Ngó Sen
+shows itself in four places only: enamel as the accent colour, the icon, which stands with the name at the
 top of the sidebar, the About page, and typed text in larger text, as in the fcitx5 edition's settings
 window (its `DESIGN.md`). Pages are listed in a sidebar, so their
 Vietnamese names are never cut.
@@ -19,7 +19,8 @@ Vietnamese names are never cut.
 
 1. **Stock widgets.** `AdwPreferencesPage` with `AdwSwitchRow`, `AdwComboRow` and `AdwEntryRow`. The
    only CSS is a larger font size on the text of `.typed` entries
-   (`settings/ngosen_settings/brand.py`). No custom colours.
+   and the enamel accent of the fcitx5 edition (`settings/ngosen_settings/brand.py`), set at user
+   priority so a theming tool's `gtk.css` does not replace it. No other custom colours.
 2. **Changes save at once.** No OK or Apply. Each change writes the file and shows an `AdwToast`
    "Đã lưu “<setting>”." with "Hoàn tác", which puts back the file as it was before that change.
    One toast at a time.
@@ -35,31 +36,39 @@ Vietnamese names are never cut.
 
 ## Layout
 
-- An `AdwNavigationSplitView`: the sidebar lists the seven pages in the fcitx5 edition's order (Gõ
-  chữ, Gõ nhanh, Nâng cao, Chuyển mã, Có gì mới & mẹo, Kiểm tra, Giới thiệu), with the number of steps
-  left next to Kiểm tra, and its header holds the menu (Sao lưu, Khôi phục, Đưa về mặc định); the
-  page's header shows its name. Below 700sp wide only one side shows, with a back button to the list.
+- An `AdwNavigationSplitView`: the sidebar lists the eight pages in the fcitx5 edition's order (Gõ
+  chữ, Gõ nhanh, Nâng cao, Theo từng app, Chuyển mã, Có gì mới & mẹo, Kiểm tra máy, Giới thiệu), with
+  the number of steps left next to Kiểm tra máy; the page's header shows its name and holds the menu
+  (Sao lưu, Khôi phục, Đưa về mặc định). Below 700sp wide only one side shows, with a back button to the list.
 - Gõ chữ, as the fcitx5 edition's Typing page: a line saying whether Ngó Sen runs, from the steps of
-  Kiểm tra (IBus knows the engine and an input source lists it, whatever the English/Vietnamese state)
-  and opening Kiểm tra on a click. The check runs when the window opens and from Kiểm tra, not again
+  Kiểm tra máy (IBus knows the engine and an input source lists it, whatever the English/Vietnamese state)
+  and opening Kiểm tra máy on a click. The check runs when the window opens and from Kiểm tra máy, not again
   when the page shows, since it can wait on IBus. When IBus listed no engine the line
-  claims nothing and the row reads only "Gõ bị sai ở một app?". Then a tip; Kiểu gõ (with a
-  keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt, the Gõ thử field; then Sửa
-  lỗi gõ and Học, with what Đoán dấu learned. The engine is asked for that once the main loop runs
+  claims nothing and the row reads only "Gõ bị sai ở một app?". When it does not run, the line carries a
+  warning icon and reads "Xem cách sửa." underneath. Then a tip; Kiểu gõ (with a
+  keys-to-result example such as `vieetj → việt`), Phím chuyển Anh/Việt; then Sửa lỗi gõ; Học, with a row
+  that opens Chữ đã học (what Đoán dấu learned and the words it changes, with a back button); and the
+  Gõ thử field last, below the settings it tests. The engine is asked for what it learned once the main loop runs
   after the page shows, never while the window is built, and an engine that does not answer holds
   the window at most once per cooldown. `--page
   guessing`, the old Đoán chữ page, opens Học từ chữ bạn gõ, and search finds its settings by that name.
 - A long hint shows its first sentences, with a "Tìm hiểu thêm" button that shows the rest in place.
-- Nâng cao, as the fcitx5 edition's Advanced page: every group starts folded with its number of
-  settings, and search opens the group it finds. Rows in "App chọn riêng" and "Từ điển và sơ đồ phím"
-  open Theo từng app and the Từ điển & sơ đồ phím tabs, with a back button in the header. Those tabs
+- Nâng cao, as the fcitx5 edition's Advanced page: groups start folded with their number of
+  settings, and search opens the group it finds. Khác, last and not folded, holds what would be
+  groups of one: Bảng mã, Hai gạch nối thành gạch dài and Ngôn ngữ giao diện. Rows in "Từ điển và sơ đồ phím"
+  open the Từ điển & sơ đồ phím tabs, with a back button in the header. Those tabs
   start with a "Chưa có tác dụng" line naming what to turn on while they are not in use.
 - Gõ nhanh, as the fcitx5 edition's Quick typing page: a line with about how many fewer keys the
   settings below take (Telex and VNI only); Gõ tắt with its switches and $TIME/$DATE formats, the
-  chat abbreviations with their list, two entries and a Thêm button (Cập nhật when the abbreviation
-  exists), the macro files and a searchable list (click a row to edit it, the bin to remove it);
+  chat abbreviations with their list, the macro files, then Gõ tắt của bạn: two entries and a Thêm
+  button (Cập nhật when the abbreviation exists) right above a searchable list (click a row to edit it,
+  the bin to remove it);
   then "Phím gõ", "Gõ ngắn" and "Dấu câu và viết hoa". `--page macros` opens this page.
-- Kiểm tra: the setup steps, each with a fix where the window can do it, and the report to copy.
+- Có gì mới & mẹo: the newest version, the tips, then the earlier versions folded in one row.
+- Kiểm tra máy: the setup steps, each with a fix where the window can do it, and the report to send or copy,
+  as rows so the page fits a narrow window. Only a fix gets the accent colour.
+- Search also finds a setting by the names of its choices and the words in `options.SEARCH_WORDS`, and the
+  commands of the window menu. An entry that cannot be added says why in a row under it.
 - Giới thiệu, the last sidebar entry: the large icon and name, the version, the source link, a
   feature request button, the credit line and the licence, as the fcitx5 edition's About page;
   below them "Có ở bản fcitx5": what the GNOME edition does not have, a row that shows the fcitx5

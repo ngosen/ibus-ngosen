@@ -42,13 +42,16 @@ namespace ngosen {
             return fd != -1 ? NewDictionary(static_cast<uintptr_t>(fd)) : 0;
         }
 
+        // Words the user added in the fcitx5 edition, which keeps its data in the same folder.
+        constexpr const char* OwnWordsName = "my-words";
+
         // Editors and atomic saves also leave temporary files there.
         bool isSettingsFile(GFile* file) {
             if (file == nullptr)
                 return false;
             gchar*     name  = g_file_get_basename(file);
             const bool known = g_strcmp0(name, "ngosen.conf") == 0 || g_strcmp0(name, "ngosen-macro-table.conf") == 0 || g_strcmp0(name, "ngosen-custom-keymap.conf") == 0 ||
-                g_strcmp0(name, "vietnamese.cm.dict") == 0;
+                g_strcmp0(name, "vietnamese.cm.dict") == 0 || g_strcmp0(name, OwnWordsName) == 0;
             g_free(name);
             return known;
         }
@@ -230,6 +233,7 @@ namespace ngosen {
         changed_ = false;
         load();
         applyDiacriticsOptions();
+        loadOwnWords();
         ++generation_;
         NGOSEN_INFO("Settings reloaded");
     }
@@ -271,12 +275,14 @@ namespace ngosen {
 
     // The fcitx5 edition keeps its table there too, so a table the user put there serves both.
     void IBusResources::openDiacritics(bool evenIfOff) {
-        if (diacritics_ != 0 || (!settings_.options.opensDiacritics() && !evenIfOff))
+        std::error_code error;
+        // Fixing misspellings must leave the words the user added, even while Đoán dấu is off.
+        const bool guardsOwnWords = settings_.options.fixMisspellings && std::filesystem::exists(paths_.dataDir + "/" + OwnWordsName, error);
+        if (diacritics_ != 0 || (!settings_.options.opensDiacritics() && !guardsOwnWords && !evenIfOff))
             return;
         // What the user typed is learned there; keep it from other users.
         g_mkdir_with_parents(paths_.dataDir.c_str(), 0700);
-        std::string     table = paths_.dataDir + "/diacritics.timsen";
-        std::error_code error;
+        std::string table = paths_.dataDir + "/diacritics.timsen";
         if (!std::filesystem::exists(table, error))
             table = bundledDiacriticsFile();
         diacriticsTable_          = table;
@@ -289,6 +295,7 @@ namespace ngosen {
         }
         if (const std::string problem = takeText(DiacriticsProblem(diacritics_)); !problem.empty())
             NGOSEN_WARN("Đoán dấu could not read what it learned, so it learns nothing new: " + problem);
+        loadOwnWords();
         saveTimer_ = g_timeout_add_seconds(
             SaveEverySeconds,
             +[](gpointer data) -> gboolean {
@@ -308,6 +315,13 @@ namespace ngosen {
             static constexpr uint8_t timesToKeep[] = {1, 2, 3};
             DiacriticsSetKeptAfter(diacritics_, timesToKeep[std::clamp(o.keepAfter, 0, 2)]);
         }
+    }
+
+    void IBusResources::loadOwnWords() {
+        if (diacritics_ == 0)
+            return;
+        if (const std::string error = takeText(DiacriticsLoadMine(diacritics_)); !error.empty())
+            NGOSEN_WARN("Could not read your own words: " + error);
     }
 
     std::string IBusResources::extrasBesideTable() const {

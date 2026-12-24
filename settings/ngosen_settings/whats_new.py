@@ -17,6 +17,36 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.12",
+        "title": N_("Hỏi and ngã put right"),
+        "how": N_(
+            "Words with hỏi written for ngã, or ngã for hỏi, are fixed at the space. Backspace right after gives"
+            " back what you typed. It is on for everyone; words you added to the dictionary stay."
+        ),
+        "example": "chổ → chỗ",
+        "target": ("setting", "FixMisspellings"),
+    },
+    {
+        "version": "1.12",
+        "title": N_("English without switching"),
+        "how": N_(
+            "Common English words and names whose keys also make a Vietnamese word stay as typed, such as is,"
+            " now, virus, or Mary inside a sentence. For í or nơ, delete the last key and type it again."
+        ),
+        "example": "",
+        "target": None,
+    },
+    {
+        "version": "1.12",
+        "title": N_("Learned words on their own page"),
+        "how": N_(
+            "See, forget, save and import the words Ngó Sen learned from your typing. The settings that were on"
+            " the Typing page work as before."
+        ),
+        "example": "",
+        "target": None,
+    },
+    {
         "version": "1.11",
         "title": N_("A simpler settings window"),
         "how": N_(
@@ -518,13 +548,12 @@ class WhatsNewPage:
         self.page = Adw.PreferencesPage(
             title=_("What's new & tips"), icon_name="dialog-information-symbolic"
         )
-        groups = {}
+        newest = FEATURES[0]["version"]
+        news = Adw.PreferencesGroup(title=_("New in {}").format(newest))
         for feature in FEATURES:
-            version = feature["version"]
-            if version not in groups:
-                groups[version] = Adw.PreferencesGroup(title=_("New in {}").format(version))
-                self.page.add(groups[version])
-            groups[version].add(self._feature_row(feature))
+            if feature["version"] == newest:
+                news.add(self._feature_row(feature))
+        self.page.add(news)
         tips = Adw.PreferencesGroup(title=_("Tips"))
         self.tip_rows = []
         for tip in TIPS:
@@ -533,6 +562,23 @@ class WhatsNewPage:
             self.tip_rows.append(row)
             tips.add(row)
         self.page.add(tips)
+        self.page.add(self._earlier(newest))
+
+    def _earlier(self, newest):
+        """The versions before the newest, folded so the tips stay near the top."""
+        self.earlier = Adw.ExpanderRow(title=_("Earlier versions"))
+        version = newest
+        for feature in FEATURES:
+            if feature["version"] == newest:
+                continue
+            if feature["version"] != version:
+                version = feature["version"]
+                title = _("New in {}").format(version)
+                self.earlier.add_row(Adw.ActionRow(title=title, css_classes=["heading"]))
+            self.earlier.add_row(self._feature_row(feature))
+        group = Adw.PreferencesGroup()
+        group.add(self.earlier)
+        return group
 
     def _feature_row(self, feature):
         row = Adw.ActionRow(title=_(feature["title"]), subtitle=_(feature["how"]), use_markup=False)

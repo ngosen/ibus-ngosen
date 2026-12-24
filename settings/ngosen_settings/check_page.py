@@ -58,7 +58,9 @@ class CheckPage:
         self.on_count = on_count
         self.fixes = system_check.Fixes(sources, config_dir=config_dir)
         self.rows = []
-        page = Adw.PreferencesPage(title=_("Check"), icon_name="preferences-system-symbolic")
+        page = Adw.PreferencesPage(
+            title=_("Check my machine"), icon_name="preferences-system-symbolic"
+        )
         page.add(self._summary_group())
         self.steps = Adw.PreferencesGroup(title=_("Steps to type Vietnamese"))
         page.add(self.steps)
@@ -98,14 +100,20 @@ class CheckPage:
         group = Adw.PreferencesGroup(
             title=_("Send the result to Ngó Sen"),
             description=_(
-                "The result lists the steps above. Nothing is sent until you press a button below."
+                "The result lists the steps above. Nothing is sent until you pick one below."
             ),
         )
-        row = Gtk.Box(spacing=12)
-        row.append(_button(_("Message on Facebook…"), self.open_chat, "suggested-action"))
-        row.append(_button(_("Report on GitHub…"), self.open_report))
-        row.append(_button(_("Copy result"), self.copy_report))
-        group.add(row)
+        # Rows, as three buttons side by side would keep the whole window from getting narrow.
+        for label, icon, on_click in (
+            (_("Message on Facebook…"), "adw-external-link-symbolic", self.open_chat),
+            (_("Report on GitHub…"), "adw-external-link-symbolic", self.open_report),
+            (_("Copy result"), None, self.copy_report),
+        ):
+            row = Adw.ActionRow(title=label, activatable=True)
+            if icon is not None:
+                row.add_suffix(Gtk.Image(icon_name=icon))
+            row.connect("activated", lambda _r, run=on_click: run())
+            group.add(row)
         return group
 
     def run(self):
@@ -133,6 +141,11 @@ class CheckPage:
         self.heading.set_text(title)
         self.summary.set_text(text)
         fixable = self.fixes.fixable(self.findings)
+        if len(fixable) == 1:
+            # With more of them, Fix all leads the page.
+            for row, finding in zip(self.rows, self.found):
+                if row.button is not None and finding.action == fixable[0]:
+                    row.button.add_css_class("suggested-action")
         self.fix_all_btn.set_label(_("Fix all ({})").format(len(fixable)))
         self.fix_all_btn.set_visible(len(fixable) > 1)
         self.fix_all_btn.set_sensitive(not self.fixes.busy)
