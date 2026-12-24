@@ -615,8 +615,8 @@ msgstr "Game và app X11 cũ không kết nối được với IBus"
 msgid "Log out and back in. Restarting IBus on GNOME stops ibus-x11, which they need."
 msgstr "Đăng xuất rồi đăng nhập lại. Khởi động lại IBus trên GNOME làm tắt ibus-x11 mà chúng cần."
 
-msgid "Turned on. Reopen the games and apps that could not type."
-msgstr "Đã bật. Hãy mở lại game và app chưa gõ được."
+msgid "Turned on. If a game still cannot type, reopen it."
+msgstr "Đã bật. Nếu game vẫn chưa gõ được thì mở lại game."
 
 msgid "Older X11 apps (xterm, Alacritty) have no input method"
 msgstr "App X11 cũ (xterm, Alacritty) không có bộ gõ"

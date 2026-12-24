@@ -453,7 +453,7 @@ def fixed_message(action, removed=()):
     return {
         START_IBUS: _("Started IBus."),
         RESTART_IBUS: _("Restarted IBus."),
-        START_IBUS_X11: _("Turned on. Reopen the games and apps that could not type."),
+        START_IBUS_X11: _("Turned on. If a game still cannot type, reopen it."),
         ADD_SOURCE: _("Added Ngó Sen to the input sources."),
         # The IBus tray reads its list only when it starts.
         ADD_ENGINE: _(
