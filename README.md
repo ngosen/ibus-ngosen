@@ -55,7 +55,7 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 - **Lệnh và đường dẫn:** từ bắt đầu bằng `/` được giữ nguyên (`/cost`, `cd /usr/share`).
 - **Chuyển mã:** bôi đen chữ bảng mã cũ (TCVN3, VNI…) rồi bấm phím tắt để đổi sang Unicode hoặc bảng mã khác ngay tại chỗ (có thể đổi hoa/thường và bỏ dấu). Cấu hình và ô dán chuyển trực tiếp nằm ở trang **Chuyển mã**. Hoạt động trong app GTK và Firefox (LibreOffice chưa hỗ trợ).
 - **Gõ tắt, từ điển & bảng phím riêng:** hỗ trợ gõ tắt ký hiệu (`>=` → `≥`) hoặc trộn chữ (`g.h` → `GitHub`). Trang **Gõ nhanh** nhập/xuất được tệp của UniKey, EVKey và ibus-bamboo. Chỉnh `ngosen.conf`, bảng gõ tắt hay bảng phím đều có hiệu lực ngay ở chữ tiếp theo.
-- **Trang "Kiểm tra":** kiểm tra IBus, nguồn nhập và biến môi trường; có nút sửa nhanh một số lỗi và chép kết quả để gửi kèm báo lỗi.
+- **Trang "Kiểm tra máy":** kiểm tra IBus, nguồn nhập và biến môi trường; có nút sửa nhanh một số lỗi và chép kết quả để gửi kèm báo lỗi.
 - **Sao lưu và khôi phục:** dùng chung dữ liệu sao lưu (thiết lập, gõ tắt, từ điển) với bản fcitx5.
 - **Nhật ký gõ:** nếu gõ sai, chọn **Lưu nhật ký gõ** trong menu nguồn nhập để lưu vào `~/.local/state/ngosen/` (chỉ tài khoản của bạn đọc được) rồi gửi kèm báo lỗi.
 - **Gõ thừa phím & nhận diện tiếng Anh:** gõ thừa phím vẫn giữ dấu (`dduowjcd` → `đượcd`, bấm Space bỏ phím thừa thành `được`; `côngty` → `công ty`; `nhưg` → `nhưng`); Backspace ngay sau đó khôi phục chữ gốc. Từ tiếng Anh như `rose`, `case` giữ nguyên.
@@ -136,7 +136,7 @@ Lần đầu gõ bằng Ngó Sen, nó tự bỏ nguồn nhập "Tiếng Anh (M�
 ### Trên desktop khác GNOME (Cinnamon, Xfce, KDE Plasma)
 
 1. Chạy `im-config -n ibus` nếu máy có `im-config`. Trên KDE Plasma Wayland, vào **Thiết lập hệ thống** › **Bàn phím** › **Bàn phím ảo**, chọn "IBus Wayland".
-2. Mở IBus Preferences bằng lệnh `ibus-setup`, thêm "Tiếng Việt (Ngó Sen)", hoặc bấm "Thêm Ngó Sen" ở mục "Kiểm tra" trong cửa sổ cài đặt. Cinnamon giữ phím Super cho menu nên `Super + Space` không tới được IBus; đặt phím chuyển khác như `Ctrl + Space` ở tab General.
+2. Mở IBus Preferences bằng lệnh `ibus-setup`, thêm "Tiếng Việt (Ngó Sen)", hoặc bấm "Thêm Ngó Sen" ở mục "Kiểm tra máy" trong cửa sổ cài đặt. Cinnamon giữ phím Super cho menu nên `Super + Space` không tới được IBus; đặt phím chuyển khác như `Ctrl + Space` ở tab General.
 3. Đăng xuất rồi đăng nhập lại.
 
 Mở cửa sổ cài đặt bằng cách tìm "Ngó Sen" trong danh sách app, hoặc trên GNOME từ **Cài đặt** › **Bàn phím** › **"Tiếng Việt (Ngó Sen)"**. Đổi gì lưu ngay; nút Hoàn tác trên thông báo ở đáy đưa cài đặt về như trước lần đổi đó.
@@ -160,7 +160,7 @@ GNOME 50.0–50.3 (như Ubuntu 26.04) làm mất phím Ngó Sen gửi tới app,
 
 ### Không gõ được tiếng Việt
 
-Mở mục "Kiểm tra" trong cửa sổ cài đặt: nó kiểm tra IBus, nguồn nhập và biến môi trường, sửa được vài bước bằng một nút bấm, và chép kết quả để gửi kèm báo lỗi.
+Mở mục "Kiểm tra máy" trong cửa sổ cài đặt: nó kiểm tra IBus, nguồn nhập và biến môi trường, sửa được vài bước bằng một nút bấm, và chép kết quả để gửi kèm báo lỗi.
 Tab Kiểm tra đọc biến bộ gõ (`GTK_IM_MODULE`, `QT_IM_MODULE`, `XMODIFIERS`) từ bộ gõ desktop đã chạy lúc đăng nhập. Trên Xfce, Cinnamon, KDE Plasma và các desktop khác GNOME, tab báo thiếu nếu chưa có trong danh sách IBus và có nút "Thêm Ngó Sen" (sau khi bấm, đăng xuất rồi đăng nhập lại nếu menu chưa có Ngó Sen). Trên KDE Plasma Wayland, khi IBus không chạy, tab chỉ tới Bàn phím ảo.
 
 ### Gõ ra chữ sai hoặc lỗi bộ gõ

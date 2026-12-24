@@ -18,8 +18,8 @@ namespace ngosen {
         const char* const Interface = "org.freedesktop.Notifications";
 
         // Names the release, so it changes with each feature release.
-        const char* const NoticeText = "Version 1.11: a simpler settings window with seven pages, as in the fcitx5 edition, and "
-                                       "Short typing on the Quick typing page. See What's new for more.";
+        const char* const NoticeText = "Version 1.12: mixed-up hỏi and ngã are fixed, and common English words and names stay as "
+                                       "typed. See What's new for more.";
 
         struct Notice {
             GDBusConnection*          bus     = nullptr;

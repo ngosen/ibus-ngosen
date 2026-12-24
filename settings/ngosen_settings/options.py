@@ -102,6 +102,7 @@ LABELS = {
     "ChatShorthand": N_("Expand chat abbreviations"),
     "ChatShorthandInTerminals": N_("Also in terminals, with slip fixes"),
     "GuessDiacritics": N_("Add marks to words typed without them"),
+    "FixMisspellings": N_("Fix mixed-up hỏi and ngã"),
     "FixTypos": N_("Fix mistyped words"),
     "LearnDiacritics": N_("Learn from what you type"),
 }
@@ -111,16 +112,13 @@ HINTS = {
         "Select text in an app, then press this key. The text changes in place; Ctrl+Z brings it back."
     ),
     "ConvertFrom": N_("Old documents are often TCVN3."),
-    "ConvertStripDiacritics": N_("Tiếng Việt becomes Tieng Viet."),
     "ToggleKey": N_(
         "Tap the keys together and let go; the top bar shows V or E. Super+Space still switches input sources."
     ),
     "ToggleScope": N_(
         "All apps switches English/Vietnamese everywhere except apps set to OFF; Each app remembers a separate choice for each app."
     ),
-    "ModeMenuKey": N_(
-        "Opens a menu to pick Sen, underlined typing or Off for the app in use. Press it twice to type the key itself; while typing English it types as usual."
-    ),
+    "ModeMenuKey": N_("Opens a menu to pick Sen, underlined typing or Off for the app in use."),
     "UiLanguage": N_("The top bar menu changes at once, this window the next time it opens."),
     "ShowModeTeencode": N_(
         "Key t in the mode menu. Words like zậy, đag and nhữg keep their marks in the apps where it is on."
@@ -138,47 +136,39 @@ HINTS = {
     "EnableDictionary": N_(
         "Check spelling against the list below. Off: the list that comes with Ngó Sen."
     ),
-    "AutoNonVnRestore": N_("Typing windows still gives windows."),
+    "AutoNonVnRestore": N_("Typing google still gives google, not gôgle."),
     "LockWordModifier": N_(
-        "Tap the key alone to keep the word as shown: tunx, Ctrl → tũn, with no restore or macro."
+        "Tap the key alone to keep the word as shown, with no restore or macro."
     ),
     "RetoneSelection": N_(
-        "Click right after chao, or select it in an X11 app, and type f to get chào; Tab or Esc puts the key back. "
-        "In the underline mode, select chao in a GTK 4 app or Chrome and type f; f again puts the key back."
+        "Click right after chao, or select it in an X11 app, and type f to get chào; Tab or Esc puts the key back."
     ),
     "RetypeAfterSwitch": N_(
-        "Typed vieetj in English? Switch to Vietnamese and it becomes việt; Tab or Esc puts it back. Where a word may be English on purpose, Enter retypes and Tab or Esc keeps it."
+        "Typed vieetj in English? Switch to Vietnamese and it becomes việt; Tab or Esc puts it back."
     ),
-    "W2U": N_(
-        "Non-Start: nhw → như, but w alone stays w. Everywhere: w alone gives ư too. uw always gives ư."
-    ),
-    "BracketTransform": N_("ch]a → chưa, m[f → mờ. Type a bracket twice to get it back: [[ → [."),
-    "AutoCapitalizeAfterPunctuation": N_("ban. tooi → ban. Tôi. The same after Enter."),
+    "W2U": N_("Non-Start: w alone stays w. Everywhere: w alone gives ư too. uw always gives ư."),
+    "BracketTransform": N_("Type a bracket twice to get it back: [[ → [."),
+    "AutoCapitalizeAfterPunctuation": N_("Capitalizes after Enter too."),
     "DoubleSpaceToPeriod": N_("ban and Space twice gives “ban. ”."),
-    "DoubleHyphenToEmDash": N_("a--b → a—b."),
     "ShortFinals": N_(
-        "At the end of a word, g for ng, h for nh and k for ch: khoog → không, ah → anh."
-        " A few English words change too: log gives long."
+        "At the end of a word, g for ng, h for nh and k for ch. A few English words change too:"
+        " log gives long."
     ),
     "ShortOnsets": N_(
-        "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, jos → gió."
-        " zalo and facebook stay as typed, but fair gives phải."
+        "At the start of a word, z for đ, f for ph, j for gi and q for qu. zalo and facebook stay"
+        " as typed, but fair gives phải."
     ),
     "TimeFormat": N_("Macros support dynamic placeholders: $TIME and $DATE."),
-    "ChatShorthand": N_(
-        "ko gives không, dc gives được. Backspace right after the space gives back what you typed."
-    ),
-    "ChatShorthandInTerminals": N_(
-        "For chatting in a terminal app, in Gõ Sen. Commands get them too: cd ko becomes cd không. "
-        "Two keys swapped or one too many are fixed when sure: xin hcaof becomes xin chào."
-    ),
+    "ChatShorthand": N_("Backspace right after the space gives back what you typed."),
+    "ChatShorthandInTerminals": N_("For chatting in a terminal app, in Gõ Sen."),
     "GuessDiacritics": N_(
-        "Adds marks to words typed without them: toi di hoc becomes toi đi học. It also changes"
-        " words meant without marks, such as mac, so it is off by default."
+        "Adds marks to words typed without them. It also changes words meant without marks, such"
+        " as mac, so it is off by default."
     ),
-    "FixTypos": N_(
-        "Fixes a word whose keys slipped, keeping the marks you typed: xem phmi becomes xem phim."
+    "FixMisspellings": N_(
+        "Backspace right after the space gives back what you typed. Words you added to the dictionary stay."
     ),
+    "FixTypos": N_("Fixes a word whose keys slipped, keeping the marks you typed."),
     "LearnDiacritics": N_(
         "Words you type with marks are kept on this computer so guesses fit how you write. Never"
         " sent anywhere."
@@ -204,6 +194,18 @@ MORE = {
     "LearnDiacritics": N_(
         "This goes on while adding marks and fixing typos are off. Never in password fields."
     ),
+    "ChatShorthandInTerminals": N_(
+        "Commands get them too. Two keys swapped or one too many are fixed when sure."
+    ),
+    "RetoneSelection": N_(
+        "In the underline mode, select chao in a GTK 4 app or Chrome and type f; f again puts the key back."
+    ),
+    "RetypeAfterSwitch": N_(
+        "Where a word may be English on purpose, Enter retypes and Tab or Esc keeps it."
+    ),
+    "ModeMenuKey": N_(
+        "Press it twice to type the key itself; while typing English it types as usual."
+    ),
     "OutputCharset": N_(
         "Unicode tổ hợp sends tone marks apart from their letters, which terminals and many apps"
         " handle badly. Cứu dấu works only with Unicode."
@@ -212,16 +214,55 @@ MORE = {
 
 # In place of HINTS while the input method is VNI, as in fcitx5.
 VNI_HINTS = {
-    "BracketTransform": N_("ch]a → chưa, m[2 → mờ. Type a bracket twice to get it back: [[ → [."),
+    # google comes out right in VNI with or without the setting.
+    "AutoNonVnRestore": N_("Typing iphone17 still gives iphone17, not iphoné7."),
     "ShortFinals": N_(
-        "At the end of a word, g for ng, h for nh and k for ch: kho6g → không, ah → anh."
-        " A few English words and codes change too: log gives long, log2 gives lòng."
+        "At the end of a word, g for ng, h for nh and k for ch. A few English words and codes"
+        " change too: log gives long, log2 gives lòng."
     ),
     "ShortOnsets": N_(
-        "At the start of a word, z for đ, f for ph, j for gi and q for qu: zi → đi, fai3 → phải."
-        " zalo and facebook stay as typed, but fan1 gives phán."
+        "At the start of a word, z for đ, f for ph, j for gi and q for qu. zalo and facebook stay"
+        " as typed, but fan1 gives phán."
     ),
 }
+
+# The keys typed and what they give, on a line of its own under the hint, as in fcitx5.
+EXAMPLES = {
+    "FixMisspellings": "chổ → chỗ    cũa → của",
+    "FixTypos": "xem phmi → xem phim",
+    "ChatShorthand": "ko → không    dc → được",
+    "ChatShorthandInTerminals": "cd ko → cd không    xin hcaof → xin chào",
+    "W2U": "nhw → như",
+    "BracketTransform": "ch]a → chưa    m[f → mờ",
+    "ShortFinals": "khoog → không    ah → anh",
+    "ShortOnsets": "zi → đi    jos → gió",
+    "AutoCapitalizeAfterPunctuation": "ban. tooi → ban. Tôi",
+    "GuessDiacritics": "toi di hoc → toi đi học",
+    "LockWordModifier": "tunx, Ctrl → tũn",
+    "DoubleHyphenToEmDash": "a--b → a—b",
+    "ConvertStripDiacritics": "Tiếng Việt → Tieng Viet",
+}
+
+# In place of EXAMPLES while the input method is VNI.
+VNI_EXAMPLES = {
+    "BracketTransform": "ch]a → chưa    m[2 → mờ",
+    "ShortFinals": "kho6g → không    ah → anh",
+    "ShortOnsets": "zi → đi    fai3 → phải",
+    # A slip with a tone digit in it is left alone, so the word fixed here has none.
+    "ChatShorthandInTerminals": "cd ko → cd không    hoc5 snih → học sinh",
+    "AutoCapitalizeAfterPunctuation": "ban. to6i → ban. Tôi",
+    "LockWordModifier": "tun4, Ctrl → tũn",
+}
+
+
+def example(key, vni=False):
+    return VNI_EXAMPLES[key] if vni and key in VNI_EXAMPLES else EXAMPLES.get(key, "")
+
+
+def with_example(hint, shown):
+    """A hint and its example as the one text a row has room for."""
+    return "\n".join(text for text in (hint, shown) if text)
+
 
 # What a word looks like while typing it, shown under the input method.
 TYPING_EXAMPLES = {
@@ -236,7 +277,7 @@ TYPING_EXAMPLES = {
 LEARNING_GROUP = N_("Learning")
 TYPING_GROUPS = [
     (None, ["InputMethod", "ToggleKey"]),
-    (N_("Fixing typos"), ["FixTypos"]),
+    (N_("Fixing typos"), ["FixMisspellings", "FixTypos"]),
     (LEARNING_GROUP, ["LearnDiacritics"]),
 ]
 # The Quick typing page, as in fcitx5: the macros first, then these groups.
@@ -248,12 +289,12 @@ QUICK_GROUPS = [
     (SHORT_TYPING_GROUP, ["ShortFinals", "ShortOnsets"]),
     (N_("Punctuation and capitals"), ["DoubleSpaceToPeriod", "AutoCapitalizeAfterPunctuation"]),
 ]
-# The Advanced page, as in fcitx5: each group starts folded.
+# The Advanced page, as in fcitx5: groups start folded, except Other.
 FIXING_GROUP = N_("Fixing words")
-APPS_GROUP = N_("Apps set apart")
 MODE_GROUP = N_("Modes and the ` menu")
 LISTS_GROUP = N_("Dictionary and keymap")
-LOOK_GROUP = N_("Appearance")
+# Settings that would each be a group of one, below the folded groups.
+OTHER_GROUP = N_("Other")
 ADVANCED_GROUPS = [
     # Cứu chữ keeps its switch here: unlike fcitx5, nothing turned it back on for those who
     # turned it off.
@@ -267,7 +308,6 @@ ADVANCED_GROUPS = [
             "RetypeAfterSwitch",
         ],
     ),
-    (APPS_GROUP, []),
     (
         MODE_GROUP,
         [
@@ -279,21 +319,12 @@ ADVANCED_GROUPS = [
             "ShowModeLatex",
         ],
     ),
-    (N_("Charset"), ["OutputCharset"]),
     (LISTS_GROUP, []),
-    (MACROS_GROUP, ["DoubleHyphenToEmDash"]),
-    (LOOK_GROUP, ["UiLanguage"]),
+    (OTHER_GROUP, ["OutputCharset", "DoubleHyphenToEmDash", "UiLanguage"]),
 ]
 ADVANCED_LINE = N_("Settings you seldom need. Search finds every one of them.")
 # Rows that open a page of their own, as (page name, button, hint): the lists need the room.
 PAGE_LINKS = {
-    APPS_GROUP: [
-        (
-            "per-app",
-            N_("Open the app list…"),
-            N_("What each app keeps of its own, such as its mode or language."),
-        )
-    ],
     LISTS_GROUP: [
         (
             "dictionary",
@@ -316,6 +347,20 @@ CHAT_SHORTHAND_SWITCHES = ["ChatShorthand", "ChatShorthandInTerminals"]
 OLD_PAGE_NAMES = {
     N_("Word guessing"): ("GuessDiacritics", "FixTypos", "LearnDiacritics"),
 }
+# Words people search a setting by that its title does not hold; each is found in both languages.
+SEARCH_WORDS = {
+    "ToggleKey": [N_("English"), N_("Vietnamese")],
+    "DirectTyping": [N_("Sen"), N_("Preedit")],
+    "AutoNonVnRestore": [N_("Spelling"), N_("English")],
+    "FixMisspellings": [N_("Spelling")],
+    "FixTypos": [N_("Spelling")],
+    "EnableDictionary": [N_("Spelling")],
+    "EnableMacro": ["macro"],
+    "EnableCustomKeymap": ["Custom", N_("Keymap")],
+    "UiLanguage": [N_("Appearance")],
+}
+# Choices nearly every setting has, so finding a setting by them would find them all.
+COMMON_CHOICES = ("Disabled", "None")
 # Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
 # A tuple names settings of which any one will do.
 DEPENDS = {

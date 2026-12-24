@@ -123,7 +123,7 @@ namespace {
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
         check(!readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
-        check(parseIni(text).top.size() == 42, "the file has every key");
+        check(parseIni(text).top.size() == 43, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -999,6 +999,30 @@ namespace {
         check(prepareSettings(paths) && both(paths) == "False True", "importing from fcitx5 keeps its short typing");
     }
 
+    // On for everyone, as in fcitx5, unless turned off here or there.
+    void testFixMisspellings(const fs::path& root) {
+        const auto saved = [](const SettingsPaths& paths) { return valueOf(parseIni(read(paths.settingsFile())), "FixMisspellings"); };
+        check(defaultSettings().options.fixMisspellings, "misspellings are fixed by default");
+        IBusSettings off            = defaultSettings();
+        off.options.fixMisspellings = false;
+        check(!readSettings(parseIni(settingsText(off))).options.fixMisspellings, "FixMisspellings round trip");
+
+        SettingsPaths paths = pathsIn(root / "earlier");
+        write(paths.settingsFile(), "InputMethod=VNI\n");
+        write(paths.importedMark(), "");
+        check(prepareSettings(paths) && saved(paths) == "True", "an earlier file gets misspellings fixed");
+
+        paths = pathsIn(root / "earlier-fcitx5");
+        write(paths.settingsFile(), "InputMethod=VNI\n");
+        write(paths.importedMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nFixMisspellings=False\n");
+        check(prepareSettings(paths) && saved(paths) == "False", "fixing turned off in fcitx5 stays off in an earlier file");
+
+        paths = pathsIn(root / "import");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nFixMisspellings=False\n");
+        check(prepareSettings(paths) && saved(paths) == "False", "importing from fcitx5 keeps fixing turned off");
+    }
+
 } // namespace
 
 int main() {
@@ -1034,6 +1058,7 @@ int main() {
     testMenuWithoutRemovedItems();
     testFixedMenus(root / "fixed");
     testShortTyping(root / "short");
+    testFixMisspellings(root / "misspellings");
     fs::remove_all(root);
     if (failures == 0)
         std::cout << "all settings checks passed\n";

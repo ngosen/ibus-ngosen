@@ -12,7 +12,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("PangoCairo", "1.0")
 
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402,F401
+from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402,F401
 
 from . import (  # noqa: E402
     advanced,
@@ -24,6 +24,7 @@ from . import (  # noqa: E402
     i18n,
     ini,
     keys,
+    learned_page,
     macro_file,
     options,
     page_status,
@@ -52,6 +53,20 @@ CLOSED_DIALOG = [
     for name in ("DISMISSED", "CANCELLED")
     if hasattr(Gtk.DialogError, name)
 ]
+
+
+class PageList(Gtk.ListBox):
+    """The pages of the window, passed with one Tab; the arrow keys move between them."""
+
+    def __init__(self):
+        super().__init__(css_classes=["navigation-sidebar"])
+
+    def do_focus(self, direction):
+        # GtkListBox stops at each row and selects it. Its tab-behavior needs GTK 4.18.
+        tab = direction in (Gtk.DirectionType.TAB_FORWARD, Gtk.DirectionType.TAB_BACKWARD)
+        if tab and self.get_focus_child() is not None:
+            return False
+        return Gtk.ListBox.do_focus(self, direction)
 
 
 class Window(Adw.ApplicationWindow):
@@ -99,11 +114,12 @@ class Window(Adw.ApplicationWindow):
         self.typing = typing_page.TypingPage(
             self.rows,
             ask,
-            self.say,
             whats_new.random_tip(),
             self.show_tips,
             lambda: self.show_page("check"),
+            lambda: self.show_page("learned"),
         )
+        self.learned = learned_page.LearnedPage(ask, self.say)
         self.typing.page.connect("map", lambda _page: self._typing_shown())
         self.advanced = advanced.AdvancedPage(
             store, self.rows, self.show_page, self.open_setting, self.teencode_off
@@ -128,6 +144,7 @@ class Window(Adw.ApplicationWindow):
             "typing": self.typing.page,
             "quick": self.quick.page,
             "advanced": self.advanced.page,
+            "per-app": self.per_app.page,
             "convert": self.convert.page,
             "whats-new": self.whats_new.page,
             "check": self.check.page,
@@ -142,8 +159,10 @@ class Window(Adw.ApplicationWindow):
         self.tab_holder = {}
         self.parents = {}
         self._tabs(self.dictionary.page, self.keymap.page)
+        stack.add_titled(self.learned.page, None, self.learned.page.get_title())
+        self.parents[self.learned.page] = self.typing.page
+        self.named_pages["learned"] = self.learned.page
         for name, page, title in (
-            ("per-app", self.per_app.page, self.per_app.page.get_title()),
             ("dictionary", self.dictionary.page, _("Dictionary & keymap")),
             ("keymap", self.keymap.page, _("Dictionary & keymap")),
         ):
@@ -155,6 +174,7 @@ class Window(Adw.ApplicationWindow):
         # The check page lists findings, not settings.
         self.search_pages = [
             self.typing.page,
+            self.learned.page,
             self.quick.page,
             self.advanced.page,
             self.convert.page,
@@ -195,10 +215,11 @@ class Window(Adw.ApplicationWindow):
         page = getattr(self, "typing", None)
         if page is not None:
             method = self.store.values.get("InputMethod", "")
-            page.show_running(page_status.running_line(self.check.facts, method))
+            facts = self.check.facts
+            page.show_running(page_status.running_line(facts, method), page_status.stopped(facts))
 
     def _sidebar_page(self, version):
-        self.sidebar = Gtk.ListBox(css_classes=["navigation-sidebar"])
+        self.sidebar = PageList()
         for page in self.side_pages:
             self.sidebar.append(self._sidebar_row(self.stack.get_page(page)))
         self.sidebar.connect("row-selected", self._page_selected)
@@ -229,7 +250,6 @@ class Window(Adw.ApplicationWindow):
         mark.append(Gtk.Image(icon_name=pages.LOGO, pixel_size=28))
         mark.append(Gtk.Label(label="Ngó Sen", css_classes=["wordmark"]))
         header.pack_start(mark)
-        header.pack_end(self._menu())
         view = Adw.ToolbarView(content=self.side_stack)
         view.add_top_bar(header)
         view.add_top_bar(self.search_entry)
@@ -242,18 +262,26 @@ class Window(Adw.ApplicationWindow):
         if not text.strip():
             return
         for title, row, page in search.find(self.search_pages, text):
-            result = Gtk.ListBoxRow()
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4, margin_bottom=4)
-            box.append(Gtk.Label(label=title, xalign=0, wrap=True))
-            where = page.get_title()
-            box.append(Gtk.Label(label=where, xalign=0, css_classes=["dim-label"]))
-            result.set_child(box)
-            result.found = (row, page)
-            self.results.append(result)
+            self._add_result(title, page.get_title()).found = (row, page)
+        # Per app lists the user's apps, so it has no setting to be found by.
+        title = self.per_app.page.get_title()
+        if all(word in search.fold(title) for word in search.fold(text).split()):
+            self._add_result(title, "").page = self.per_app.page
+        for title, name in search.find_commands(self.commands, text):
+            self._add_result(title, _("Menu")).command = name
         if self.results.get_row_at_index(0) is None:
             empty = Gtk.ListBoxRow(activatable=False, selectable=False)
             empty.set_child(Gtk.Label(label=_("No settings found"), css_classes=["dim-label"]))
             self.results.append(empty)
+
+    def _add_result(self, title, where):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4, margin_bottom=4)
+        box.append(Gtk.Label(label=title, xalign=0, wrap=True))
+        if where:
+            box.append(Gtk.Label(label=where, xalign=0, css_classes=["dim-label"]))
+        result = Gtk.ListBoxRow(child=box)
+        self.results.append(result)
+        return result
 
     def focus_search(self):
         # A narrow window shows the page alone, so the search field has to be brought back.
@@ -265,16 +293,24 @@ class Window(Adw.ApplicationWindow):
         # Results follow typing after a short delay; Enter must not open the previous query's.
         self._on_search(entry)
         first = self.results.get_row_at_index(0)
-        if first is not None and hasattr(first, "found"):
+        if first is not None:
             self.open_result(first)
 
     def open_result(self, result):
-        """Shows the page holding a found row and puts the focus on it."""
-        if not hasattr(result, "found"):
+        """Shows the page holding a found row and puts the focus on it, or runs a menu command."""
+        command, page = getattr(result, "command", None), getattr(result, "page", None)
+        if command is None and page is None and not hasattr(result, "found"):
             return
-        row, page = result.found
         self.search_entry.set_text("")
         self.side_stack.set_visible_child_name("pages")
+        if page is not None:
+            self.stack.set_visible_child(page)
+            self.split.set_show_content(True)
+            return
+        if command is not None:
+            self.activate_action(f"win.{command}", None)
+            return
+        row, page = result.found
         self._show_row(page, row)
 
     def _tabs(self, *pages):
@@ -340,7 +376,12 @@ class Window(Adw.ApplicationWindow):
     def _sidebar_row(self, tab):
         box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
         box.append(Gtk.Image(icon_name=tab.get_icon_name()))
-        box.append(Gtk.Label(label=tab.get_title(), xalign=0, hexpand=True))
+        # A long page name gives way to the count beside it.
+        box.append(
+            Gtk.Label(
+                label=tab.get_title(), xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END
+            )
+        )
         badge = Gtk.Label(css_classes=["numeric", "accent"], visible=False)
         box.append(badge)
         if tab is self.check_tab:
@@ -356,6 +397,7 @@ class Window(Adw.ApplicationWindow):
         )
         self.back.connect("clicked", lambda _b: self._open_page(self.parents[self.shown_page()]))
         header.pack_start(self.back)
+        header.pack_end(self._menu())
         view.add_top_bar(header)
         self.content = Adw.NavigationPage(title="", child=view)
         return self.content
@@ -367,7 +409,9 @@ class Window(Adw.ApplicationWindow):
         # Selecting the row of Advanced while one of its pages shows keeps that page.
         if self.parents.get(self.shown_page()) is not page:
             self.stack.set_visible_child(page)
-        self.split.set_show_content(True)
+        # A narrow window shows one side alone; the arrow keys and Tab have to stay in this one.
+        if not self.split.get_collapsed():
+            self.split.set_show_content(True)
 
     def _page_activated(self, row):
         self.stack.set_visible_child(self.side_pages[row.get_index()])
@@ -425,6 +469,7 @@ class Window(Adw.ApplicationWindow):
         self.keymap.refresh_status()
         if key == "InputMethod":
             self._show_running()
+            self.rows.show_method_hints()
 
     def swap_charsets(self, values):
         self._write(lambda: self.store.set_values(values), _("Charsets"))
@@ -596,12 +641,14 @@ class Window(Adw.ApplicationWindow):
 
     def _menu(self):
         backups = Gio.Menu()
+        self.commands = []
         for section, label, name, run in (
             (backups, _("Back _Up…"), "backup", self.choose_backup_file),
             (backups, _("_Restore…"), "restore-backup", self.choose_restore_file),
             (backups, _("Restore defaults…"), "restore-defaults", self.confirm_defaults),
         ):
             section.append(label, f"win.{name}")
+            self.commands.append((label, name))
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda *_args, run=run: run())
             self.add_action(action)

@@ -8,6 +8,14 @@ install(FILES ${core_icons}/fcitx-ngosen.svg DESTINATION ${CMAKE_INSTALL_DATADIR
         RENAME ibus-ngosen.svg)
 install(FILES ${core_icons}/io.github.ngosen.NgoSen.Settings.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps RENAME io.github.ngosen.IBusNgoSen.svg)
+# These lists are built into the engine, so only their sources are installed.
+file(GLOB NGOSEN_BUILT_IN_LIST_LICENSES CONFIGURE_DEPENDS
+     ${PROJECT_SOURCE_DIR}/ngosen/bamboo-rs/src/engine/*.license)
+list(APPEND NGOSEN_BUILT_IN_LIST_LICENSES
+     ${PROJECT_SOURCE_DIR}/ngosen/data/chat-words.txt.license
+     ${PROJECT_SOURCE_DIR}/ngosen/data/kept-misspellings.txt.license
+     ${PROJECT_SOURCE_DIR}/ngosen/data/misspellings.tsv.license
+     ${PROJECT_SOURCE_DIR}/ngosen/misc/keep-words-written.txt.license)
 install(FILES ${PROJECT_SOURCE_DIR}/ngosen/data/dictionaries/vietnamese.cm.dict
               ${PROJECT_SOURCE_DIR}/ngosen/data/dictionaries/LICENSE.vietnamese.cm.dict
               ${PROJECT_SOURCE_DIR}/ngosen/data/english-common.txt
@@ -21,6 +29,7 @@ install(FILES ${PROJECT_SOURCE_DIR}/ngosen/data/dictionaries/vietnamese.cm.dict
               ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.timsen.license
               ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.names
               ${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.names.license
+              ${NGOSEN_BUILT_IN_LIST_LICENSES}
         DESTINATION ${CMAKE_INSTALL_DATADIR}/ibus-ngosen)
 # systemd reads environment.d from /usr/lib on every distro, whatever the libdir.
 install(FILES 60-ibus-ngosen.conf DESTINATION lib/environment.d)

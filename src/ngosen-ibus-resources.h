@@ -53,6 +53,9 @@ namespace ngosen {
         uintptr_t diacritics() const override {
             return settings_.options.opensDiacritics() ? diacritics_ : 0;
         }
+        uintptr_t ownWords() const override {
+            return diacritics_;
+        }
         uintptr_t shellDiacritics() override;
         Recorder& recorder() override {
             return recorder_;
@@ -124,6 +127,7 @@ namespace ngosen {
         uintptr_t                               openDictionary() const;
         void                                    openDiacritics(bool evenIfOff);
         void                                    applyDiacriticsOptions();
+        void                                    loadOwnWords();
         std::string                             extrasBesideTable() const;
 
         SettingsPaths                           paths_;

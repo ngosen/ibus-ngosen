@@ -27,7 +27,7 @@ class ChoicesTest(unittest.TestCase):
             self.assertNotIn(key, options.LABELS)
 
     def test_new_switches(self):
-        for key in ("FixTypos",):
+        for key in ("FixMisspellings", "FixTypos"):
             self.assertTrue(options.is_switch(key), key)
             self.assertIn(key, options.LABELS)
 
