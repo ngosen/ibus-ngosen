@@ -8,6 +8,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Sửa
+
+- Trên GNOME Wayland, bấm **Khởi động lại IBus** ở trang **Kiểm tra máy** không còn làm game và app X11 cũ mất tiếng Việt. Nếu đã mất do chạy `ibus restart`, trang này nay báo và có nút bật lại. (#314)
+
 ## [1.12.0-1] — 24/12/2026
 
 Sửa lỗi gõ nhầm dấu hỏi và dấu ngã khi bấm dấu cách, giữ nguyên từ và tên tiếng Anh thường gặp. Cửa sổ cài đặt có chú
