@@ -31,8 +31,7 @@ FEATURES = [
         "title": N_("English without switching"),
         "how": N_(
             "Common English words and names whose keys also make a Vietnamese word stay as typed, such as is,"
-            " now, virus, or Mary inside a sentence. For the Vietnamese word, delete the last key and type it"
-            " again."
+            " now, virus, or Mary inside a sentence. For í or nơ, delete the last key and type it again."
         ),
         "example": "",
         "target": None,

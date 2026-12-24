@@ -2145,8 +2145,8 @@ msgid "English without switching"
 msgstr "Gõ tiếng Anh không cần đổi chế độ"
 
 #: settings/ngosen_settings/whats_new.py
-msgid "Common English words and names whose keys also make a Vietnamese word stay as typed, such as is, now, virus, or Mary inside a sentence. For the Vietnamese word, delete the last key and type it again."
-msgstr "Từ tiếng Anh hay gặp như is, now, virus và tên viết hoa ở giữa câu như Mary nay giữ nguyên, dù cùng phím đó cũng ra một từ tiếng Việt. Muốn ra từ tiếng Việt, xoá phím cuối rồi gõ lại."
+msgid "Common English words and names whose keys also make a Vietnamese word stay as typed, such as is, now, virus, or Mary inside a sentence. For í or nơ, delete the last key and type it again."
+msgstr "Từ tiếng Anh hay gặp như is, now, virus và tên viết hoa ở giữa câu như Mary nay giữ nguyên, dù cùng phím đó cũng ra một từ tiếng Việt. Muốn ra í hay nơ, xoá phím cuối rồi gõ lại."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Learned words on their own page"

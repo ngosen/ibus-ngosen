@@ -23,7 +23,7 @@ build() {
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_INSTALL_LIBEXECDIR=lib/ibus \
         -DNGOSEN_IBUS_DAEMON_TESTS=OFF
-    cmake --build build --parallel "$(nproc)"
+    MAKEFLAGS="${MAKEFLAGS:--j$(nproc)}" cmake --build build
 }
 
 check() {
