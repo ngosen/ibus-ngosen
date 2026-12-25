@@ -455,9 +455,14 @@ def _upgraded(config):
     if "GuessDiacritics" in config and "FixTypos" not in config:
         config["FixTypos"] = config["GuessDiacritics"]
         config["GuessDiacritics"] = "False"
-    # Settings that became part of another one, as the fcitx5 edition upgrades them.
-    if _text(config.get("CapitalizeStartOfText", "")) == "True":
-        config["AutoCapitalizeAfterPunctuation"] = "True"
+    # One switch did both in versions 6 to 14 of the fcitx5 settings, and in this edition's backups
+    # without the second one.
+    version = _text(config.get("SettingsVersion", "0"))
+    version = int(version) if version.isdecimal() else 0
+    if 6 <= version < 15:
+        config.pop("CapitalizeStartOfText", None)
+    if version < 15 and "AutoCapitalizeAfterPunctuation" in config:
+        config.setdefault("CapitalizeStartOfText", config["AutoCapitalizeAfterPunctuation"])
     return config
 
 

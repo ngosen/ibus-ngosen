@@ -179,6 +179,9 @@ def _settings(settings):
     capitals = "AutoCapitalizeAfterPunctuation"
     if capitals in settings and settings[capitals] is None:
         config[capitals] = "False"
+    # One switch there covers the start of a line too.
+    if capitals in config:
+        config["CapitalizeStartOfText"] = config[capitals]
     return config, skipped
 
 

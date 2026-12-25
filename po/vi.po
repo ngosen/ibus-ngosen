@@ -134,8 +134,12 @@ msgid "Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"
 msgstr "Gõ [ ] ra ơ ư"
 
 #: settings/ngosen_settings/options.py
-msgid "Capitalize the start of a sentence or line"
-msgstr "Tự viết hoa đầu câu và đầu dòng"
+msgid "Capitalize the start of a sentence"
+msgstr "Tự viết hoa đầu câu"
+
+#: settings/ngosen_settings/options.py
+msgid "Capitalize the start of a line"
+msgstr "Tự viết hoa đầu dòng"
 
 #: settings/ngosen_settings/options.py
 msgid "Enable Macro"
@@ -2238,8 +2242,12 @@ msgid "Backspace right after the space gives back what you typed."
 msgstr "Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
 
 #: settings/ngosen_settings/options.py
-msgid "Capitalizes after Enter too."
-msgstr "Sau Enter cũng viết hoa."
+msgid "The first word after . ! or ?"
+msgstr "Chữ đầu tiên sau dấu . ! hoặc ?"
+
+#: settings/ngosen_settings/options.py
+msgid "The first word in an empty field too. Leave it off if sign-in names get a capital."
+msgstr "Cả chữ đầu ở ô trống. Nên tắt nếu tên đăng nhập hay bị viết hoa."
 
 #: settings/ngosen_settings/options.py
 msgid "Click right after chao, or select it in an X11 app, and type f to get chào; Tab or Esc puts the key back."

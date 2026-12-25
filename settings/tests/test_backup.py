@@ -882,11 +882,19 @@ class ChatShorthandBackupTest(UserFiles, unittest.TestCase):
 class UpgradeTest(unittest.TestCase):
     """A backup of an older fcitx5 edition restores as that edition upgrades its own settings."""
 
-    def test_start_of_text_capitals_turn_auto_capitalize_on(self):
-        old = {"CapitalizeStartOfText": True, "AutoCapitalizeAfterPunctuation": "False"}
-        self.assertEqual(backup._upgraded(old)["AutoCapitalizeAfterPunctuation"], "True")
-        off = {"CapitalizeStartOfText": "False", "AutoCapitalizeAfterPunctuation": "False"}
-        self.assertEqual(backup._upgraded(off)["AutoCapitalizeAfterPunctuation"], "False")
+    def lines(self, **config):
+        return backup._upgraded(config).get("CapitalizeStartOfText")
+
+    def test_one_capital_switch_stood_for_lines_too(self):
+        self.assertEqual(self.lines(AutoCapitalizeAfterPunctuation="True"), "True")
+        stale = {"AutoCapitalizeAfterPunctuation": "False", "CapitalizeStartOfText": "True"}
+        self.assertEqual(self.lines(SettingsVersion="14", **stale), "False")
+
+    def test_two_capital_switches_are_restored_as_they_are(self):
+        two = {"AutoCapitalizeAfterPunctuation": "True", "CapitalizeStartOfText": "False"}
+        for version in ({}, {"SettingsVersion": "15"}, {"SettingsVersion": "5"}):
+            with self.subTest(version):
+                self.assertEqual(self.lines(**version, **two), "False")
 
 
 @unittest.skipUnless(CAN_RUN, "needs GTK 4, libadwaita and a display")

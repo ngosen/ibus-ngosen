@@ -123,7 +123,7 @@ namespace {
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
         check(!readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
-        check(parseIni(text).top.size() == 43, "the file has every key");
+        check(parseIni(text).top.size() == 44, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -136,7 +136,7 @@ namespace {
             const IBusSettings read                   = readSettings(ini);
             check(!read.options.guessDiacritics && read.options.guessInTerminals && !read.options.learnDiacritics, "Đoán dấu's settings round trip");
             check(!read.options.chatShorthand && read.options.chatShorthandInTerminals, "chat abbreviation settings round trip");
-            for (const char* removed : {"GuessFixStrength", "WideFixing", "KeepAfter", "WordPhrases", "EmojiPickKeys", "EmojiShown", "CapitalizeStartOfText", "DdFreeStyle"})
+            for (const char* removed : {"GuessFixStrength", "WideFixing", "KeepAfter", "WordPhrases", "EmojiPickKeys", "EmojiShown", "DdFreeStyle"})
                 check(ini.top.count(removed) == 0, std::string(removed) + " is no longer a setting, as in fcitx5");
             const IBusSettings fresh = defaultSettings();
             check(!fresh.options.guessDiacritics && !fresh.options.fixTypos && fresh.options.learnDiacritics && !fresh.options.chatShorthand,
@@ -146,8 +146,9 @@ namespace {
             check(old.options.guessFixStrength == 2 && old.options.wideFixing && old.options.keepAfter == 1 && old.options.ddFreeStyle,
                   "removed choices take the fixed values, as in fcitx5");
             check(readSettings(parseIni("AutoCapitalizeAfterPunctuation=True\n")).options.capitalizeStartOfText &&
-                      !readSettings(parseIni("AutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n")).options.capitalizeStartOfText,
-                  "capitalizing the start of the text follows Auto Capitalize");
+                      readSettings(parseIni("AutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n")).options.capitalizeStartOfText &&
+                      !readSettings(parseIni("AutoCapitalizeAfterPunctuation=True\nCapitalizeStartOfText=False\n")).options.capitalizeStartOfText,
+                  "line capitals are a setting of their own, and follow sentence capitals only when missing");
         }
         {
             IBusSettings changed     = defaultSettings();
@@ -722,13 +723,14 @@ namespace {
         ini = parseIni(read(paths.settingsFile()));
         check(valueOf(ini, "GuessDiacritics") == "True", "the upgrade runs once, so later choices stay");
 
-        // Capitalizing the start of the text became part of Auto Capitalize, once.
-        paths = upgraded("capitalize-start", "FixTypos=True\nAutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n");
+        // One switch for sentences and lines became two.
+        paths = upgraded("split-capitals", "FixTypos=True\nAutoCapitalizeAfterPunctuation=True\n");
         ini   = parseIni(read(paths.settingsFile()));
-        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True" && ini.top.count("CapitalizeStartOfText") == 0, "start-of-text capitals turn Auto Capitalize on");
+        check(valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True" && valueOf(ini, "CapitalizeStartOfText") == "True", "whoever had capitals keeps both kinds");
         write(paths.settingsFile(), withSetting(read(paths.settingsFile()), "AutoCapitalizeAfterPunctuation", "False"));
-        check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "AutoCapitalizeAfterPunctuation") == "False",
-              "Auto Capitalize turned off afterwards stays off");
+        check(prepareSettings(paths) && valueOf(parseIni(read(paths.settingsFile())), "AutoCapitalizeAfterPunctuation") == "False" &&
+                  valueOf(parseIni(read(paths.settingsFile())), "CapitalizeStartOfText") == "True",
+              "sentence capitals turned off afterwards leave line capitals on");
 
         // fcitx5 upgrades its own file only when it runs; an older one imported here gets the same upgrade.
         const SettingsPaths oldFcitx = pathsIn(root / "old-fcitx5");
@@ -736,7 +738,8 @@ namespace {
               "SettingsVersion=2\nGuessDiacritics=False\nWordPhrases=Off\nAutoCapitalizeAfterPunctuation=False\nCapitalizeStartOfText=True\n");
         check(prepareSettings(oldFcitx), "import from an older fcitx5 edition");
         ini = parseIni(read(oldFcitx.settingsFile()));
-        check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "AutoCapitalizeAfterPunctuation") == "True",
+        check(valueOf(ini, "FixTypos") == "False" && valueOf(ini, "GuessDiacritics") == "False" && valueOf(ini, "AutoCapitalizeAfterPunctuation") == "False" &&
+                  valueOf(ini, "CapitalizeStartOfText") == "True",
               "an older fcitx5 file is upgraded as fcitx5 would");
         const SettingsPaths newFcitx = pathsIn(root / "new-fcitx5");
         write(newFcitx.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=7\nGuessDiacritics=True\n");
@@ -762,8 +765,11 @@ namespace {
         check(valueOf(imported("caps-off", "SettingsVersion=9\nAutoCapitalizeAfterPunctuation=False\n"), "AutoCapitalizeAfterPunctuation") == "False",
               "one who turned them off keeps them off");
         check(valueOf(imported("caps-new", "SettingsVersion=10\n"), "AutoCapitalizeAfterPunctuation") == "False", "a current fcitx5 user has the new default");
-        check(valueOf(imported("caps-start", "SettingsVersion=5\nCapitalizeStartOfText=True\n"), "AutoCapitalizeAfterPunctuation") == "True",
-              "capitalizing the start of the text still turns capitals on");
+        check(valueOf(imported("caps-start", "SettingsVersion=5\nCapitalizeStartOfText=True\n"), "CapitalizeStartOfText") == "True", "line capitals from before the merge stay");
+        check(valueOf(imported("caps-stale", "SettingsVersion=14\nCapitalizeStartOfText=True\n"), "CapitalizeStartOfText") == "False", "a value one switch had replaced is stale");
+        check(valueOf(imported("caps-one", "SettingsVersion=14\nAutoCapitalizeAfterPunctuation=True\n"), "CapitalizeStartOfText") == "True", "one switch stood for lines too");
+        check(valueOf(imported("caps-split", "SettingsVersion=15\nAutoCapitalizeAfterPunctuation=True\n"), "CapitalizeStartOfText") == "False",
+              "line capitals off in fcitx5 stay off");
     }
 
     // A settings file without an option added later: fcitx5's choice comes over once, else the default.
@@ -859,7 +865,8 @@ namespace {
         const IniFile none = upgraded("");
         check(valueOf(none, "ChatShorthand") == "<missing>" && valueOf(none, "ShowModeVim") == "True" && valueOf(none, "FixTypos") == "True",
               "a file without SettingsVersion is version 0, as fcitx5 reads it");
-        check(upgraded("14").top.size() == 1, "a current file is left as it is");
+        // fcitx5 leaves a default out of its file, and a missing key here would follow the sentence switch.
+        check(upgraded("15").top.size() == 2 && valueOf(upgraded("15"), "CapitalizeStartOfText") == "False", "a current file only gets its line capitals spelled out");
     }
 
     // New installs get the new defaults; a file written before them keeps what it meant.

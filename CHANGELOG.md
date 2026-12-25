@@ -11,6 +11,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Thêm
 
 - Trong **Gõ nhanh**, chọn **Dùng khi** cho từng từ gõ tắt: **Cả hai**, **Gõ tiếng Việt** hoặc **Gõ tiếng Anh**. Từ gõ tắt có ký hiệu như `>=` đã lưu từ trước vẫn chỉ bung khi gõ tiếng Việt. (#315)
+- **Tự viết hoa đầu câu** và **Tự viết hoa đầu dòng** nay là hai mục riêng. Nếu đã bật viết hoa tự động, cả hai vẫn bật. Ô email không còn bị viết hoa chữ đầu. (#318)
 - Trên Arch, gói AUR `ibus-ngosen-git` build mã mới nhất trên nhánh `next`, dành cho ai muốn thử trước khi phát hành. (#313)
 
 ### Sửa

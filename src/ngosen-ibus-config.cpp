@@ -377,6 +377,9 @@ namespace ngosen {
         read.index("LockWordModifier", lockWordKey, LockWordKeyNames);
         o.lockWordKey = static_cast<LockWordKey>(lockWordKey);
         read.boolean("AutoCapitalizeAfterPunctuation", o.autoCapitalizeAfterPunctuation);
+        // A file from when one switch did both has only that one.
+        o.capitalizeStartOfText = o.autoCapitalizeAfterPunctuation;
+        read.boolean("CapitalizeStartOfText", o.capitalizeStartOfText);
         read.boolean("DoubleSpaceToPeriod", o.doubleSpaceToPeriod);
         read.boolean("DoubleHyphenToEmDash", o.doubleHyphenToEmDash);
         read.boolean("ShortFinals", o.shortFinals);
@@ -406,7 +409,6 @@ namespace ngosen {
         read.choice("ConvertTo", o.convertTo, charsetNames());
         read.index("ConvertCase", o.convertCase, ConvertCaseNames);
         read.boolean("ConvertStripDiacritics", o.convertStripDiacritics);
-        o.capitalizeStartOfText = o.autoCapitalizeAfterPunctuation;
         return settings;
     }
 
@@ -429,6 +431,7 @@ namespace ngosen {
         line("EnableMacroInOffMode", boolText(o.enableMacroInOffMode));
         line("LockWordModifier", LockWordKeyNames[static_cast<int>(o.lockWordKey)]);
         line("AutoCapitalizeAfterPunctuation", boolText(o.autoCapitalizeAfterPunctuation));
+        line("CapitalizeStartOfText", boolText(o.capitalizeStartOfText));
         line("DoubleSpaceToPeriod", boolText(o.doubleSpaceToPeriod));
         line("DoubleHyphenToEmDash", boolText(o.doubleHyphenToEmDash));
         line("ShortFinals", boolText(o.shortFinals));
@@ -487,23 +490,6 @@ namespace ngosen {
         return out.str();
     }
 
-    std::string withoutSetting(const std::string& text, const std::string& key) {
-        std::istringstream lines(text);
-        std::ostringstream out;
-        std::string        line;
-        bool               top = true;
-        while (std::getline(lines, line)) {
-            const std::string trimmed = trimIni(line);
-            const auto        equal   = trimmed.find('=');
-            if (!trimmed.empty() && trimmed.front() == '[' && trimmed.back() == ']')
-                top = false;
-            else if (top && equal != std::string::npos && trimmed[0] != '#' && trimmed.substr(0, equal) == key)
-                continue;
-            out << line << '\n';
-        }
-        return out.str();
-    }
-
     IniFile upgradedFcitxSettings(IniFile fcitx) {
         auto&      top     = fcitx.top;
         const auto version = top.find("SettingsVersion");
@@ -515,10 +501,14 @@ namespace ngosen {
                 top["FixTypos"] = "False";
             top["GuessDiacritics"] = "False";
         }
-        if (from < 6 && top.count("CapitalizeStartOfText") != 0 && top.at("CapitalizeStartOfText") == "True")
-            top["AutoCapitalizeAfterPunctuation"] = "True";
         if (from == 9)
             keep("AutoCapitalizeAfterPunctuation", "True");
+        // One switch did both in versions 6 to 14, so a value of the other left behind is stale.
+        if (from >= 6 && from < 15) {
+            const auto sentences         = top.find("AutoCapitalizeAfterPunctuation");
+            top["CapitalizeStartOfText"] = sentences != top.end() ? sentences->second : "False";
+        }
+        keep("CapitalizeStartOfText", "False");
         if (from >= 2 && from < 11)
             keep("ChatShorthand", "True");
         if (from < 13)
@@ -704,19 +694,15 @@ namespace ngosen {
             return write(paths.settingsFile(), text);
         }
 
-        // Capitalizing the start of the text became part of Auto capitalize; those who had it keep it. The old key
-        // goes, so turning Auto capitalize off later stays off.
-        bool mergeCapitalizeStart(const SettingsPaths& paths, const FileWriter& write) {
+        // Written down, so that switching sentence capitals later leaves the start of a line as it is.
+        bool splitCapitals(const SettingsPaths& paths, const FileWriter& write) {
             std::string text;
             if (!readFile(paths.settingsFile(), text))
                 return true;
-            const IniFile ini   = parseIni(text);
-            const auto    start = ini.top.find("CapitalizeStartOfText");
-            if (start == ini.top.end())
+            const IniFile ini = parseIni(text);
+            if (ini.top.count("CapitalizeStartOfText") != 0)
                 return true;
-            if (start->second == "True")
-                text = withSetting(text, "AutoCapitalizeAfterPunctuation", "True");
-            return write(paths.settingsFile(), withoutSetting(text, "CapitalizeStartOfText"));
+            return write(paths.settingsFile(), withSetting(text, "CapitalizeStartOfText", boolText(readSettings(ini).options.capitalizeStartOfText)));
         }
 
         // Saving any setting writes every key, so DirectTyping=False in an unmarked file may be an untouched
@@ -800,7 +786,7 @@ namespace ngosen {
             const std::string text = withSetting(settingsText(settings), AnnouncedVersionName, featureRelease(NGOSEN_IBUS_VERSION));
             if (!write(paths.senDefaultMark(), "") || !write(paths.settingsFile(), text))
                 return false;
-        } else if (!upgradeGuessingSettings(paths, write) || !mergeCapitalizeStart(paths, write) || !addLaterSettings(paths, write)) {
+        } else if (!upgradeGuessingSettings(paths, write) || !splitCapitals(paths, write) || !addLaterSettings(paths, write)) {
             return false;
         }
         if (!switchSenOnOnce(paths, write) || !scopeSymbolMacros(paths, write))
