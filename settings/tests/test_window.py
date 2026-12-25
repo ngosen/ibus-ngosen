@@ -1018,6 +1018,52 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.store.macros, [("kg", "khô gà")])
         self.assertIsNotNone(macros.list.get_row_at_index(0))
 
+    def test_a_new_macro_takes_the_scope_picked(self):
+        macros = self.window.macros
+        macros.key_row.set_text("eng")
+        macros.value_row.set_text("English")
+        macros.scope_row.set_selected(2)
+        macros._add()
+        self.assertEqual(self.store.macro_scopes, {"eng": "English"})
+        self.assertEqual(macros.scope_row.get_selected(), 0)
+        self.assertEqual(macros.list.get_row_at_index(0).get_subtitle(), "English · Typing English")
+
+    def test_typing_the_key_of_a_macro_shows_its_scope_and_update_changes_it(self):
+        self.store.set_macros([("eng", "English"), ("kg", "khô gà")], {"eng": "English"})
+        macros = self.window.macros
+        macros.refresh()
+        macros.key_row.set_text("eng")
+        self.assertEqual(macros.scope_row.get_selected(), 2)
+        macros.key_row.set_text("engl")
+        self.assertEqual(macros.scope_row.get_selected(), 0)
+        macros._edit("eng", "English")
+        macros.value_row.set_text("english")
+        macros._add()
+        self.assertEqual(self.store.macro_scopes, {"eng": "English"})
+        macros._edit("eng", "english")
+        macros.scope_row.set_selected(0)
+        macros._add()
+        self.assertEqual(self.store.macro_scopes, {})
+
+    def test_correcting_a_new_key_keeps_the_scope_picked(self):
+        macros = self.window.macros
+        macros.key_row.set_text("engg")
+        macros.scope_row.set_selected(2)
+        macros.key_row.set_text("eng")
+        self.assertEqual(macros.scope_row.get_selected(), 2)
+
+    def test_a_file_brings_the_scopes_of_the_macros_it_adds(self):
+        self.store.set_macros([("hn", "Hà Nội")])
+        path = os.path.join(self.folder, "ngosen-macros.txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(";ngosen english who hn\nwho:WHO\nhn:Hanoi\n")
+        self.window.import_macros(path)
+        self.assertEqual(self.store.macro_scopes, {"who": "English"})
+        out = os.path.join(self.folder, "out.txt")
+        self.window.export_macros(out)
+        with open(out, encoding="utf-8") as f:
+            self.assertIn(";ngosen english who\n", f.read())
+
     def test_macros_from_a_unikey_file(self):
         self.store.set_macros([("bt", "bít"), ("hn", "Hà Nội")])
         path = os.path.join(self.folder, "ukmacro.txt")

@@ -99,6 +99,31 @@ class Engine:
         return set(result.stdout.split("\n")[:-1]) & set(keys)
 
 
+# The typing a macro expands in; a row without a scope has the first.
+SCOPES = ("Both", "Vietnamese", "English")
+SYMBOLS_SCOPED = "SymbolMacrosScoped"
+
+
+def read_scopes(sections):
+    """The scope of each macro that has one, by its key."""
+    scopes = {}
+    for name, row in sections.items():
+        if name.startswith(MACRO_LIST + "/") and row.get("Scope") in SCOPES[1:]:
+            scopes[row.get("Key", "")] = row["Scope"]
+    return scopes
+
+
+def macro_text(macros, scopes):
+    rows = []
+    for i, (key, value) in enumerate(macros):
+        scope = scopes.get(key)
+        limit = f"Scope={scope}\n" if scope else ""
+        rows.append(
+            f"[{MACRO_LIST}/{i}]\nKey={ini.escape(key)}\nValue={ini.escape(value)}\n{limit}\n"
+        )
+    return "".join(rows)
+
+
 def read_words(path):
     text = read_text(path)
     return [w for w in (line.strip() for line in (text or "").split("\n")) if w]
@@ -113,7 +138,9 @@ class Store:
         self.settings_file = os.path.join(self.folder, "ngosen.conf")
         self.macro_file = os.path.join(self.folder, "ngosen-macro-table.conf")
         self.values = engine.settings()
-        self.macros = ini.read_list(ini.parse(read_text(self.macro_file) or "")[1], MACRO_LIST)
+        macro_rows = ini.parse(read_text(self.macro_file) or "")[1]
+        self.macros = ini.read_list(macro_rows, MACRO_LIST)
+        self.macro_scopes = read_scopes(macro_rows)
         self.dictionary_file, self.bundled_dictionary = engine.dictionary_paths()
         own = os.path.exists(self.dictionary_file)
         self.words = read_words(self.dictionary_file if own else self.bundled_dictionary)
@@ -141,18 +168,35 @@ class Store:
         self.values.update(changes)
         return True
 
-    def set_macros(self, macros):
+    def scope_of(self, key):
+        return self.macro_scopes.get(key, SCOPES[0])
+
+    def set_macros(self, macros, scopes=None):
+        """Saves the macros; without scopes each keeps the one it has."""
         before = read_text(self.macro_file)
-        _, sections = ini.parse(before or "")
+        top, sections = ini.parse(before or "")
+        # Asked for the settings, the engine has limited the symbol macros saved before scopes;
+        # without the mark it would limit the ones added here too.
+        top[SYMBOLS_SCOPED] = "True"
+        scopes = self.macro_scopes if scopes is None else scopes
+        kept = {key for key, _text in macros}
+        scopes = {k: v for k, v in scopes.items() if k in kept and v in SCOPES[1:]}
         # Sections other than the list are not ours; keep them.
-        kept = "".join(
+        others = "".join(
             f"[{name}]\n" + "".join(f"{k}={ini.escape(v)}\n" for k, v in keys.items()) + "\n"
             for name, keys in sections.items()
             if not name.startswith(MACRO_LIST + "/")
         )
-        write_text(self.macro_file, kept + ini.list_text(MACRO_LIST, macros))
-        self._undo = (self.macro_file, before, "macros", list(self.macros))
-        self.macros = list(macros)
+        head = "".join(f"{k}={ini.escape(v)}\n" for k, v in top.items())
+        write_text(self.macro_file, head + others + macro_text(macros, scopes))
+        before_state = (list(self.macros), dict(self.macro_scopes))
+        self.macros, self.macro_scopes = list(macros), scopes
+
+        def undo():
+            restore_text(self.macro_file, before)
+            self.macros, self.macro_scopes = before_state
+
+        self._undo = undo
 
     def set_words(self, words):
         before = read_text(self.dictionary_file)
