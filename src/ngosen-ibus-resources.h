@@ -30,7 +30,7 @@ namespace ngosen {
         IBusResources& operator=(const IBusResources&) = delete;
 
         const Options& options() const override {
-            return settings_.options;
+            return options_;
         }
         std::vector<KeymapEntry> customKeymap() const override {
             return settings_.enableCustomKeymap ? keymap_ : std::vector<KeymapEntry>{};
@@ -40,6 +40,9 @@ namespace ngosen {
         }
         uintptr_t macroTable() const override {
             return macroTable_;
+        }
+        uintptr_t englishMacroTable() const override {
+            return englishMacroTable_;
         }
         uintptr_t englishWords() const override {
             return englishWords_;
@@ -122,23 +125,27 @@ namespace ngosen {
         std::string takeFirstShorthandUse();
 
       private:
-        void                                    webTerminalAppsChanged() override;
-        void                                    load();
-        uintptr_t                               openDictionary() const;
-        void                                    openDiacritics(bool evenIfOff);
-        void                                    applyDiacriticsOptions();
-        void                                    loadOwnWords();
-        std::string                             extrasBesideTable() const;
+        void          webTerminalAppsChanged() override;
+        void          load();
+        void          loadMacros();
+        uintptr_t     openDictionary() const;
+        void          openDiacritics(bool evenIfOff);
+        void          applyDiacriticsOptions();
+        void          loadOwnWords();
+        std::string   extrasBesideTable() const;
 
-        SettingsPaths                           paths_;
-        IBusSettings                            settings_;
+        SettingsPaths paths_;
+        IBusSettings  settings_;
+        // The saved options, with macros allowed in English typing once one is set for it.
+        Options                                 options_;
         std::vector<KeymapEntry>                keymap_;
-        uintptr_t                               dictionary_    = 0;
-        uintptr_t                               macroTable_    = 0;
-        uintptr_t                               englishWords_  = 0;
-        uintptr_t                               keepWords_     = 0;
-        uintptr_t                               chatShorthand_ = 0;
-        uintptr_t                               diacritics_    = 0;
+        uintptr_t                               dictionary_        = 0;
+        uintptr_t                               macroTable_        = 0;
+        uintptr_t                               englishMacroTable_ = 0;
+        uintptr_t                               englishWords_      = 0;
+        uintptr_t                               keepWords_         = 0;
+        uintptr_t                               chatShorthand_     = 0;
+        uintptr_t                               diacritics_        = 0;
         std::string                             diacriticsTable_;
         bool                                    shellTableTried_ = false;
         guint                                   saveTimer_       = 0;

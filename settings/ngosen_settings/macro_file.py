@@ -19,9 +19,16 @@ HINT = N_("Bring your macros from Unikey, EVKey or ibus-bamboo, or take them to 
 MOST_NAMED = 5
 
 
+# A line that limits the keys after its scope word to one kind of typing. It holds no colon, so
+# Unikey skips it, as it skips every line without one.
+SCOPE_LINE = ";ngosen"
+SCOPE_WORDS = {"vietnamese": "Vietnamese", "english": "English"}
+
+
 class Read(NamedTuple):
     macros: list  # (key, text) pairs, one per key
     skipped: list  # line numbers that hold no usable macro
+    scopes: dict  # the scope of each key the file limits
 
 
 class Merged(NamedTuple):
@@ -55,11 +62,16 @@ def _one_per_key(macros):
 
 
 def parse(text):
-    macros, skipped = [], []
+    macros, skipped, scopes = [], [], {}
     # splitlines() would also break at U+2028 and other separators a macro's text may hold.
     for number, line in enumerate(text.split("\n"), 1):
         line = line.strip()
         header = number == 1 and "DO NOT DELETE THIS LINE" in line
+        if not header and ":" not in line and line.split(" ")[0] == SCOPE_LINE:
+            word, *keys = line.split()[1:] or [""]
+            if word in SCOPE_WORDS:
+                scopes.update({key.lower(): SCOPE_WORDS[word] for key in keys})
+            continue
         if not line or header or line.startswith((";", "#")):
             continue
         key, colon, value = line.partition(":")
@@ -70,7 +82,9 @@ def parse(text):
             skipped.append(number)
             continue
         macros.append((key, value))
-    return Read(_one_per_key(macros), skipped)
+    macros = _one_per_key(macros)
+    limited = {key: scopes[key.lower()] for key, _text in macros if key.lower() in scopes}
+    return Read(macros, skipped, limited)
 
 
 def read(path):
@@ -110,8 +124,24 @@ def take_from_file(macros, differing):
     return [(key, theirs.get(key.lower(), text)) for key, text in macros]
 
 
-def write(path, macros):
-    lines = [HEADER] + [f"{key}:{text}" for key, text in macros]
+def _scope_lines(macros, scopes):
+    for word, scope in SCOPE_WORDS.items():
+        keys = [key for key, _text in macros if scopes.get(key) == scope]
+        # A colon would make the line a macro to Unikey, and a space would split the key in two.
+        keys = [key for key in keys if ":" not in key and not any(c.isspace() for c in key)]
+        if keys:
+            yield " ".join([SCOPE_LINE, word, *keys])
+
+
+def added_scopes(own, found):
+    """The scopes a file gives the macros it adds; one the user already has keeps its own."""
+    have = {key.lower() for key, _text in own}
+    return {key: scope for key, scope in found.scopes.items() if key.lower() not in have}
+
+
+def write(path, macros, scopes=None):
+    lines = [HEADER, *_scope_lines(macros, scopes or {})]
+    lines += [f"{key}:{text}" for key, text in macros]
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
 

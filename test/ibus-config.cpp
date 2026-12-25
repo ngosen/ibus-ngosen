@@ -633,6 +633,40 @@ namespace {
         check(read(paths.macroFile()) == "[Macro/0]\nKey=a\nValue=b\n", "an existing file is kept");
     }
 
+    void testMacroScopes(const fs::path& root) {
+        const SettingsPaths paths = pathsIn(root);
+        const std::string   saved = "[Macro/0]\nKey=ko\nValue=không\n\n[Macro/1]\nKey=>=\nValue=≥\n\n[Macro/2]\nKey=<=\nValue=≤\nScope=English\n\n"
+                                    "[Macro/3]\nKey=a.b\nValue=\"a b\"\nScope=Both\n\n[Macro/4]\nKey=g.h\nValue=GitHub\n";
+        write(paths.macroFile(), saved);
+        check(prepareSettings(paths), "prepare a table saved before macros had scopes");
+        const IniFile table  = parseIni(read(paths.macroFile()));
+        const auto    macros = iniMacros(table);
+        check(macros.size() == 5, "every macro is still there: " + std::to_string(macros.size()));
+        if (macros.size() == 5) {
+            check(macros[0].scope == MacroScope::Both, "a macro of letters keeps both typings");
+            check(macros[1].scope == MacroScope::Vietnamese && macros[1].value == "≥", "a saved macro with symbols is limited to Vietnamese typing");
+            check(macros[2].scope == MacroScope::English, "a scope the user picked stays");
+            check(macros[3].scope == MacroScope::Vietnamese && macros[3].value == "a b", "a saved Both on a macro with symbols is limited too");
+            check(macros[4].scope == MacroScope::Vietnamese && macros[4].key == "g.h", "the last macro is limited as well");
+        }
+        check(valueOf(table, "SymbolMacrosScoped") == "True", "the table is marked");
+
+        const std::string again = "SymbolMacrosScoped=True\n[Macro/0]\nKey=->\nValue=→\n";
+        write(paths.macroFile(), again);
+        check(prepareSettings(paths) && read(paths.macroFile()) == again, "a macro with symbols added later keeps both typings");
+
+        const std::string plain = "[Macro/0]\nKey=ko\nValue=không\n";
+        write(paths.macroFile(), plain);
+        check(prepareSettings(paths) && read(paths.macroFile()) == plain, "a table with no symbols is left as it is");
+
+        std::string  viqr            = "[Macro/0]\nKey=a^\nValue=â\n[Macro/1]\nKey=>=\nValue=≥\n";
+        IBusSettings settings        = defaultSettings();
+        settings.options.inputMethod = "VIQR";
+        check(limitSavedSymbolMacros(viqr, settings), "a VIQR table with >= changes");
+        const auto held = iniMacros(parseIni(viqr));
+        check(held.size() == 2 && held[0].scope == MacroScope::Both && held[1].scope == MacroScope::Vietnamese, "a key VIQR types as one word keeps both typings");
+    }
+
     void testDefaults(const fs::path& root) {
         const SettingsPaths paths = pathsIn(root);
         check(prepareSettings(paths), "defaults written");
@@ -1046,6 +1080,7 @@ int main() {
     testImport(root / "import");
     testNoOverwrite(root / "keep");
     testDefaults(root / "defaults");
+    testMacroScopes(root / "macro-scopes");
     testAnnounce(root / "announce");
     testKilledHalfway(root / "killed");
     testLaterSettingsCarriedOver(root / "later");

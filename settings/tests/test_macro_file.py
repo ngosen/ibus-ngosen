@@ -130,7 +130,42 @@ class WriteTest(unittest.TestCase):
             macro_file.write(path, macros)
             with open(path, encoding="utf-8") as f:
                 self.assertEqual(f.readline(), macro_file.HEADER + "\n")
-            self.assertEqual(macro_file.read(path), macro_file.Read(macros, []))
+            self.assertEqual(macro_file.read(path), macro_file.Read(macros, [], {}))
+
+
+class ScopeTest(unittest.TestCase):
+    MACROS = [("who", "World Health Organization"), ("hn", "Hà Nội"), (">=", "≥"), ("ko", "không")]
+    SCOPES = {"who": "English", "hn": "Vietnamese", ">=": "English"}
+
+    def written(self, macros, scopes):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "go-tat.txt")
+            macro_file.write(path, macros, scopes)
+            with open(path, encoding="utf-8") as f:
+                return f.read(), macro_file.read(path)
+
+    def test_scopes_come_back_from_a_file_ngosen_wrote(self):
+        text, found = self.written(self.MACROS, self.SCOPES)
+        self.assertEqual(found, macro_file.Read(self.MACROS, [], self.SCOPES))
+        # Unikey takes a line as a macro only when it holds a colon.
+        scope_lines = [line for line in text.split("\n") if line.startswith(";ngosen")]
+        self.assertEqual(scope_lines, [";ngosen vietnamese hn", ";ngosen english who >="])
+
+    def test_a_file_without_scopes_has_no_scope_line(self):
+        text, _found = self.written(self.MACROS, {})
+        self.assertNotIn(";ngosen", text)
+
+    def test_an_unknown_scope_word_or_key_limits_nothing(self):
+        found = macro_file.parse(";ngosen sometimes who\n;ngosen english gone\nwho:x\n")
+        self.assertEqual(found, macro_file.Read([("who", "x")], [], {}))
+
+    def test_a_file_scopes_only_the_macros_it_adds(self):
+        found = macro_file.parse(";ngosen english who hn\nwho:WHO\nhn:Hanoi\n")
+        self.assertEqual(macro_file.added_scopes([("HN", "Hà Nội")], found), {"who": "English"})
+
+    def test_a_scope_line_finds_its_key_in_any_case(self):
+        found = macro_file.parse(";ngosen english who\nWHO:x\n")
+        self.assertEqual(found.scopes, {"WHO": "English"})
 
 
 if __name__ == "__main__":

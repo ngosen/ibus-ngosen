@@ -1975,7 +1975,35 @@ set_setting("DoubleSpaceToPeriod", "False")
 check(got == "không ban. ", "macro in English: a change held for the word applies after it", got)
 got = macro_in_english("gnome-shell", before="xin ")
 check(got == "xin không ", "macro in English: GNOME Shell deletes through the text", got)
+
+
+# A macro expands only in the typing it is set for.
+def scoped_macros(name):
+    app = App(name)
+    app.type("eng hn ")
+    tap_ctrl_shift(app)
+    app.type("eng hn ko ")
+    tap_ctrl_shift(app)
+    app.close()
+    return app.text
+
+
+macro_table = os.path.join(config_dir, "ngosen-macro-table.conf")
+write_file(
+    macro_table,
+    "[Macro/0]\nKey=ko\nValue=không\n[Macro/1]\nKey=eng\nValue=English\nScope=English\n"
+    '[Macro/2]\nKey=hn\nValue="Hà Nội"\nScope=Vietnamese\n',
+)
+got = scoped_macros("macro-scope")
+check(got == "eng Hà Nội English hn không ", "macro scope: each typing expands its own", got)
 set_setting("EnableMacroInOffMode", "False")
+got = scoped_macros("macro-scope-kept-off")
+check(
+    got == "eng Hà Nội English hn ko ",
+    "macro scope: one set for English expands though the others are kept to Vietnamese",
+    got,
+)
+write_file(macro_table, "[Macro/0]\nKey=ko\nValue=không\n")
 
 app = App("toggle")
 app.type("vieetj")

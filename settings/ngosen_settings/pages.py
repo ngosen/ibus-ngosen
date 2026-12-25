@@ -6,6 +6,7 @@
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 from . import key_savings, keymap, keys, macro_file, options, page_status
+from . import store as stored
 from .i18n import N_, _
 
 # The last toggle key choice, which asks for keys instead of saving.
@@ -378,6 +379,20 @@ def preferences_group(title=None, description=None):
     return group
 
 
+SCOPE_LABELS = {
+    "Both": N_("Both"),
+    "Vietnamese": N_("Typing Vietnamese"),
+    "English": N_("Typing English"),
+}
+
+
+def scope_hint(values):
+    # Those who keep macros off while Vietnamese is off still get the ones set to English.
+    if values.get("EnableMacroInOffMode") == "False":
+        return _("On this install “Both” expands only while typing Vietnamese.")
+    return _("“Typing English” is while Vietnamese is turned off.")
+
+
 class MacroPage:
     """The macro switches and the list, which saves on every add, edit and removal."""
 
@@ -434,14 +449,21 @@ class MacroPage:
         self.key_note = note_row()
         self.value_row = Adw.EntryRow(title=_("Full text (e.g. khô gà)"))
         self.value_row.add_css_class("typed")
+        self._scope_is_of_row = False
+        self.scope_row = Adw.ComboRow(
+            title=_("Use when"),
+            subtitle=scope_hint(self.store.values),
+            model=Gtk.StringList.new([_(SCOPE_LABELS[scope]) for scope in stored.SCOPES]),
+        )
         self.add_button = Gtk.Button(label=_("Add"), valign=Gtk.Align.CENTER)
         self.add_button.add_css_class("suggested-action")
         self.add_button.connect("clicked", lambda _b: self._add())
-        self.value_row.add_suffix(self.add_button)
+        self.scope_row.add_suffix(self.add_button)
+        self.key_row.connect("changed", lambda _r: self._show_scope_of_key())
         for row in (self.key_row, self.value_row):
             row.connect("changed", lambda _r: self._check())
             row.connect("entry-activated", lambda _r: self._add())
-        for row in (self.key_row, self.key_note, self.value_row):
+        for row in (self.key_row, self.key_note, self.value_row, self.scope_row):
             group.add(row)
         self._check()
         return group
@@ -460,6 +482,17 @@ class MacroPage:
         self.list.set_filter_func(self._matches)
         group.add(self.list)
         return group
+
+    def _show_scope_of_key(self):
+        """Shows the scope of the macro whose key is typed, so Update keeps it unless it is changed."""
+        key = self.key_row.get_text()
+        exists = any(k == key for k, _v in self.store.macros)
+        if exists:
+            self.scope_row.set_selected(stored.SCOPES.index(self.store.scope_of(key)))
+        elif self._scope_is_of_row:
+            self.scope_row.set_selected(0)
+        # A scope picked for a new key stays while that key is corrected.
+        self._scope_is_of_row = exists
 
     def _check(self):
         key = self.key_row.get_text()
@@ -482,9 +515,14 @@ class MacroPage:
             macros.append((key, value))
         else:
             macros[index] = (key, value)
-        if self.on_list_change(macros, key):
+        scopes = {
+            **self.store.macro_scopes,
+            key: stored.SCOPES[self.scope_row.get_selected()],
+        }
+        if self.on_list_change(macros, key, scopes):
             self.key_row.set_text("")
             self.value_row.set_text("")
+            self.scope_row.set_selected(0)
             self.key_row.grab_focus()
 
     def _remove(self, key):
@@ -493,6 +531,8 @@ class MacroPage:
     def _edit(self, key, value):
         self.key_row.set_text(key)
         self.value_row.set_text(value)
+        # A key that was already typed sends no change.
+        self._show_scope_of_key()
         self.value_row.grab_focus()
 
     def _matches(self, row):
@@ -507,13 +547,16 @@ class MacroPage:
         clear_list(self.list)
         for key, value in self.store.macros:
             self.list.append(self._macro_row(key, value))
+        self.scope_row.set_subtitle(scope_hint(self.store.values))
         self._filter()
         self._check()
 
     def _macro_row(self, key, value):
         row = Adw.ActionRow(use_markup=False, activatable=True)
         row.set_title(key)
-        row.set_subtitle(value)
+        scope = self.store.scope_of(key)
+        limited = scope != stored.SCOPES[0]
+        row.set_subtitle(f"{value} · {_(SCOPE_LABELS[scope])}" if limited else value)
         row.macro = (key, value)
         row.connect("activated", lambda _r: self._edit(key, value))
         remove = Gtk.Button(
@@ -693,6 +736,17 @@ class KeymapPage:
         self.list.set_filter_func(self._matches)
         group.add(self.list)
         return group
+
+    def _show_scope_of_key(self):
+        """Shows the scope of the macro whose key is typed, so Update keeps it unless it is changed."""
+        key = self.key_row.get_text()
+        exists = any(k == key for k, _v in self.store.macros)
+        if exists:
+            self.scope_row.set_selected(stored.SCOPES.index(self.store.scope_of(key)))
+        elif self._scope_is_of_row:
+            self.scope_row.set_selected(0)
+        # A scope picked for a new key stays while that key is corrected.
+        self._scope_is_of_row = exists
 
     def _check(self):
         key = self.key_row.get_text()

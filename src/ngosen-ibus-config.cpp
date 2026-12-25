@@ -249,6 +249,82 @@ namespace ngosen {
         }
     }
 
+    std::vector<MacroEntry> iniMacros(const IniFile& ini) {
+        std::vector<MacroEntry> macros;
+        for (size_t i = 0;; ++i) {
+            const auto it = ini.sections.find("Macro/" + std::to_string(i));
+            if (it == ini.sections.end())
+                return macros;
+            const auto text = [&](const char* name) {
+                const auto found = it->second.find(name);
+                return found != it->second.end() ? found->second : std::string();
+            };
+            const std::string scope = text("Scope");
+            macros.push_back({text("Key"), text("Value"), scope == "English" ? MacroScope::English : scope == "Vietnamese" ? MacroScope::Vietnamese : MacroScope::Both});
+        }
+    }
+
+    namespace {
+        constexpr const char* SymbolMacrosScopedName = "SymbolMacrosScoped";
+
+        bool                  isSectionHeader(const std::string& trimmed) {
+            return trimmed.size() > 2 && trimmed.front() == '[' && trimmed.back() == ']';
+        }
+
+        bool startsScope(const std::string& line) {
+            return trimIni(line).rfind("Scope=", 0) == 0;
+        }
+
+        // Whether a macro of this section was one only Vietnamese typing expanded.
+        bool wasVietnameseOnly(const std::map<std::string, std::string>& row, const IBusSettings& settings) {
+            const auto key   = row.find("Key");
+            const auto scope = row.find("Scope");
+            if (key == row.end() || (scope != row.end() && scope->second != "Both"))
+                return false;
+            if (std::none_of(key->second.begin(), key->second.end(), [](unsigned char c) { return std::ispunct(c) != 0; }))
+                return false;
+            // A key the input method holds as one word, as VIQR holds a^, expanded in English typing too.
+            return !settings.enableCustomKeymap && !InputMethodTakesSymbols(settings.options.inputMethod.c_str(), key->second.c_str());
+        }
+    }
+
+    bool limitSavedSymbolMacros(std::string& text, const IBusSettings& settings) {
+        const IniFile            ini = parseIni(text);
+        std::istringstream       lines(text);
+        std::ostringstream       out;
+        std::vector<std::string> section;
+        bool                     limits  = false;
+        bool                     changed = false;
+        std::string              line;
+        const auto               flush = [&] {
+            if (limits) {
+                changed = true;
+                section.erase(std::remove_if(section.begin(), section.end(), startsScope), section.end());
+                // Before the blank lines that part it from the next section.
+                auto end = section.end();
+                while (end != section.begin() && trimIni(*(end - 1)).empty())
+                    --end;
+                section.insert(end, "Scope=Vietnamese");
+            }
+            for (const auto& held : section)
+                out << held << '\n';
+            section.clear();
+        };
+        while (std::getline(lines, line)) {
+            const std::string trimmed = trimIni(line);
+            if (isSectionHeader(trimmed)) {
+                flush();
+                const auto row = ini.sections.find(trimmed.substr(1, trimmed.size() - 2));
+                limits         = trimmed.rfind("[Macro/", 0) == 0 && row != ini.sections.end() && wasVietnameseOnly(row->second, settings);
+            }
+            section.push_back(line);
+        }
+        flush();
+        if (changed)
+            text = withSetting(out.str(), SymbolMacrosScopedName, "True");
+        return changed;
+    }
+
     std::vector<std::string> iniKeyList(const IniFile& ini, const std::string& name) {
         std::vector<std::string> keys;
         const auto               section = ini.sections.find(name);
@@ -674,6 +750,23 @@ namespace ngosen {
         }
     } // namespace
 
+    namespace {
+        bool scopeSymbolMacros(const SettingsPaths& paths, const FileWriter& write) {
+            std::string macros;
+            std::string settings;
+            if (!readFile(paths.macroFile(), macros))
+                return true;
+            // Without a settings file the defaults decide which keys the input method takes.
+            readFile(paths.settingsFile(), settings);
+            const IniFile table  = parseIni(macros);
+            const auto    scoped = table.top.find(SymbolMacrosScopedName);
+            if (scoped != table.top.end() && scoped->second == "True")
+                return true;
+            // A table with none to limit is left as it is: the settings window marks it on its next save.
+            return !limitSavedSymbolMacros(macros, readSettings(parseIni(settings))) || write(paths.macroFile(), macros);
+        }
+    }
+
     bool prepareSettings(const SettingsPaths& paths, const FileWriter& write) {
         const bool  imported = fileExists(paths.importedMark());
         std::string content;
@@ -710,7 +803,7 @@ namespace ngosen {
         } else if (!upgradeGuessingSettings(paths, write) || !mergeCapitalizeStart(paths, write) || !addLaterSettings(paths, write)) {
             return false;
         }
-        if (!switchSenOnOnce(paths, write))
+        if (!switchSenOnOnce(paths, write) || !scopeSymbolMacros(paths, write))
             return false;
         return imported || write(paths.importedMark(), "");
     }

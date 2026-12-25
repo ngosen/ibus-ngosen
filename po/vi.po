@@ -2291,3 +2291,27 @@ msgstr "Gõ google vẫn ra google, không thành gôgle."
 #: settings/ngosen_settings/options.py
 msgid "Typing iphone17 still gives iphone17, not iphoné7."
 msgstr "Gõ iphone17 vẫn ra iphone17, không thành iphoné7."
+
+#: settings/ngosen_settings/pages.py
+msgid "Use when"
+msgstr "Dùng khi"
+
+#: settings/ngosen_settings/pages.py
+msgid "Both"
+msgstr "Cả hai"
+
+#: settings/ngosen_settings/pages.py
+msgid "Typing Vietnamese"
+msgstr "Gõ tiếng Việt"
+
+#: settings/ngosen_settings/pages.py
+msgid "Typing English"
+msgstr "Gõ tiếng Anh"
+
+#: settings/ngosen_settings/pages.py
+msgid "“Typing English” is while Vietnamese is turned off."
+msgstr "“Gõ tiếng Anh” là lúc đang tắt tiếng Việt."
+
+#: settings/ngosen_settings/pages.py
+msgid "On this install “Both” expands only while typing Vietnamese."
+msgstr "Ở máy này “Cả hai” chỉ bung khi gõ tiếng Việt."

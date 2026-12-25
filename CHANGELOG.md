@@ -10,6 +10,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Thêm
 
+- Trong **Gõ nhanh**, chọn **Dùng khi** cho từng từ gõ tắt: **Cả hai**, **Gõ tiếng Việt** hoặc **Gõ tiếng Anh**. Từ gõ tắt có ký hiệu như `>=` đã lưu từ trước vẫn chỉ bung khi gõ tiếng Việt. (#315)
 - Trên Arch, gói AUR `ibus-ngosen-git` build mã mới nhất trên nhánh `next`, dành cho ai muốn thử trước khi phát hành. (#313)
 
 ## [1.12.0-1] — 24/12/2026
