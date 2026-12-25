@@ -54,7 +54,7 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 - **Vim mode riêng cho từng app:** bật/tắt nhanh trong menu `` ` `` (tiện cho nvim và các app dùng phím Vim).
 - **Lệnh và đường dẫn:** từ bắt đầu bằng `/` được giữ nguyên (`/cost`, `cd /usr/share`).
 - **Chuyển mã:** bôi đen chữ bảng mã cũ (TCVN3, VNI…) rồi bấm phím tắt để đổi sang Unicode hoặc bảng mã khác ngay tại chỗ (có thể đổi hoa/thường và bỏ dấu). Cấu hình và ô dán chuyển trực tiếp nằm ở trang **Chuyển mã**. Hoạt động trong app GTK và Firefox (LibreOffice chưa hỗ trợ).
-- **Gõ tắt, từ điển & bảng phím riêng:** hỗ trợ gõ tắt ký hiệu (`>=` → `≥`) hoặc trộn chữ (`g.h` → `GitHub`). Trang **Gõ nhanh** nhập/xuất được tệp của UniKey, EVKey và ibus-bamboo. Chỉnh `ngosen.conf`, bảng gõ tắt hay bảng phím đều có hiệu lực ngay ở chữ tiếp theo.
+- **Gõ tắt, từ điển & bảng phím riêng:** hỗ trợ gõ tắt ký hiệu (`>=` → `≥`) hoặc trộn chữ (`g.h` → `GitHub`). Mỗi từ gõ tắt có mục **Dùng khi** để chọn bung khi **Gõ tiếng Việt**, **Gõ tiếng Anh** hay **Cả hai**. Trang **Gõ nhanh** nhập/xuất được tệp của UniKey, EVKey và ibus-bamboo. Chỉnh `ngosen.conf`, bảng gõ tắt hay bảng phím đều có hiệu lực ngay ở chữ tiếp theo.
 - **Trang "Kiểm tra máy":** kiểm tra IBus, nguồn nhập và biến môi trường; có nút sửa nhanh một số lỗi và chép kết quả để gửi kèm báo lỗi.
 - **Sao lưu và khôi phục:** dùng chung dữ liệu sao lưu (thiết lập, gõ tắt, từ điển) với bản fcitx5.
 - **Nhật ký gõ:** nếu gõ sai, chọn **Lưu nhật ký gõ** trong menu nguồn nhập để lưu vào `~/.local/state/ngosen/` (chỉ tài khoản của bạn đọc được) rồi gửi kèm báo lỗi.
@@ -116,7 +116,7 @@ sudo dnf install ibus-ngosen
 
 Trên Debian, Ubuntu, Arch và openSUSE, có thể cài từ kho APT, pacman, zypper của Ngó Sen để `apt upgrade`, `pacman -Syu`, `zypper up` tự lên version mới: thêm kho theo [hướng dẫn của bản fcitx5](https://github.com/ngosen/ngosen#cập-nhật-bằng-trình-quản-lý-gói), rồi cài `ibus-ngosen` thay cho `fcitx5-ngosen`.
 
-Trên Arch và các distro dựa trên Arch, còn có thể cài từ AUR: `ibus-ngosen-bin` tải gói dựng sẵn, `ibus-ngosen` tự build trên máy:
+Trên Arch và các distro dựa trên Arch, còn có thể cài từ AUR: `ibus-ngosen-bin` tải gói dựng sẵn, `ibus-ngosen` tự build trên máy, `ibus-ngosen-git` build mã mới nhất trên nhánh `next`, có thể còn lỗi (cập nhật bằng `yay -Syu --devel`):
 
 ```bash
 yay -S ibus-ngosen-bin
@@ -230,7 +230,7 @@ Sau đó đăng xuất rồi đăng nhập lại, và thêm "Tiếng Việt (Ng�
 
 ## English
 
-Ngó Sen for IBus (`ibus-ngosen`) is a Vietnamese input method for IBus, the input method GNOME comes with; it also runs on Cinnamon, Xfce and KDE Plasma set up with IBus, and needs no fcitx5. It shares the typing core of [Ngó Sen for fcitx5](https://github.com/ngosen/ngosen), so both currently have the same features; pick whichever you prefer. On a distro that uses IBus by default, such as those shipping GNOME (Ubuntu, Fedora Workstation), the IBus edition is the simple choice. New features reach the IBus edition a little later. It is licensed under GPL-3.0-or-later. The maintainer only **vibecodes** this project: an AI coding agent writes the code, then the maintainer measures and uses it daily.
+Ngó Sen for IBus (`ibus-ngosen`) is a Vietnamese input method for IBus, the input method GNOME comes with; it also runs on Cinnamon, Xfce and KDE Plasma set up with IBus, and needs no fcitx5. It shares the typing core of [Ngó Sen for fcitx5](https://github.com/ngosen/ngosen), so both currently have the same features; pick whichever you prefer. On a distro that uses IBus by default, such as those shipping GNOME (Ubuntu, Fedora Workstation), the IBus edition is the simple choice. New features reach the IBus edition a little later. It is licensed under GPL-3.0-or-later. An AI coding agent writes the code, then the maintainer measures and uses it daily.
 
 Key features include:
 - Gõ Sen (direct typing without underline) by default, with Preedit or Off configurable per app via the `` ` `` menu.

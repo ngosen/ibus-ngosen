@@ -10,7 +10,15 @@ from datetime import datetime
 
 from . import app_lists, ini, keys, learned, windows_backup
 from .i18n import N_, _
-from .store import KEYMAP_LIST, MACRO_LIST, read_words
+from .store import (
+    KEYMAP_LIST,
+    MACRO_LIST,
+    SCOPES,
+    SYMBOLS_SCOPED,
+    macro_text,
+    read_scopes,
+    read_words,
+)
 
 COMPONENTS = (
     "config",
@@ -174,10 +182,28 @@ def _app_switches(path):
     return switches
 
 
+# In a backup whose macros with symbols hold the scopes their user wants.
+MACRO_SYMBOLS_SCOPED = "macro_symbols_scoped"
+
+
 def _entries(path, name):
     text = read_bytes(path)
     entries = ini.read_list(ini.parse((text or b"").decode("utf-8"))[1], name)
     return [{"Key": key, "Value": value} for key, value in entries]
+
+
+def _macros(path):
+    """The macros with the scope of each that has one, and whether the table is marked as holding
+    the scopes its user wants for macros with symbols."""
+    top, sections = ini.parse((read_bytes(path) or b"").decode("utf-8"))
+    scopes = read_scopes(sections)
+    rows = []
+    for key, value in ini.read_list(sections, MACRO_LIST):
+        row = {"Key": key, "Value": value}
+        if key in scopes:
+            row["Scope"] = scopes[key]
+        rows.append(row)
+    return rows, top.get(SYMBOLS_SCOPED) == "True"
 
 
 def export(engine, paths, target, ask=None):
@@ -189,11 +215,14 @@ def export(engine, paths, target, ask=None):
     for name in ("ToggleKey", *KEY_LISTS):
         config[name] = {str(i): key for i, key in enumerate(values.get(name, "").split())}
     config["VietnameseOn"] = "False" if os.path.exists(paths.english) else "True"
+    macros, symbols_scoped = _macros(paths.macros)
     backup = {
         "config": config,
-        "macros": _entries(paths.macros, MACRO_LIST),
+        "macros": macros,
         "keymaps": _entries(paths.keymaps, KEYMAP_LIST),
     }
+    if symbols_scoped:
+        backup[MACRO_SYMBOLS_SCOPED] = True
     if os.path.exists(paths.app_modes):
         backup["rules"] = _app_rules(paths.app_modes)
     # Always, as fcitx5 does, so a restore there drops the switches its rules would lose to.
@@ -265,6 +294,9 @@ def load(path):
         for item in backup.get(name, []):
             if not all(isinstance(item.get(k, ""), str) for k in fields):
                 raise ValueError(_("The lists in the file are damaged."))
+    scopes = [item["Scope"] for item in backup.get("macros", []) if "Scope" in item]
+    if not all(scope in SCOPES for scope in scopes):
+        raise ValueError(_("The lists in the file are damaged."))
     if not isinstance(backup.get("dictionary", ""), str):
         raise ValueError(_("The dictionary in the file is damaged."))
     for name, damaged in (
@@ -416,16 +448,22 @@ def _direct_typing(mode, notes):
     return value
 
 
-def _upgraded(config):
-    """config as the engine's upgrade leaves saved settings, as the fcitx5 edition restores it."""
+def _upgraded(config, from_here=False):
+    """config as the engine's upgrade leaves saved settings, as the fcitx5 edition restores it.
+
+    from_here says that this edition made the backup."""
     config = dict(config)
     # One made before fixing had a switch of its own upgrades as saved settings do.
     if "GuessDiacritics" in config and "FixTypos" not in config:
         config["FixTypos"] = config["GuessDiacritics"]
         config["GuessDiacritics"] = "False"
-    # Settings that became part of another one, as the fcitx5 edition upgrades them.
-    if _text(config.get("CapitalizeStartOfText", "")) == "True":
-        config["AutoCapitalizeAfterPunctuation"] = "True"
+    # One switch did both in versions 6 to 14 of the fcitx5 settings, and here without the second.
+    version = str(config.get("SettingsVersion", ""))
+    one_switch = version.isdecimal() and 6 <= int(version) < 15
+    if one_switch:
+        config.pop("CapitalizeStartOfText", None)
+    if (one_switch or from_here) and "AutoCapitalizeAfterPunctuation" in config:
+        config.setdefault("CapitalizeStartOfText", config["AutoCapitalizeAfterPunctuation"])
     return config
 
 
@@ -462,6 +500,40 @@ def _english(config, paths, notes):
     if value == "False" and not os.path.exists(paths.english):
         notes.append(_("The backup was made while typing English, so typing switches to English."))
     return None if value == "True" else b""
+
+
+def _has_scopes(backup):
+    """Whether the backup was made once macros had scopes. The fcitx5 edition leaves no mark, so
+    a scope on any of its macros tells."""
+    marked = backup.get(MACRO_SYMBOLS_SCOPED) is True
+    return marked or any("Scope" in item for item in backup.get("macros", []))
+
+
+def engine_limited_macros(restored, paths):
+    """Takes into restored what the engine made of a macro table from before scopes when it was
+    next asked for the settings, so undo still knows the table as its own."""
+    if restored.get(paths.macros) is not None:
+        restored[paths.macros] = read_bytes(paths.macros)
+
+
+def _macro_file(text, items, symbols_scoped):
+    """text with the macros replaced, as Store.set_macros does. A backup from before macros had
+    scopes leaves the table unmarked, so the engine limits its symbol macros as it did then."""
+    top, sections = ini.parse(text)
+    top = {k: v for k, v in top.items() if k != SYMBOLS_SCOPED}
+    if symbols_scoped:
+        top[SYMBOLS_SCOPED] = "True"
+    head = "".join(f"{k}={ini.escape(v)}\n" for k, v in top.items())
+    others = "".join(
+        f"[{section}]\n" + "".join(f"{k}={ini.escape(v)}\n" for k, v in values.items()) + "\n"
+        for section, values in sections.items()
+        if not section.startswith(MACRO_LIST + "/")
+    )
+    macros = [(item.get("Key", ""), item.get("Value", "")) for item in items]
+    scopes = {
+        item.get("Key", ""): item["Scope"] for item in items if item.get("Scope") in SCOPES[1:]
+    }
+    return (head + others + macro_text(macros, scopes)).encode("utf-8", "surrogateescape")
 
 
 def _list_file(text, name, items):
@@ -546,20 +618,25 @@ def plan(backup, paths, engine, taken=frozenset()):
     changes = {}
     config = backup.get("config", {})
     meta = backup.get("meta")
-    from_windows = isinstance(meta, dict) and meta.get("edition") == windows_backup.EDITION
+    edition = meta.get("edition") if isinstance(meta, dict) else None
+    from_windows = edition == windows_backup.EDITION
     if from_windows:
         _left_out(meta, notes)
     _left_out_parts(backup, notes)
     if "config" in backup:
         # A backup from Windows leaves out what was never changed there; it is not an older one.
         if not from_windows:
-            config = _upgraded(config)
+            config = _upgraded(config, from_here=edition == "ibus")
         known = list(engine.settings())
         changes[paths.settings] = _settings(
             config, _current(paths.settings) or "", known, engine, taken, notes
         )
     for name, path, write_list in (
-        ("macros", paths.macros, lambda text, items: _list_file(text, MACRO_LIST, items)),
+        (
+            "macros",
+            paths.macros,
+            lambda text, items: _macro_file(text, items, _has_scopes(backup)),
+        ),
         ("keymaps", paths.keymaps, _keymap_file),
     ):
         if name in backup:

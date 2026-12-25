@@ -1093,7 +1093,7 @@ app.close()
 set_setting("InputMethod", "Telex")
 
 # The X11 IBus modules report the text around the cursor, which tells where a line starts.
-set_setting("AutoCapitalizeAfterPunctuation", "True")
+set_setting("CapitalizeStartOfText", "True")
 app = App("gtk3-im:gedit")
 app.text = "abc\n"
 app.report()
@@ -1101,7 +1101,14 @@ pump(100)
 app.type("vieetj ")
 check(app.commits == ["Việt "], "preedit, X11 app: capitalizes at the start of a line", app.commits)
 app.close()
-set_setting("AutoCapitalizeAfterPunctuation", "False")
+app = App("gtk3-im:gedit", IBus.InputPurpose.EMAIL)
+app.text = "abc\n"
+app.report()
+pump(100)
+app.type("xin ")
+check(app.commits == ["xin "], "preedit, X11 app: an email field gets no capital", app.commits)
+app.close()
+set_setting("CapitalizeStartOfText", "False")
 
 # The second key deletes the space or hyphen the app already has.
 app = App("punctuation-off")
@@ -1735,7 +1742,7 @@ check(
 )
 app.close()
 
-set_setting("AutoCapitalizeAfterPunctuation", "True")
+set_setting("CapitalizeStartOfText", "True")
 app = App("gtk3-im:gedit")
 app.text = "abc\n"
 app.report()
@@ -1743,7 +1750,7 @@ pump(100)
 app.type("vieetj ")
 check(app.text == "abc\nViệt ", "direct, X11 app: capitalizes at the start of a line", app.text)
 app.close()
-set_setting("AutoCapitalizeAfterPunctuation", "False")
+set_setting("CapitalizeStartOfText", "False")
 
 # As in the fcitx5 edition, an address bar types straight in; the core checks for a completion first.
 app = App("gnome-shell", IBus.InputPurpose.URL)
@@ -1975,7 +1982,35 @@ set_setting("DoubleSpaceToPeriod", "False")
 check(got == "không ban. ", "macro in English: a change held for the word applies after it", got)
 got = macro_in_english("gnome-shell", before="xin ")
 check(got == "xin không ", "macro in English: GNOME Shell deletes through the text", got)
+
+
+# A macro expands only in the typing it is set for.
+def scoped_macros(name):
+    app = App(name)
+    app.type("eng hn ")
+    tap_ctrl_shift(app)
+    app.type("eng hn ko ")
+    tap_ctrl_shift(app)
+    app.close()
+    return app.text
+
+
+macro_table = os.path.join(config_dir, "ngosen-macro-table.conf")
+write_file(
+    macro_table,
+    "[Macro/0]\nKey=ko\nValue=không\n[Macro/1]\nKey=eng\nValue=English\nScope=English\n"
+    '[Macro/2]\nKey=hn\nValue="Hà Nội"\nScope=Vietnamese\n',
+)
+got = scoped_macros("macro-scope")
+check(got == "eng Hà Nội English hn không ", "macro scope: each typing expands its own", got)
 set_setting("EnableMacroInOffMode", "False")
+got = scoped_macros("macro-scope-kept-off")
+check(
+    got == "eng Hà Nội English hn ko ",
+    "macro scope: one set for English expands though the others are kept to Vietnamese",
+    got,
+)
+write_file(macro_table, "[Macro/0]\nKey=ko\nValue=không\n")
 
 app = App("toggle")
 app.type("vieetj")

@@ -412,6 +412,48 @@ class BackupTest(UserFiles, unittest.TestCase):
         )
         self.assertEqual(ini.read_list(ini.parse(read_text(self.paths.macros))[1], "Macro"), [])
 
+    def test_a_macro_scope_goes_into_a_backup_and_comes_back(self):
+        table = os.path.join(self.folder, "ngosen-macro-table.conf")
+        text = "SymbolMacrosScoped=True\n[Macro/0]\nKey=eng\nValue=English\nScope=English\n\n[Macro/1]\nKey=>=\nValue=≥\n\n"
+        write_text(table, text)
+        target = os.path.join(self.home, "out.json")
+        backup.export(self.engine, self.paths, target)
+        data = backup.load(target)
+        self.assertEqual(
+            data["macros"],
+            [{"Key": "eng", "Value": "English", "Scope": "English"}, {"Key": ">=", "Value": "≥"}],
+        )
+        write_text(table, "[Macro/0]\nKey=dt\nValue=điện thoại\n")
+        self.restore(data)
+        self.assertEqual(read_text(table), text)
+
+    def test_a_scope_in_a_backup_of_the_fcitx5_edition_marks_the_table(self):
+        table = os.path.join(self.folder, "ngosen-macro-table.conf")
+        macros = [{"Key": ">=", "Value": "≥"}, {"Key": "eng", "Value": "x", "Scope": "English"}]
+        self.restore({"macros": macros})
+        self.assertEqual(ini.parse(read_text(table))[0], {"SymbolMacrosScoped": "True"})
+
+    def test_undo_knows_the_table_the_engine_limited_after_the_restore(self):
+        table = os.path.join(self.folder, "ngosen-macro-table.conf")
+        macros = {"macros": [{"Key": ">=", "Value": "≥"}]}
+        changes, _notes = backup.plan(macros, self.paths, self.engine)
+        before = backup.replace(changes)
+        limited = "SymbolMacrosScoped=True\n[Macro/0]\nKey=>=\nValue=≥\nScope=Vietnamese\n"
+        write_text(table, limited)
+        self.assertFalse(backup.undo(before, dict(changes)))
+        backup.engine_limited_macros(changes, self.paths)
+        self.assertTrue(backup.undo(before, changes))
+        self.assertEqual(
+            ini.read_list(ini.parse(read_text(table))[1], "Macro"), [("dt", "điện thoại")]
+        )
+
+    def test_a_backup_from_before_scopes_leaves_the_table_unmarked(self):
+        table = os.path.join(self.folder, "ngosen-macro-table.conf")
+        write_text(table, "SymbolMacrosScoped=True\n[Macro/0]\nKey=dt\nValue=điện thoại\n")
+        # The engine then limits >= to Vietnamese typing, which is all that expanded it then.
+        self.restore({"macros": [{"Key": ">=", "Value": "≥"}]})
+        self.assertEqual(read_text(table), "[Macro/0]\nKey=>=\nValue=≥\n\n")
+
     def test_damaged_files_are_refused_before_anything_is_written(self):
         before = self.files()
         for data in (
@@ -422,6 +464,7 @@ class BackupTest(UserFiles, unittest.TestCase):
             {"config": [1]},
             {"macros": 5},
             {"macros": [{"Key": 1}]},
+            {"macros": [{"Key": "vn", "Value": "Việt Nam", "Scope": "Vietnames"}]},
             {"rules": [1]},
             {"rules": [{"App": 1}]},
             {"switches": [1]},
@@ -839,11 +882,25 @@ class ChatShorthandBackupTest(UserFiles, unittest.TestCase):
 class UpgradeTest(unittest.TestCase):
     """A backup of an older fcitx5 edition restores as that edition upgrades its own settings."""
 
-    def test_start_of_text_capitals_turn_auto_capitalize_on(self):
-        old = {"CapitalizeStartOfText": True, "AutoCapitalizeAfterPunctuation": "False"}
-        self.assertEqual(backup._upgraded(old)["AutoCapitalizeAfterPunctuation"], "True")
-        off = {"CapitalizeStartOfText": "False", "AutoCapitalizeAfterPunctuation": "False"}
-        self.assertEqual(backup._upgraded(off)["AutoCapitalizeAfterPunctuation"], "False")
+    def lines(self, from_here=False, **config):
+        return backup._upgraded(config, from_here).get("CapitalizeStartOfText")
+
+    def test_one_capital_switch_stood_for_lines_too(self):
+        self.assertEqual(self.lines(from_here=True, AutoCapitalizeAfterPunctuation="True"), "True")
+        self.assertEqual(
+            self.lines(SettingsVersion=14, AutoCapitalizeAfterPunctuation="True"), "True"
+        )
+        stale = {"AutoCapitalizeAfterPunctuation": "False", "CapitalizeStartOfText": "True"}
+        self.assertEqual(self.lines(SettingsVersion="14", **stale), "False")
+
+    def test_an_fcitx5_backup_from_before_versions_says_nothing_about_lines(self):
+        self.assertIsNone(self.lines(AutoCapitalizeAfterPunctuation="True"))
+
+    def test_two_capital_switches_are_restored_as_they_are(self):
+        two = {"AutoCapitalizeAfterPunctuation": "True", "CapitalizeStartOfText": "False"}
+        for version in ({}, {"SettingsVersion": "15"}, {"SettingsVersion": "5"}):
+            with self.subTest(version):
+                self.assertEqual(self.lines(**version, **two), "False")
 
 
 @unittest.skipUnless(CAN_RUN, "needs GTK 4, libadwaita and a display")

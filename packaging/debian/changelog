@@ -1,3 +1,18 @@
+ibus-ngosen (1.13.0-1) unstable; urgency=medium
+
+  * Each macro can expand while typing Vietnamese, English or both.
+  * Deleting the space after a word and typing on changes the word as
+    if never left; w or 7 turns ông into ưng.
+  * Capitals at the start of a sentence and of a line are two
+    settings; email fields get none.
+  * Macros stay out of password fields, and EVKey's own macro file is
+    read.
+  * Restarting IBus from the settings window no longer stops
+    Vietnamese in games and older X11 apps on GNOME Wayland.
+  * Core ngosen-1.22.0-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Fri, 25 Dec 2026 22:30:00 +0700
+
 ibus-ngosen (1.12.0-1) unstable; urgency=medium
 
   * Mixed-up hỏi and ngã are fixed at the space; Backspace gives the

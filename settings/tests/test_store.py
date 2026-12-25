@@ -119,6 +119,48 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(store.macros, [("ko", "không"), ("kg", "khô gà")])
         self.assertEqual(ini.read_list(ini.parse(read_text(self.macros))[1], "Macro"), store.macros)
 
+    def test_a_macro_keeps_its_scope_and_the_tables_mark(self):
+        write_text(
+            self.macros,
+            "SymbolMacrosScoped=True\n[Macro/0]\nKey=eng\nValue=English\nScope=English\n"
+            "[Macro/1]\nKey=ko\nValue=không\nScope=Both\n",
+        )
+        store = self.store()
+        self.assertEqual(store.macro_scopes, {"eng": "English"})
+        store.set_macros([("eng", "english"), ("ko", "không"), ("hn", "Hà Nội")])
+        top, sections = ini.parse(read_text(self.macros))
+        self.assertEqual(top, {"SymbolMacrosScoped": "True"})
+        self.assertEqual(
+            sections["Macro/0"], {"Key": "eng", "Value": "english", "Scope": "English"}
+        )
+        self.assertNotIn("Scope", sections["Macro/1"])
+        store.set_macros(store.macros, {**store.macro_scopes, "hn": "Vietnamese", "eng": "Both"})
+        self.assertEqual(store.macro_scopes, {"hn": "Vietnamese"})
+        self.assertEqual(store.scope_of("hn"), "Vietnamese")
+        store.set_macros([("ko", "không")])
+        self.assertEqual(store.macro_scopes, {})
+        store.undo()
+        self.assertEqual(store.macro_scopes, {"hn": "Vietnamese"})
+        self.assertEqual(ini.parse(read_text(self.macros))[1]["Macro/2"]["Scope"], "Vietnamese")
+
+    def test_a_key_in_other_case_has_its_own_scope(self):
+        store = self.store()
+        store.set_macros([("hn", "Hà Nội"), ("HN", "HANOI")], {"HN": "English"})
+        self.assertEqual(self.store().macro_scopes, {"HN": "English"})
+        self.assertEqual(store.scope_of("hn"), "Both")
+
+    def test_saving_marks_the_table_so_a_new_symbol_macro_keeps_its_scope(self):
+        for text in (None, "[Macro/0]\nKey=ko\nValue=không\n"):
+            with self.subTest(text=text):
+                if text is not None:
+                    write_text(self.macros, text)
+                store = self.store()
+                store.set_macros([(">=", "≥")])
+                top = ini.parse(read_text(self.macros))[0]
+                self.assertEqual(top, {"SymbolMacrosScoped": "True"})
+                store.undo()
+                self.assertEqual(read_text(self.macros), text)
+
     def test_keymap_add_edit_remove_and_undo(self):
         store = self.store()
         self.assertEqual(store.keymap, [])

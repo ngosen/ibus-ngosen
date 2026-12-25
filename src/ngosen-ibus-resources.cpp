@@ -20,16 +20,21 @@ namespace ngosen {
 
     namespace {
 
-        uintptr_t newMacroTable(const std::vector<KeymapEntry>& macros) {
-            std::vector<char*> definition;
+        // The macros of the scopes that `expands` accepts.
+        template <typename Expands>
+        uintptr_t newMacroTable(const std::vector<MacroEntry>& macros, Expands expands) {
+            std::vector<char*>   definition;
+            std::vector<uint8_t> keep;
             definition.reserve((macros.size() * 2) + 1);
+            keep.reserve(macros.size());
             for (const auto& macro : macros) {
                 // The C API takes char** but does not write through it.
                 definition.push_back(const_cast<char*>(macro.key.data()));   //NOLINT
                 definition.push_back(const_cast<char*>(macro.value.data())); //NOLINT
+                keep.push_back(expands(macro.scope) ? 1 : 0);
             }
             definition.push_back(nullptr);
-            return NewMacroTable(definition.data());
+            return NewMacroTableOf(definition.data(), keep.data());
         }
 
         std::vector<KeymapEntry> readList(const std::string& path, const char* name) {
@@ -194,6 +199,7 @@ namespace ngosen {
         DeleteObject(diacritics_);
         DeleteObject(chatShorthand_);
         DeleteObject(macroTable_);
+        DeleteObject(englishMacroTable_);
         DeleteObject(dictionary_);
         DeleteObject(englishWords_);
         DeleteObject(keepWords_);
@@ -261,10 +267,23 @@ namespace ngosen {
         keymap_   = readList(paths_.keymapFile(), "CustomKeymap");
         // An engine keeps its own reference to the tables, so the old handles can go now.
         DeleteObject(macroTable_);
+        DeleteObject(englishMacroTable_);
         DeleteObject(dictionary_);
-        macroTable_ = newMacroTable(readList(paths_.macroFile(), "Macro"));
+        loadMacros();
         dictionary_ = openDictionary();
         loadWebTerminalApps(readWebTerminalApps(paths_.webTerminalAppsFile()));
+    }
+
+    void IBusResources::loadMacros() {
+        std::string text;
+        const auto  macros = readFile(paths_.macroFile(), text) ? iniMacros(parseIni(text)) : std::vector<MacroEntry>{};
+        macroTable_        = newMacroTable(macros, [](MacroScope scope) { return scope != MacroScope::English; });
+        // A macro set for English expands there even for those who keep the others to Vietnamese.
+        const bool both    = settings_.options.enableMacroInOffMode;
+        englishMacroTable_ = newMacroTable(macros, [both](MacroScope scope) { return scope == MacroScope::English || (both && scope == MacroScope::Both); });
+        options_           = settings_.options;
+        if (std::any_of(macros.begin(), macros.end(), [](const MacroEntry& macro) { return macro.scope == MacroScope::English; }))
+            options_.enableMacroInOffMode = true;
     }
 
     // Deleting the file makes Ngó Sen learn these apps again.

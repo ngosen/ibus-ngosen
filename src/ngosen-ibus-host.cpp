@@ -220,6 +220,7 @@ namespace ngosen {
         f.preedit         = (engine_->client_capabilities & IBUS_CAP_PREEDIT_TEXT) != 0;
         f.url             = purpose_ == IBUS_INPUT_PURPOSE_URL;
         f.terminal        = purpose_ == IBUS_INPUT_PURPOSE_TERMINAL;
+        f.noAutoCapital   = purpose_ == IBUS_INPUT_PURPOSE_EMAIL;
         // As in the fcitx5 edition, every field types straight in unless the Shell drops the keys; an app that
         // goes wrong is switched to the underline from the mode menu.
         const bool keysDropped = client_ == "gnome-shell" && !shellDeliversKeys();
