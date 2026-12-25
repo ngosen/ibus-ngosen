@@ -448,20 +448,21 @@ def _direct_typing(mode, notes):
     return value
 
 
-def _upgraded(config):
-    """config as the engine's upgrade leaves saved settings, as the fcitx5 edition restores it."""
+def _upgraded(config, from_here=False):
+    """config as the engine's upgrade leaves saved settings, as the fcitx5 edition restores it.
+
+    from_here says that this edition made the backup."""
     config = dict(config)
     # One made before fixing had a switch of its own upgrades as saved settings do.
     if "GuessDiacritics" in config and "FixTypos" not in config:
         config["FixTypos"] = config["GuessDiacritics"]
         config["GuessDiacritics"] = "False"
-    # One switch did both in versions 6 to 14 of the fcitx5 settings, and in this edition's backups
-    # without the second one.
-    version = _text(config.get("SettingsVersion", "0"))
-    version = int(version) if version.isdecimal() else 0
-    if 6 <= version < 15:
+    # One switch did both in versions 6 to 14 of the fcitx5 settings, and here without the second.
+    version = str(config.get("SettingsVersion", ""))
+    one_switch = version.isdecimal() and 6 <= int(version) < 15
+    if one_switch:
         config.pop("CapitalizeStartOfText", None)
-    if version < 15 and "AutoCapitalizeAfterPunctuation" in config:
+    if (one_switch or from_here) and "AutoCapitalizeAfterPunctuation" in config:
         config.setdefault("CapitalizeStartOfText", config["AutoCapitalizeAfterPunctuation"])
     return config
 
@@ -617,14 +618,15 @@ def plan(backup, paths, engine, taken=frozenset()):
     changes = {}
     config = backup.get("config", {})
     meta = backup.get("meta")
-    from_windows = isinstance(meta, dict) and meta.get("edition") == windows_backup.EDITION
+    edition = meta.get("edition") if isinstance(meta, dict) else None
+    from_windows = edition == windows_backup.EDITION
     if from_windows:
         _left_out(meta, notes)
     _left_out_parts(backup, notes)
     if "config" in backup:
         # A backup from Windows leaves out what was never changed there; it is not an older one.
         if not from_windows:
-            config = _upgraded(config)
+            config = _upgraded(config, from_here=edition == "ibus")
         known = list(engine.settings())
         changes[paths.settings] = _settings(
             config, _current(paths.settings) or "", known, engine, taken, notes

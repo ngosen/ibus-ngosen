@@ -882,13 +882,19 @@ class ChatShorthandBackupTest(UserFiles, unittest.TestCase):
 class UpgradeTest(unittest.TestCase):
     """A backup of an older fcitx5 edition restores as that edition upgrades its own settings."""
 
-    def lines(self, **config):
-        return backup._upgraded(config).get("CapitalizeStartOfText")
+    def lines(self, from_here=False, **config):
+        return backup._upgraded(config, from_here).get("CapitalizeStartOfText")
 
     def test_one_capital_switch_stood_for_lines_too(self):
-        self.assertEqual(self.lines(AutoCapitalizeAfterPunctuation="True"), "True")
+        self.assertEqual(self.lines(from_here=True, AutoCapitalizeAfterPunctuation="True"), "True")
+        self.assertEqual(
+            self.lines(SettingsVersion=14, AutoCapitalizeAfterPunctuation="True"), "True"
+        )
         stale = {"AutoCapitalizeAfterPunctuation": "False", "CapitalizeStartOfText": "True"}
         self.assertEqual(self.lines(SettingsVersion="14", **stale), "False")
+
+    def test_an_fcitx5_backup_from_before_versions_says_nothing_about_lines(self):
+        self.assertIsNone(self.lines(AutoCapitalizeAfterPunctuation="True"))
 
     def test_two_capital_switches_are_restored_as_they_are(self):
         two = {"AutoCapitalizeAfterPunctuation": "True", "CapitalizeStartOfText": "False"}
