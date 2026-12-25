@@ -13,6 +13,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Trong **Gõ nhanh**, chọn **Dùng khi** cho từng từ gõ tắt: **Cả hai**, **Gõ tiếng Việt** hoặc **Gõ tiếng Anh**. Từ gõ tắt có ký hiệu như `>=` đã lưu từ trước vẫn chỉ bung khi gõ tiếng Việt. (#315)
 - Trên Arch, gói AUR `ibus-ngosen-git` build mã mới nhất trên nhánh `next`, dành cho ai muốn thử trước khi phát hành. (#313)
 
+### Sửa
+
+- Trong **Gõ nhanh**, nay nhập được `evkmacro.txt` do EVKey 6.2.1 tự lưu, trước đây báo không tìm thấy từ gõ tắt nào. Từ gõ tắt có nội dung nhiều dòng thì bị bỏ qua, cửa sổ báo là dòng nào. (#316)
+
 ## [1.12.0-1] — 24/12/2026
 
 Sửa lỗi gõ nhầm dấu hỏi và dấu ngã khi bấm dấu cách, giữ nguyên từ và tên tiếng Anh thường gặp. Cửa sổ cài đặt có chú

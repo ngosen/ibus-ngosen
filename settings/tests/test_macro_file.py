@@ -8,6 +8,7 @@ import unittest
 from ngosen_settings import macro_file
 
 UNIKEY = ";DO NOT DELETE THIS LINE*** version=1 ***\nbt:biết\nhn:Hà Nội\nsđt:số điện thoại\n"
+EVKEY = "\x04<<Đây là dòng làm dấu Unicode, không được sửa hoặc xoá dòng này>>\x04\r\n"
 
 
 class ReadTest(unittest.TestCase):
@@ -44,6 +45,23 @@ class ReadTest(unittest.TestCase):
             found = macro_file.read(self.file(data))
             self.assertEqual([key for key, _text in found.macros], ["bt", "hn", "sđt"])
             self.assertEqual(found.macros[1][1], "Hà Nội")
+
+    def test_reads_an_evkey_file(self):
+        text = EVKEY + ">=||≥\r\nweb||https://a.b/c||d\r\nusa||United States"
+        found = macro_file.read(self.file(b"\xef\xbb\xbf" + text.encode(), "evkmacro.txt"))
+        self.assertEqual(
+            found.macros,
+            [(">=", "≥"), ("web", "https://a.b/c||d"), ("usa", "United States")],
+        )
+        self.assertEqual(found.skipped, [])
+
+    def test_an_evkey_text_with_line_breaks_is_reported(self):
+        found = macro_file.parse(EVKEY + "sig||one\ufffetwo\r\nko||không\r\n")
+        self.assertEqual(found.macros, [("ko", "không")])
+        self.assertEqual(found.skipped, [2])
+
+    def test_two_bars_split_nothing_in_a_unikey_file(self):
+        self.assertEqual(macro_file.parse("or:a||b\n").macros, [("or", "a||b")])
 
     def test_the_unikey_linux_header_has_no_semicolon(self):
         found = macro_file.read(
