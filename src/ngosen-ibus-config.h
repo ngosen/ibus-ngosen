@@ -16,6 +16,8 @@
 namespace ngosen {
 
     // fcitx5's ini format and key names, so importing the fcitx5 edition's files is a copy.
+    struct IBusSettings;
+
     struct IniFile {
         std::map<std::string, std::string>                        top;
         std::map<std::string, std::map<std::string, std::string>> sections;
@@ -27,6 +29,21 @@ namespace ngosen {
     std::string              escapeIniValue(const std::string& value);
 
     std::vector<KeymapEntry> iniList(const IniFile& ini, const std::string& name);
+    // The typing a macro expands in; a row without a scope has the first.
+    enum class MacroScope {
+        Both,
+        Vietnamese,
+        English
+    };
+    struct MacroEntry {
+        std::string key;
+        std::string value;
+        MacroScope  scope = MacroScope::Both;
+    };
+    std::vector<MacroEntry> iniMacros(const IniFile& ini);
+    // Limits to Vietnamese typing the macros with symbols saved while only that typing expanded them,
+    // and marks the table so later ones keep the scope the user gives them. False when none was.
+    bool limitSavedSymbolMacros(std::string& text, const IBusSettings& settings);
     // The values of [name], keyed 0, 1, …, as fcitx5 stores a key list.
     std::vector<std::string> iniKeyList(const IniFile& ini, const std::string& name);
 
