@@ -23,7 +23,7 @@ class ChoicesTest(unittest.TestCase):
             self.assertNotIn(key, options.LABELS)
         for key in ("PhraseSuggestions", "GuessSayings", "ShortcutEmoji", "ShowModeSuggest"):
             self.assertNotIn(key, options.LABELS)
-        for key in ("WideFixing", "DdFreeStyle", "CapitalizeStartOfText"):
+        for key in ("WideFixing", "DdFreeStyle"):
             self.assertNotIn(key, options.LABELS)
 
     def test_new_switches(self):

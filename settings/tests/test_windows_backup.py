@@ -11,6 +11,7 @@ from ngosen_settings.store import read_text, read_words, write_text
 from .test_backup import ChatAsk, FileEngine, UpgradingEngine, UserFiles
 
 CAPITALS = "AutoCapitalizeAfterPunctuation"
+LINES = "CapitalizeStartOfText"
 
 
 def windows(**part):
@@ -20,7 +21,7 @@ def windows(**part):
 class CapitalsEngine(FileEngine):
     def settings(self):
         top = ini.parse(read_text(os.path.join(self.folder, "ngosen.conf")) or "")[0]
-        return {**super().settings(), CAPITALS: top.get(CAPITALS, "True")}
+        return {**super().settings(), **{key: top.get(key, "True") for key in (CAPITALS, LINES)}}
 
 
 class WindowsBackupTest(UserFiles, unittest.TestCase):
@@ -62,6 +63,7 @@ class WindowsBackupTest(UserFiles, unittest.TestCase):
         self.engine = CapitalsEngine(self.folder)
         self.bring(windows(settings={CAPITALS: None}))
         self.assertEqual(self.settings()[CAPITALS], "False")
+        self.assertEqual(self.settings()[LINES], "False")
 
     def test_macros_replace_the_table_and_an_empty_list_leaves_it(self):
         before = read_text(self.paths.macros)

@@ -82,7 +82,6 @@ namespace ngosen {
     std::string settingsText(const IBusSettings& settings);
     // Sets one key and keeps the rest of the file as the user or the settings window wrote it.
     std::string withSetting(const std::string& text, const std::string& key, const std::string& value);
-    std::string withoutSetting(const std::string& text, const std::string& key);
     // fcitx5 upgrades its file only when it runs, so one it left at an older SettingsVersion gets the
     // upgrades of fcitx5's upgradeSettings() for a saved file before it is imported.
     IniFile upgradedFcitxSettings(IniFile fcitx);

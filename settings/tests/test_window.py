@@ -509,7 +509,7 @@ class WindowTest(unittest.TestCase):
 
     def test_the_keys_to_try_end_the_hint_on_a_line_of_their_own(self):
         rows = self.window.rows.rows
-        self.assertEqual(len(options.EXAMPLES), 13)
+        self.assertEqual(len(options.EXAMPLES), 14)
         for key, keys_to_try in options.EXAMPLES.items():
             with self.subTest(key):
                 self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)
@@ -618,6 +618,7 @@ class WindowTest(unittest.TestCase):
             "ShortOnsets",
             "DoubleSpaceToPeriod",
             "AutoCapitalizeAfterPunctuation",
+            "CapitalizeStartOfText",
         ):
             self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), quick.page, key)
         # The savings line comes first, then the macro switches, the editor and the list.
