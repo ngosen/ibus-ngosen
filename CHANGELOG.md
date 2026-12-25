@@ -8,14 +8,27 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.13.0-1] — 25/12/2026
+
+Chọn được từng từ gõ tắt bung khi gõ tiếng Anh, tiếng Việt hoặc cả hai. Xoá dấu cách rồi gõ tiếp để sửa chữ trước như
+khi gõ liền. Dùng lõi Ngó Sen `ngosen-1.22.0-1`. Tải gói ở
+[release ibus-ngosen-1.13.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.13.0-1).
+
 ### Thêm
 
 - Trong **Gõ nhanh**, chọn **Dùng khi** cho từng từ gõ tắt: **Cả hai**, **Gõ tiếng Việt** hoặc **Gõ tiếng Anh**. Từ gõ tắt có ký hiệu như `>=` đã lưu từ trước vẫn chỉ bung khi gõ tiếng Việt. (#315)
 - **Tự viết hoa đầu câu** và **Tự viết hoa đầu dòng** nay là hai mục riêng. Nếu đã bật viết hoa tự động, cả hai vẫn bật. Ô email không còn bị viết hoa chữ đầu. (#318)
 - Trên Arch, gói AUR `ibus-ngosen-git` build mã mới nhất trên nhánh `next`, dành cho ai muốn thử trước khi phát hành. (#313)
 
+### Thay đổi
+
+- Gõ `w` (Telex) hoặc `7` (VNI) vào chữ có vần `ông`, `ôc` nay đổi sang `ưng`, `ưc`, dấu thanh giữ nguyên: `công` thành `cưng`. (ngosen/ngosen#1637)
+
 ### Sửa
 
+- Bấm dấu cách rồi Backspace để gõ thêm phím nay cho kết quả như gõ liền: `ddaay`, dấu cách, Backspace, `s` ra `đấy` thay vì `days`. (ngosen/ngosen#1632)
+- Xoá lùi qua nhiều dấu cách hoặc cả chữ sau rồi gõ tiếp nay sửa được cả nguyên âm và `đ` của chữ trước, ở ô cho Ngó Sen đọc chữ. (ngosen/ngosen#1644)
+- **Gõ tắt**: ô mật khẩu nay giữ nguyên nội dung bạn gõ, dù bật hay tắt chế độ gõ tiếng Việt. (ngosen/ngosen#1647)
 - Trong **Gõ nhanh**, nay nhập được `evkmacro.txt` do EVKey 6.2.1 tự lưu, trước đây báo không tìm thấy từ gõ tắt nào. Từ gõ tắt có nội dung nhiều dòng thì bị bỏ qua, cửa sổ báo là dòng nào. (#316)
 - Trên GNOME Wayland, bấm **Khởi động lại IBus** ở trang **Kiểm tra máy** không còn làm game và app X11 cũ mất tiếng Việt. Nếu đã mất do chạy `ibus restart`, trang này nay báo và có nút bật lại. (#314)
 
