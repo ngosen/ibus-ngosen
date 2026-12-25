@@ -16,6 +16,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Sửa
 
 - Trong **Gõ nhanh**, nay nhập được `evkmacro.txt` do EVKey 6.2.1 tự lưu, trước đây báo không tìm thấy từ gõ tắt nào. Từ gõ tắt có nội dung nhiều dòng thì bị bỏ qua, cửa sổ báo là dòng nào. (#316)
+- Trên GNOME Wayland, bấm **Khởi động lại IBus** ở trang **Kiểm tra máy** không còn làm game và app X11 cũ mất tiếng Việt. Nếu đã mất do chạy `ibus restart`, trang này nay báo và có nút bật lại. (#314)
 
 ## [1.12.0-1] — 24/12/2026
 

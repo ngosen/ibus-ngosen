@@ -67,6 +67,13 @@ class StepsTest(unittest.TestCase):
             found = sc.steps(facts(**kwargs))
             self.assertIn(sc.RESTART_IBUS, [f.action for f in found], kwargs)
 
+    def test_stopped_ibus_x11_is_a_step(self):
+        found = sc.steps(facts(ibus_x11_stopped=True))
+        (step,) = [f for f in found if f.level != sc.OK]
+        self.assertEqual((step.level, step.action), (sc.WARN, sc.START_IBUS_X11))
+        self.assertNotIn("Older X11 apps use IBus", titles(found))
+        self.assertIn(sc.START_IBUS_X11, sc.FIX_ORDER)
+
     def test_missing_source_is_added_on_gnome_only(self):
         found = sc.steps(facts(in_gnome_sources=False))
         self.assertIn(sc.ADD_SOURCE, [f.action for f in found])
@@ -183,6 +190,49 @@ class FixesTest(unittest.TestCase):
         done, undos, _settle = sc.Fixes(listed).run([sc.ADD_ENGINE])
         self.assertEqual((done, undos), ([sc.ADD_ENGINE], {}))
 
+    def test_restarting_ibus_brings_ibus_x11_back(self):
+        fixes = sc.Fixes(FakeSources([]))
+        stopped = sc.Finding(sc.FAIL, "x", action=sc.START_IBUS)
+        lost = sc.Finding(sc.WARN, "x", action=sc.START_IBUS_X11)
+        with mock.patch.object(sc, "run_fix", return_value=(True, None)) as run_fix:
+            # ibus-x11 would quit while IBus is still down.
+            self.assertTrue(fixes.settle_again([sc.RESTART_IBUS], [stopped]))
+            run_fix.assert_not_called()
+            self.assertTrue(fixes.settle_again([sc.RESTART_IBUS], [lost]))
+            self.assertEqual(run_fix.call_args.args[0], sc.START_IBUS_X11)
+            self.assertEqual(fixes.settle_again([sc.RESTART_IBUS], []), 0)
+            self.assertEqual(run_fix.call_count, 1)
+            # Another fix does not start it on its own.
+            self.assertEqual(fixes.settle_again([sc.ADD_SOURCE], [lost]), 0)
+            self.assertEqual(run_fix.call_count, 1)
+
+    def test_ibus_x11_that_does_not_come_back_leaves_its_step(self):
+        fixes = sc.Fixes(FakeSources([]))
+        lost = sc.Finding(sc.WARN, "x", action=sc.START_IBUS_X11)
+        with mock.patch.object(sc, "run_fix", return_value=(True, None)) as run_fix:
+            rounds = 0
+            while fixes.settle_again([sc.RESTART_IBUS], [lost]):
+                rounds += 1
+        self.assertEqual((rounds, run_fix.call_count), (sc.RETRIES, sc.RETRIES))
+        message, _undo = fixes.finish([sc.RESTART_IBUS], {}, [lost])
+        self.assertEqual(message, "Restarted IBus.")
+
+    def test_ibus_x11_starts_without_the_wayland_backend(self):
+        with (
+            mock.patch.dict(os.environ, {"GDK_BACKEND": "wayland", "DISPLAY": ":7"}),
+            mock.patch.object(sc, "_ibus_x11_script", return_value="/x/10-ibus-x11"),
+            mock.patch.object(sc.subprocess, "run") as run,
+        ):
+            run.return_value.returncode = 0
+            self.assertEqual(sc.run_fix(sc.START_IBUS_X11, FakeSources([])), (True, None))
+        env = run.call_args.kwargs["env"]
+        self.assertEqual((env.get("GDK_BACKEND"), env["DISPLAY"]), (None, ":7"))
+
+    def test_ibus_x11_is_not_called_fixed_while_ibus_is_stopped(self):
+        fixes = sc.Fixes(FakeSources([]))
+        stopped = sc.Finding(sc.FAIL, "x", action=sc.START_IBUS)
+        self.assertEqual(fixes.finish([sc.START_IBUS_X11], {}, [stopped]), ("", None))
+
     def test_restart_that_left_ibus_stopped_failed(self):
         fixes = sc.Fixes(FakeSources([]))
         stopped = sc.Finding(sc.FAIL, "x", action=sc.START_IBUS)
@@ -247,6 +297,27 @@ class FactsTest(unittest.TestCase):
         self.assertFalse(sc.runs_replaced_engine(self.proc))
         self.make_proc("11", "ibus-engine-ngo", "/usr/libexec/ibus-engine-ngosen (deleted)")
         self.assertTrue(sc.runs_replaced_engine(self.proc))
+
+    def test_ibus_x11_is_missed_only_next_to_xwayland_on_gnome_wayland(self):
+        folder = os.path.join(self.proc, "xdg", "Xwayland-session.d")
+        os.makedirs(folder)
+        script = os.path.join(folder, "10-ibus-x11")
+        open(script, "w").close()
+        os.chmod(script, 0o755)
+        gnome = facts({**READY, "XDG_SESSION_TYPE": "wayland"})
+        dirs = "/nonexistent:" + os.path.join(self.proc, "xdg")
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_DIRS": dirs}):
+            self.assertFalse(sc.ibus_x11_stopped(gnome, self.proc))
+            self.make_proc("30", "Xwayland")
+            self.assertTrue(sc.ibus_x11_stopped(gnome, self.proc))
+            self.assertFalse(sc.ibus_x11_stopped(facts(), self.proc))
+            kde = {"XDG_CURRENT_DESKTOP": "KDE", "XDG_SESSION_TYPE": "wayland"}
+            self.assertFalse(sc.ibus_x11_stopped(facts(kde), self.proc))
+            os.chmod(script, 0o644)
+            self.assertFalse(sc.ibus_x11_stopped(gnome, self.proc))
+            os.chmod(script, 0o755)
+            self.make_proc("31", "ibus-x11")
+            self.assertFalse(sc.ibus_x11_stopped(gnome, self.proc))
 
     def test_ibus_owns_session_reads_the_address_file(self):
         self.make_proc("20", "ibus-daemon")
