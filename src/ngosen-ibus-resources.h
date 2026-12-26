@@ -44,6 +44,9 @@ namespace ngosen {
         uintptr_t englishMacroTable() const override {
             return englishMacroTable_;
         }
+        uintptr_t oneLineMacroTable(bool english) const override {
+            return english ? oneLineEnglishMacroTable_ : oneLineMacroTable_;
+        }
         uintptr_t englishWords() const override {
             return englishWords_;
         }
@@ -143,6 +146,8 @@ namespace ngosen {
         uintptr_t                               macroTable_        = 0;
         uintptr_t                               englishMacroTable_ = 0;
         uintptr_t                               englishWords_      = 0;
+        uintptr_t                               oneLineMacroTable_        = 0;
+        uintptr_t                               oneLineEnglishMacroTable_ = 0;
         uintptr_t                               keepWords_         = 0;
         uintptr_t                               chatShorthand_     = 0;
         uintptr_t                               diacritics_        = 0;

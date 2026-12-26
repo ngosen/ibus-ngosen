@@ -2010,6 +2010,19 @@ check(
     "macro scope: one set for English expands though the others are kept to Vietnamese",
     got,
 )
+# A shell would run the lines of a macro one by one.
+write_file(
+    macro_table,
+    '[Macro/0]\nKey=ko\nValue=không\n[Macro/1]\nKey=sig\nValue="An\\nNgó Sen"\n',
+)
+app = App("macro-lines")
+app.type("sig ko ")
+check(app.text == "An\nNgó Sen không ", "macro of two lines: expands in a text field", app.text)
+app.close()
+app = App("macro-lines-terminal", purpose=IBus.InputPurpose.TERMINAL)
+app.type("sig ko ")
+check(app.text == "sig không ", "macro of two lines: stays as typed in a terminal", app.text)
+app.close()
 write_file(macro_table, "[Macro/0]\nKey=ko\nValue=không\n")
 
 app = App("toggle")
