@@ -5,7 +5,9 @@
  */
 #include "ngosen-ibus-resources.h"
 
+#include "ngosen-ibus-announce.h"
 #include "ngosen-ibus-app-modes.h"
+#include "ngosen-ibus-i18n.h"
 #include "ngosen-ibus-sources.h"
 #include "bamboo-core.h"
 #include "ngosen-log.h"
@@ -200,10 +202,10 @@ namespace ngosen {
         DeleteObject(chatShorthand_);
         DeleteObject(macroTable_);
         DeleteObject(englishMacroTable_);
-        DeleteObject(dictionary_);
-        DeleteObject(englishWords_);
         DeleteObject(oneLineMacroTable_);
         DeleteObject(oneLineEnglishMacroTable_);
+        DeleteObject(dictionary_);
+        DeleteObject(englishWords_);
         DeleteObject(keepWords_);
     }
 
@@ -270,10 +272,10 @@ namespace ngosen {
         // An engine keeps its own reference to the tables, so the old handles can go now.
         DeleteObject(macroTable_);
         DeleteObject(englishMacroTable_);
-        DeleteObject(dictionary_);
-        loadMacros();
         DeleteObject(oneLineMacroTable_);
         DeleteObject(oneLineEnglishMacroTable_);
+        DeleteObject(dictionary_);
+        loadMacros();
         dictionary_ = openDictionary();
         loadWebTerminalApps(readWebTerminalApps(paths_.webTerminalAppsFile()));
     }
@@ -299,6 +301,13 @@ namespace ngosen {
     void IBusResources::webTerminalAppsChanged() {
         if (!writeWebTerminalApps(paths_.webTerminalAppsFile(), webTerminalApps_))
             NGOSEN_WARN("Could not save the apps with an xterm.js terminal");
+    }
+
+    // The field is no longer in sight, so the notice comes from the desktop.
+    void IBusResources::conversionInterrupted() {
+        const std::string tip = _("The rest of the text was not converted, as the cursor left the field. Click where the converted text ends, then press the key again to add it.");
+        NGOSEN_INFO("Convert key: " + tip);
+        notify(_("Convert"), tip);
     }
 
     // The fcitx5 edition keeps its table there too, so a table the user put there serves both.
