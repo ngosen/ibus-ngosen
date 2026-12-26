@@ -750,6 +750,9 @@ namespace {
             case ngosen::ConvertResult::NoSelection:
                 tip = _("Select the text to convert, then press the key again. Where an app does not allow this, paste the text into the Convert page.");
                 break;
+            case ngosen::ConvertResult::ConfirmRest: tip = _("The converted text is not before the cursor. Press the key again to add the rest of it here."); break;
+            // Only the Wayland frontend of fcitx5 asks this.
+            case ngosen::ConvertResult::ConfirmLong: break;
             case ngosen::ConvertResult::Busy: tip = _("Finish the word being typed, then press the key again."); break;
         }
         if (tip != nullptr) {

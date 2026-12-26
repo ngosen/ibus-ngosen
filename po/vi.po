@@ -1225,6 +1225,14 @@ msgid "Select the text to convert, then press the key again. Where an app does n
 msgstr "Bôi đen chữ cần chuyển mã rồi bấm lại phím. App nào không cho thì dán chữ vào trang Chuyển mã."
 
 #: src/ngosen-ibus-engine.cpp
+msgid "The converted text is not before the cursor. Press the key again to add the rest of it here."
+msgstr "Trước con trỏ không thấy đoạn đã chuyển. Bấm lại phím lần nữa nếu muốn chèn phần còn lại vào đây."
+
+#: src/ngosen-ibus-resources.cpp
+msgid "The rest of the text was not converted, as the cursor left the field. Click where the converted text ends, then press the key again to add it."
+msgstr "Chưa chuyển hết vì con trỏ đã rời ô. Bấm chuột vào cuối đoạn đã chuyển rồi bấm lại phím để chèn nốt."
+
+#: src/ngosen-ibus-engine.cpp
 msgid "Finish the word being typed, then press the key again."
 msgstr "Gõ xong chữ đang gõ rồi bấm lại phím."
 

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "ngosen-ibus-typing-log.h"
+#include "ngosen-ibus-announce.h"
 #include "ngosen-ibus-i18n.h"
 
 #include "ngosen-log.h"
@@ -46,23 +47,13 @@ namespace ngosen {
             return path;
         }
 
-        // The click comes from the GNOME input source menu, so there is no field to show text next to.
-        void notify(const std::string& text) {
-            GDBusConnection* bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
-            if (bus == nullptr)
-                return;
-            g_dbus_connection_call(bus, "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify",
-                                   g_variant_new("(susssasa{sv}i)", "Ngó Sen", 0U, "", text.c_str(), "", nullptr, nullptr, -1), nullptr, G_DBUS_CALL_FLAGS_NONE, -1, nullptr,
-                                   nullptr, nullptr);
-            g_object_unref(bus);
-        }
-
     } // namespace
 
     std::string saveTypingLog(const Recorder& recorder) {
         const std::string path    = writeTypingLog(recorder);
         const std::string message = !path.empty() ? _("Typing log saved: ") + path : _("Could not save the typing log to ") + typingLogDir();
         NGOSEN_INFO(message);
+        // The click comes from the GNOME input source menu, so there is no field to show text next to.
         notify(message);
         return path;
     }

@@ -5,7 +5,9 @@
  */
 #include "ngosen-ibus-resources.h"
 
+#include "ngosen-ibus-announce.h"
 #include "ngosen-ibus-app-modes.h"
+#include "ngosen-ibus-i18n.h"
 #include "ngosen-ibus-sources.h"
 #include "bamboo-core.h"
 #include "ngosen-log.h"
@@ -20,7 +22,7 @@ namespace ngosen {
 
     namespace {
 
-        // The macros of the scopes that `expands` accepts.
+        // The macros that `expands` accepts.
         template <typename Expands>
         uintptr_t newMacroTable(const std::vector<MacroEntry>& macros, Expands expands) {
             std::vector<char*>   definition;
@@ -31,7 +33,7 @@ namespace ngosen {
                 // The C API takes char** but does not write through it.
                 definition.push_back(const_cast<char*>(macro.key.data()));   //NOLINT
                 definition.push_back(const_cast<char*>(macro.value.data())); //NOLINT
-                keep.push_back(expands(macro.scope) ? 1 : 0);
+                keep.push_back(expands(macro) ? 1 : 0);
             }
             definition.push_back(nullptr);
             return NewMacroTableOf(definition.data(), keep.data());
@@ -200,6 +202,8 @@ namespace ngosen {
         DeleteObject(chatShorthand_);
         DeleteObject(macroTable_);
         DeleteObject(englishMacroTable_);
+        DeleteObject(oneLineMacroTable_);
+        DeleteObject(oneLineEnglishMacroTable_);
         DeleteObject(dictionary_);
         DeleteObject(englishWords_);
         DeleteObject(keepWords_);
@@ -268,6 +272,8 @@ namespace ngosen {
         // An engine keeps its own reference to the tables, so the old handles can go now.
         DeleteObject(macroTable_);
         DeleteObject(englishMacroTable_);
+        DeleteObject(oneLineMacroTable_);
+        DeleteObject(oneLineEnglishMacroTable_);
         DeleteObject(dictionary_);
         loadMacros();
         dictionary_ = openDictionary();
@@ -277,11 +283,16 @@ namespace ngosen {
     void IBusResources::loadMacros() {
         std::string text;
         const auto  macros = readFile(paths_.macroFile(), text) ? iniMacros(parseIni(text)) : std::vector<MacroEntry>{};
-        macroTable_        = newMacroTable(macros, [](MacroScope scope) { return scope != MacroScope::English; });
         // A macro set for English expands there even for those who keep the others to Vietnamese.
-        const bool both    = settings_.options.enableMacroInOffMode;
-        englishMacroTable_ = newMacroTable(macros, [both](MacroScope scope) { return scope == MacroScope::English || (both && scope == MacroScope::Both); });
-        options_           = settings_.options;
+        const bool both           = settings_.options.enableMacroInOffMode;
+        const auto vietnamese     = [](const MacroEntry& macro) { return macro.scope != MacroScope::English; };
+        const auto english        = [both](const MacroEntry& macro) { return macro.scope == MacroScope::English || (both && macro.scope == MacroScope::Both); };
+        const auto oneLine        = [](const MacroEntry& macro) { return macro.value.find_first_of("\r\n") == std::string::npos; };
+        macroTable_               = newMacroTable(macros, vietnamese);
+        englishMacroTable_        = newMacroTable(macros, english);
+        oneLineMacroTable_        = newMacroTable(macros, [&](const MacroEntry& macro) { return vietnamese(macro) && oneLine(macro); });
+        oneLineEnglishMacroTable_ = newMacroTable(macros, [&](const MacroEntry& macro) { return english(macro) && oneLine(macro); });
+        options_                  = settings_.options;
         if (std::any_of(macros.begin(), macros.end(), [](const MacroEntry& macro) { return macro.scope == MacroScope::English; }))
             options_.enableMacroInOffMode = true;
     }
@@ -290,6 +301,13 @@ namespace ngosen {
     void IBusResources::webTerminalAppsChanged() {
         if (!writeWebTerminalApps(paths_.webTerminalAppsFile(), webTerminalApps_))
             NGOSEN_WARN("Could not save the apps with an xterm.js terminal");
+    }
+
+    // The field is no longer in sight, so the notice comes from the desktop.
+    void IBusResources::conversionInterrupted() {
+        const std::string tip = _("The rest of the text was not converted, as the cursor left the field. Click where the converted text ends, then press the key again to add it.");
+        NGOSEN_INFO("Convert key: " + tip);
+        notify(_("Convert"), tip);
     }
 
     // The fcitx5 edition keeps its table there too, so a table the user put there serves both.

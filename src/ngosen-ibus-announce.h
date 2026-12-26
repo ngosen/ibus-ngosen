@@ -21,6 +21,9 @@ namespace ngosen {
     // Opens the settings window on page, such as "guessing" or "macros".
     void openSettingsPage(const std::string& page);
 
+    // A desktop notice that goes away by itself, for when there is no field to show text next to.
+    void notify(const std::string& title, const std::string& body = {});
+
     // A notice with a Show button that runs open; sent is told whether the desktop took it, so a notice
     // that never showed can be tried again in a later session.
     void announce(const std::string& title, const std::string& body, unsigned delaySeconds, std::function<void()> open, std::function<void(bool)> sent = {});
