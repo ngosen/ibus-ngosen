@@ -20,6 +20,7 @@ SWITCHES = (
     "ModernStyle",
     "RawWordAfterSlash",
     "AutoNonVnRestore",
+    "PreferEnglish",
     "EnableDictionary",
     "DoubleSpaceToPeriod",
     "DoubleHyphenToEmDash",

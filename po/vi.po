@@ -102,6 +102,10 @@ msgid "Auto Restore Invalid Words"
 msgstr "Tự khôi phục từ gõ sai"
 
 #: settings/ngosen_settings/options.py
+msgid "Prefer English words with the same keys"
+msgstr "Ưu tiên từ tiếng Anh trùng phím"
+
+#: settings/ngosen_settings/options.py
 msgid "Key to Keep the Word as Typed"
 msgstr "Phím chốt chữ"
 
@@ -2332,6 +2336,14 @@ msgstr "Gõ google vẫn ra google, không thành gôgle."
 #: settings/ngosen_settings/options.py
 msgid "Typing iphone17 still gives iphone17, not iphoné7."
 msgstr "Gõ iphone17 vẫn ra iphone17, không thành iphoné7."
+
+#: settings/ngosen_settings/options.py
+msgid "is and of stay English. Off gives í and ò first."
+msgstr "is, of giữ tiếng Anh. Tắt thì ra í, ò trước."
+
+#: settings/ngosen_settings/options.py
+msgid "Only for Telex: VNI types marks with digits, so is stays is."
+msgstr "Chỉ dùng cho Telex: VNI bỏ dấu bằng số nên is vẫn là is."
 
 #: settings/ngosen_settings/pages.py
 msgid "Use when"
