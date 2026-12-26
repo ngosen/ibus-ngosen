@@ -10,7 +10,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Thay đổi
 
-- Gõ `is`, `of`, `if` riêng lẻ (Telex) nay ra `í`, `ò`, `ì`; sau từ tiếng Anh hay tên riêng như `he is`, `Windows is` vẫn giữ nguyên. Muốn ra tiếng Anh trước như cũ, bật **Ưu tiên từ tiếng Anh trùng phím** trong **Nâng cao**. (#323, ngosen/ngosen#1694, ngosen/ngosen#1695)
+- Gõ `is`, `of`, `if` riêng lẻ (Telex) nay ra `í`, `ò`, `ì`; sau từ tiếng Anh hay tên riêng như `he is`, `Windows is` vẫn giữ nguyên. Muốn ra tiếng Anh trước như cũ, bật **Ưu tiên từ tiếng Anh trùng phím** trong **Nâng cao**. (#323, ngosen/ngosen#1694, ngosen/ngosen#1695, ngosen/ngosen#1696)
 - Gõ `now`, `see`, `tree`, `seen` (Telex) nay lại ra `nơ`, `sê`, `trê`, `sên`. Sau một từ tiếng Anh như `right now` thì vẫn giữ tiếng Anh; ở chỗ khác gõ đúp để ra tiếng Anh: `noww`. (ngosen/ngosen#1686)
 - Danh sách từ tiếng Anh nay do Ngó Sen tự lập, nên gõ tiếng Anh ở chế độ tiếng Việt ít bị đặt nhầm dấu hơn: `Arizona` nay giữ nguyên, trước đây ra `Aiona`. (ngosen/ngosen#1668)
 - Từ gõ tắt có nội dung nhiều dòng nay giữ nguyên chữ đã gõ trong terminal, để terminal không chạy từng dòng như lệnh. Từ gõ tắt một dòng vẫn bung như cũ. (#325)
