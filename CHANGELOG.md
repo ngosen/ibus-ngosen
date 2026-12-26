@@ -21,6 +21,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Gõ `off` nay ra `off`, trước đây mất một chữ `f`. (ngosen/ngosen#1672)
 - Gõ `bếp gas á`, `đồng crypto há` nay ra đúng chữ có dấu, trước đây ra `as`, `has`. (ngosen/ngosen#1679)
 - Gõ nhanh qua Enter trong Firefox, chữ đầu dòng sau nay nằm đúng dòng, trước đây có lúc nhảy lên cuối dòng trên. (ngosen/ngosen#1682)
+- Chuyển mã một đoạn dài mà app chỉ báo một phần không còn mất phần còn lại: Ngó Sen hỏi trước, bấm phím lần nữa mới chuyển. (#PRNUM, ngosen/ngosen#1688)
 - Chuyển mã một đoạn dài mà chuyển sang ô khác giữa chừng không còn mất phần chưa chuyển: Ngó Sen báo, bạn quay lại cuối đoạn rồi bấm lại phím để chèn nốt. (#325)
 - Khôi phục bản sao lưu từ Ngó Sen cho Windows nay giữ cả **Gõ ngắn**, **Sửa lỗi hỏi, ngã**, và giữ riêng **Tự viết hoa đầu câu** với **Tự viết hoa đầu dòng**. (#324)
 

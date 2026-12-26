@@ -272,6 +272,14 @@ namespace {
         unsigned menuClicks = 0;
         // The key whose release the app must not see, as it never saw the press.
         guint menuKeyDown = 0;
+        // The last press of the convert key, 0 once released.
+        gint64 convertKeyAt = 0;
+
+        // GNOME Shell does not mark repeats, so a press soon after another without a release is one.
+        bool holdsConvertKey(guint keycode) const {
+            constexpr gint64 longestRepeatDelayUs = 3000000; // GNOME's settings go up to 2 seconds
+            return keycode != 0 && keycode == menuKeyDown && g_get_monotonic_time() - convertKeyAt < longestRepeatDelayUs;
+        }
 
         // The word ends in the mode it was typed in, and the core drops what it held for it. True when
         // the language changed, which the panel has to show.
@@ -751,8 +759,10 @@ namespace {
                 tip = _("Select the text to convert, then press the key again. Where an app does not allow this, paste the text into the Convert page.");
                 break;
             case ngosen::ConvertResult::ConfirmRest: tip = _("The converted text is not before the cursor. Press the key again to add the rest of it here."); break;
-            // Only the Wayland frontend of fcitx5 asks this.
-            case ngosen::ConvertResult::ConfirmLong: break;
+            case ngosen::ConvertResult::ConfirmLong:
+                tip = _("Not converted: more text may be selected than the app reports, and the rest would be lost. Select less than about 1,000 letters. If you did, press the "
+                        "key again.");
+                break;
             case ngosen::ConvertResult::Busy: tip = _("Finish the word being typed, then press the key again."); break;
         }
         if (tip != nullptr) {
@@ -768,7 +778,8 @@ namespace {
         if ((state & IBUS_RELEASE_MASK) != 0) {
             if (session.menuKeyDown == 0 || keycode != session.menuKeyDown)
                 return false;
-            session.menuKeyDown = 0;
+            session.menuKeyDown  = 0;
+            session.convertKeyAt = 0;
             return true;
         }
         if (ngosen::IBusKeyPress(keyval, keycode, state).isModifier())
@@ -778,7 +789,10 @@ namespace {
         if (wasOpen && applyMenuKey(engine, session, ngosen::menuKey(resources().settings(), keyval, state, switchesHere(session)), keyval)) {
         } else if (ngosen::convertsSelection(resources().settings(), keyval, state)) {
             // Before the menu key, as in fcitx5, so a key both settings name converts.
-            if (!convertSelection(session))
+            // Holding the key must not answer the question its press asked.
+            const bool held      = session.holdsConvertKey(keycode);
+            session.convertKeyAt = g_get_monotonic_time();
+            if (!held && !convertSelection(session))
                 return false;
         } else if (wasOpen) {
             return false;
@@ -820,7 +834,7 @@ namespace {
         if ((state & IBUS_RELEASE_MASK) == 0 && !ngosen::IBusKeyPress(keyval, keycode, state).isModifier() && session->followApp())
             showLanguageItem(engine);
         // Shown until the next key typed, not the release of the toggle key itself.
-        if (session->showsNotice && (state & IBUS_RELEASE_MASK) == 0 && !ngosen::IBusKeyPress(keyval, keycode, state).isModifier()) {
+        if (session->showsNotice && (state & IBUS_RELEASE_MASK) == 0 && !ngosen::IBusKeyPress(keyval, keycode, state).isModifier() && !session->holdsConvertKey(keycode)) {
             session->host->hideNotice();
             session->showsNotice = false;
         }

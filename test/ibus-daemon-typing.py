@@ -3718,8 +3718,42 @@ class SlowApp(App):
             super().report()
 
 
+if not no_x:
+    # Through GNOME Shell an app may report less than is selected, so the primary selection must agree.
+    owner = PrimaryOwner("việt nam")
+    app = SlowApp("gnome-shell")
+    app.text = "về việt nam"
+    app.report()
+    app.select(3, 11)
+    press_convert(app)
+    check(app.text == "về VIỆT NAM", "convert: the whole selection converts at once", app.text)
+    owner = PrimaryOwner("việt nam và nhiều hơn nữa")
+    app.text = "về việt nam"
+    app.report()
+    app.select(3, 11)
+
+    # The code of a key pressed on a real keyboard, which GNOME Shell repeats while it is held.
+    def convert_event(state=0):
+        both = IBus.ModifierType.CONTROL_MASK | IBus.ModifierType.SHIFT_MASK
+        app.ic.process_key_event_async(IBus.KEY_F6, 64, both | state, -1, None, None)
+        pump(700)
+
+    for _ in range(3):
+        convert_event()
+    check(
+        app.text == "về việt nam" and (app.title or "").startswith("Chưa chuyển: "),
+        "convert: more selected than reported is asked about, and a held key is no answer",
+        (app.text, app.title),
+    )
+    convert_event(IBus.ModifierType.RELEASE_MASK)
+    convert_event()
+    check(app.text == "về VIỆT NAM", "convert: the key pressed again goes ahead", app.text)
+    convert_event(IBus.ModifierType.RELEASE_MASK)
+    app.close()
 notifications = FakeNotifications()
 long_text = "việt nam " * 600
+if not no_x:
+    owner = PrimaryOwner(long_text, parts=[long_text[:3000], long_text[3000:]])
 app = SlowApp("gnome-shell")
 app.text = long_text
 app.report()
