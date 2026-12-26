@@ -134,8 +134,12 @@ msgid "Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"
 msgstr "Gõ [ ] ra ơ ư"
 
 #: settings/ngosen_settings/options.py
-msgid "Capitalize the start of a sentence or line"
-msgstr "Tự viết hoa đầu câu và đầu dòng"
+msgid "Capitalize the start of a sentence"
+msgstr "Tự viết hoa đầu câu"
+
+#: settings/ngosen_settings/options.py
+msgid "Capitalize the start of a line"
+msgstr "Tự viết hoa đầu dòng"
 
 #: settings/ngosen_settings/options.py
 msgid "Enable Macro"
@@ -1127,9 +1131,33 @@ msgstr "Xem"
 msgid "What's new in Ngó Sen?"
 msgstr "Ngó Sen có gì mới?"
 
+msgid "A macro for English, Vietnamese or both"
+msgstr "Chọn khi nào từ gõ tắt bung"
+
+msgid "On the Quick typing page, “Use when” sets each macro to expand while you type English, Vietnamese or both. Macro files saved by EVKey can be added too."
+msgstr "Trong Gõ nhanh, đặt Dùng khi cho từng từ gõ tắt thành Cả hai, Gõ tiếng Việt hoặc Gõ tiếng Anh. Trang này nay nhập được tệp gõ tắt do EVKey 6.2.1 tự lưu."
+
+msgid "Go back and fix a word"
+msgstr "Xoá lùi về chữ trước để sửa tiếp"
+
+msgid "Delete the space, or the words after it, and type on: marks and vowels change as if you had never left the word. Going back past one space needs an app that lets Ngó Sen read the text."
+msgstr "Xoá dấu cách rồi gõ tiếp để sửa chữ trước như khi gõ liền. Nếu xoá lùi qua nhiều dấu cách hoặc cả chữ phía sau, app cần cho Ngó Sen đọc chữ trong ô."
+
+msgid "One key from ông to ưng"
+msgstr "Đổi vần ông, ôc bằng một phím"
+
+msgid "Type w (Telex) or 7 (VNI) on a word with ông or ôc and it takes ưng or ưc, with its tone kept. No need to delete the vowel first."
+msgstr "Gõ w (Telex) hoặc 7 (VNI) để đổi vần ông, ôc sang ưng, ưc. Dấu thanh vẫn giữ nguyên và bạn có thể gõ ngay trên chữ đang có."
+
+msgid "Capitals by sentence or by line"
+msgstr "Tuỳ chọn riêng cho viết hoa đầu câu và đầu dòng"
+
+msgid "Capitals after a full stop and at the start of a line are two settings again. If you had them on, both stay on. Fields an app marks as email get no capital."
+msgstr "Tự viết hoa đầu câu và Tự viết hoa đầu dòng nay là hai mục riêng. Nếu đã bật viết hoa tự động, cả hai vẫn bật. Chữ đầu giữ nguyên khi app báo đó là ô email."
+
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.12: mixed-up hỏi and ngã are fixed, and common English words and names stay as typed. See What's new for more."
-msgstr "Version 1.12: sửa lỗi gõ nhầm dấu hỏi và dấu ngã, giữ nguyên từ và tên tiếng Anh thường gặp. Xem thêm ở trang Có gì mới & mẹo."
+msgid "Version 1.13: choose when each macro expands, and go back to a word to fix it. See What's new for more."
+msgstr "Version 1.13: chọn khi nào từng từ gõ tắt bung, xoá lùi về chữ trước để sửa tiếp. Xem thêm ở trang Có gì mới & mẹo."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
@@ -2238,8 +2266,12 @@ msgid "Backspace right after the space gives back what you typed."
 msgstr "Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ."
 
 #: settings/ngosen_settings/options.py
-msgid "Capitalizes after Enter too."
-msgstr "Sau Enter cũng viết hoa."
+msgid "The first word after . ! or ?"
+msgstr "Chữ đầu tiên sau dấu . ! hoặc ?"
+
+#: settings/ngosen_settings/options.py
+msgid "The first word in an empty field too. Leave it off if sign-in names get a capital."
+msgstr "Cả chữ đầu ở ô trống. Nên tắt nếu tên đăng nhập hay bị viết hoa."
 
 #: settings/ngosen_settings/options.py
 msgid "Click right after chao, or select it in an X11 app, and type f to get chào; Tab or Esc puts the key back."
@@ -2300,3 +2332,27 @@ msgstr "Gõ google vẫn ra google, không thành gôgle."
 #: settings/ngosen_settings/options.py
 msgid "Typing iphone17 still gives iphone17, not iphoné7."
 msgstr "Gõ iphone17 vẫn ra iphone17, không thành iphoné7."
+
+#: settings/ngosen_settings/pages.py
+msgid "Use when"
+msgstr "Dùng khi"
+
+#: settings/ngosen_settings/pages.py
+msgid "Both"
+msgstr "Cả hai"
+
+#: settings/ngosen_settings/pages.py
+msgid "Typing Vietnamese"
+msgstr "Gõ tiếng Việt"
+
+#: settings/ngosen_settings/pages.py
+msgid "Typing English"
+msgstr "Gõ tiếng Anh"
+
+#: settings/ngosen_settings/pages.py
+msgid "“Typing English” is while Vietnamese is turned off."
+msgstr "“Gõ tiếng Anh” là lúc đang tắt tiếng Việt."
+
+#: settings/ngosen_settings/pages.py
+msgid "On this install “Both” expands only while typing Vietnamese."
+msgstr "Ở máy này “Cả hai” chỉ bung khi gõ tiếng Việt."

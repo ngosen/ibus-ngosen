@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.12.0
+Version:        1.13.0
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -81,6 +81,18 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Fri Dec 25 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.13.0-1
+- Each macro can expand while typing Vietnamese, English or both.
+- Deleting the space after a word and typing on changes the word as if
+  never left; w or 7 turns ông into ưng.
+- Capitals at the start of a sentence and of a line are two settings;
+  email fields get none.
+- Macros stay out of password fields, and EVKey's own macro file is
+  read.
+- Restarting IBus from the settings window no longer stops Vietnamese
+  in games and older X11 apps on GNOME Wayland.
+- Core ngosen-1.22.0-1.
+
 * Thu Dec 24 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.12.0-1
 - Mixed-up hỏi and ngã are fixed at the space; Backspace gives the
   typed word back.

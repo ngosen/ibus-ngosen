@@ -43,8 +43,10 @@ The release is `X.Y.Z-N` (`N` is the packaging revision), tagged `ibus-ngosen-X.
 7. Publishing starts `Fedora COPR` (`copr.yml`), which builds the release tarball in the COPR project
    `nguyenphi/ngosen`, next to `fcitx5-ngosen`, and `AUR` (`aur.yml`), which pushes `packaging/aur/PKGBUILD`
    with the checksum of the release tarball to the AUR package `ibus-ngosen`,
-   and `packaging/aur/bin/PKGBUILD`, which installs the Arch package of the release, to `ibus-ngosen-bin`, using the `AUR_SSH_KEY`
-   secret; check that both pass. It needs the `COPR_CONFIG` secret
+   `packaging/aur/bin/PKGBUILD`, which installs the Arch package of the release, to `ibus-ngosen-bin`,
+   and `packaging/aur/git/PKGBUILD`, which builds `next`, to `ibus-ngosen-git`, using the `AUR_SSH_KEY`
+   secret; check that both pass. When `next` gains a dependency or moves an installed file, run
+   `packaging/aur/publish.sh` from `next` instead of waiting for a release. It needs the `COPR_CONFIG` secret
    (the API token from https://copr.fedorainfracloud.org/api/) in the `release` environment. If it fails,
    rerun it: `gh workflow run copr.yml --repo ngosen/ibus-ngosen --ref ibus-ngosen-X.Y.Z-N`.
 8. Refresh the APT, pacman and zypper repositories, which are built in `ngosen/ngosen` and run on their own

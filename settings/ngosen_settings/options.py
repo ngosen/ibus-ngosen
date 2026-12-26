@@ -91,7 +91,8 @@ LABELS = {
     "RetypeAfterSwitch": N_("Retype text typed before switching on"),
     "W2U": N_("Type w to Produce ư"),
     "BracketTransform": N_("Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"),
-    "AutoCapitalizeAfterPunctuation": N_("Capitalize the start of a sentence or line"),
+    "AutoCapitalizeAfterPunctuation": N_("Capitalize the start of a sentence"),
+    "CapitalizeStartOfText": N_("Capitalize the start of a line"),
     "DoubleSpaceToPeriod": N_("Double Space to Period"),
     "DoubleHyphenToEmDash": N_("Double Hyphen to Em-Dash (--)"),
     "ShortFinals": N_("One key for ng, nh and ch at the end of a word"),
@@ -148,7 +149,10 @@ HINTS = {
     ),
     "W2U": N_("Non-Start: w alone stays w. Everywhere: w alone gives ư too. uw always gives ư."),
     "BracketTransform": N_("Type a bracket twice to get it back: [[ → [."),
-    "AutoCapitalizeAfterPunctuation": N_("Capitalizes after Enter too."),
+    "AutoCapitalizeAfterPunctuation": N_("The first word after . ! or ?"),
+    "CapitalizeStartOfText": N_(
+        "The first word in an empty field too. Leave it off if sign-in names get a capital."
+    ),
     "DoubleSpaceToPeriod": N_("ban and Space twice gives “ban. ”."),
     "ShortFinals": N_(
         "At the end of a word, g for ng, h for nh and k for ch. A few English words change too:"
@@ -237,6 +241,7 @@ EXAMPLES = {
     "ShortFinals": "khoog → không    ah → anh",
     "ShortOnsets": "zi → đi    jos → gió",
     "AutoCapitalizeAfterPunctuation": "ban. tooi → ban. Tôi",
+    "CapitalizeStartOfText": "xin → Xin",
     "GuessDiacritics": "toi di hoc → toi đi học",
     "LockWordModifier": "tunx, Ctrl → tũn",
     "DoubleHyphenToEmDash": "a--b → a—b",
@@ -287,7 +292,10 @@ SHORT_TYPING_GROUP = N_("Short typing")
 QUICK_GROUPS = [
     (TYPING_KEYS_GROUP, ["W2U", "BracketTransform"]),
     (SHORT_TYPING_GROUP, ["ShortFinals", "ShortOnsets"]),
-    (N_("Punctuation and capitals"), ["DoubleSpaceToPeriod", "AutoCapitalizeAfterPunctuation"]),
+    (
+        N_("Punctuation and capitals"),
+        ["DoubleSpaceToPeriod", "AutoCapitalizeAfterPunctuation", "CapitalizeStartOfText"],
+    ),
 ]
 # The Advanced page, as in fcitx5: groups start folded, except Other.
 FIXING_GROUP = N_("Fixing words")

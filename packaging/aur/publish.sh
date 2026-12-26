@@ -1,6 +1,5 @@
 #!/bin/bash
-# Pushes the AUR packages, the one built from source and the prebuilt one, for the release their
-# PKGBUILDs name. Run as a user that may run makepkg,
+# Pushes the AUR packages: the one built from source, the prebuilt one and the one that builds next. Run as a user that may run makepkg,
 # with AUR_SSH_KEY_FILE pointing at a key the AUR account accepts.
 set -euo pipefail
 
@@ -53,3 +52,4 @@ push() {
 
 push ibus-ngosen "$here/PKGBUILD"
 push ibus-ngosen-bin "$here/bin/PKGBUILD"
+push ibus-ngosen-git "$here/git/PKGBUILD"

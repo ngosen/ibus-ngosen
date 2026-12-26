@@ -505,8 +505,8 @@ class Window(Adw.ApplicationWindow):
         saved = ini.parse(read_text(self.store.settings_file) or "")[0]
         return saved.get("DirectTyping", self.store.values.get("DirectTyping")) == "True"
 
-    def save_macros(self, macros, _key):
-        saved = self._write(lambda: self.store.set_macros(macros) or True, _("Macro"))
+    def save_macros(self, macros, _key, scopes=None):
+        saved = self._write(lambda: self.store.set_macros(macros, scopes) or True, _("Macro"))
         self.macros.refresh()
         return saved
 
@@ -521,7 +521,7 @@ class Window(Adw.ApplicationWindow):
 
     def export_macros(self, path):
         try:
-            macro_file.write(path, self.store.macros)
+            macro_file.write(path, self.store.macros, self.store.macro_scopes)
         except OSError as error:
             self._show(Adw.Toast(title=macro_file.error_text(path, error), timeout=0))
             return
@@ -540,7 +540,9 @@ class Window(Adw.ApplicationWindow):
         if not merged.added:
             self._show(Adw.Toast(title=macro_file.nothing_new_text(path)))
         elif not self._put_macros(
-            merged.macros, macro_file.added_text(os.path.basename(path), merged)
+            merged.macros,
+            macro_file.added_text(os.path.basename(path), merged),
+            {**self.store.macro_scopes, **macro_file.added_scopes(self.store.macros, found)},
         ):
             return
         self.macros.show_details(details, merged.differing)
@@ -551,9 +553,9 @@ class Window(Adw.ApplicationWindow):
         if self._put_macros(taken, macro_file.took_text(keys)):
             self.macros.show_details()
 
-    def _put_macros(self, macros, text):
+    def _put_macros(self, macros, text, scopes=None):
         try:
-            self.store.set_macros(macros)
+            self.store.set_macros(macros, scopes)
         except OSError as error:
             self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
             self.refresh()
@@ -743,6 +745,7 @@ class Window(Adw.ApplicationWindow):
             )
             toast = Adw.Toast(title=text.format(name), timeout=0)
         self._reload()
+        backup.engine_limited_macros(changes, backup.Paths(self.store))
         self.chat_shorthand.show()
         toast.set_button_label(_("_Undo"))
         toast.connect("button-clicked", lambda _t: self.undo_restore(before, changes, kept))
