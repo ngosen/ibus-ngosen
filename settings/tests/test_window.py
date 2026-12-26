@@ -324,7 +324,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(advanced.folds[options.LISTS_GROUP].get_subtitle(), "2 settings")
         # Đoán dấu leads Fixing words, as in fcitx5.
         self.assertEqual(options.ADVANCED_GROUPS[0][1][0], "GuessDiacritics")
-        self.assertEqual(advanced.folds[options.FIXING_GROUP].get_subtitle(), "5 settings")
+        self.assertEqual(advanced.folds[options.FIXING_GROUP].get_subtitle(), "6 settings")
         # The Cứu chữ switch stays where a user who turned it off can turn it back on.
         fixing = advanced.folds[options.FIXING_GROUP]
         self.assertIs(rows["RetypeAfterSwitch"].get_ancestor(Adw.ExpanderRow), fixing)
@@ -509,7 +509,7 @@ class WindowTest(unittest.TestCase):
 
     def test_the_keys_to_try_end_the_hint_on_a_line_of_their_own(self):
         rows = self.window.rows.rows
-        self.assertEqual(len(options.EXAMPLES), 14)
+        self.assertEqual(len(options.EXAMPLES), 15)
         for key, keys_to_try in options.EXAMPLES.items():
             with self.subTest(key):
                 self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)
@@ -522,6 +522,7 @@ class WindowTest(unittest.TestCase):
         for key, keys_to_try in {
             "ChatShorthandInTerminals": "cd ko → cd không    hoc5 snih → học sinh",
             "AutoCapitalizeAfterPunctuation": "ban. to6i → ban. Tôi",
+            "PreferEnglish": "is → is    now → now",
             "LockWordModifier": "tun4, Ctrl → tũn",
         }.items():
             with self.subTest(key):

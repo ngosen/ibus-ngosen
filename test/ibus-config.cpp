@@ -123,7 +123,7 @@ namespace {
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
         check(!readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
-        check(parseIni(text).top.size() == 44, "the file has every key");
+        check(parseIni(text).top.size() == 45, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -1040,6 +1040,26 @@ namespace {
         check(prepareSettings(paths) && both(paths) == "False True", "importing from fcitx5 keeps its short typing");
     }
 
+    // Off for everyone until turned on, here or in fcitx5.
+    void testPreferEnglish(const fs::path& root) {
+        const auto saved = [](const SettingsPaths& paths) { return valueOf(parseIni(read(paths.settingsFile())), "PreferEnglish"); };
+        check(!defaultSettings().options.preferEnglish, "the English word is not preferred by default");
+        IBusSettings on          = defaultSettings();
+        on.options.preferEnglish = true;
+        check(readSettings(parseIni(settingsText(on))).options.preferEnglish, "PreferEnglish round trip");
+
+        SettingsPaths paths = pathsIn(root / "earlier");
+        write(paths.settingsFile(), "InputMethod=Telex\n");
+        write(paths.importedMark(), "");
+        check(prepareSettings(paths) && saved(paths) == "False", "an earlier file gets PreferEnglish off");
+
+        paths = pathsIn(root / "earlier-fcitx5");
+        write(paths.settingsFile(), "InputMethod=Telex\n");
+        write(paths.importedMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=15\nPreferEnglish=True\n");
+        check(prepareSettings(paths) && saved(paths) == "True", "PreferEnglish turned on in fcitx5 comes over to an earlier file");
+    }
+
     // On for everyone, as in fcitx5, unless turned off here or there.
     void testFixMisspellings(const fs::path& root) {
         const auto saved = [](const SettingsPaths& paths) { return valueOf(parseIni(read(paths.settingsFile())), "FixMisspellings"); };
@@ -1100,6 +1120,7 @@ int main() {
     testMenuWithoutRemovedItems();
     testFixedMenus(root / "fixed");
     testShortTyping(root / "short");
+    testPreferEnglish(root / "prefer-english");
     testFixMisspellings(root / "misspellings");
     fs::remove_all(root);
     if (failures == 0)

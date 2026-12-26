@@ -367,6 +367,7 @@ namespace ngosen {
         read.index("W2U", o.w2u, ModeNames);
         read.index("BracketTransform", o.bracketTransform, ModeNames);
         read.boolean("AutoNonVnRestore", o.autoNonVnRestore);
+        read.boolean("PreferEnglish", o.preferEnglish);
         read.boolean("RetoneSelection", o.retoneSelection);
         read.boolean("RawWordAfterSlash", o.rawWordAfterSlash);
         read.boolean("RetypeAfterSwitch", o.retypeAfterSwitch);
@@ -423,6 +424,7 @@ namespace ngosen {
         line("W2U", ModeNames[o.w2u]);
         line("BracketTransform", ModeNames[o.bracketTransform]);
         line("AutoNonVnRestore", boolText(o.autoNonVnRestore));
+        line("PreferEnglish", boolText(o.preferEnglish));
         line("RetoneSelection", boolText(o.retoneSelection));
         line("RawWordAfterSlash", boolText(o.rawWordAfterSlash));
         line("RetypeAfterSwitch", boolText(o.retypeAfterSwitch));
@@ -657,7 +659,7 @@ namespace ngosen {
                 "RetypeAfterSwitch", "DoubleSpaceToPeriod", "DoubleHyphenToEmDash", "EnableMacroInOffMode",   "UiLanguage",  "RawWordAfterSlash", ConvertKeyName,
                 "ConvertFrom",       "ConvertTo",           "ConvertCase",          "ConvertStripDiacritics", "ToggleScope", "ChatShorthand",     "ChatShorthandInTerminals",
                 "GuessDiacritics",   "GuessInTerminals",    "LearnDiacritics"};
-            later.insert(later.end(), {"ShortFinals", "ShortOnsets", "FixMisspellings"});
+            later.insert(later.end(), {"ShortFinals", "ShortOnsets", "FixMisspellings", "PreferEnglish"});
             for (const auto& item : ShownItems)
                 later.push_back(item.first);
             std::string text;
