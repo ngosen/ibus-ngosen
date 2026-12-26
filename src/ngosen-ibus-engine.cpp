@@ -763,6 +763,9 @@ namespace {
                 tip = _("Not converted: more text may be selected than the app reports, and the rest would be lost. Select less than about 1,000 letters. If you did, press the "
                         "key again.");
                 break;
+            case ngosen::ConvertResult::ConfirmUnreported:
+                tip = _("The app does not say whether this long text is still selected. If it is, press the key again to convert it.");
+                break;
             case ngosen::ConvertResult::Busy: tip = _("Finish the word being typed, then press the key again."); break;
         }
         if (tip != nullptr) {
