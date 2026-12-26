@@ -18,6 +18,8 @@ LEARNED_HEADER = "timsen-personal 1\n"
 BOTH = {"1": "True", "0": "False"}
 SWITCHES = (
     "ModernStyle",
+    "ShortFinals",
+    "ShortOnsets",
     "RawWordAfterSlash",
     "AutoNonVnRestore",
     "PreferEnglish",
@@ -28,6 +30,7 @@ SWITCHES = (
     "ChatShorthand",
     "GuessDiacritics",
     "FixTypos",
+    "FixMisspellings",
     "LearnDiacritics",
     "ConvertStripDiacritics",
 )
@@ -63,6 +66,7 @@ SETTINGS = {
     **{name: (name, BOTH) for name in SWITCHES},
     "Macros": ("EnableMacro", BOTH),
     "CapitalizeMacros": ("CapitalizeMacro", BOTH),
+    "CapitalizeLineStart": ("CapitalizeStartOfText", BOTH),
     "InputMethod": ("InputMethod", _same(METHODS)),
     "OutputCharset": ("OutputCharset", _same(CHARSETS)),
     "ConvertFrom": ("ConvertFrom", _same(CHARSETS)),
@@ -180,9 +184,13 @@ def _settings(settings):
     capitals = "AutoCapitalizeAfterPunctuation"
     if capitals in settings and settings[capitals] is None:
         config[capitals] = "False"
-    # One switch there covers the start of a line too.
-    if capitals in config:
-        config["CapitalizeStartOfText"] = config[capitals]
+    line_start = "CapitalizeLineStart"
+    if line_start not in settings:
+        # Up to 1.7 one switch there covered the start of a line too.
+        if capitals in config:
+            config["CapitalizeStartOfText"] = config[capitals]
+    elif settings[line_start] is None:
+        config["CapitalizeStartOfText"] = "False"
     return config, skipped
 
 
