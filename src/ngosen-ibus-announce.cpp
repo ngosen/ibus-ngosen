@@ -18,7 +18,7 @@ namespace ngosen {
         const char* const Interface = "org.freedesktop.Notifications";
 
         // Names the release, so it changes with each feature release.
-        const char* const NoticeText = "Version 1.13: choose when each macro expands, and go back to a word to fix it. "
+        const char* const NoticeText = "Version 1.14: is typed alone in Telex gives í, and long text converts whole. "
                                        "See What's new for more.";
 
         struct Notice {
@@ -94,6 +94,16 @@ namespace ngosen {
 
     void openWhatsNew() {
         openSettingsPage("whats-new");
+    }
+
+    void notify(const std::string& title, const std::string& body) {
+        GDBusConnection* bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
+        if (bus == nullptr)
+            return;
+        g_dbus_connection_call(bus, Service, Path, Interface, "Notify",
+                               g_variant_new("(susssasa{sv}i)", "Ngó Sen", 0U, "ibus-ngosen", title.c_str(), body.c_str(), nullptr, nullptr, -1), nullptr, G_DBUS_CALL_FLAGS_NONE,
+                               -1, nullptr, nullptr, nullptr);
+        g_object_unref(bus);
     }
 
     void announce(const std::string& title, const std::string& body, unsigned delaySeconds, std::function<void()> open, std::function<void(bool)> sent) {

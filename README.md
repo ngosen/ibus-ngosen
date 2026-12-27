@@ -122,6 +122,31 @@ Trên Arch và các distro dựa trên Arch, còn có thể cài từ AUR: `ibus
 yay -S ibus-ngosen-bin
 ```
 
+Trên NixOS, thêm flake của kho này vào cấu hình:
+
+```nix
+# flake.nix
+inputs.ibus-ngosen.url = "github:ngosen/ibus-ngosen";
+
+# configuration.nix, nhận inputs qua specialArgs
+i18n.inputMethod = {
+  enable = true;
+  type = "ibus";
+  ibus.engines = [ inputs.ibus-ngosen.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+};
+```
+
+Để máy tải bản build sẵn thay vì tự build mỗi lần cập nhật, thêm vào `configuration.nix`:
+
+```nix
+nix.settings = {
+  substituters = [ "https://ngosen.cachix.org" ];
+  trusted-public-keys = [ "ngosen.cachix.org-1:Jw9PFe+fgcd9L3cXu4CiaN1Vk0ifrrApj+1pXcl/AzU=" ];
+};
+```
+
+Chạy `sudo nixos-rebuild switch` một lần với phần này trước, rồi mới thêm hoặc cập nhật Ngó Sen. Đừng đặt `inputs.ibus-ngosen.inputs.nixpkgs.follows`, vì khi đó máy vẫn phải tự build. Bản fcitx5 dùng chung kho này.
+
 <a id="thiet-lap"></a>
 
 ## 🛠️ Thiết lập sau khi cài đặt

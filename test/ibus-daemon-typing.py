@@ -2010,6 +2010,19 @@ check(
     "macro scope: one set for English expands though the others are kept to Vietnamese",
     got,
 )
+# A shell would run the lines of a macro one by one.
+write_file(
+    macro_table,
+    '[Macro/0]\nKey=ko\nValue=không\n[Macro/1]\nKey=sig\nValue="An\\nNgó Sen"\n',
+)
+app = App("macro-lines")
+app.type("sig ko ")
+check(app.text == "An\nNgó Sen không ", "macro of two lines: expands in a text field", app.text)
+app.close()
+app = App("macro-lines-terminal", purpose=IBus.InputPurpose.TERMINAL)
+app.type("sig ko ")
+check(app.text == "sig không ", "macro of two lines: stays as typed in a terminal", app.text)
+app.close()
 write_file(macro_table, "[Macro/0]\nKey=ko\nValue=không\n")
 
 app = App("toggle")
@@ -3650,6 +3663,147 @@ if not no_x:
         (owner.asked, app.text),
     )
     app.close()
+
+
+# The desktop's notification service, which keeps the text of each notice.
+class FakeNotifications:
+    def __init__(self):
+        self.bodies = []
+        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        node = Gio.DBusNodeInfo.new_for_xml(
+            "<node><interface name='org.freedesktop.Notifications'><method name='Notify'>"
+            + "".join(f"<arg type='{t}' direction='in'/>" for t in ("s", "u", "s", "s", "s", "as"))
+            + "<arg type='a{sv}' direction='in'/><arg type='i' direction='in'/>"
+            "<arg type='u' direction='out'/></method></interface></node>"
+        )
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            self.object = self.bus.register_object(
+                "/org/freedesktop/Notifications", node.interfaces[0], self.on_call, None, None
+            )
+        self.owner = Gio.bus_own_name_on_connection(
+            self.bus, "org.freedesktop.Notifications", Gio.BusNameOwnerFlags.NONE, None, None
+        )
+        pump(300)
+
+    def on_call(self, _bus, _sender, _path, _interface, _method, args, invocation):
+        self.bodies.append(args.unpack()[4])
+        invocation.return_value(GLib.Variant("(u)", (1,)))
+
+    def stop(self):
+        Gio.bus_unown_name(self.owner)
+        self.bus.unregister_object(self.object)
+
+
+# GNOME Shell takes a long text in parts, each sent once the field shows the one before.
+class SlowApp(App):
+    slow = False
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.title = None
+        self.ic.set_capabilities(
+            IBus.Capabilite.FOCUS
+            | IBus.Capabilite.PREEDIT_TEXT
+            | IBus.Capabilite.SURROUNDING_TEXT
+            | IBus.Capabilite.AUXILIARY_TEXT
+        )
+        listen(self.ic, "update-auxiliary-text", self.on_title)
+
+    def on_title(self, _context, text, visible):
+        self.title = text.get_text() if visible else None
+
+    def report(self):
+        if not self.slow:
+            super().report()
+
+
+if not no_x:
+    # Through GNOME Shell an app may report less than is selected, so the primary selection must agree.
+    owner = PrimaryOwner("việt nam")
+    app = SlowApp("gnome-shell")
+    app.text = "về việt nam"
+    app.report()
+    app.select(3, 11)
+    press_convert(app)
+    check(app.text == "về VIỆT NAM", "convert: the whole selection converts at once", app.text)
+    owner = PrimaryOwner("việt nam và nhiều hơn nữa")
+    app.text = "về việt nam"
+    app.report()
+    app.select(3, 11)
+
+    # The code of a key pressed on a real keyboard, which GNOME Shell repeats while it is held.
+    def convert_event(state=0):
+        both = IBus.ModifierType.CONTROL_MASK | IBus.ModifierType.SHIFT_MASK
+        app.ic.process_key_event_async(IBus.KEY_F6, 64, both | state, -1, None, None)
+        pump(700)
+
+    for _ in range(3):
+        convert_event()
+    check(
+        app.text == "về việt nam" and (app.title or "").startswith("Chưa chuyển: "),
+        "convert: more selected than reported is asked about, and a held key is no answer",
+        (app.text, app.title),
+    )
+    convert_event(IBus.ModifierType.RELEASE_MASK)
+    convert_event()
+    check(app.text == "về VIỆT NAM", "convert: the key pressed again goes ahead", app.text)
+    convert_event(IBus.ModifierType.RELEASE_MASK)
+    app.close()
+notifications = FakeNotifications()
+long_text = "việt nam " * 600
+if not no_x:
+    owner = PrimaryOwner(long_text, parts=[long_text[:3000], long_text[3000:]])
+app = SlowApp("gnome-shell")
+app.text = long_text
+app.report()
+app.select(0, len(long_text))
+press_convert(app)
+check(app.text == long_text.upper(), "convert: a long text is converted whole", len(app.text))
+check(notifications.bodies == [], "convert: no notice for a text converted whole", len(app.text))
+
+
+def interrupted_conversion():
+    app.text = long_text
+    app.report()
+    app.select(0, len(long_text))
+    app.slow = True
+    app.key(IBus.KEY_F6, IBus.ModifierType.CONTROL_MASK | IBus.ModifierType.SHIFT_MASK)
+    app.ic.focus_out()
+    pump(1500)
+    app.slow = False
+    app.ic.focus_in()
+    app.report()
+    pump(300)
+
+
+interrupted_conversion()
+check(
+    0 < len(app.text) < len(long_text) and long_text.upper().startswith(app.text),
+    "convert: leaving the field stops a long text partway",
+    len(app.text),
+)
+check(
+    len(notifications.bodies) == 1 and notifications.bodies[0].startswith("Chưa chuyển hết"),
+    "convert: a notice says that the rest is left",
+    notifications.bodies,
+)
+press_convert(app)
+check(app.text == long_text.upper(), "convert: the key pressed again adds the rest", len(app.text))
+# GNOME Shell names no app here, so the rest is not put after other text: it may be another app's.
+interrupted_conversion()
+app.text = "khác "
+app.cursor = app.anchor = None
+app.report()
+pump(200)
+press_convert(app)
+check(
+    app.text == "khác " and (app.title or "").startswith("Bôi đen chữ cần chuyển mã"),
+    "convert: the rest stays out of a field without the converted part",
+    (app.text[:20], app.title),
+)
+app.close()
+notifications.stop()
 # A key that both the convert and the mode menu settings name converts, as in fcitx5.
 set_setting("ConvertKey", "grave")
 app = menu_app("convert-menu-key")
