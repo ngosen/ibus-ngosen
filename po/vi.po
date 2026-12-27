@@ -1135,6 +1135,18 @@ msgstr "Xem"
 msgid "What's new in Ngó Sen?"
 msgstr "Ngó Sen có gì mới?"
 
+msgid "Typing is gives í"
+msgstr "Gõ is ra í"
+
+msgid "In Telex, is and if on their own now give í and ì. After an English word they stay English. To get English first again, turn on “Prefer English words with the same keys”."
+msgstr "Gõ Telex, is và if đứng riêng nay ra í và ì. Sau từ tiếng Anh thì vẫn giữ nguyên. Muốn ưu tiên tiếng Anh như trước, bật Ưu tiên từ tiếng Anh trùng phím."
+
+msgid "Long text converts whole"
+msgstr "Chuyển mã đoạn dài không mất chữ"
+
+msgid "When you convert a long selection, Ngó Sen may ask first: press the convert key again and the whole text is converted."
+msgstr "Khi chuyển mã đoạn dài, nếu Ngó Sen hỏi lại, bấm phím chuyển mã lần nữa để chuyển cả đoạn."
+
 msgid "A macro for English, Vietnamese or both"
 msgstr "Chọn khi nào từ gõ tắt bung"
 
@@ -1160,8 +1172,8 @@ msgid "Capitals after a full stop and at the start of a line are two settings ag
 msgstr "Tự viết hoa đầu câu và Tự viết hoa đầu dòng nay là hai mục riêng. Nếu đã bật viết hoa tự động, cả hai vẫn bật. Chữ đầu giữ nguyên khi app báo đó là ô email."
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.13: choose when each macro expands, and go back to a word to fix it. See What's new for more."
-msgstr "Version 1.13: chọn khi nào từng từ gõ tắt bung, xoá lùi về chữ trước để sửa tiếp. Xem thêm ở trang Có gì mới & mẹo."
+msgid "Version 1.14: is typed alone in Telex gives í, and long text converts whole. See What's new for more."
+msgstr "Version 1.14: gõ Telex, is đứng riêng nay ra í, chuyển mã đoạn dài không mất chữ. Xem thêm ở trang Có gì mới & mẹo."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"

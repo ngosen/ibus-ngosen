@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.13.0
+Version:        1.14.0
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -86,6 +86,16 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Sun Dec 27 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.14.0-1
+- In Telex, is and if typed alone give í and ì; after an English word
+  they stay English. A setting puts English first again.
+- Converting a long selection no longer loses the part the app did not
+  report or the part left when the focus moves.
+- Macros of several lines stay as typed in terminals.
+- didn't, isn't and off stay as typed.
+- A flake installs it on NixOS.
+- Core ngosen-1.23.0-1.
+
 * Fri Dec 25 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.13.0-1
 - Each macro can expand while typing Vietnamese, English or both.
 - Deleting the space after a word and typing on changes the word as if
