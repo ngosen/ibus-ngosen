@@ -7,8 +7,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# The index, so a submodule update that is staged but not committed counts too.
-commit=$(git rev-parse :ngosen)
+# A checked-out submodule may be ahead of what is staged; CI does not check it out.
+if [ -e ngosen/.git ]; then
+    commit=$(git -C ngosen rev-parse HEAD)
+else
+    commit=$(git rev-parse :ngosen)
+fi
 in_flake=$(sed -nE 's#.*"github:ngosen/ngosen/([0-9a-f]{40})".*#\1#p' flake.nix)
 in_lock=$(python3 -c 'import json; print(json.load(open("flake.lock"))["nodes"]["ngosen"]["locked"]["rev"])')
 
@@ -23,14 +27,18 @@ if [ "${1:-}" = --check ]; then
 fi
 
 sed -i -E "s#github:ngosen/ngosen/[0-9a-f]{40}#github:ngosen/ngosen/$commit#" flake.nix
-lock='nix --extra-experimental-features "nix-command flakes" flake lock path:.'
+# Nix copies the whole flake folder into its store, which everyone can read, so it gets only these two files.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cp flake.nix flake.lock "$tmp"
 if command -v nix > /dev/null; then
-    sh -c "$lock"
+    nix --extra-experimental-features "nix-command flakes" flake lock "path:$tmp"
 else
-    # Only the two files are needed, and root in the container must not own the result.
-    docker run --rm -v "$PWD/flake.nix:/in/flake.nix:ro" -v "$PWD/flake.lock:/in/flake.lock:ro" nixos/nix \
-        sh -c "mkdir /tmp/flake && cp /in/flake.nix /in/flake.lock /tmp/flake/ && cd /tmp/flake && $lock >&2 && cat flake.lock" \
-        > flake.lock.new
-    mv flake.lock.new flake.lock
+    # Through stdout, so that no file ends up owned by the container's root.
+    docker run --rm -v "$tmp:/in:ro" nixos/nix sh -c 'cp -r /in /tmp/flake &&
+        nix --extra-experimental-features "nix-command flakes" flake lock path:/tmp/flake >&2 &&
+        cat /tmp/flake/flake.lock' > "$tmp/new.lock"
+    mv "$tmp/new.lock" "$tmp/flake.lock"
 fi
-exec "$0" --check
+cat "$tmp/flake.lock" > flake.lock
+"$0" --check

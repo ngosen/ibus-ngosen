@@ -49,6 +49,9 @@ The release is `X.Y.Z-N` (`N` is the packaging revision), tagged `ibus-ngosen-X.
    `packaging/aur/publish.sh` from `next` instead of waiting for a release. It needs the `COPR_CONFIG` secret
    (the API token from https://copr.fedorainfracloud.org/api/) in the `release` environment. If it fails,
    rerun it: `gh workflow run copr.yml --repo ngosen/ibus-ngosen --ref ibus-ngosen-X.Y.Z-N`.
+   The merge into `main` already started `Nix binary cache` (`nix-cache.yml`), which uploads the NixOS
+   builds to `ngosen.cachix.org`; check that it passed too. If its push step is refused, renew the
+   `CACHIX_AUTH_TOKEN` secret.
 8. Refresh the APT, pacman and zypper repositories, which are built in `ngosen/ngosen` and run on their own
    only when a core version is released. Run the workflow from the newest `ngosen-*` tag and check that it
    passes:

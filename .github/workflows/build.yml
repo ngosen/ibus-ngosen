@@ -103,8 +103,12 @@ jobs:
 
   # Builds the package NixOS users build, and types with it.
   nix:
-    name: Nix flake
-    runs-on: ubuntu-latest
+    name: Nix flake (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@v7
       - name: The flake names the submodule's commit
