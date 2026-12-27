@@ -24,6 +24,14 @@ class CapitalsEngine(FileEngine):
         return {**super().settings(), **{key: top.get(key, "True") for key in (CAPITALS, LINES)}}
 
 
+class SwitchesEngine(FileEngine):
+    NAMES = ("ShortFinals", "ShortOnsets", "PreferEnglish", "FixMisspellings")
+
+    def settings(self):
+        top = ini.parse(read_text(os.path.join(self.folder, "ngosen.conf")) or "")[0]
+        return {**super().settings(), **{key: top.get(key, "unset") for key in self.NAMES}}
+
+
 class WindowsBackupTest(UserFiles, unittest.TestCase):
     def bring(self, data):
         return self.restore(backup.load(self.save(data)))[1]
@@ -34,6 +42,29 @@ class WindowsBackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(self.settings()["InputMethod"], "VNI")
         self.assertEqual(self.settings()["EnableMacro"], "False")
         self.assertEqual(self.settings()["FreeMarking"], "True")
+
+    def test_newer_switches_come_along(self):
+        names = SwitchesEngine.NAMES
+        self.engine = SwitchesEngine(self.folder)
+        for value, expected in (("1", "True"), ("0", "False")):
+            with self.subTest(value=value):
+                notes = self.bring(windows(settings=dict.fromkeys(names, value)))
+                self.assertEqual(notes, [])
+                self.assertEqual(
+                    {name: self.settings()[name] for name in names}, dict.fromkeys(names, expected)
+                )
+
+    def test_capitals_at_a_line_start_have_their_own_switch(self):
+        for sentence, line, expected in (
+            ("1", "0", ("True", "False")),
+            ("0", "1", ("False", "True")),
+            ("1", None, ("True", "False")),
+        ):
+            with self.subTest(sentence=sentence, line=line):
+                self.engine = CapitalsEngine(self.folder)
+                self.bring(windows(settings={CAPITALS: sentence, "CapitalizeLineStart": line}))
+                settings = self.settings()
+                self.assertEqual((settings[CAPITALS], settings[LINES]), expected)
 
     def test_the_convert_key_comes_along(self):
         self.bring(windows(settings={"ConvertHotkey": "ctrl+shift+f9"}))

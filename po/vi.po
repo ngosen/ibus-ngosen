@@ -102,6 +102,10 @@ msgid "Auto Restore Invalid Words"
 msgstr "Tự khôi phục từ gõ sai"
 
 #: settings/ngosen_settings/options.py
+msgid "Prefer English words with the same keys"
+msgstr "Ưu tiên từ tiếng Anh trùng phím"
+
+#: settings/ngosen_settings/options.py
 msgid "Key to Keep the Word as Typed"
 msgstr "Phím chốt chữ"
 
@@ -1131,6 +1135,18 @@ msgstr "Xem"
 msgid "What's new in Ngó Sen?"
 msgstr "Ngó Sen có gì mới?"
 
+msgid "Typing is gives í"
+msgstr "Gõ is ra í"
+
+msgid "In Telex, is and if on their own now give í and ì. After an English word they stay English. To get English first again, turn on “Prefer English words with the same keys”."
+msgstr "Gõ Telex, is và if đứng riêng nay ra í và ì. Sau từ tiếng Anh thì vẫn giữ nguyên. Muốn ưu tiên tiếng Anh như trước, bật Ưu tiên từ tiếng Anh trùng phím."
+
+msgid "Long text converts whole"
+msgstr "Chuyển mã đoạn dài không mất chữ"
+
+msgid "When you convert a long selection, Ngó Sen may ask first: press the convert key again and the whole text is converted."
+msgstr "Khi chuyển mã đoạn dài, nếu Ngó Sen hỏi lại, bấm phím chuyển mã lần nữa để chuyển cả đoạn."
+
 msgid "A macro for English, Vietnamese or both"
 msgstr "Chọn khi nào từ gõ tắt bung"
 
@@ -1156,8 +1172,8 @@ msgid "Capitals after a full stop and at the start of a line are two settings ag
 msgstr "Tự viết hoa đầu câu và Tự viết hoa đầu dòng nay là hai mục riêng. Nếu đã bật viết hoa tự động, cả hai vẫn bật. Chữ đầu giữ nguyên khi app báo đó là ô email."
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.13: choose when each macro expands, and go back to a word to fix it. See What's new for more."
-msgstr "Version 1.13: chọn khi nào từng từ gõ tắt bung, xoá lùi về chữ trước để sửa tiếp. Xem thêm ở trang Có gì mới & mẹo."
+msgid "Version 1.14: is typed alone in Telex gives í, and long text converts whole. See What's new for more."
+msgstr "Version 1.14: gõ Telex, is đứng riêng nay ra í, chuyển mã đoạn dài không mất chữ. Xem thêm ở trang Có gì mới & mẹo."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
@@ -1219,6 +1235,22 @@ msgstr "Chữ bôi đen giống nhau ở cả hai bảng mã. Xem lại bảng m
 #: src/ngosen-ibus-engine.cpp
 msgid "Select the text to convert, then press the key again. Where an app does not allow this, paste the text into the Convert page."
 msgstr "Bôi đen chữ cần chuyển mã rồi bấm lại phím. App nào không cho thì dán chữ vào trang Chuyển mã."
+
+#: src/ngosen-ibus-engine.cpp
+msgid "The converted text is not before the cursor. Press the key again to add the rest of it here."
+msgstr "Trước con trỏ không thấy đoạn đã chuyển. Bấm lại phím lần nữa nếu muốn chèn phần còn lại vào đây."
+
+#: src/ngosen-ibus-resources.cpp
+msgid "The rest of the text was not converted, as the cursor left the field. Click where the converted text ends, then press the key again to add it."
+msgstr "Chưa chuyển hết vì con trỏ đã rời ô. Bấm chuột vào cuối đoạn đã chuyển rồi bấm lại phím để chèn nốt."
+
+#: src/ngosen-ibus-engine.cpp
+msgid "The app does not say whether this text is still selected. If it is, press the key again to convert it."
+msgstr "App không báo đoạn này có còn được bôi đen không. Nếu còn, bấm lại phím để chuyển."
+
+#: src/ngosen-ibus-engine.cpp
+msgid "Not converted: more text may be selected than the app reports, and the rest would be lost. Select less than about 1,000 letters. If you did, press the key again."
+msgstr "Chưa chuyển: có thể đoạn bôi đen dài hơn phần app báo, chuyển luôn sẽ mất phần còn lại. Hãy bôi đen dưới khoảng 1.000 chữ cái. Nếu đoạn đã ngắn, bấm lại phím để chuyển."
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Finish the word being typed, then press the key again."
@@ -2332,6 +2364,14 @@ msgstr "Gõ google vẫn ra google, không thành gôgle."
 #: settings/ngosen_settings/options.py
 msgid "Typing iphone17 still gives iphone17, not iphoné7."
 msgstr "Gõ iphone17 vẫn ra iphone17, không thành iphoné7."
+
+#: settings/ngosen_settings/options.py
+msgid "is and of stay English. Off gives í and ò first."
+msgstr "is, of giữ tiếng Anh. Tắt thì ra í, ò trước."
+
+#: settings/ngosen_settings/options.py
+msgid "Only for Telex: VNI types marks with digits, so is stays is."
+msgstr "Chỉ dùng cho Telex: VNI bỏ dấu bằng số nên is vẫn là is."
 
 #: settings/ngosen_settings/pages.py
 msgid "Use when"

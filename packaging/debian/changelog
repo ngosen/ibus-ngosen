@@ -1,3 +1,16 @@
+ibus-ngosen (1.14.0-1) unstable; urgency=medium
+
+  * In Telex, is and if typed alone give í and ì; after an English word
+    they stay English. A setting puts English first again.
+  * Converting a long selection no longer loses the part the app did not
+    report or the part left when the focus moves.
+  * Macros of several lines stay as typed in terminals.
+  * didn't, isn't and off stay as typed.
+  * A flake installs it on NixOS.
+  * Core ngosen-1.23.0-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Sun, 27 Dec 2026 14:30:00 +0700
+
 ibus-ngosen (1.13.0-1) unstable; urgency=medium
 
   * Each macro can expand while typing Vietnamese, English or both.

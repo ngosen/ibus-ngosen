@@ -86,6 +86,7 @@ LABELS = {
     "EnableCustomKeymap": N_("Custom Keymap"),
     "EnableDictionary": N_("Custom Dictionary"),
     "AutoNonVnRestore": N_("Auto Restore Invalid Words"),
+    "PreferEnglish": N_("Prefer English words with the same keys"),
     "LockWordModifier": N_("Key to Keep the Word as Typed"),
     "RetoneSelection": N_("Change the tone of a typed word"),
     "RetypeAfterSwitch": N_("Retype text typed before switching on"),
@@ -138,6 +139,7 @@ HINTS = {
         "Check spelling against the list below. Off: the list that comes with Ngó Sen."
     ),
     "AutoNonVnRestore": N_("Typing google still gives google, not gôgle."),
+    "PreferEnglish": N_("is and of stay English. Off gives í and ò first."),
     "LockWordModifier": N_(
         "Tap the key alone to keep the word as shown, with no restore or macro."
     ),
@@ -220,6 +222,7 @@ MORE = {
 VNI_HINTS = {
     # google comes out right in VNI with or without the setting.
     "AutoNonVnRestore": N_("Typing iphone17 still gives iphone17, not iphoné7."),
+    "PreferEnglish": N_("Only for Telex: VNI types marks with digits, so is stays is."),
     "ShortFinals": N_(
         "At the end of a word, g for ng, h for nh and k for ch. A few English words and codes"
         " change too: log gives long, log2 gives lòng."
@@ -243,6 +246,7 @@ EXAMPLES = {
     "AutoCapitalizeAfterPunctuation": "ban. tooi → ban. Tôi",
     "CapitalizeStartOfText": "xin → Xin",
     "GuessDiacritics": "toi di hoc → toi đi học",
+    "PreferEnglish": "is → is    em is → em í",
     "LockWordModifier": "tunx, Ctrl → tũn",
     "DoubleHyphenToEmDash": "a--b → a—b",
     "ConvertStripDiacritics": "Tiếng Việt → Tieng Viet",
@@ -256,6 +260,7 @@ VNI_EXAMPLES = {
     # A slip with a tone digit in it is left alone, so the word fixed here has none.
     "ChatShorthandInTerminals": "cd ko → cd không    hoc5 snih → học sinh",
     "AutoCapitalizeAfterPunctuation": "ban. to6i → ban. Tôi",
+    "PreferEnglish": "is → is    now → now",
     "LockWordModifier": "tun4, Ctrl → tũn",
 }
 
@@ -311,6 +316,7 @@ ADVANCED_GROUPS = [
         [
             "GuessDiacritics",
             "AutoNonVnRestore",
+            "PreferEnglish",
             "RetoneSelection",
             "LockWordModifier",
             "RetypeAfterSwitch",
@@ -360,6 +366,7 @@ SEARCH_WORDS = {
     "ToggleKey": [N_("English"), N_("Vietnamese")],
     "DirectTyping": [N_("Sen"), N_("Preedit")],
     "AutoNonVnRestore": [N_("Spelling"), N_("English")],
+    "PreferEnglish": [N_("Spelling")],
     "FixMisspellings": [N_("Spelling")],
     "FixTypos": [N_("Spelling")],
     "EnableDictionary": [N_("Spelling")],
@@ -373,6 +380,7 @@ COMMON_CHOICES = ("Disabled", "None")
 # A tuple names settings of which any one will do.
 DEPENDS = {
     "ChatShorthandInTerminals": "ChatShorthand",
+    "PreferEnglish": "AutoNonVnRestore",
 }
 # The mode of apps not set on their own, shown as the fcitx5 edition shows its Mode: (saved value, label, hint).
 TYPING_MODES = [

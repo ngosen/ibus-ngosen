@@ -33,6 +33,7 @@ switches GNOME's input sources.
   `ngosen/src/core/`). A change in how words are typed is a PR to ngosen/ngosen.
 - **The submodule points at a released `ngosen-*` tag** on `main` and in every release. A branch may pin
   an untagged commit while a core change waits for its release; CI refuses it on the way to `main`.
+  After moving it, run `misc/update-nix-core.sh`: the Nix flake names the same commit.
 - **Never lose or double the preedit.** On reset, focus out and disable the app commits the preedit
   itself, so the shell drops it without committing.
 - **No "lotus" in names.** `misc/check-new-names.sh` enforces this in CI.
