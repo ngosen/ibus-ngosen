@@ -319,6 +319,17 @@ class FactsTest(unittest.TestCase):
             self.make_proc("31", "ibus-x11")
             self.assertFalse(sc.ibus_x11_stopped(gnome, self.proc))
 
+    def test_names_a_process_nixos_wraps(self):
+        self.make_proc("31", ".ibus-x11-wrapp")
+        self.make_proc("32", ".fcitx5-wrapped")
+        self.make_proc("33", ".ibus-x11-other")
+        self.assertEqual(sc._pids_named("ibus-x11", self.proc), [os.path.join(self.proc, "31")])
+        self.assertEqual(sc._pids_named("fcitx5", self.proc), [os.path.join(self.proc, "32")])
+
+    def test_session_owner_that_nixos_wraps(self):
+        self.make_proc("20", ".ibus-daemon-wr")
+        self.assertEqual(sc._owner_of("20", self.proc), "ibus")
+
     def test_ibus_owns_session_reads_the_address_file(self):
         self.make_proc("20", "ibus-daemon")
         self.make_proc("21", "fcitx5")
