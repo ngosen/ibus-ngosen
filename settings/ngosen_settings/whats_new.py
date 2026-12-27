@@ -17,6 +17,27 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.14",
+        "title": N_("Typing is gives í"),
+        "how": N_(
+            "In Telex, is and if on their own now give í and ì. After an English word they stay"
+            " English. To get English first again, turn on “Prefer English words with the same"
+            " keys”."
+        ),
+        "example": "em is → em í",
+        "target": ("setting", "PreferEnglish"),
+    },
+    {
+        "version": "1.14",
+        "title": N_("Long text converts whole"),
+        "how": N_(
+            "When you convert a long selection, Ngó Sen may ask first: press the convert key"
+            " again and the whole text is converted."
+        ),
+        "example": "",
+        "target": None,
+    },
+    {
         "version": "1.13",
         "title": N_("A macro for English, Vietnamese or both"),
         "how": N_(
