@@ -10,7 +10,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Thêm
 
-- Cài được trên NixOS bằng flake của kho này, và tải được bản build sẵn từ `ngosen.cachix.org`. Cách thêm vào cấu hình nằm trong README, mục **Cài qua kho phần mềm**. (#PRNUM)
+- Cài được trên NixOS bằng flake của kho này, và tải được bản build sẵn từ `ngosen.cachix.org`. Cách thêm vào cấu hình nằm trong README, mục **Cài qua kho phần mềm**. (#329)
 
 ### Thay đổi
 
