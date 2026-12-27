@@ -1710,6 +1710,9 @@ class WindowTest(unittest.TestCase):
         targets = [f["target"] for f in window.whats_new.FEATURES + window.whats_new.TIPS]
         for kind, name in filter(None, targets):
             if kind == "setting":
+                # A grey row takes no focus.
+                if name in options.DEPENDS:
+                    win.rows.rows[options.DEPENDS[name]].set_active(True)
                 win.show_page("typing")
                 self.assertTrue(win.open_setting(name), name)
                 row = win.rows.rows[name]
