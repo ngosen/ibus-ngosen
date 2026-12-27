@@ -51,7 +51,7 @@ The release is `X.Y.Z-N` (`N` is the packaging revision), tagged `ibus-ngosen-X.
    rerun it: `gh workflow run copr.yml --repo ngosen/ibus-ngosen --ref ibus-ngosen-X.Y.Z-N`.
    The merge into `main` already started `Nix binary cache` (`nix-cache.yml`), which uploads the NixOS
    builds to `ngosen.cachix.org`; check that it passed too. If its push step is refused, renew the
-   `CACHIX_AUTH_TOKEN` secret.
+   `CACHIX_AUTH_TOKEN` secret and rerun the failed jobs.
 8. Refresh the APT, pacman and zypper repositories, which are built in `ngosen/ngosen` and run on their own
    only when a core version is released. Run the workflow from the newest `ngosen-*` tag and check that it
    passes:

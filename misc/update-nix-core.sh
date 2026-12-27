@@ -35,10 +35,13 @@ if command -v nix > /dev/null; then
     nix --extra-experimental-features "nix-command flakes" flake lock "path:$tmp"
 else
     # Through stdout, so that no file ends up owned by the container's root.
-    docker run --rm -v "$tmp:/in:ro" nixos/nix sh -c 'cp -r /in /tmp/flake &&
+    docker run --rm -v "$tmp/flake.nix:/in/flake.nix:ro" -v "$tmp/flake.lock:/in/flake.lock:ro" \
+        nixos/nix sh -c 'cp -r /in /tmp/flake &&
         nix --extra-experimental-features "nix-command flakes" flake lock path:/tmp/flake >&2 &&
         cat /tmp/flake/flake.lock' > "$tmp/new.lock"
     mv "$tmp/new.lock" "$tmp/flake.lock"
 fi
-cat "$tmp/flake.lock" > flake.lock
+# Renamed into place, so a failed copy cannot leave half a lock file.
+cat "$tmp/flake.lock" > flake.lock.new
+mv flake.lock.new flake.lock
 "$0" --check

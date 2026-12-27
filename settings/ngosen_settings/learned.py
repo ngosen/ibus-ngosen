@@ -14,6 +14,7 @@ import time
 from collections import namedtuple
 
 from .i18n import _
+from .system_check import is_program
 from .toggle import state_dir
 
 REQUEST_PREFIX = "ask-"
@@ -66,7 +67,7 @@ def _runs(name, proc):
         folder = os.path.join(proc, each)
         try:
             with open(os.path.join(folder, "comm"), encoding="utf-8", errors="replace") as f:
-                if f.read().strip() == name and os.stat(folder).st_uid == uid:
+                if is_program(f.read().strip(), name) and os.stat(folder).st_uid == uid:
                     return True
         except OSError:
             continue

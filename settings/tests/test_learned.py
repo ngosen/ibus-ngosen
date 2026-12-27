@@ -121,6 +121,9 @@ class AskerTest(unittest.TestCase):
         with open(os.path.join(proc, "56", "comm"), "w", encoding="utf-8") as f:
             f.write("fcitx5\n")
         self.assertTrue(learned.fcitx5_running(proc))
+        with open(os.path.join(proc, "56", "comm"), "w", encoding="utf-8") as f:
+            f.write(".fcitx5-wrapped\n")
+        self.assertTrue(learned.fcitx5_running(proc), "as NixOS wraps it")
         os.remove(os.path.join(proc, "34", "comm"))
         self.assertFalse(learned.engine_running(proc))
 

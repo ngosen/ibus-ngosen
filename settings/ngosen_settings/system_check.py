@@ -944,7 +944,7 @@ def _fcitx_gtk_modules():
     return [path for pattern in patterns for path in glob.glob(pattern)]
 
 
-def _is_program(comm, name):
+def is_program(comm, name):
     """Whether comm, a process name as the kernel cuts it, is the program called name.
 
     NixOS moves a program it wraps to .name-wrapped.
@@ -967,7 +967,7 @@ def _pids_named(name, proc="/proc"):
                 continue
             # Any process can pick a name that is not UTF-8.
             with open(os.path.join(path, "comm"), encoding="utf-8", errors="replace") as f:
-                if _is_program(f.read().strip(), name):
+                if is_program(f.read().strip(), name):
                     found.append(path)
         except OSError:
             continue
@@ -1029,9 +1029,9 @@ def _owner_of(pid, proc):
             comm = f.read().strip()
     except OSError:
         return ""
-    if _is_program(comm, "ibus-daemon"):
+    if is_program(comm, "ibus-daemon"):
         return "ibus"
-    return "fcitx5" if _is_program(comm, "fcitx5") else ""
+    return "fcitx5" if is_program(comm, "fcitx5") else ""
 
 
 def session_environ(env, proc="/proc", machine_id=None):
