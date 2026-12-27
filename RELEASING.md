@@ -18,7 +18,7 @@ What to update when a pull request is merged and when a version is released.
 The release is `X.Y.Z-N` (`N` is the packaging revision), tagged `ibus-ngosen-X.Y.Z-N`.
 
 1. On a `release/X.Y.Z` branch, point the `ngosen` submodule at a released `ngosen-*` tag
-   (`misc/check-core-tag.sh` must pass) and set the version in `CMakeLists.txt`,
+   (`misc/check-core-tag.sh` must pass), run `misc/update-nix-core.sh` and set the version in `CMakeLists.txt`,
    `packaging/debian/changelog`, `packaging/rpm/ibus-ngosen.spec` and `packaging/rpm/opensuse/ibus-ngosen.spec`
    (each with a `%changelog` entry), `packaging/arch/PKGBUILD`, `packaging/aur/PKGBUILD`
    and `packaging/aur/bin/PKGBUILD`. `packaging/check-version.sh X.Y.Z-N` must

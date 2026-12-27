@@ -8,6 +8,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Cài được trên NixOS bằng flake của kho này, và tải được bản build sẵn từ `ngosen.cachix.org`. Cách thêm vào cấu hình nằm trong README, mục **Cài qua kho phần mềm**. (#PRNUM)
+
 ### Thay đổi
 
 - Gõ `is`, `of`, `if` riêng lẻ (Telex) nay ra `í`, `ò`, `ì`; sau từ tiếng Anh hay tên riêng như `he is`, `Windows is` vẫn giữ nguyên. Muốn ra tiếng Anh trước như cũ, bật **Ưu tiên từ tiếng Anh trùng phím** trong **Nâng cao**. (#323, ngosen/ngosen#1694, ngosen/ngosen#1695, ngosen/ngosen#1696)

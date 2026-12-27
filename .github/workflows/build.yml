@@ -101,6 +101,18 @@ jobs:
           NGOSEN_WINDOW_TESTS: required
         run: ctest --test-dir build --output-on-failure --no-tests=error -j"$(nproc)"
 
+  # Builds the package NixOS users build, and types with it.
+  nix:
+    name: Nix flake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The flake names the submodule's commit
+        run: misc/update-nix-core.sh --check
+      - uses: cachix/install-nix-action@v31
+      - name: Build and type through IBus
+        run: nix flake check -L --no-update-lock-file
+
   # A memory error in the engine stops typing in every app until IBus restarts it.
   sanitizers:
     name: Tests with ASan and UBSan
