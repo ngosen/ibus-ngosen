@@ -69,6 +69,8 @@ namespace ngosen {
             purpose_ = purpose;
             hints_   = hints;
         }
+        // A backspace this host sent to the window itself, now back through ibus-x11.
+        bool sentByUs(guint sym, guint state) const;
         // Not a field marked private: Chrome marks every field of an incognito window that way.
         bool takesPassword() const {
             return purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
@@ -150,6 +152,7 @@ namespace ngosen {
         guint                        hints_       = IBUS_INPUT_HINT_NONE;
         std::string                  client_;
         std::string                  windowClass_;
+        bool                         newerKeysOnly_ = false;
         Surrounding                  reported_;
         std::string                  preedit_;
         std::string                  status_;

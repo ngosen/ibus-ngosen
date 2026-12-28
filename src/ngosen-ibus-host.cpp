@@ -100,7 +100,15 @@ namespace ngosen {
         reported_         = cursor <= length && anchor <= length ? Surrounding(text, cursor, anchor) : Surrounding();
     }
 
+    bool IBusHost::sentByUs(guint sym, guint state) const {
+        return newerKeysOnly_ && sym == IBUS_KEY_BackSpace && (state & XSentKeyState) != 0;
+    }
+
     void IBusHost::forwardKey(EditKey key, bool release, uint32_t /*time*/) {
+        // ibus-x11 stamps forwarded keys with time 0, which such an app drops once the user has pressed that
+        // key. Enter and the others are only held back typed keys, on which it has acted already.
+        if (newerKeysOnly_ && key == EditKey::BackSpace && xsendTimedKey(BackSpaceKeycode + 8, 0, release))
+            return;
         const guint state = release ? IBUS_RELEASE_MASK : 0;
         switch (key) {
             case EditKey::BackSpace: ibus_engine_forward_key_event(engine_, IBUS_KEY_BackSpace, BackSpaceKeycode, state); break;
@@ -205,6 +213,7 @@ namespace ngosen {
         // ibus-x11 names every XIM client "xim", while Wine needs its own rule. The others keep that name.
         if (client_ == "xim" && isWineWindowClass(xFocusedWindowClass()))
             windowClass_ = "wine";
+        newerKeysOnly_ = client_ == "xim" && xFocusTakesOnlyNewerKeys();
     }
 
     Field IBusHost::field() const {
@@ -233,6 +242,7 @@ namespace ngosen {
             f.surroundingText = false;
         // As in fcitx5, only XIM clients drop forwarded backspaces.
         f.shellPressesKeys = client_ == "xim" && shellPressesKeys();
+        f.newerKeysOnly    = newerKeysOnly_;
         f.password         = purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
         // Chrome marks every field of an incognito window; that keeps the text out of logs, not out of typing.
         f.sensitive = (hints_ & IBUS_INPUT_HINT_PRIVATE) != 0;
