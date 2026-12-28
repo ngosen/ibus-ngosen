@@ -82,6 +82,37 @@ namespace {
         setXSendSenderForTest({});
     }
 
+    // Minecraft drops the time 0 of keys forwarded through ibus-x11, on X11 and Xwayland alike.
+    void testTimedKeys() {
+        struct Sent {
+            int  code;
+            int  state;
+            bool release;
+        };
+        IBusEngine        engine{};
+        IBusHost          host(&engine);
+        std::vector<Sent> sent;
+        setXTimedSenderForTest([&sent](int code, int state, bool release) {
+            sent.push_back({code, state, release});
+            return true;
+        });
+        setXFocusedClassForTest([] { return "Minecraft* 1.21.4"; });
+        host.setClient("xim");
+        check(host.field().newerKeysOnly && host.field().program == "xim", "Minecraft keeps the name its typing mode is stored under");
+        host.forwardKey(EditKey::BackSpace, false, 0);
+        host.forwardKey(EditKey::BackSpace, true, 0);
+        check(sent.size() == 2 && sent[0].code == 22 && !sent[0].release && sent[1].release, "Minecraft gets backspaces sent to its window");
+        sent.clear();
+        host.forwardKeyPress(IBUS_KEY_v, IBUS_CONTROL_MASK, 55, false, 0);
+        check(sent.size() == 1 && sent[0].code == 55 && sent[0].state == IBUS_CONTROL_MASK, "a shortcut keeps its modifiers");
+        check(host.sentByUs(XSentKeyState | IBUS_RELEASE_MASK) && !host.sentByUs(IBUS_CONTROL_MASK), "only our keys are told apart");
+        setXFocusedClassForTest([] { return "xterm"; });
+        host.setClient("xim");
+        check(!host.sentByUs(XSentKeyState), "other XIM clients get no sent keys");
+        setXFocusedClassForTest({});
+        setXTimedSenderForTest({});
+    }
+
     // GNOME 50.0 to 50.3 drop forwarded keys whatever the typing mode, so with the underline an edit of
     // committed text goes through the text the Shell reports, and a terminal erases with DEL.
     void testShellFields() {
@@ -276,6 +307,7 @@ int main() {
     unsetenv("WAYLAND_DISPLAY");
     testXTest();
     testXSend();
+    testTimedKeys();
     testShellFields();
     testShellAddressBar();
     testAppNameAfterFocus();

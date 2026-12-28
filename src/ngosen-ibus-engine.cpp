@@ -827,6 +827,9 @@ namespace {
         Session* session = sessionOf(engine);
         if (session == nullptr)
             return FALSE;
+        // The app has already acted on it, and the core never asked for it.
+        if (session->host->sentByUs(state))
+            return FALSE;
         applyPendingReset(*session);
         if (session->applyNewSettings())
             showLanguageItem(engine);

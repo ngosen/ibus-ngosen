@@ -8,6 +8,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Sửa
+
+- Gõ dấu trong Minecraft Java không còn thừa chữ sau khi bấm Backspace: trước đây `aa` ra `aâ`, `trowif` ra `troơiời`. (#335, ngosen/ngosen#1736)
+
 ## [1.14.0-1] — 27/12/2026
 
 Gõ Telex, `is` và `if` đứng riêng ra `í`, `ì`. Chuyển mã đoạn dài không còn mất chữ. Cài được trên NixOS. Dùng lõi

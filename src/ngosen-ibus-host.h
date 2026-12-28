@@ -69,6 +69,8 @@ namespace ngosen {
             purpose_ = purpose;
             hints_   = hints;
         }
+        // A key this host sent to the window itself, now back through ibus-x11.
+        bool sentByUs(guint state) const;
         // Not a field marked private: Chrome marks every field of an incognito window that way.
         bool takesPassword() const {
             return purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
@@ -125,6 +127,7 @@ namespace ngosen {
         void                         pickCandidate(int index);
 
         bool                         throughShell() const;
+        void                         forward(guint sym, guint keycode, guint state);
         // A click that moves the cursor reaches the engine through the click watcher.
         bool seesCursorMoves() const;
         // Typing straight in with forwarded keys, not through GNOME Shell.
@@ -150,6 +153,7 @@ namespace ngosen {
         guint                        hints_       = IBUS_INPUT_HINT_NONE;
         std::string                  client_;
         std::string                  windowClass_;
+        bool                         newerKeysOnly_ = false;
         Surrounding                  reported_;
         std::string                  preedit_;
         std::string                  status_;
