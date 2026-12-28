@@ -69,8 +69,8 @@ namespace ngosen {
             purpose_ = purpose;
             hints_   = hints;
         }
-        // A key this host sent to the window itself, now back through ibus-x11.
-        bool sentByUs(guint state) const;
+        // A backspace this host sent to the window itself, now back through ibus-x11.
+        bool sentByUs(guint sym, guint state) const;
         // Not a field marked private: Chrome marks every field of an incognito window that way.
         bool takesPassword() const {
             return purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
@@ -127,7 +127,6 @@ namespace ngosen {
         void                         pickCandidate(int index);
 
         bool                         throughShell() const;
-        void                         forward(guint sym, guint keycode, guint state);
         // A click that moves the cursor reaches the engine through the click watcher.
         bool seesCursorMoves() const;
         // Typing straight in with forwarded keys, not through GNOME Shell.

@@ -828,7 +828,7 @@ namespace {
         if (session == nullptr)
             return FALSE;
         // The app has already acted on it, and the core never asked for it.
-        if (session->host->sentByUs(state))
+        if (session->host->sentByUs(keyval, state))
             return FALSE;
         applyPendingReset(*session);
         if (session->applyNewSettings())

@@ -81,13 +81,6 @@ namespace ngosen {
 
         GSourceFuncs GlibTimer::funcs_ = {nullptr, nullptr, &GlibTimer::dispatch, nullptr, nullptr, nullptr};
 
-        // ibus-x11 stamps every forwarded key with time 0, which an app that takes only newer keys drops once
-        // the user has pressed that key. Text keys still go through IBus, in order with the commits.
-        bool sendTimed(const Field& field, guint sym, guint keycode, guint state) {
-            const bool text = g_unichar_isprint(ibus_keyval_to_unicode(sym)) && (state & (IBUS_CONTROL_MASK | IBUS_MOD1_MASK)) == 0;
-            return !text && field.newerKeysOnly && xsendTimedKey(static_cast<uint8_t>(keycode + 8), static_cast<uint16_t>(state & 0xff), (state & IBUS_RELEASE_MASK) != 0);
-        }
-
         // Wine sets the class to the program's file name, and Proton to the Steam app or its own name.
         bool isWineWindowClass(const std::string& windowClass) {
             constexpr size_t Suffix = 4;
@@ -107,32 +100,31 @@ namespace ngosen {
         reported_         = cursor <= length && anchor <= length ? Surrounding(text, cursor, anchor) : Surrounding();
     }
 
-    void IBusHost::forward(guint sym, guint keycode, guint state) {
-        if (!sendTimed(field(), sym, keycode, state))
-            ibus_engine_forward_key_event(engine_, sym, keycode, state);
-    }
-
-    bool IBusHost::sentByUs(guint state) const {
-        return newerKeysOnly_ && (state & XSentKeyState) != 0;
+    bool IBusHost::sentByUs(guint sym, guint state) const {
+        return newerKeysOnly_ && sym == IBUS_KEY_BackSpace && (state & XSentKeyState) != 0;
     }
 
     void IBusHost::forwardKey(EditKey key, bool release, uint32_t /*time*/) {
+        // ibus-x11 stamps forwarded keys with time 0, which such an app drops once the user has pressed that
+        // key. Enter and the others are only held back typed keys, on which it has acted already.
+        if (newerKeysOnly_ && key == EditKey::BackSpace && xsendTimedKey(BackSpaceKeycode + 8, 0, release))
+            return;
         const guint state = release ? IBUS_RELEASE_MASK : 0;
         switch (key) {
-            case EditKey::BackSpace: forward(IBUS_KEY_BackSpace, BackSpaceKeycode, state); break;
-            case EditKey::Right: forward(IBUS_KEY_Right, RightKeycode, state); break;
-            case EditKey::Shift: forward(IBUS_KEY_Shift_L, ShiftKeycode, state); break;
-            case EditKey::Return: forward(IBUS_KEY_Return, ReturnKeycode, state); break;
-            case EditKey::ShiftReturn: forward(IBUS_KEY_Return, ReturnKeycode, state | IBUS_SHIFT_MASK); break;
-            case EditKey::Tab: forward(IBUS_KEY_Tab, TabKeycode, state); break;
-            case EditKey::ShiftTab: forward(IBUS_KEY_ISO_Left_Tab, TabKeycode, state | IBUS_SHIFT_MASK); break;
+            case EditKey::BackSpace: ibus_engine_forward_key_event(engine_, IBUS_KEY_BackSpace, BackSpaceKeycode, state); break;
+            case EditKey::Right: ibus_engine_forward_key_event(engine_, IBUS_KEY_Right, RightKeycode, state); break;
+            case EditKey::Shift: ibus_engine_forward_key_event(engine_, IBUS_KEY_Shift_L, ShiftKeycode, state); break;
+            case EditKey::Return: ibus_engine_forward_key_event(engine_, IBUS_KEY_Return, ReturnKeycode, state); break;
+            case EditKey::ShiftReturn: ibus_engine_forward_key_event(engine_, IBUS_KEY_Return, ReturnKeycode, state | IBUS_SHIFT_MASK); break;
+            case EditKey::Tab: ibus_engine_forward_key_event(engine_, IBUS_KEY_Tab, TabKeycode, state); break;
+            case EditKey::ShiftTab: ibus_engine_forward_key_event(engine_, IBUS_KEY_ISO_Left_Tab, TabKeycode, state | IBUS_SHIFT_MASK); break;
         }
     }
 
     // The core counts X11 keycodes, which are evdev codes plus 8.
     void IBusHost::forwardKeyPress(uint32_t sym, uint32_t states, uint32_t code, bool release, uint32_t /*time*/) {
         const guint keycode = code >= 8 ? code - 8 : 0;
-        forward(sym, keycode, states | (release ? IBUS_RELEASE_MASK : 0));
+        ibus_engine_forward_key_event(engine_, sym, keycode, states | (release ? IBUS_RELEASE_MASK : 0));
     }
 
     void IBusHost::deleteSurrounding(int offset, unsigned int size) {

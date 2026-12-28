@@ -103,12 +103,11 @@ namespace {
         host.forwardKey(EditKey::BackSpace, true, 0);
         check(sent.size() == 2 && sent[0].code == 22 && !sent[0].release && sent[1].release, "Minecraft gets backspaces sent to its window");
         sent.clear();
-        host.forwardKeyPress(IBUS_KEY_v, IBUS_CONTROL_MASK, 55, false, 0);
-        check(sent.size() == 1 && sent[0].code == 55 && sent[0].state == IBUS_CONTROL_MASK, "a shortcut keeps its modifiers");
-        check(host.sentByUs(XSentKeyState | IBUS_RELEASE_MASK) && !host.sentByUs(IBUS_CONTROL_MASK), "only our keys are told apart");
+        check(host.sentByUs(IBUS_KEY_BackSpace, XSentKeyState | IBUS_RELEASE_MASK), "our backspace is told apart when it comes back");
+        check(!host.sentByUs(IBUS_KEY_BackSpace, 0) && !host.sentByUs(IBUS_KEY_Return, XSentKeyState), "typed keys are not taken for ours");
         setXFocusedClassForTest([] { return "xterm"; });
         host.setClient("xim");
-        check(!host.sentByUs(XSentKeyState), "other XIM clients get no sent keys");
+        check(!host.sentByUs(IBUS_KEY_BackSpace, XSentKeyState), "other XIM clients get no sent keys");
         setXFocusedClassForTest({});
         setXTimedSenderForTest({});
     }
