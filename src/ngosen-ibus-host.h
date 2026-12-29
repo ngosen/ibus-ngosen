@@ -30,6 +30,8 @@ namespace ngosen {
 
     // Set while the X server reports mouse clicks to the engine, so a reset is not all that tells one.
     extern std::atomic<bool> clicksWatched;
+    // Set while every press on an X11 window reaches the engine, which a tap on a touch screen ends.
+    extern std::atomic<bool> x11PressesTold;
 
     // The client name IBus gives its own context, which has the focus while no field does, such as
     // while the tray or top bar menu is open.

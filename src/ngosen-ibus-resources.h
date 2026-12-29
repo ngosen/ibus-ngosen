@@ -63,6 +63,7 @@ namespace ngosen {
             return diacritics_;
         }
         uintptr_t shellDiacritics() override;
+        bool      seesClicksIn(const Field& field) const override;
         Recorder& recorder() override {
             return recorder_;
         }

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "ngosen-ibus-host.h"
+#include "ngosen-ibus-resources.h"
 #include "ngosen-ibus-shell.h"
 #include "ngosen-app-quirks.h"
 #include "ngosen-xtest.h"
@@ -285,6 +286,27 @@ namespace {
         unsetenv("XDG_SESSION_TYPE");
         unsetenv("WAYLAND_DISPLAY");
     }
+
+    // Where the engine hears of every press, so the core may go by the words it remembers.
+    void testSeesClicks() {
+        IBusEngine    engine{};
+        IBusHost      host(&engine);
+        IBusResources resources(SettingsPaths::fromEnvironment());
+        const auto    sees = [&](const char* client, const char* session, bool told) {
+            setenv("XDG_SESSION_TYPE", session, 1);
+            x11PressesTold = told;
+            host.setClient(client);
+            return resources.seesClicksIn(host.field());
+        };
+        check(sees("gnome-shell", "wayland", false), "GNOME Shell resets the field at a click");
+        check(sees("gtk3-im:sublime_text", "x11", true), "an app on X11");
+        check(!sees("gtk3-im:sublime_text", "x11", false), "an app on X11 once a tap went untold");
+        check(sees("xim", "wayland", true), "an XIM client under Xwayland");
+        check(!sees("gtk3-im:sublime_text", "wayland", true), "an app that may be on Wayland");
+        x11PressesTold = false;
+        unsetenv("XDG_SESSION_TYPE");
+    }
+
     // The core ends the word on a key with a modifier.
     void testShiftForCharacters() {
         const auto shortcut = [](guint sym, guint state) { return IBusKeyPress(sym, 0, state).hasModifier(); };
@@ -316,6 +338,7 @@ int main() {
     testCandidates();
     testCandidateNumbers();
     testWaylandSession();
+    testSeesClicks();
     testShiftForCharacters();
     if (failures == 0)
         std::cout << "all host checks passed\n";
