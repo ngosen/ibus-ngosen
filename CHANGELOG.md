@@ -14,6 +14,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - **Sửa chữ gõ sai** trong Minecraft Java: bấm Backspace ngay sau khi chữ được sửa không còn xoá lố một chữ. Chỉ gặp khi bật đoán dấu trong terminal. (#336, ngosen/ngosen#1741)
 - Gõ tắt nhiều dòng ở kiểu gạch chân trong Firefox: rời ô giữa chừng thì các dòng còn lại không còn rơi sang ô kế tiếp. (#336, ngosen/ngosen#1741)
 
+### Thay đổi
+
+- Hai mục dễ nhầm trong cài đặt có tên mới: **Sửa lỗi trượt phím** (trước là Sửa chữ gõ sai) và **Giữ nguyên từ không phải tiếng Việt** (trước là Tự khôi phục từ gõ sai). Cài đặt của bạn giữ nguyên. (#338, ngosen/ngosen#1770)
+
 ## [1.14.0-1] — 27/12/2026
 
 Gõ Telex, `is` và `if` đứng riêng ra `í`, `ì`. Chuyển mã đoạn dài không còn mất chữ. Cài được trên NixOS. Dùng lõi
