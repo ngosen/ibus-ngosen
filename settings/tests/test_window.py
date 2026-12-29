@@ -1472,6 +1472,8 @@ class WindowTest(unittest.TestCase):
             ("tcvn3", "OutputCharset"),
             ("preedit", "DirectTyping"),
             ("spelling", "AutoNonVnRestore"),
+            ("tự khôi phục từ gõ sai", "AutoNonVnRestore"),
+            ("sửa chữ gõ sai", "FixTypos"),
             ("switch ctrl", "ToggleKey"),
             ("shift+alt", "ToggleKey"),
             ("ctrl+shift+f6", "ConvertKey"),
