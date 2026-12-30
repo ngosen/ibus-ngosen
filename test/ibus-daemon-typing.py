@@ -923,16 +923,25 @@ if no_x:
     set_setting("DirectTyping", "True")
 
     # Sublime Text claims to report its text but never does.
-    def sublime_goes_back(click_elsewhere):
+    def sublime_goes_back(click_elsewhere=None):
         portal.focus("sublime_text.desktop")
         app = App("gnome-shell")
         app.report = lambda: None
-        return goes_back(app, app.reset if click_elsewhere else None)
+        return goes_back(app, click_elsewhere and (lambda: click_elsewhere(app)))
 
-    text = sublime_goes_back(False)
+    # The next field gets the focus before the reset has been acted on.
+    def click_other_field(app):
+        app.ic.reset()
+        app.ic.focus_out()
+        app.ic.focus_in()
+        pump(50)
+
+    text = sublime_goes_back()
     check(text == "bán ", "portal, Sublime Text: a word erased back to goes on", text)
-    text = sublime_goes_back(True)
+    text = sublime_goes_back(App.reset)
     check(text == "bàns ", "portal, Sublime Text: not after a click", text)
+    text = sublime_goes_back(click_other_field)
+    check(text == "bàns ", "portal, Sublime Text: not in another field of its window", text)
 
     app = terminal_commits("org.gnome.Ptyxis.desktop", "Alacritty.desktop")
     check(any("\x7f" in c for c in app.commits), "portal, Ptyxis: erases with DEL", app.commits)
