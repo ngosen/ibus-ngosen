@@ -107,7 +107,11 @@ windows.focus_new("xterm")
 xterm = App()
 xterm.type("vieejt ")
 pump(200)
-check("việt" not in xterm.preedits, "another X11 app types straight in", xterm.preedits)
+check(
+    xterm.commits and "việt" not in xterm.preedits,
+    "another X11 app types straight in",
+    xterm.commits,
+)
 xterm.ic.focus_out()
 
 windows.focus_new("steamwebhelper", inner=2)
@@ -130,6 +134,6 @@ if DROPS_LETTERS:
     with open(CONFIG) as f:
         check("DirectTyping=False" not in f.read(), "Enter in the menu keeps Sen for other apps")
 else:
-    check("việt" not in steam.preedits, "Steam types straight in", steam.preedits)
+    check(steam.commits and "việt" not in steam.preedits, "Steam types straight in", steam.commits)
 
 sys.exit(1 if failures else 0)
