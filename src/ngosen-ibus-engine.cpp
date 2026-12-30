@@ -534,7 +534,7 @@ namespace {
     }
 
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
-        auto       items   = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
+        auto items = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
         // Enter on the row the menu starts at must not save Steam's stand-in mode for every app.
         const ngosen::Mode mode    = realMode;
         const auto         current = menuModeOf(mode == ngosen::Mode::Preedit && session.host->losesLetters() ? pickedMode(*session.host) : mode);
