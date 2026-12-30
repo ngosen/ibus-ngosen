@@ -16,7 +16,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - **Gõ Sen** trong VS Code trên GNOME Wayland: lỡ gõ thêm rồi xoá lùi về chữ trước thì nay sửa tiếp được chữ đó. (#337, ngosen/ngosen#1749)
 - Telex và VNI, bấm Backspace ngay sau dấu cách để sửa dấu: lỡ bỏ nhầm dấu thì nay bỏ lại được. Trước đây `được` sửa thành dấu huyền rồi sửa lại dấu nặng ra `duơcfj`. (#337, ngosen/ngosen#1764, ngosen/ngosen#1767)
 - Xoá lùi về chữ trước rồi gõ phím dấu nay đổi được dấu cả khi tắt **Cứu dấu**: `banf b`, xoá hai lần, gõ `s` ra `bán`. Chỉ có ở ô cho Ngó Sen đọc chữ. (#337, ngosen/ngosen#1766)
-- **Gõ Sen** trong Sublime Text và terminal: lỡ gõ thêm rồi xoá lùi về chữ trước thì nay sửa tiếp được chữ đó. Ví dụ `banf b`, xoá hai lần, gõ `s` ra `bán`. GNOME 50.0 đến 50.3 cần bật extension của Ngó Sen. (#339, ngosen/ngosen#1729, ngosen/ngosen#1746)
+- **Gõ Sen** trong Sublime Text và ở dòng lệnh bash, zsh, fish trong terminal: lỡ gõ thêm rồi xoá lùi về chữ trước thì nay sửa tiếp được chữ đó. Ví dụ `banf b`, xoá hai lần, gõ `s` ra `bán`. GNOME 50.0 đến 50.3 cần bật extension của Ngó Sen. (#339, ngosen/ngosen#1729, ngosen/ngosen#1746)
 - Gõ mật khẩu trong **GNOME Terminal** trên GNOME Wayland, như khi chạy `sudo`, nay luôn giữ nguyên phím đã gõ; trước đây `vieetj` thành `việt`. (#337, ngosen/ngosen#1754)
 - **Sửa chữ gõ sai** trong terminal của GNOME như Ptyxis, GNOME Terminal: bấm Backspace ngay sau khi bị sửa nay trả lại chữ đã gõ. Gõ `odc` ra `doc`, Backspace ra lại `odc`. (#336, ngosen/ngosen#1717)
 - Khi tắt **Tự khôi phục từ gõ sai**, từ gõ tắt có phím dấu như `tysm` nay bung ngay; trước đây ra `tým` và phải gõ `tyssm` mới bung. (#336, ngosen/ngosen#1723)
