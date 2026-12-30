@@ -47,13 +47,19 @@ class Windows:
         self.display = ctypes.c_void_p(self.x.XOpenDisplay(None))
         self.root = ctypes.c_ulong(self.x.XDefaultRootWindow(self.display))
 
-    def focus_new(self, cls):
-        window = ctypes.c_ulong(
-            self.x.XCreateSimpleWindow(self.display, self.root, 0, 0, 100, 100, 0, 0, 0)
-        )
-        hint = ClassHint(cls.encode(), cls.encode())
-        self.x.XSetClassHint(self.display, window, ctypes.byref(hint))
+    def add(self, parent):
+        window = self.x.XCreateSimpleWindow(self.display, parent, 0, 0, 100, 100, 0, 0, 0)
+        window = ctypes.c_ulong(window)
         self.x.XMapWindow(self.display, window)
+        return window
+
+    # Steam focuses a window two levels inside the one that has the class.
+    def focus_new(self, name, inner=0):
+        window = self.add(self.root)
+        hint = ClassHint(name.encode(), b"steam" if inner else name.encode())
+        self.x.XSetClassHint(self.display, window, ctypes.byref(hint))
+        for _ in range(inner):
+            window = self.add(window)
         self.x.XSync(self.display, 0)
         self.x.XSetInputFocus(self.display, window, 1, ctypes.c_ulong(0))
         self.x.XSync(self.display, 0)
@@ -104,7 +110,7 @@ pump(200)
 check("việt" not in xterm.preedits, "another X11 app types straight in", xterm.preedits)
 xterm.ic.focus_out()
 
-windows.focus_new("steam")
+windows.focus_new("steamwebhelper", inner=2)
 steam = App()
 steam.type("vieejt")
 if DROPS_LETTERS:
