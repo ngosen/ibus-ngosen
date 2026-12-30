@@ -1234,6 +1234,25 @@ app.type("ko ")
 check(app.commits == ["không "], "macro: expands on space", app.commits)
 app.close()
 
+# The settings window writes the table; a template must not expand inside the one being written.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "settings"))
+from ngosen_settings.store import macro_text  # noqa: E402
+
+LINES = 'Chào anh,\n\tSTK: "0123" \\ VCB\nCảm ơn ạ'
+write_file(
+    os.path.join(config_dir, "ngosen-macro-table.conf"),
+    macro_text([("ko", "không"), ("stk", LINES)], {}),
+)
+for name, want in (
+    ("macro-lines", LINES + " không "),
+    ("gtk4-im:io.github.ngosen.IBusNgoSen", "stk không "),
+):
+    app = App(name)
+    app.type("stk ko ")
+    check(app.text == want, f"macro of several lines ({name})", app.text)
+    app.close()
+write_file(os.path.join(config_dir, "ngosen-macro-table.conf"), "[Macro/0]\nKey=ko\nValue=không\n")
+
 # The engine commits the word itself before Enter, which must leave it as Enter would.
 for typed, want, enter in (
     ("mootxj", "một", IBus.KEY_Return),

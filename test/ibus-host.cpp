@@ -229,6 +229,9 @@ namespace {
         check(!erasesWithCommittedDel(f), "an XIM client never erases with DEL");
         host.setClient("gtk3-im:gedit");
         check(host.field().frontend == "ibus" && host.field().program == "gtk3-im:gedit", "other clients stay IBus clients");
+        check(!host.field().macroTextBox, "a text editor is no place where macros are written");
+        host.setClient("gtk4-im:io.github.ngosen.IBusNgoSen");
+        check(host.field().macroTextBox, "the settings window is where macros are written");
     }
 
     // LibreOffice's X11 interface keeps one of several forwarded backspaces, but takes keys GNOME Shell presses.

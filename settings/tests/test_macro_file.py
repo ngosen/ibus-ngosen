@@ -55,10 +55,10 @@ class ReadTest(unittest.TestCase):
         )
         self.assertEqual(found.skipped, [])
 
-    def test_an_evkey_text_with_line_breaks_is_reported(self):
-        found = macro_file.parse(EVKEY + "sig||one\ufffetwo\r\nko||không\r\n")
-        self.assertEqual(found.macros, [("ko", "không")])
-        self.assertEqual(found.skipped, [2])
+    def test_an_evkey_text_keeps_its_line_breaks(self):
+        found = macro_file.parse(EVKEY + "sig||one\ufffetwo\r\nko||\ufffe\r\n")
+        self.assertEqual(found.macros, [("sig", "one\ntwo")])
+        self.assertEqual(found.skipped, [3])
 
     def test_two_bars_split_nothing_in_a_unikey_file(self):
         self.assertEqual(macro_file.parse("or:a||b\n").macros, [("or", "a||b")])
@@ -148,6 +148,13 @@ class WriteTest(unittest.TestCase):
             macro_file.write(path, macros)
             with open(path, encoding="utf-8") as f:
                 self.assertEqual(f.readline(), macro_file.HEADER + "\n")
+            self.assertEqual(macro_file.read(path), macro_file.Read(macros, [], {}))
+
+    def test_a_text_of_several_lines_comes_back_whole(self):
+        macros = [("stk", "Chào anh,\n\n\tSTK: 0123\nCảm ơn ạ"), ("ko", "không")]
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "go-tat.txt")
+            macro_file.write(path, [("stk", macros[0][1].replace("\n", "\r\n")), macros[1]])
             self.assertEqual(macro_file.read(path), macro_file.Read(macros, [], {}))
 
 

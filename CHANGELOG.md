@@ -10,6 +10,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Thêm
 
+- Lưu được mẫu tin nhắn nhiều dòng trong gõ tắt. Ở trang **Gõ nhanh**, bấm **Soạn mẫu nhiều dòng** hoặc dán cả đoạn vào ô **Thay bằng** để mở trang soạn. Mỗi mẫu tối đa 2.000 ký tự. (#346)
 - Tắt được việc tự bỏ phím thừa và thêm space khi bấm Space, với mọi từ, như `víd` ra `ví`, ở **Nâng cao → Sửa chữ → Tự bỏ phím thừa và thêm space**. Mặc định vẫn bật. (#343, ngosen/ngosen#1777)
 - Trang **Kiểm tra máy** nay chỉnh giúp Steam để gõ được tiếng Việt trong cửa sổ Steam: bấm **Chỉnh Steam**, thoát hẳn Steam rồi mở lại từ menu ứng dụng. Bấm **Trả về như cũ** để bỏ. Chỉ có với Steam cài bằng gói của bản phân phối, chưa có với Flatpak và Snap. (#340)
 - Trang **Chữ đã học** có thêm những phần như bản fcitx5: **Chữ mới đã học** để tìm và quên từng chữ, **Chữ của tôi** để thêm chữ và cụm chữ không bao giờ phai (dùng chung với bản fcitx5), và nút lưu chữ đã học ra tệp hoặc nhập lại từ tệp. (#345)
@@ -23,6 +24,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Sửa
 
+- Ở trang **Gõ nhanh**, lưu ra tệp và nhập từ tệp nay giữ đủ các dòng của từ gõ tắt nhiều dòng, kể cả tệp của EVKey và bản sao lưu từ Windows. (#346)
+- Khi đang soạn gõ tắt trong cửa sổ cài đặt, mẫu nhiều dòng khác không bung chen vào giữa nữa. Từ gõ tắt một dòng vẫn bung. (#346)
 - Gõ dấu trong Minecraft Java không còn thừa chữ sau khi bấm Backspace: trước đây `aa` ra `aâ`, `trowif` ra `troơiời`. (#335, ngosen/ngosen#1736)
 - **Sửa lỗi trượt phím** trong Minecraft Java: bấm Backspace ngay sau khi chữ được sửa không còn xoá lố một chữ. Chỉ gặp khi bật đoán dấu trong terminal. (#336, ngosen/ngosen#1741)
 - Gõ tắt nhiều dòng ở kiểu gạch chân trong Firefox: rời ô giữa chừng thì các dòng còn lại không còn rơi sang ô kế tiếp. (#336, ngosen/ngosen#1741)

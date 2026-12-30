@@ -17,6 +17,16 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.15",
+        "title": N_("Messages of several lines"),
+        "how": N_(
+            "On the Quick typing page, “Multi-line templates…” saves a message of up to 2,000 characters"
+            " as one macro."
+        ),
+        "example": "",
+        "target": ("page", "macros"),
+    },
+    {
         "version": "1.14",
         "title": N_("Typing is gives í"),
         "how": N_(

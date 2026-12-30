@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "ngosen-ibus-host.h"
+#include "ngosen-ibus-program-name.h"
 
 #include "ngosen-ibus-i18n.h"
 #include "ngosen-ibus-primary.h"
@@ -272,6 +273,7 @@ namespace ngosen {
         f.program = windowClass_.empty() ? programOf(client_) : windowClass_;
         if (f.program != client_)
             f.reportedProgram = client_;
+        f.macroTextBox    = isSettingsWindow(stripImClientPrefix(f.program));
         f.appNameCurrent  = focus_ && monotonicUs() > focus_in_us_ + AppNameDelayUs;
         f.surroundingText = throughShell() ? reportsText() : (engine_->client_capabilities & IBUS_CAP_SURROUNDING_TEXT) != 0;
         f.preedit         = (engine_->client_capabilities & IBUS_CAP_PREEDIT_TEXT) != 0;

@@ -18,8 +18,9 @@ Vietnamese names are never cut.
 ## Rules
 
 1. **Stock widgets.** `AdwPreferencesPage` with `AdwSwitchRow`, `AdwComboRow` and `AdwEntryRow`. The
-   only CSS is a larger font size on the text of `.typed` entries
-   and the enamel accent of the fcitx5 edition (`settings/ngosen_settings/brand.py`), set at user
+   only CSS is a larger font size on the text of `.typed` entries, no background of its own for a
+   text box inside a row (`.inline`) and the enamel accent of the fcitx5 edition
+   (`settings/ngosen_settings/brand.py`), set at user
    priority so a theming tool's `gtk.css` does not replace it. No other custom colours.
 2. **Changes save at once.** No OK or Apply. Each change writes the file and shows an `AdwToast`
    "Đã lưu “<setting>”." with "Hoàn tác", which puts back the file as it was before that change.
@@ -62,8 +63,12 @@ Vietnamese names are never cut.
   settings below take (Telex and VNI only); Gõ tắt with its switches and $TIME/$DATE formats, the
   chat abbreviations with their list, the macro files, then Gõ tắt của bạn: two entries and a Thêm
   button (Cập nhật when the abbreviation exists) right above a searchable list (click a row to edit it,
-  the bin to remove it);
-  then "Phím gõ", "Gõ ngắn" and "Dấu câu và viết hoa". `--page macros` opens this page.
+  the bin to remove it). "Soạn mẫu nhiều dòng" above the list opens the macros with room for texts of
+  several lines, with a back button: the list on the left, the abbreviation, text and Dùng khi of the one
+  picked on the right, one at a time below 520sp. A template is saved once it is whole and left, not on
+  each key; one that cannot be saved says why, and closing the window over it asks first. A text of
+  several lines pasted into the one-line entry goes there too.
+  Then come "Phím gõ", "Gõ ngắn" and "Dấu câu và viết hoa". `--page macros` opens this page.
 - Có gì mới & mẹo: the newest version, the tips, then the earlier versions folded in one row.
 - Kiểm tra máy: the setup steps, each with a fix where the window can do it, and the report to send or copy,
   as rows so the page fits a narrow window. Only a fix gets the accent colour.

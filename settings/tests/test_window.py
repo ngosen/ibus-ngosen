@@ -1465,9 +1465,8 @@ class WindowTest(unittest.TestCase):
         self.assertIn("menu bar", capture.note.get_label())
 
     def test_the_menu_is_on_the_page_header(self):
-        menu = next(
-            w for w in descendants(self.window.split.get_content()) if isinstance(w, Gtk.MenuButton)
-        )
+        header = self.window.back.get_ancestor(Adw.HeaderBar)
+        menu = next(w for w in descendants(header) if isinstance(w, Gtk.MenuButton))
         self.assertEqual(menu.get_tooltip_text(), "Menu")
         side = descendants(self.window.split.get_sidebar())
         self.assertFalse([w for w in side if isinstance(w, Gtk.MenuButton)])
