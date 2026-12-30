@@ -98,6 +98,10 @@ class LearnedPage(AskedWhenShown):
         # What the engine holds changes as the user types, so it is read each time the page shows.
         self.page.connect("map", lambda _page: self._ask_soon())
 
+    def refresh(self):
+        """Reads what the engine holds again if the page is on screen."""
+        self._ask_soon()
+
     def show_learned(self):
         self.learned_row.set_subtitle(self.learned.status().line)
         self._show_corrections(*self.corrections.entries())
