@@ -33,6 +33,10 @@ class MacroTemplatesPageTest(unittest.TestCase):
         self.macros = self.window.macros
         self.page = self.window.templates
 
+    def wait(self, done):
+        """Fixed waits are too short on a busy machine."""
+        test_window.WindowTest.settle(self, done, seconds=15)
+
     def shown(self):
         return self.window.shown_page()
 
@@ -190,7 +194,7 @@ class MacroTemplatesPageTest(unittest.TestCase):
         self.window.save_macros([], "")
         self.window.present()
         self.macros.templates_row.emit("activated")
-        settle(200)
+        self.wait(self.page.key_row.get_focus_child)
         self.assertTrue(self.page.key_row.get_sensitive())
         self.assertIsNotNone(self.page.key_row.get_focus_child())
         self.window.show_page("quick")
@@ -211,18 +215,17 @@ class MacroTemplatesPageTest(unittest.TestCase):
         self.window.save_macros([(f"k{n}", "một\nhai") for n in range(40)], "")
         self.window.present()
         self.window._open_templates()
-        settle(300)
-        self.page.open_new()
-        settle(300)
         bar = self.page.scroller.get_vadjustment()
+        self.wait(lambda: bar.get_upper() > bar.get_page_size() > 0)
+        self.page.open_new()
+        self.wait(lambda: 0 < bar.get_upper() - bar.get_page_size() <= bar.get_value() + 20)
         self.assertAlmostEqual(bar.get_value(), bar.get_upper() - bar.get_page_size(), delta=20)
 
     def test_a_narrow_window_steps_back_through_the_list(self):
         self.window.set_default_size(360, 600)
         self.window.present()
-        settle(300)
         page = self.open("stk")
-        settle(300)
+        self.wait(page.split.get_collapsed)
         self.assertTrue(page.split.get_collapsed())
         self.assertFalse(self.window.header.get_show_back_button())
         self.window.back.emit("clicked")
