@@ -5,12 +5,16 @@
 
 import os
 import re
+import time
 from dataclasses import dataclass, field
 
 from .i18n import _
 
 SAMPLE = "Tiếng Việt có dấu"
 SAMPLE_TELEX = "Tieengs Vieetj cos daaus"
+
+# The fcitx5 edition saves its logs in the same folder.
+HEADER = "# Ngó Sen for IBus "
 
 RIGHT, WRONG, UNKNOWN = "right", "wrong", "unknown"
 
@@ -34,7 +38,8 @@ class AppTest:
         if self.failed_presses:
             erase += f" ({self.failed_presses} key presses failed)"
         line = f"{self.program or '?'} ({self.frontend or '?'}) {flags}; erased with: {erase}"
-        if self.app_text:
+        # A right result says enough; the text around the sample may be private.
+        if self.app_text and self.verdict != RIGHT:
             line += f'; app text: "{self.app_text}"'
         return f"{line}; result: {self.verdict}"
 
@@ -45,13 +50,21 @@ def log_dir(env=None):
     return os.path.join(state, "ngosen")
 
 
+def _is_ours(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.readline().startswith(HEADER)
+    except OSError:
+        return False
+
+
 def latest_log(directory):
     try:
         names = [n for n in os.listdir(directory) if re.fullmatch(r"typing-[\d-]+\.log", n)]
     except OSError:
         return ""
     paths = [os.path.join(directory, n) for n in names]
-    return max(paths, key=os.path.getmtime, default="")
+    return max(filter(_is_ours, paths), key=os.path.getmtime, default="")
 
 
 def parse(path, text):
@@ -71,17 +84,24 @@ def parse(path, text):
     test.surrounding = fields.get("surrounding") == "1"
     test.preedit = fields.get("preedit") == "1"
     test.mode = fields.get("mode", "")
+    underlined = ""
     for kind, detail in events[starts[-1] + 1 :]:
         if kind == "delete" or kind == "press" or (kind == "forward" and detail.endswith("down")):
             test.deletions[kind] = test.deletions.get(kind, 0) + 1
             test.failed_presses += kind == "press" and detail.endswith("failed")
+        elif kind == "preedit":
+            underlined = detail.strip('"')
+        elif kind == "commit":
+            underlined = ""
         elif kind == "app":
             match = re.match(r'"(.*)" cursor=', detail)
             # An empty field says nothing: chat apps clear it once the message is sent.
             if match and match.group(1).replace("|", "").strip():
                 test.app_text = match.group(1)
-                if SAMPLE in test.app_text.replace("|", ""):
-                    test.verdict = RIGHT
+        # An app leaves the word still underlined out of its text; it belongs at the cursor.
+        if SAMPLE in test.app_text.replace("|", underlined):
+            test.verdict = RIGHT
+            break
     if test.app_text and test.verdict != RIGHT:
         test.verdict = WRONG
     return test
@@ -96,6 +116,15 @@ def read_latest(env=None):
             return parse(path, f.read())
     except OSError:
         return None
+
+
+def saved_line(test):
+    """When the log was saved, so an old one is not taken for the test just made."""
+    try:
+        saved = time.localtime(os.path.getmtime(test.path))
+    except OSError:
+        return ""
+    return _("Log saved at {}").format(time.strftime("%H:%M %d/%m/%Y", saved))
 
 
 def describe(test):

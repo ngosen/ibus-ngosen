@@ -25,6 +25,9 @@ AUR_PACKAGES = (
     "var/lib/pacman/local/ibus-ngosen-git-[0-9]*",
 )
 
+# Built from the AUR or installed from a release file: the name is the same, and yay updates the first.
+PACMAN_PACKAGE = "var/lib/pacman/local/ibus-ngosen-[0-9]*"
+
 _APT_DISABLED = re.compile(r"(no|false|off|without|disable|0)$")
 # apt skips files with other characters in their names.
 _APT_FILE_NAME = re.compile(r"[A-Za-z0-9_.-]+$")
@@ -197,4 +200,6 @@ def state(root="/", program=__file__, distro=None):
                 return ON
         except OSError:
             found = UNKNOWN
+    if found == OFF and glob.glob(os.path.join(root, PACMAN_PACKAGE)):
+        return UNKNOWN
     return found

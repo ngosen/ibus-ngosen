@@ -534,6 +534,9 @@ msgstr "Ngó Sen {}. Máy đang bật repo Ngó Sen: version mới tới khi c�
 msgid "Ngó Sen {}. This machine does not have the Ngó Sen repository, so it gets no new versions; the problem you hit may already be fixed."
 msgstr "Ngó Sen {}. Máy chưa bật repo Ngó Sen nên không nhận version mới; lỗi bạn gặp có thể đã sửa."
 
+msgid "Log saved at {}"
+msgstr "Nhật ký lưu lúc {}"
+
 msgid "How to get new versions"
 msgstr "Cách nhận version mới"
 

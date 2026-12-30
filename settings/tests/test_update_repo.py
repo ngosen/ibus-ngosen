@@ -132,6 +132,11 @@ class StateTest(unittest.TestCase):
         self.put("var/lib/pacman/local/ibus-ngosen-bin-1:1.20.0-1/desc", "")
         self.assertEqual(self.state(), update_repo.NONE)
 
+    def test_a_package_built_from_the_aur_may_still_get_updates(self):
+        self.put("etc/pacman.conf", read(FILES, "pacman.conf"))
+        self.put("var/lib/pacman/local/ibus-ngosen-1.15.0-1/desc", "")
+        self.assertEqual(self.state(), update_repo.UNKNOWN)
+
     def test_git_aur_package_gets_nothing_from_the_repository(self):
         self.put("etc/pacman.conf", read(FILES, "pacman.conf") + PACMAN_README)
         self.put("var/lib/pacman/local/ibus-ngosen-git-1:1.21.0.1.r5.gadb8d5cf-1/desc", "")

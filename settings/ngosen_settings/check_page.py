@@ -273,6 +273,7 @@ class CheckPage:
     def _show_app_test(self, asking):
         self.verdict_buttons.set_visible(asking)
         self.app_result.set_title(typing_log.describe(self.app_test))
+        self.app_result.set_subtitle(typing_log.saved_line(self.app_test) if self.app_test else "")
         self.app_result.set_visible(True)
 
     def report_text(self):

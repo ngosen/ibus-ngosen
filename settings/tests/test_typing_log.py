@@ -10,7 +10,7 @@ import unittest
 from ngosen_settings import typing_log
 from ngosen_settings.typing_log import RIGHT, UNKNOWN, WRONG
 
-HEADER = "# Ngó Sen 1.4.2 typing log.\n# desktop=KDE session=wayland\n"
+HEADER = "# Ngó Sen for IBus 1.4.2 typing log.\n# desktop=KDE session=wayland\n"
 KATE = "0.0\tfield\tfrontend=wayland program=kate surrounding=1 preedit=1 mode=Sen\n"
 EDGE = "9.0\tfield\tfrontend=xim program=edge surrounding=0 preedit=0 mode=Sen\n"
 
@@ -87,8 +87,46 @@ class ParseTest(unittest.TestCase):
         test = typing_log.parse("x", HEADER)
         self.assertEqual((test.program, test.verdict), ("", UNKNOWN))
 
+    def test_last_word_still_underlined_is_right(self):
+        test = typing_log.parse(
+            "x",
+            log(
+                KATE,
+                '3.0\tpreedit\t"dấu"\n',
+                '4.0\tapp\t"Tiếng Việt có |" cursor=14 anchor=14 length=14\n',
+            ),
+        )
+        self.assertEqual(test.verdict, RIGHT)
+
+    def test_text_of_another_field_stays_out_of_a_right_result(self):
+        test = typing_log.parse(
+            "x",
+            log(
+                KATE,
+                '4.0\tapp\t"Tiếng Việt có dấu|" cursor=17 anchor=17 length=17\n',
+                '5.0\tapp\t"private note|" cursor=12 anchor=12 length=12\n',
+            ),
+        )
+        self.assertEqual(test.verdict, RIGHT)
+        self.assertNotIn("private", test.summary())
+
 
 class LatestLogTest(unittest.TestCase):
+    def test_skips_logs_of_the_fcitx5_edition(self):
+        with tempfile.TemporaryDirectory() as state:
+            env = {"XDG_STATE_HOME": state}
+            directory = typing_log.log_dir(env)
+            os.makedirs(directory)
+            other = os.path.join(directory, "typing-20261012-100000.log")
+            with open(other, "w") as f:
+                f.write("# Ngó Sen 1.23.0 typing log.\n" + KATE)
+            self.assertIsNone(typing_log.read_latest(env))
+            ours = os.path.join(directory, "typing-20261011-100000.log")
+            with open(ours, "w") as f:
+                f.write(log(KATE))
+            os.utime(ours, (1000, 1000))
+            self.assertEqual(typing_log.read_latest(env).path, ours)
+
     def test_picks_the_newest_typing_log(self):
         with tempfile.TemporaryDirectory() as state:
             directory = typing_log.log_dir({"XDG_STATE_HOME": state})
