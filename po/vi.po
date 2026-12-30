@@ -2473,6 +2473,14 @@ msgstr "Xoá mẫu"
 msgid "Edit template…"
 msgstr "Sửa mẫu…"
 
+#: settings/ngosen_settings/whats_new.py
+msgid "Messages of several lines"
+msgstr "Mẫu tin nhắn nhiều dòng"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "On the Quick typing page, “Multi-line templates…” saves a message of up to 2,000 characters as one macro."
+msgstr "Ở trang Gõ nhanh, bấm Soạn mẫu nhiều dòng… để lưu cả tin nhắn, tối đa 2.000 ký tự, thành một từ gõ tắt."
+
 #: settings/ngosen_settings/window.py
 msgid "Close _without saving"
 msgstr "Đóng, _không lưu"
