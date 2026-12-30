@@ -1,0 +1,129 @@
+#!/usr/bin/python3
+# SPDX-FileCopyrightText: 2026 Ngó Sen contributors
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Types into the engine as ibus-x11 does for Steam's window, with Sen picked for every app.
+# Run by run-with-daemon.sh.
+import ctypes
+import os
+import sys
+import time
+
+import gi
+
+gi.require_version("IBus", "1.0")
+from gi.repository import GLib, IBus  # noqa: E402
+
+# The versions whose ibus-x11 drops letters committed alone (ibus/ibus#2896).
+DROPS_LETTERS = IBus.MINOR_VERSION == 5 and 32 <= IBus.MICRO_VERSION <= 34
+CONFIG = os.path.join(os.environ["XDG_CONFIG_HOME"], "ngosen", "ngosen.conf")
+failures = 0
+# IBus checks these after the handlers return, so they have to outlive the call.
+kept = []
+
+
+def check(ok, what, got=""):
+    global failures
+    print(f"{'ok  ' if ok else 'FAIL'} {what}" + ("" if ok else f": {got!r}"))
+    failures += not ok
+
+
+def pump(ms):
+    end = time.monotonic() + ms / 1000
+    while time.monotonic() < end:
+        GLib.MainContext.default().iteration(False)
+        time.sleep(0.001)
+
+
+class ClassHint(ctypes.Structure):
+    _fields_ = [("name", ctypes.c_char_p), ("cls", ctypes.c_char_p)]
+
+
+class Windows:
+    def __init__(self):
+        self.x = ctypes.CDLL("libX11.so.6")
+        self.x.XOpenDisplay.restype = ctypes.c_void_p
+        self.x.XDefaultRootWindow.restype = self.x.XCreateSimpleWindow.restype = ctypes.c_ulong
+        self.display = ctypes.c_void_p(self.x.XOpenDisplay(None))
+        self.root = ctypes.c_ulong(self.x.XDefaultRootWindow(self.display))
+
+    def focus_new(self, cls):
+        window = ctypes.c_ulong(
+            self.x.XCreateSimpleWindow(self.display, self.root, 0, 0, 100, 100, 0, 0, 0)
+        )
+        hint = ClassHint(cls.encode(), cls.encode())
+        self.x.XSetClassHint(self.display, window, ctypes.byref(hint))
+        self.x.XMapWindow(self.display, window)
+        self.x.XSync(self.display, 0)
+        self.x.XSetInputFocus(self.display, window, 1, ctypes.c_ulong(0))
+        self.x.XSync(self.display, 0)
+
+
+class App:
+    def __init__(self):
+        self.commits, self.preedits = [], []
+        self.ic = bus.create_input_context("xim")
+        self.ic.set_capabilities(IBus.Capabilite.FOCUS | IBus.Capabilite.PREEDIT_TEXT)
+        self.ic.connect("commit-text", lambda _ic, text: self.note(self.commits, text))
+        self.ic.connect("update-preedit-text", lambda _ic, text, *_: self.note(self.preedits, text))
+        self.ic.focus_in()
+        bus.set_global_engine("ngosen")
+        pump(500)
+
+    @staticmethod
+    def note(texts, text):
+        kept.append(text)
+        texts.append(text.get_text())
+
+    def key(self, keyval):
+        self.ic.process_key_event(keyval, 0, 0)
+        pump(30)
+        self.ic.process_key_event(keyval, 0, IBus.ModifierType.RELEASE_MASK)
+        pump(30)
+
+    def type(self, text):
+        for char in text:
+            self.key(IBus.unicode_to_keyval(char))
+
+
+os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
+with open(CONFIG, "w") as f:
+    f.write("DirectTyping=True\nModeMenuKey=grave\n")
+IBus.init()
+bus = IBus.Bus()
+for _ in range(100):
+    if bus.is_connected():
+        break
+    pump(50)
+windows = Windows()
+
+windows.focus_new("xterm")
+xterm = App()
+xterm.type("vieejt ")
+pump(200)
+check("việt" not in xterm.preedits, "another X11 app types straight in", xterm.preedits)
+xterm.ic.focus_out()
+
+windows.focus_new("steam")
+steam = App()
+steam.type("vieejt")
+if DROPS_LETTERS:
+    check("việt" in steam.preedits and not steam.commits, "Steam keeps the word", steam.commits)
+    # Back before the engine takes it for another field.
+    steam.ic.focus_out()
+    pump(20)
+    steam.ic.focus_in()
+    pump(50)
+    steam.type(" ")
+    pump(200)
+    check("".join(steam.commits).count("việt") == 1, "Steam gets the word once", steam.commits)
+    steam.type("`")
+    pump(200)
+    steam.key(IBus.KEY_Return)
+    pump(300)
+    with open(CONFIG) as f:
+        check("DirectTyping=False" not in f.read(), "Enter in the menu keeps Sen for other apps")
+else:
+    check("việt" not in steam.preedits, "Steam types straight in", steam.preedits)
+
+sys.exit(1 if failures else 0)
