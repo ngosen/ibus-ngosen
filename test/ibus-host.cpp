@@ -98,22 +98,19 @@ namespace {
         IBusHost    host(&engine);
         std::string windowClass;
         setXFocusedClassForTest([&windowClass] { return windowClass; });
-        const auto underlines = [&](int version, const char* window, const char* client = "xim") {
+        const auto loses = [&](int version, const char* window, const char* client = "xim") {
             setIBusMicroVersionForTest(version);
             windowClass = window;
             host.setClient(client);
-            return host.field().sendsNoKeys;
+            return host.losesLetters();
         };
-        host.setDirectTyping(true);
         for (const char* steam : {"steam", "steamwebhelper"}) {
-            check(underlines(32, steam) && underlines(34, steam), "Steam types in the preedit while IBus drops letters");
-            check(!underlines(31, steam) && !underlines(35, steam) && !underlines(0, steam), "Steam types straight in with any other IBus");
+            check(loses(32, steam) && loses(34, steam), "Steam loses letters while ibus-x11 drops them");
+            check(!loses(31, steam) && !loses(35, steam) && !loses(0, steam), "Steam keeps its letters with any other IBus");
         }
         for (const char* other : {"xterm", "steam_app_489830", "steam_proton", ""})
-            check(!underlines(34, other), "other X11 apps keep typing straight in");
-        check(!underlines(34, "steam", "gtk3-im:steam"), "only what ibus-x11 relays is affected");
-        host.setDirectTyping(false);
-        check(!underlines(34, "steam"), "the preedit mode stays as it is");
+            check(!loses(34, other), "other X11 apps are left as they are");
+        check(!loses(34, "steam", "gtk3-im:steam"), "only what ibus-x11 relays is affected");
         setXFocusedClassForTest({});
         setIBusMicroVersionForTest(-1);
     }

@@ -135,6 +135,10 @@ namespace ngosen {
         bool                         throughShell() const;
         // A click that moves the cursor reaches the engine through the click watcher.
         bool seesCursorMoves() const;
+        // Steam behind an ibus-x11 that drops letters committed alone; whole words get through.
+        bool losesLetters() const {
+            return losesLetters_;
+        }
         // Typing straight in with forwarded keys, not through GNOME Shell.
         bool typesWithKeys() const;
 

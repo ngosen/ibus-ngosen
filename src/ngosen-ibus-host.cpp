@@ -279,9 +279,8 @@ namespace ngosen {
         // As in the fcitx5 edition, every field types straight in unless the Shell drops the keys; an app that
         // goes wrong is switched to the underline from the mode menu.
         const bool keysDropped = client_ == "gnome-shell" && !shellDeliversKeys();
-        // Whole words get past the IBus fault that drops letters; other X11 apps keep typing straight in.
-        f.sendsNoKeys     = keysDropped || (direct_ && losesLetters_);
-        f.preeditFallback = direct_ && keysDropped && f.preedit;
+        f.sendsNoKeys          = keysDropped;
+        f.preeditFallback      = direct_ && keysDropped && f.preedit;
         // With the underline or in English deleting through the text still reaches the app, so an edit of
         // committed text goes that way. The Shell maps it onto the text last reported: a field with none, a
         // terminal or an address bar's selected completion would go wrong.
