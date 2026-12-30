@@ -15,6 +15,9 @@ namespace ngosen {
     // would be outside Flatpak.
     std::string gnomeProgramName(const std::string& appId);
 
+    // Whether an app is this edition's settings window, by its own id or the desktop file GNOME names it by.
+    bool isSettingsWindow(std::string program);
+
     // As fcitx5 finds and reads desktop files, so both editions name an app alike.
     std::vector<std::string>   desktopFiles(const std::string& appId);
     std::optional<std::string> readStartupWmClass(const std::string& path);
