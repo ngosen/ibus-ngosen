@@ -11,6 +11,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Thêm
 
 - Tắt được việc tự bỏ phím thừa và thêm space khi bấm Space, với mọi từ, như `víd` ra `ví`, ở **Nâng cao → Sửa chữ → Tự bỏ phím thừa và thêm space**. Mặc định vẫn bật. (#343, ngosen/ngosen#1777)
+- Trang **Kiểm tra máy** nay chỉnh giúp Steam để gõ được tiếng Việt trong cửa sổ Steam: bấm **Chỉnh Steam**, thoát hẳn Steam rồi mở lại từ menu ứng dụng. Bấm **Trả về như cũ** để bỏ. Chỉ có với Steam cài bằng gói của bản phân phối, chưa có với Flatpak và Snap. (#340)
 
 ### Thay đổi
 

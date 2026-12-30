@@ -565,6 +565,42 @@ msgstr "Khởi động lại IBus, hoặc đăng xuất rồi đăng nhập lạ
 msgid "Ngó Sen is in the input sources"
 msgstr "Ngó Sen đã có trong nguồn nhập"
 
+#: settings/ngosen_settings/system_check.py
+msgid "Steam starts ready for Vietnamese"
+msgstr "Steam đã sẵn sàng gõ tiếng Việt"
+
+#: settings/ngosen_settings/system_check.py
+msgid "The Steam window does not type Vietnamese yet"
+msgstr "Cửa sổ Steam chưa gõ được tiếng Việt"
+
+#: settings/ngosen_settings/system_check.py
+msgid "You have your own Steam launcher. Quit Steam fully, then start it with this command: {}"
+msgstr "Máy đã có lối tắt Steam riêng của bạn. Hãy thoát hẳn Steam rồi mở lại bằng lệnh này: {}"
+
+#: settings/ngosen_settings/system_check.py
+msgid "Press Set up Steam, then quit Steam fully and open it again. Games started from Steam get this setting too."
+msgstr "Bấm Chỉnh Steam, rồi thoát hẳn Steam và mở lại. Game mở từ Steam cũng nhận thiết lập này."
+
+#: settings/ngosen_settings/system_check.py
+msgid "Set up Steam"
+msgstr "Chỉnh Steam"
+
+#: settings/ngosen_settings/system_check.py
+msgid "Put back"
+msgstr "Trả về như cũ"
+
+#: settings/ngosen_settings/system_check.py
+msgid "Set up Steam. Quit Steam fully, then open it from the app menu."
+msgstr "Đã chỉnh Steam. Hãy thoát hẳn Steam rồi mở lại từ menu ứng dụng."
+
+#: settings/ngosen_settings/system_check.py
+msgid "Put the Steam launcher back. Quit Steam fully, then open it again."
+msgstr "Đã trả lối tắt Steam về như cũ. Hãy thoát hẳn Steam rồi mở lại."
+
+#: settings/ngosen_settings/system_check.py
+msgid "Could not change the Steam launcher in {}."
+msgstr "Không đổi được lối tắt Steam trong {}."
+
 msgid "English (US) is also an input source"
 msgstr "Tiếng Anh (Mỹ) cũng là một nguồn nhập"
 
@@ -1120,8 +1156,8 @@ msgid "Typing wrong in some app? The Check page says why."
 msgstr "Gõ sai ở app nào đó? Trang Kiểm tra cho biết vì sao."
 
 #: settings/ngosen_settings/whats_new.py
-msgid "Steam types plain letters? Start it from a terminal with LC_CTYPE=zh_CN.UTF-8 steam; its menus keep your language."
-msgstr "Steam không gõ được tiếng Việt? Mở Steam từ terminal bằng lệnh LC_CTYPE=zh_CN.UTF-8 steam, giao diện vẫn giữ ngôn ngữ cũ."
+msgid "Steam types plain letters? The Check page can set it up; its menus keep your language."
+msgstr "Steam không gõ được tiếng Việt? Trang Kiểm tra chỉnh giúp được, giao diện vẫn giữ ngôn ngữ cũ."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "“Save typing log” in the top bar menu records what you type, to attach to a bug report."
