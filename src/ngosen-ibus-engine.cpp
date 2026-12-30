@@ -1302,7 +1302,7 @@ namespace ngosen {
         // click, so the watcher runs there too, as in the fcitx5 edition.
         return std::thread([&stop] {
             clicksWatched.store(true, std::memory_order_release);
-            watchX11PointerClicks(stop, [] {
+            const auto clicked = [] {
                 needEngineReset.store(true, std::memory_order_release);
                 g_mouse_clicked.store(true, std::memory_order_release);
                 const unsigned click = clicksSeen.fetch_add(1, std::memory_order_acq_rel) + 1;
@@ -1314,7 +1314,8 @@ namespace ngosen {
                         return G_SOURCE_REMOVE;
                     },
                     GUINT_TO_POINTER(click));
-            });
+            };
+            watchX11PointerClicks(stop, clicked, nullptr, &x11PressesTold);
             clicksWatched.store(false, std::memory_order_release);
         });
     }

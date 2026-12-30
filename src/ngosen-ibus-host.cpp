@@ -26,6 +26,7 @@ namespace ngosen {
     static_assert(modifier::Ctrl == IBUS_CONTROL_MASK);
 
     std::atomic<bool> clicksWatched{false};
+    std::atomic<bool> x11PressesTold{false};
 
     namespace {
         // IBus keycodes are evdev codes: KEY_BACKSPACE, KEY_TAB, KEY_RIGHT, KEY_LEFTSHIFT, KEY_ENTER.
@@ -243,7 +244,9 @@ namespace ngosen {
         // As in fcitx5, only XIM clients drop forwarded backspaces.
         f.shellPressesKeys = client_ == "xim" && shellPressesKeys();
         f.newerKeysOnly    = newerKeysOnly_;
-        f.password         = purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
+        // Other clients do not say whether they run under Wayland or Xwayland.
+        f.x11Window = client_ == "xim" || !isWaylandSession();
+        f.password  = purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
         // Chrome marks every field of an incognito window; that keeps the text out of logs, not out of typing.
         f.sensitive = (hints_ & IBUS_INPUT_HINT_PRIVATE) != 0;
         return f;
