@@ -194,11 +194,13 @@ class MacroTemplatesPageTest(unittest.TestCase):
         self.window.save_macros([], "")
         self.window.present()
         self.macros.templates_row.emit("activated")
+        # The page keeps the focus through its first layout.
+        settle(500)
         self.wait(self.page.key_row.get_focus_child)
         self.assertTrue(self.page.key_row.get_sensitive())
         self.assertIsNotNone(self.page.key_row.get_focus_child())
         self.window.show_page("quick")
-        settle()
+        self.wait(lambda: not self.page.page.get_mapped())
         self.assertEqual(self.store.macros, [])
         self.assertEqual(self.page.templates.drafts, [])
 
