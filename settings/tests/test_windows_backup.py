@@ -104,6 +104,12 @@ class WindowsBackupTest(UserFiles, unittest.TestCase):
         macros = ini.parse(read_text(self.paths.macros))[1]
         self.assertEqual(ini.read_list(macros, "Macro"), [("kg", "khô gà")])
 
+    def test_a_macro_of_several_lines_is_kept(self):
+        notes = self.bring(windows(macros=[{"key": "stk", "text": "Chào\r\n\tSTK 0123"}]))
+        macros = ini.parse(read_text(self.paths.macros))[1]
+        self.assertEqual(ini.read_list(macros, "Macro"), [("stk", "Chào\n\tSTK 0123")])
+        self.assertEqual(notes, [])
+
     def test_words_join_the_dictionary_in_use(self):
         self.bring(windows(words=["tbong", "việt"]))
         self.assertEqual(read_words(self.paths.dictionary), ["việt", "tbong"])

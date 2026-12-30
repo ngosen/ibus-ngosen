@@ -143,6 +143,14 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(store.macro_scopes, {"hn": "Vietnamese"})
         self.assertEqual(ini.parse(read_text(self.macros))[1]["Macro/2"]["Scope"], "Vietnamese")
 
+    def test_a_text_of_several_lines_comes_back_whole(self):
+        text = 'Chào anh,\n\n\tSTK: "0123" \\ VCB\nCảm ơn ạ'
+        store = self.store()
+        store.set_macros([("stk", text), ("ko", "không")], {"stk": "Vietnamese"})
+        self.assertIn('\nValue="Chào anh,\\n\\n\\tSTK: ', read_text(self.macros))
+        self.assertEqual(self.store().macros, [("stk", text), ("ko", "không")])
+        self.assertEqual(self.store().macro_scopes, {"stk": "Vietnamese"})
+
     def test_a_key_in_other_case_has_its_own_scope(self):
         store = self.store()
         store.set_macros([("hn", "Hà Nội"), ("HN", "HANOI")], {"HN": "English"})

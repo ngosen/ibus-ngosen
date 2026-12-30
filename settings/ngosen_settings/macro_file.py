@@ -2,7 +2,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Macro lists in the text file Unikey, EVKey and ibus-bamboo read: one `key:text` per line,
-read and written as the fcitx5 edition does."""
+read and written as the fcitx5 edition does.
+
+A text of several lines stays on its line, with EVKey's mark for each line break."""
 
 import os
 from typing import NamedTuple
@@ -39,6 +41,10 @@ class Merged(NamedTuple):
     macros: list
     added: int
     differing: list  # (key, text) from the file, for keys the user already had
+
+
+def plain_breaks(text):
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _decode(data, name):
@@ -82,9 +88,9 @@ def parse(text):
             continue
         key, found, value = line.partition(separator)
         key, value = key.strip(), value.strip()
-        # One line of the settings file holds each macro.
-        control = any((ord(c) < 32 and c != "\t") or c == EVKEY_LINE_BREAK for c in value)
-        if not found or not key or not value or control or not options.valid_macro_key(key):
+        value = value.replace(EVKEY_LINE_BREAK, "\n")
+        control = any(ord(c) < 32 and c not in "\t\n" for c in value)
+        if not value.strip("\n") or control or not options.valid_macro_key(key):
             skipped.append(number)
             continue
         macros.append((key, value))
@@ -147,7 +153,9 @@ def added_scopes(own, found):
 
 def write(path, macros, scopes=None):
     lines = [HEADER, *_scope_lines(macros, scopes or {})]
-    lines += [f"{key}:{text}" for key, text in macros]
+    for key, text in macros:
+        text = plain_breaks(text).replace("\n", EVKEY_LINE_BREAK)
+        lines.append(f"{key}:{text}")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
 

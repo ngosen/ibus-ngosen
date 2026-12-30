@@ -222,6 +222,15 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(read_text(self.paths.dictionary), "việt\nnam\n")
         self.assertFalse(os.path.exists(self.paths.english))
 
+    def test_a_macro_of_several_lines_comes_back_whole(self):
+        macros = [("stk", 'Chào anh,\n\n\tSTK: "0123" \\ VCB\nCảm ơn ạ')]
+        self.store.set_macros(macros)
+        path = os.path.join(self.home, "lines.json")
+        backup.export(self.engine, self.paths, path)
+        self.store.set_macros([])
+        self.restore(backup.load(path))
+        self.assertEqual(Store(self.engine, self.folder).macros, macros)
+
     def test_a_backup_from_before_fix_typos_moves_guessing_to_fixing(self):
         self.engine = UpgradingEngine(self.folder)
         self.restore(fcitx5_backup(GuessDiacritics="True"))

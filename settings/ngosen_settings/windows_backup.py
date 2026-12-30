@@ -6,7 +6,7 @@ does."""
 
 import json
 
-from . import options
+from . import macro_file, options
 from .i18n import _
 
 EDITION = "windows"
@@ -215,9 +215,8 @@ def _macros(items):
     rows = {}
     skipped = 0
     for item in items:
-        key, text = item["key"], item["text"]
-        # One line of the settings file holds each macro.
-        if not text or not options.valid_macro_key(key) or _has_control(text, "\t"):
+        key, text = item["key"], macro_file.plain_breaks(item["text"])
+        if not text or not options.valid_macro_key(key) or _has_control(text, "\t\n"):
             skipped += 1
         else:
             # The engine ignores case in keys; the last text wins.
