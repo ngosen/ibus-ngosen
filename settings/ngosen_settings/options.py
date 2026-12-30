@@ -365,10 +365,11 @@ OLD_PAGE_NAMES = {
 SEARCH_WORDS = {
     "ToggleKey": [N_("English"), N_("Vietnamese")],
     "DirectTyping": [N_("Sen"), N_("Preedit")],
-    "AutoNonVnRestore": [N_("Spelling"), N_("English")],
+    # The Vietnamese titles these two had, for people following an older guide.
+    "AutoNonVnRestore": [N_("Spelling"), N_("English"), "Tự khôi phục từ gõ sai"],
     "PreferEnglish": [N_("Spelling")],
     "FixMisspellings": [N_("Spelling")],
-    "FixTypos": [N_("Spelling")],
+    "FixTypos": [N_("Spelling"), "Sửa chữ gõ sai"],
     "EnableDictionary": [N_("Spelling")],
     "EnableMacro": ["macro"],
     "EnableCustomKeymap": ["Custom", N_("Keymap")],

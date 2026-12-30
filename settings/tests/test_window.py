@@ -570,6 +570,7 @@ class WindowTest(unittest.TestCase):
             ("add marks", "GuessDiacritics", win.advanced.page),
             ("learn from what", "LearnDiacritics", win.typing.page),
             ("fix mistyped", "FixTypos", win.typing.page),
+            ("sửa chữ gõ sai", "FixTypos", win.typing.page),
         ):
             with self.subTest(query):
                 results = [r for r in self.search(query) if hasattr(r, "found")]
