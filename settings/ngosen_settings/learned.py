@@ -242,6 +242,9 @@ def remove_files(file):
     folder = folder or "."
     recent = file + ".recent"
     corrections = file + ".corrections"
+    put_back = file + ".kept"
+    counts = file + ".put-back"
+    forgotten = file + ".forgotten"
     for each in (
         file,
         os.path.join(folder, f".{name}.tmp"),
@@ -249,6 +252,12 @@ def remove_files(file):
         recent + ".tmp",
         corrections,
         corrections + ".tmp",
+        put_back,
+        put_back + ".tmp",
+        counts,
+        counts + ".tmp",
+        forgotten,
+        forgotten + ".tmp",
     ):
         try:
             os.remove(each)
