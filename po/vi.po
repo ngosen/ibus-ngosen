@@ -574,8 +574,8 @@ msgid "You have your own Steam launcher. Start Steam with this command instead: 
 msgstr "Máy đã có lối tắt Steam riêng của bạn. Hãy mở Steam bằng lệnh này: {}"
 
 #: settings/ngosen_settings/system_check.py
-msgid "Steam gives keys to the input method only when it starts with a Chinese, Japanese or Korean character setting. Its menus keep your language; games started from Steam get the setting too."
-msgstr "Steam chỉ đưa phím cho bộ gõ khi được mở với thiết lập chữ Trung, Nhật hoặc Hàn. Giao diện vẫn giữ ngôn ngữ cũ; game mở từ Steam cũng nhận thiết lập này."
+msgid "Press Set up Steam, then quit Steam fully and open it again. Games started from Steam get this setting too."
+msgstr "Bấm Chỉnh Steam, rồi thoát hẳn Steam và mở lại. Game mở từ Steam cũng nhận thiết lập này."
 
 #: settings/ngosen_settings/system_check.py
 msgid "Set up Steam"

@@ -406,9 +406,8 @@ def _steam_findings(facts):
             INFO,
             title,
             _(
-                "Steam gives keys to the input method only when it starts with a Chinese, Japanese "
-                "or Korean character setting. Its menus keep your language; games started from "
-                "Steam get the setting too."
+                "Press Set up Steam, then quit Steam fully and open it again. Games started from "
+                "Steam get this setting too."
             ),
             SET_UP_STEAM,
         )
