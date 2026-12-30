@@ -11,6 +11,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Thêm
 
 - Trang **Kiểm tra máy** nay chỉnh giúp Steam để gõ được tiếng Việt trong cửa sổ Steam: bấm **Chỉnh Steam**, thoát hẳn Steam rồi mở lại từ menu ứng dụng. Bấm **Trả về như cũ** để bỏ. Chỉ có với Steam cài bằng gói của bản phân phối, chưa có với Flatpak và Snap. (#340)
+- Trang **Chữ đã học** có thêm những phần như bản fcitx5: **Chữ mới đã học** để tìm và quên từng chữ, **Chữ của tôi** để thêm chữ và cụm chữ không bao giờ phai (dùng chung với bản fcitx5), và nút lưu chữ đã học ra tệp hoặc nhập lại từ tệp. (#345)
+- Khi sao lưu có thể chọn **Kèm chữ Đoán dấu đã học**. Mục này bỏ trống sẵn vì chữ đã học có thể cho thấy câu bạn đã gõ. Khôi phục thì chữ được thêm vào, Hoàn tác không gỡ phần này. (#345)
 
 ### Thay đổi
 
@@ -37,6 +39,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Gõ tắt nhiều dòng trong ô soạn thảo của trang web trên Firefox nay xuống dòng đúng; trước đây các dòng có thể dính thành một. (#336, ngosen/ngosen#1706)
 - Gõ thêm một `e` (Telex) để bỏ dấu mũ trong từ tiếng Anh nay ra đúng từ: `keeep` ra `keep`, trước đây ra `kêep`. (#336, ngosen/ngosen#1709)
 - **Gõ Sen** trong cửa sổ Steam không còn mất chữ khi máy dùng IBus 1.5.32 đến 1.5.34, như Ubuntu 26.04: trước đây `việt` ra `vit`. Riêng Steam gõ theo kiểu gạch chân, chữ hiện khi gõ xong từ; các app khác giữ nguyên, và Steam trở lại Gõ Sen khi máy lên IBus 1.5.35. Vẫn phải mở Steam với `LC_CTYPE=zh_CN.UTF-8`. (#341, ibus/ibus#2896)
+- **Quên hết** khi Ngó Sen không chạy nay xoá cả danh sách chữ được giữ như đã gõ và chữ đã quên; trước đây các tệp này còn lại trên máy. (#345)
 
 ## [1.14.0-1] — 27/12/2026
 
