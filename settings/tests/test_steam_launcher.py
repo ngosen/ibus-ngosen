@@ -85,6 +85,8 @@ class SteamLauncherTest(unittest.TestCase):
         self.assertNotIn("LC_CTYPE", self.read(target))
         self.assertTrue(steam.take_back(self.env))
         self.assertEqual(os.readlink(self.user), target)
+        os.unlink(target)
+        self.assertEqual(steam.state(self.env), steam.MISSING)
 
     def test_debian_waits_for_the_first_run(self):
         # The package's launcher only installs Steam, which then links the real one.

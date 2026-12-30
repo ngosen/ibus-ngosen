@@ -87,6 +87,8 @@ def state(env):
     if not system:
         return MISSING
     if _debian_link(path):
+        if not _starts_steam(text):
+            return MISSING
         return ALREADY if _ready(text) else PLAIN
     if not os.path.lexists(path):
         # Before that first run Debian's launcher only installs Steam.
@@ -101,9 +103,7 @@ def set_up(env):
     if state(env) != PLAIN:
         return False
     path = user_launcher(env)
-    source = _read(path)
-    text = source if _starts_steam(source) else _system_launcher(env)
-    text = _EXEC.sub(rf"\1env {LC_CTYPE} ", text)
+    text = _EXEC.sub(rf"\1env {LC_CTYPE} ", _read(path) or _system_launcher(env))
     mark = f"X-NgoSen-Steam={_sum(text)} {_debian_link(path)}".rstrip()
     head = _MAIN_GROUP.search(text).start()
     head = text.index("\n", head) + 1
