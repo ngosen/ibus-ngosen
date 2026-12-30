@@ -865,6 +865,8 @@ def requested_page(argv):
 
 def main(engine_path, localedir, version):
     i18n.setup(localedir)
+    # IBus's GTK module reports this name on X11, which would be the script's.
+    GLib.set_prgname(APP_ID)
     # A second launch hands its arguments to the open window, which then shows the page asked for.
     app = Adw.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
 
