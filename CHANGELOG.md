@@ -12,6 +12,32 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - Trang **Kiểm tra máy** nay chỉnh giúp Steam để gõ được tiếng Việt trong cửa sổ Steam: bấm **Chỉnh Steam**, thoát hẳn Steam rồi mở lại từ menu ứng dụng. Bấm **Trả về như cũ** để bỏ. Chỉ có với Steam cài bằng gói của bản phân phối, chưa có với Flatpak và Snap. (#340)
 
+### Thay đổi
+
+- Hai mục dễ nhầm trong cài đặt có tên mới: **Sửa lỗi trượt phím** (trước là Sửa chữ gõ sai) và **Giữ nguyên từ không phải tiếng Việt** (trước là Tự khôi phục từ gõ sai). Cài đặt của bạn giữ nguyên. (#339, ngosen/ngosen#1770)
+
+### Sửa
+
+- Gõ dấu trong Minecraft Java không còn thừa chữ sau khi bấm Backspace: trước đây `aa` ra `aâ`, `trowif` ra `troơiời`. (#335, ngosen/ngosen#1736)
+- **Sửa lỗi trượt phím** trong Minecraft Java: bấm Backspace ngay sau khi chữ được sửa không còn xoá lố một chữ. Chỉ gặp khi bật đoán dấu trong terminal. (#336, ngosen/ngosen#1741)
+- Gõ tắt nhiều dòng ở kiểu gạch chân trong Firefox: rời ô giữa chừng thì các dòng còn lại không còn rơi sang ô kế tiếp. (#336, ngosen/ngosen#1741)
+- **Gõ Sen** trong VS Code trên GNOME Wayland: lỡ gõ thêm rồi xoá lùi về chữ trước thì nay sửa tiếp được chữ đó. (#337, ngosen/ngosen#1749)
+- Telex và VNI, bấm Backspace ngay sau dấu cách để sửa dấu: lỡ bỏ nhầm dấu thì nay bỏ lại được. Trước đây `được` sửa thành dấu huyền rồi sửa lại dấu nặng ra `duơcfj`. (#337, ngosen/ngosen#1764, ngosen/ngosen#1767)
+- Xoá lùi về chữ trước rồi gõ phím dấu nay đổi được dấu cả khi tắt **Cứu dấu**: `banf b`, xoá hai lần, gõ `s` ra `bán`. Chỉ có ở ô cho Ngó Sen đọc chữ. (#337, ngosen/ngosen#1766)
+- **Gõ Sen** trong Sublime Text và ở dòng lệnh bash, zsh, fish trong terminal: lỡ gõ thêm rồi xoá lùi về chữ trước thì nay sửa tiếp được chữ đó. Ví dụ `banf b`, xoá hai lần, gõ `s` ra `bán`. GNOME 50.0 đến 50.3 cần bật extension của Ngó Sen. (#339, ngosen/ngosen#1746, ngosen/ngosen#1779)
+- Telex: gõ đúp phím dấu để bỏ dấu trong từ tiếng Anh nay ra đúng từ thường dùng. Gõ `casse` ra `case`, `bussy` ra `busy`. (#339, ngosen/ngosen#1775)
+- Gõ mật khẩu trong **GNOME Terminal** trên GNOME Wayland, như khi chạy `sudo`, nay luôn giữ nguyên phím đã gõ; trước đây `vieetj` thành `việt`. (#337, ngosen/ngosen#1754)
+- **Sửa lỗi trượt phím** trong terminal của GNOME như Ptyxis, GNOME Terminal: bấm Backspace ngay sau khi bị sửa nay trả lại chữ đã gõ. Gõ `odc` ra `doc`, Backspace ra lại `odc`. (#336, ngosen/ngosen#1717)
+- Khi tắt **Giữ nguyên từ không phải tiếng Việt**, từ gõ tắt có phím dấu như `tysm` nay bung ngay; trước đây ra `tým` và phải gõ `tyssm` mới bung. (#336, ngosen/ngosen#1723)
+- Tên riêng và chữ tiếng Anh trong nội dung gõ tắt nay giữ nguyên khi bung. Trước đây khi bật **Sửa lỗi trượt phím**, chữ như `tbong` có thể bị đổi thành `trong`. (#336, ngosen/ngosen#1725)
+- Gõ đường dẫn trong thanh địa chỉ của Nautilus nay giữ nguyên như đã gõ; trước đây `/us` ra `/uú`. (#336, ngosen/ngosen#1732)
+- Từ gõ tắt có ký hiệu như `#dc` nay bung được khi gõ ngay đầu một ô vừa bấm vào, ở đầu dòng trong khung soạn của vài trang web, và trong Google Docs trên Chrome chạy Wayland. (#336, ngosen/ngosen#1705, ngosen/ngosen#1708)
+- Gõ tắt nhiều dòng trong ô chat Messenger và các trang dùng cùng khung soạn (Lexical) nay ra đủ các dòng khi phía trước đã có chữ; trước đây chỉ còn dòng đầu. Chrome trên X11 vẫn còn lỗi này. (#336, ngosen/ngosen#1706, ngosen/ngosen#1711, ngosen/ngosen#1712)
+- Gõ tiếp ngay sau một mẫu gõ tắt nhiều dòng trong Tiptap và Quill trên Chrome nay ra đúng chỗ; trước đây chữ gõ tiếp chèn vào giữa mẫu. Chrome trên X11 vẫn còn lỗi này. (#336, ngosen/ngosen#1706)
+- Gõ tắt nhiều dòng trong ô soạn thảo của trang web trên Firefox nay xuống dòng đúng; trước đây các dòng có thể dính thành một. (#336, ngosen/ngosen#1706)
+- Gõ thêm một `e` (Telex) để bỏ dấu mũ trong từ tiếng Anh nay ra đúng từ: `keeep` ra `keep`, trước đây ra `kêep`. (#336, ngosen/ngosen#1709)
+- **Gõ Sen** trong cửa sổ Steam không còn mất chữ khi máy dùng IBus 1.5.32 đến 1.5.34, như Ubuntu 26.04: trước đây `việt` ra `vit`. Riêng Steam gõ theo kiểu gạch chân, chữ hiện khi gõ xong từ; các app khác giữ nguyên, và Steam trở lại Gõ Sen khi máy lên IBus 1.5.35. Vẫn phải mở Steam với `LC_CTYPE=zh_CN.UTF-8`. (#341, ibus/ibus#2896)
+
 ## [1.14.0-1] — 27/12/2026
 
 Gõ Telex, `is` và `if` đứng riêng ra `í`, `ì`. Chuyển mã đoạn dài không còn mất chữ. Cài được trên NixOS. Dùng lõi

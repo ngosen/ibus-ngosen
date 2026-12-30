@@ -99,7 +99,7 @@ msgstr "Từ điển tuỳ chỉnh"
 
 #: settings/ngosen_settings/options.py
 msgid "Auto Restore Invalid Words"
-msgstr "Tự khôi phục từ gõ sai"
+msgstr "Giữ nguyên từ không phải tiếng Việt"
 
 #: settings/ngosen_settings/options.py
 msgid "Prefer English words with the same keys"
@@ -1221,7 +1221,7 @@ msgid "Learning runs on its own"
 msgstr "Học chữ chạy riêng"
 
 msgid "With Đoán dấu and Fix mistyped words both off, Ngó Sen keeps the words you type with marks on this computer and leaves everything as typed. This helps it add marks and fix typos more accurately when you turn those settings on. The “Learn from what you type” switch is on the Typing page."
-msgstr "Khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai, Ngó Sen vẫn lưu chữ có dấu bạn gõ trên máy này và giữ nguyên mọi chữ như bạn gõ. Nhờ vậy, Ngó Sen đoán dấu và sửa chữ gõ sai chính xác hơn khi bạn bật lại hai mục đó. Công tắc “Học từ chữ bạn gõ” nằm ở trang Gõ chữ."
+msgstr "Khi tắt cả Đoán dấu lẫn Sửa lỗi trượt phím, Ngó Sen vẫn lưu chữ có dấu bạn gõ trên máy này và giữ nguyên mọi chữ như bạn gõ. Nhờ vậy, Ngó Sen đoán dấu và sửa chữ gõ sai chính xác hơn khi bạn bật lại hai mục đó. Công tắc “Học từ chữ bạn gõ” nằm ở trang Gõ chữ."
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Vim mode: on"
@@ -1237,7 +1237,7 @@ msgstr "Ngó Sen học những chữ bạn gõ"
 
 #: src/ngosen-ibus-engine.cpp
 msgid "It keeps the words you type with marks on this computer and changes none of them, so that adding marks and fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the Typing page."
-msgstr "Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này, và không đổi chữ nào. Nhờ vậy khi bạn bật Đoán dấu hay Sửa chữ gõ sai, Ngó Sen đoán đúng hơn. Xem những gì đã học, quên hết hoặc tắt ở trang Gõ chữ."
+msgstr "Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này, và không đổi chữ nào. Nhờ vậy khi bạn bật Đoán dấu hay Sửa lỗi trượt phím, Ngó Sen đoán đúng hơn. Xem những gì đã học, quên hết hoặc tắt ở trang Gõ chữ."
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Đoán dấu adds marks as you type"
@@ -1823,7 +1823,7 @@ msgstr "Sửa lỗi hỏi, ngã"
 
 #: settings/ngosen_settings/options.py
 msgid "Fix mistyped words"
-msgstr "Sửa chữ gõ sai"
+msgstr "Sửa lỗi trượt phím"
 
 #: settings/ngosen_settings/options.py
 msgid "Fixing typos"
@@ -1939,7 +1939,7 @@ msgstr "Đã tắt Ký hiệu LaTeX trong {}."
 
 #: settings/ngosen_settings/options.py
 msgid "Not in the mode menu while Auto Restore Invalid Words is off."
-msgstr "Không có trong menu chế độ khi Tự khôi phục từ gõ sai đang tắt."
+msgstr "Không có trong menu chế độ khi “Giữ nguyên từ không phải tiếng Việt” đang tắt."
 
 #: settings/ngosen_settings/mode_page.py
 msgid "On in {}"
@@ -2001,7 +2001,7 @@ msgstr "Ít sửa nhầm hơn"
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Fixing mistyped words keeps app names such as zalo and ibus, chat words such as kk and vcl, and names such as cô An as typed. Chat abbreviations add onl, đh, ktx and stk."
-msgstr "Sửa chữ gõ sai giữ nguyên tên app như zalo và ibus, chữ chat như kk và vcl, và tên riêng như cô An. Bung chữ viết tắt khi chat có thêm onl, đh, ktx và stk."
+msgstr "Sửa lỗi trượt phím giữ nguyên tên app như zalo và ibus, chữ chat như kk và vcl, và tên riêng như cô An. Bung chữ viết tắt khi chat có thêm onl, đh, ktx và stk."
 
 #: settings/ngosen_settings/windows_backup.py
 msgid "A newer Ngó Sen for Windows made this file; update Ngó Sen, then restore it again."
@@ -2129,7 +2129,7 @@ msgstr "Từ điển tuỳ chỉnh…"
 
 #: settings/ngosen_settings/options.py
 msgid "Words Auto Restore leaves as you type them, such as names."
-msgstr "Chữ mà Tự khôi phục từ gõ sai để nguyên như bạn gõ, như tên riêng."
+msgstr "Chữ được “Giữ nguyên từ không phải tiếng Việt” để nguyên như bạn gõ, như tên riêng."
 
 #: settings/ngosen_settings/options.py
 msgid "Custom keymap…"
@@ -2197,7 +2197,7 @@ msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán h�
 
 #: settings/ngosen_settings/options.py
 msgid "This goes on while adding marks and fixing typos are off. Never in password fields."
-msgstr "Việc này vẫn chạy khi đang tắt Đoán dấu và Sửa chữ gõ sai. Không học ô mật khẩu."
+msgstr "Việc này vẫn chạy khi đang tắt Đoán dấu và Sửa lỗi trượt phím. Không học ô mật khẩu."
 
 #: settings/ngosen_settings/options.py
 msgid "Learn more"
@@ -2267,7 +2267,7 @@ msgstr "Cửa sổ cài đặt gọn hơn"
 
 #: settings/ngosen_settings/whats_new.py
 msgid "The window now has seven pages, as in the fcitx5 edition. Typing starts by saying whether Ngó Sen is running, then fixing mistyped words and learning; Quick typing holds macros, chat abbreviations and short typing; the rest of Advanced, Đoán dấu included, sits in groups you open when you need them. Your settings stay as they were, apart from a few options that were removed."
-msgstr "Cửa sổ nay còn 7 trang như bản fcitx5. Trang Gõ chữ mở đầu bằng dòng cho biết Ngó Sen đang chạy hay chưa, rồi tới Sửa chữ gõ sai và Học từ chữ bạn gõ. Trang Gõ nhanh gom gõ tắt, chữ viết tắt khi chat và Gõ ngắn. Các mục còn lại ở trang Nâng cao, kể cả Đoán dấu, được gom thành nhóm, mở khi cần. Cài đặt của bạn vẫn giữ nguyên, trừ vài mục đã bỏ."
+msgstr "Cửa sổ nay còn 7 trang như bản fcitx5. Trang Gõ chữ mở đầu bằng dòng cho biết Ngó Sen đang chạy hay chưa, rồi tới Sửa lỗi trượt phím và Học từ chữ bạn gõ. Trang Gõ nhanh gom gõ tắt, chữ viết tắt khi chat và Gõ ngắn. Các mục còn lại ở trang Nâng cao, kể cả Đoán dấu, được gom thành nhóm, mở khi cần. Cài đặt của bạn vẫn giữ nguyên, trừ vài mục đã bỏ."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "A new group on the Quick typing page, with two settings that are both off, for Telex and VNI. khoog (VNI kho6g) gives không, and zi gives đi. A few English words change too, such as log to long. If you turned them on in the fcitx5 edition, they come along."

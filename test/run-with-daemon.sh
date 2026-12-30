@@ -35,6 +35,10 @@ if [ -z "$NGOSEN_TEST_NO_X" ]; then
     done
     export DISPLAY=":$(cat "$tmp/display")"
 fi
+# As under Xwayland, where the engine reads the class of the focused X window.
+if [ -n "$NGOSEN_TEST_XWAYLAND" ]; then
+    export XDG_SESSION_TYPE=wayland WAYLAND_DISPLAY=ngosen-test
+fi
 ibus-daemon --address="$IBUS_ADDRESS" --panel=disable --emoji-extension=disable --xim=false --config=disable --cache=none &
 daemon=$!
 trap 'kill $daemon $xvfb 2>/dev/null; rm -rf "$tmp"' EXIT
