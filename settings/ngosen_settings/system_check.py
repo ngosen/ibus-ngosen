@@ -149,7 +149,8 @@ def steps(facts):
                 "ibus start",
             )
         # The fcitx5 edition's files are often why IBus does not get the session.
-        return [first] + leftovers
+        steam = _steam_findings(facts) if facts.steam == steam_launcher.OURS else []
+        return [first] + leftovers + steam
     found = [Finding(OK, _("IBus is running"))]
     if facts.engine_replaced:
         found.append(_restart_finding(_("IBus still runs Ngó Sen from before the update")))

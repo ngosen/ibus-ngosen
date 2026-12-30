@@ -17,6 +17,7 @@ LC_CTYPE = "LC_CTYPE=zh_CN.UTF-8"
 DEBIAN_LAUNCHER = os.path.join("deb-installer", LAUNCHER)
 _EXEC = re.compile(r"^(Exec\s*=\s*)", re.M)
 _CJK = re.compile(r"^Exec\s*=.*\bLC_(?:CTYPE|ALL)=(?:zh|ja|ko)_", re.M)
+_DEBIAN_EXEC = re.compile(r"^Exec\s*=\s*/usr/games/steam\b", re.M)
 _MAIN_GROUP = re.compile(r"^\[Desktop Entry\][ \t]*\n(?:(?!\[).*\n?)*", re.M)
 # Holds the checksum of the rest of the file, and the link the copy replaced.
 _MARK = re.compile(r"^X-NgoSen-Steam=(\w+) ?(.*)\n", re.M)
@@ -85,8 +86,13 @@ def state(env):
     system = _system_launcher(env)
     if not system:
         return MISSING
-    if not os.path.lexists(path) or _debian_link(path):
-        return ALREADY if _ready(text or system) else PLAIN
+    if _debian_link(path):
+        return ALREADY if _ready(text) else PLAIN
+    if not os.path.lexists(path):
+        # Before that first run Debian's launcher only installs Steam.
+        if _DEBIAN_EXEC.search(system):
+            return MISSING
+        return ALREADY if _ready(system) else PLAIN
     return ALREADY if _ready(text) else CUSTOM
 
 

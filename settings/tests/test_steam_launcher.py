@@ -14,12 +14,12 @@ from tests.test_window import FakeSources
 
 PACKAGE = """[Desktop Entry]
 Name=Steam
-Exec=/usr/games/steam %U
+Exec=/usr/bin/steam %U
 Actions=Store;
 
 [Desktop Action Store]
 Name=Store
-Exec=/usr/games/steam steam://store
+Exec=/usr/bin/steam steam://store
 """
 
 
@@ -51,8 +51,8 @@ class SteamLauncherTest(unittest.TestCase):
         self.assertTrue(steam.set_up(self.env))
         self.assertEqual(steam.state(self.env), steam.OURS)
         text = self.read(self.user)
-        self.assertIn("\nExec=env LC_CTYPE=zh_CN.UTF-8 /usr/games/steam %U\n", text)
-        self.assertIn("\nExec=env LC_CTYPE=zh_CN.UTF-8 /usr/games/steam steam://store\n", text)
+        self.assertIn("\nExec=env LC_CTYPE=zh_CN.UTF-8 /usr/bin/steam %U\n", text)
+        self.assertIn("\nExec=env LC_CTYPE=zh_CN.UTF-8 /usr/bin/steam steam://store\n", text)
         self.assertEqual(text.splitlines()[0], "[Desktop Entry]")
         self.assertEqual(self.read(self.package), PACKAGE)
         self.assertEqual(os.listdir(os.path.dirname(self.user)), [steam.LAUNCHER])
@@ -86,6 +86,12 @@ class SteamLauncherTest(unittest.TestCase):
         self.assertTrue(steam.take_back(self.env))
         self.assertEqual(os.readlink(self.user), target)
 
+    def test_debian_waits_for_the_first_run(self):
+        # The package's launcher only installs Steam, which then links the real one.
+        self.write(self.package, "[Desktop Entry]\nName=Install Steam\nExec=/usr/games/steam %U\n")
+        self.assertEqual(steam.state(self.env), steam.MISSING)
+        self.assertFalse(steam.set_up(self.env))
+
     def test_a_link_of_the_user_is_never_touched(self):
         target = os.path.join(self.env["HOME"], "dotfiles", steam.LAUNCHER)
         self.write(target, PACKAGE)
@@ -102,9 +108,7 @@ class SteamLauncherTest(unittest.TestCase):
         self.assertFalse(os.path.lexists(self.user))
 
     def test_an_action_alone_does_not_make_steam_ready(self):
-        text = PACKAGE.replace(
-            "Exec=/usr/games/steam steam:", "Exec=env LC_CTYPE=zh_CN.UTF-8 steam:"
-        )
+        text = PACKAGE.replace("Exec=/usr/bin/steam steam:", "Exec=env LC_CTYPE=zh_CN.UTF-8 steam:")
         self.write(self.user, text)
         self.assertEqual(steam.state(self.env), steam.CUSTOM)
 
@@ -156,6 +160,12 @@ class SteamStepTest(unittest.TestCase):
             (step,) = self.step(state)
             self.assertEqual((step.level, step.action), expected)
         self.assertEqual(self.step(steam.MISSING), [])
+
+    def test_can_be_taken_back_while_ibus_is_stopped(self):
+        found = sc.steps(facts(ibus_running=False, steam=steam.OURS))
+        self.assertIn(sc.RESET_STEAM, [f.action for f in found])
+        found = sc.steps(facts(ibus_running=False, steam=steam.PLAIN))
+        self.assertNotIn(sc.SET_UP_STEAM, [f.action for f in found])
 
     def test_own_launcher_gets_the_command_to_copy(self):
         (step,) = self.step(steam.CUSTOM)
