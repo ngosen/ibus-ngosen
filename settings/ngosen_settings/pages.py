@@ -632,7 +632,11 @@ class MacroPage:
         self.on_list_change([(k, v) for k, v in self.store.macros if k != key], key)
 
     def _open_template(self, key, scope=None):
+        # The text typed before the key turned out to be a template's is not saved anywhere.
+        typed = self._set_aside
         self._clear_editor()
+        if typed:
+            self.value_row.set_text(typed)
         # A scope not picked here must not undo one picked there and not saved yet.
         self.open_templates().open_key(
             key, scope=scope if scope != self.store.scope_of(key) else None

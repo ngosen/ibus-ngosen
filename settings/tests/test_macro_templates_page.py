@@ -163,6 +163,15 @@ class MacroTemplatesPageTest(unittest.TestCase):
         page.list.select_row(page.list.get_row_at_index(1))
         self.assertFalse(buffer.get_can_undo())
 
+    def test_a_text_typed_before_the_key_of_a_template_stays(self):
+        self.macros.value_row.set_text("số tài khoản")
+        self.macros.key_row.set_text("stk")
+        self.macros.add_button.emit("clicked")
+        self.assertIs(self.shown(), self.page.page)
+        self.assertEqual(self.macros.key_row.get_text(), "")
+        self.assertEqual(self.macros.value_row.get_text(), "số tài khoản")
+        self.assertTrue(self.macros.value_row.get_editable())
+
     def test_the_scope_picked_goes_along(self):
         self.macros.key_row.set_text("stk")
         self.macros.scope_row.set_selected(2)
