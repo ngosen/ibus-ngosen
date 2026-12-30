@@ -2530,6 +2530,12 @@ msgid "Could not read your words: {}"
 msgstr "Không đọc được chữ của bạn: {}"
 
 #: settings/ngosen_settings/learned.py
+msgid "{} is not UTF-8 text"
+msgstr "{} không phải văn bản UTF-8"
+
+msgid "the first line of {} must be “{}”"
+msgstr "dòng đầu của {} phải là “{}”"
+
 msgid "Could not save your words: {}"
 msgstr "Không lưu được chữ của bạn: {}"
 

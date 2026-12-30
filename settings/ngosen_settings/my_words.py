@@ -6,8 +6,11 @@
 The engine reads it beside what Đoán dấu learned, as the fcitx5 edition does, so both editions
 share it."""
 
+import errno
 import os
 import tempfile
+
+from .i18n import _
 
 # The first line of the file, as the engine reads it.
 HEADER = "ngosen-my-words 1"
@@ -48,11 +51,19 @@ def text(phrases):
 
 
 def read(file):
+    """The phrases of the file. An OSError when it holds something else, as writing what could be
+    read of it would lose the rest."""
     try:
-        with open(file, encoding="utf-8", errors="replace") as f:
-            return parse(f.read())
+        # Some editors put a byte order mark first.
+        with open(file, encoding="utf-8-sig") as f:
+            saved = f.read()
     except FileNotFoundError:
         return []
+    except UnicodeDecodeError as e:
+        raise OSError(errno.EINVAL, _("{} is not UTF-8 text").format(file)) from e
+    if saved.strip() and not is_file(saved):
+        raise OSError(errno.EINVAL, _("the first line of {} must be “{}”").format(file, HEADER))
+    return parse(saved)
 
 
 def write(file, phrases):
