@@ -101,8 +101,10 @@ namespace ngosen {
             if (microVersionForTest >= 0)
                 return microVersionForTest;
             static const int version = [] {
+                // Without PIE, &ibus_init points into the engine itself.
+                void*   init = dlsym(RTLD_NEXT, "ibus_init");
                 Dl_info library{};
-                if (dladdr(reinterpret_cast<void*>(&ibus_init), &library) == 0 || library.dli_fname == nullptr)
+                if (init == nullptr || dladdr(init, &library) == 0 || library.dli_fname == nullptr)
                     return 0;
                 UniqueCPtr<char> path(realpath(library.dli_fname, nullptr));
                 return path ? ibusMicroVersion(path.get()) : 0;
@@ -333,8 +335,10 @@ namespace ngosen {
         // Some apps draw a preedit without attributes as plain text, which looks already typed.
         if (length > 0)
             ibus_text_append_attribute(text, IBUS_ATTR_TYPE_UNDERLINE, IBUS_ATTR_UNDERLINE_SINGLE, 0, length);
-        // The app commits the preedit itself when it resets or loses focus, so no word is lost.
-        ibus_engine_update_preedit_text_with_mode(engine_, text, length, length > 0, IBUS_ENGINE_PREEDIT_COMMIT);
+        // The app commits the preedit itself when it resets or loses focus, so no word is lost. Steam keeps the
+        // word on a click too, and would get it twice if ibus-x11 also committed it.
+        const auto mode = losesLetters_ ? IBUS_ENGINE_PREEDIT_CLEAR : IBUS_ENGINE_PREEDIT_COMMIT;
+        ibus_engine_update_preedit_text_with_mode(engine_, text, length, length > 0, mode);
     }
 
     void IBusHost::refreshPanel() {
