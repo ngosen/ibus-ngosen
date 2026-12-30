@@ -164,6 +164,8 @@ class Window(Adw.ApplicationWindow):
         self.parents[self.learned.page] = self.typing.page
         self.named_pages["learned"] = self.learned.page
         stack.add_titled(self.templates.page, None, _("Your macros"))
+        # Not the page's unmap: newer libadwaita also sends one while it first lays the page out.
+        stack.connect("notify::visible-child", self._leave_templates)
         self.parents[self.templates.page] = self.quick.page
         self.named_pages["templates"] = self.templates.page
         for name, page, title in (
@@ -344,6 +346,10 @@ class Window(Adw.ApplicationWindow):
             page = holder
         self.stack.set_visible_child(page)
         self.split.set_show_content(True)
+
+    def _leave_templates(self, stack, _property):
+        if stack.get_visible_child() is not self.templates.page:
+            self.templates.leave()
 
     def _open_templates(self):
         self.templates.show_list()

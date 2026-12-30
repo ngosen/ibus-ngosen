@@ -63,7 +63,6 @@ class MacroTemplatesPage:
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(NARROW))
         narrow.add_setter(self.split, "collapsed", True)
         self.page.add_breakpoint(narrow)
-        self.page.connect("unmap", lambda _w: self._leave())
         self.refresh()
 
     def _list_pane(self):
@@ -317,11 +316,8 @@ class MacroTemplatesPage:
             self.draft.scope = SCOPES[self.scope_row.get_selected()]
             self.commit()
 
-    def _leave(self):
-        # Newer libadwaita also unmaps the page for a moment while it lays it out, still shown.
-        holder = self.page.get_parent()
-        if isinstance(holder, Adw.ViewStack) and holder.get_visible_child() is self.page:
-            return
+    def leave(self):
+        """Saves what is typed and drops a macro left blank, once another page shows."""
         self.commit()
         self.templates.drop_blank()
         self._fill()
