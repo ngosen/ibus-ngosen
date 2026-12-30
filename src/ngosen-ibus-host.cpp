@@ -9,6 +9,7 @@
 #include "ngosen-ibus-primary.h"
 
 #include "ngosen-app-quirks.h"
+#include "ngosen-go-object.h"
 #include "ngosen-ibus-shell.h"
 #include "ngosen-keysym.h"
 #include "ngosen-log.h"
@@ -16,6 +17,9 @@
 #include "ngosen-xtest.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <dlfcn.h>
 
 namespace ngosen {
 
@@ -89,6 +93,46 @@ namespace ngosen {
                 (windowClass.size() > Suffix && g_ascii_strcasecmp(windowClass.c_str() + windowClass.size() - Suffix, ".exe") == 0);
         }
     } // namespace
+
+    namespace {
+        int microVersionForTest = -1;
+
+        int runningIBusMicroVersion() {
+            if (microVersionForTest >= 0)
+                return microVersionForTest;
+            static const int version = [] {
+                Dl_info library{};
+                if (dladdr(reinterpret_cast<void*>(&ibus_init), &library) == 0 || library.dli_fname == nullptr)
+                    return 0;
+                UniqueCPtr<char> path(realpath(library.dli_fname, nullptr));
+                return path ? ibusMicroVersion(path.get()) : 0;
+            }();
+            return version;
+        }
+
+        // ibus-x11 drops some letters committed alone (ibus/ibus#2896).
+        bool ximDropsLetters() {
+            const int version = runningIBusMicroVersion();
+            return version >= 32 && version <= 34;
+        }
+
+        bool isSteamWindowClass(const std::string& windowClass) {
+            return windowClass == "steam" || windowClass == "steamwebhelper";
+        }
+    } // namespace
+
+    int ibusMicroVersion(const std::string& libraryPath) {
+        // libtool names it 5.0.(100 * minor + micro).
+        const size_t suffix = libraryPath.rfind(".so.5.0.5");
+        int          micro  = 0;
+        if (suffix == std::string::npos || sscanf(libraryPath.c_str() + suffix, ".so.5.0.5%2d", &micro) != 1)
+            return 0;
+        return micro;
+    }
+
+    void setIBusMicroVersionForTest(int version) {
+        microVersionForTest = version;
+    }
 
     void IBusHost::commitText(const std::string& text) {
         ibus_engine_commit_text(engine_, ibus_text_new_from_string(text.c_str()));
@@ -215,6 +259,7 @@ namespace ngosen {
         if (client_ == "xim" && isWineWindowClass(xFocusedWindowClass()))
             windowClass_ = "wine";
         newerKeysOnly_ = client_ == "xim" && xFocusTakesOnlyNewerKeys();
+        losesLetters_  = client_ == "xim" && ximDropsLetters() && isSteamWindowClass(xFocusedWindowClass());
     }
 
     Field IBusHost::field() const {
@@ -234,7 +279,8 @@ namespace ngosen {
         // As in the fcitx5 edition, every field types straight in unless the Shell drops the keys; an app that
         // goes wrong is switched to the underline from the mode menu.
         const bool keysDropped = client_ == "gnome-shell" && !shellDeliversKeys();
-        f.sendsNoKeys          = keysDropped;
+        // Whole words get past the IBus fault that drops letters; other X11 apps keep typing straight in.
+        f.sendsNoKeys          = keysDropped || (direct_ && losesLetters_);
         f.preeditFallback      = direct_ && keysDropped && f.preedit;
         // With the underline or in English deleting through the text still reaches the app, so an edit of
         // committed text goes that way. The Shell maps it onto the text last reported: a field with none, a

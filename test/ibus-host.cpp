@@ -90,6 +90,34 @@ namespace {
         setXSendSenderForTest({});
     }
 
+    // ibus-x11 1.5.32 to 1.5.34 drops some letters committed alone (ibus/ibus#2896).
+    void testSteamKeepsItsLetters() {
+        check(ibusMicroVersion("/usr/lib/x86_64-linux-gnu/libibus-1.0.so.5.0.534") == 34, "the library's file name gives its version");
+        check(ibusMicroVersion("/usr/lib/libibus-1.0.so.5") == 0 && ibusMicroVersion("") == 0, "a name without the version gives none");
+        IBusEngine  engine{};
+        IBusHost    host(&engine);
+        std::string windowClass;
+        setXFocusedClassForTest([&windowClass] { return windowClass; });
+        const auto underlines = [&](int version, const char* window, const char* client = "xim") {
+            setIBusMicroVersionForTest(version);
+            windowClass = window;
+            host.setClient(client);
+            return host.field().sendsNoKeys;
+        };
+        host.setDirectTyping(true);
+        for (const char* steam : {"steam", "steamwebhelper"}) {
+            check(underlines(32, steam) && underlines(34, steam), "Steam types in the preedit while IBus drops letters");
+            check(!underlines(31, steam) && !underlines(35, steam) && !underlines(0, steam), "Steam types straight in with any other IBus");
+        }
+        for (const char* other : {"xterm", "steam_app_489830", "steam_proton", ""})
+            check(!underlines(34, other), "other X11 apps keep typing straight in");
+        check(!underlines(34, "steam", "gtk3-im:steam"), "only what ibus-x11 relays is affected");
+        host.setDirectTyping(false);
+        check(!underlines(34, "steam"), "the preedit mode stays as it is");
+        setXFocusedClassForTest({});
+        setIBusMicroVersionForTest(-1);
+    }
+
     // Minecraft drops the time 0 of keys forwarded through ibus-x11, on X11 and Xwayland alike.
     void testTimedKeys() {
         struct Sent {
@@ -346,6 +374,7 @@ int main() {
     unsetenv("WAYLAND_DISPLAY");
     testXTest();
     testXSend();
+    testSteamKeepsItsLetters();
     testTimedKeys();
     testShellFields();
     testShellAddressBar();
