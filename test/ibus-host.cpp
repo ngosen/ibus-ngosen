@@ -353,6 +353,37 @@ namespace {
         check(IBusResources(paths).ownWords() != 0, "the user's words are read with guessing and fixing off");
     }
 
+    using Answer = std::pair<std::string, std::string>;
+
+    // The settings load only between words, and the window asks right after it saves one.
+    void testAsksWithTheTableClosed(const fs::path& root) {
+        const SettingsPaths paths = pathsIn(root);
+        fs::create_directories(paths.configDir);
+        const fs::path    settings = fs::path(paths.configDir) / "ngosen.conf";
+        const std::string off      = "GuessDiacritics=False\nFixTypos=False\nLearnDiacritics=False\nFixMisspellings=False\n";
+        const std::string saved    = "timsen-personal 1\n1\t5\tblorpt\n";
+        std::ofstream(settings) << off;
+        IBusResources resources(paths);
+        check(resources.answerAsk("LearnedNewWords", "") == Answer{"false", ""}, "new words: none to list with learning off");
+        check(resources.answerAsk("ForgetLearnedWord", "blorpt") == Answer{"closed", ""}, "new words: none to forget with learning off");
+        check(resources.answerAsk("ImportLearned", saved) == Answer{"closed", ""}, "new words: a file is not taken in with learning off");
+        check(resources.answerAsk("ReloadMyWords", "") == Answer{"closed", ""}, "own words: no file, nothing to open");
+        std::ofstream(settings) << off << "LearnDiacritics=True\n";
+        check(resources.answerAsk("ImportLearned", saved) == Answer{"imported", ""}, "new words: a file is taken in once learning is saved as on");
+        check(resources.answerAsk("LearnedNewWords", "").second.find("blorpt\t5") != std::string::npos, "new words: what was taken in is listed");
+    }
+
+    // The settings window writes the file, then asks the engine to read it.
+    void testTheFirstOwnWordOpensTheTable(const fs::path& root) {
+        const SettingsPaths paths = pathsIn(root);
+        fs::create_directories(paths.configDir);
+        std::ofstream(fs::path(paths.configDir) / "ngosen.conf") << "GuessDiacritics=False\nFixTypos=False\nLearnDiacritics=False\nFixMisspellings=False\n";
+        IBusResources resources(paths);
+        std::ofstream(fs::path(paths.dataDir) / "my-words") << "ngosen-my-words 1\nbarre\n";
+        check(resources.answerAsk("ReloadMyWords", "") == Answer{"loaded", ""}, "own words: the first one is read with learning off");
+        check(resources.ownWords() != 0, "own words: the first one opens the table");
+    }
+
     // The core ends the word on a key with a modifier.
     void testShiftForCharacters() {
         const auto shortcut = [](guint sym, guint state) { return IBusKeyPress(sym, 0, state).hasModifier(); };
@@ -391,6 +422,8 @@ int main() {
         return 2;
     testSeesClicks(fs::path(dir) / "clicks");
     testOwnWordsWithGuessingOff(fs::path(dir) / "own-words");
+    testAsksWithTheTableClosed(fs::path(dir) / "asks");
+    testTheFirstOwnWordOpensTheTable(fs::path(dir) / "first-word");
     fs::remove_all(dir);
     testShiftForCharacters();
     if (failures == 0)

@@ -186,6 +186,9 @@ class LearnedTest(unittest.TestCase):
             "learned-diacritics",
             "learned-diacritics.corrections",
             "learned-diacritics.recent",
+            "learned-diacritics.kept",
+            "learned-diacritics.put-back",
+            "learned-diacritics.forgotten",
             "learned-diacritics.broken.2",
         ):
             self.write(name, "x")

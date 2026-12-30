@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest import mock
 
-from ngosen_settings import ini, keymap, options
+from ngosen_settings import ini, keymap, learned, my_words, options
 from ngosen_settings.store import Store, read_text, write_text
 
 try:
@@ -130,6 +130,8 @@ class WindowTest(unittest.TestCase):
         Adw.init()
         window.i18n._translation = Vietnamese()
         self.folder = tempfile.mkdtemp()
+        # What the user learned here must not reach a test, nor a test it.
+        os.environ["XDG_DATA_HOME"] = os.path.join(self.folder, "data")
         write_text(os.path.join(self.folder, "ngosen.conf"), "FreeMarking=True\nFutureKey=kept\n")
         write_text(os.path.join(self.folder, "bundled.dict"), "việt\nnam\n")
         self.store = Store(FakeEngine(self.folder), self.folder)
@@ -144,6 +146,7 @@ class WindowTest(unittest.TestCase):
             "SaveLearned": ("unchanged", ""),
             "LearnedCorrections": ("true", "cvais\tcái\n"),
             "DropCorrection": ("dropped", ""),
+            "LearnedNewWords": ("true", "côg\t2\ngemini\t5"),
             "ChatShorthandList": ("true", "ko\tkhông\ndc\tđược\tkept\n"),
             "ExpandShorthandAgain": ("true", ""),
             "KeepShorthandAsTyped": ("true", ""),
@@ -912,6 +915,55 @@ class WindowTest(unittest.TestCase):
         win.show_page("convert")
         self.settle(lambda: False, 0.3)
         self.assertEqual(self.asked[asked:], [])
+
+    def test_new_words_are_listed_found_and_forgotten(self):
+        section = self.window.learned.learned_words
+        self.answers["ForgetLearnedWord"] = ("forgotten", "")
+        self.window.learned.show_learned()
+        self.assertEqual(section.list.get_subtitle(), "New words learned: 2.")
+        self.assertEqual([row.get_title() for row in section.word_rows], ["côg", "gemini"])
+        section.search.set_text("CÔ")
+        self.assertEqual([row.get_title() for row in section.word_rows], ["côg"])
+        section.forget("côg")
+        self.assertIn(("ForgetLearnedWord", "côg"), self.asked)
+        self.assertIn("learned again", self.window.toast.get_title())
+
+    def test_new_words_say_why_they_are_not_shown(self):
+        section = self.window.learned.learned_words
+        self.answers["LearnedNewWords"] = ("false", "")
+        self.window.learned.show_learned()
+        self.assertEqual(section.list.get_subtitle(), "Turn on learning to see the new words.")
+        self.assertFalse(section.list.get_enable_expansion())
+
+    def test_own_words_are_added_and_removed(self):
+        section = self.window.learned.learned_words
+        self.answers["ReloadMyWords"] = ("loaded", "")
+        section.phrase.set_text("công ty  Ngó Sen")
+        section.phrase.emit("entry-activated")
+        self.assertEqual(my_words.read(my_words.path()), ["công ty Ngó Sen"])
+        self.assertIn(("ReloadMyWords", ""), self.asked)
+        self.assertEqual(section.phrase.get_text(), "")
+        self.assertEqual([row.get_title() for row in section.phrase_rows], ["công ty Ngó Sen"])
+        section.remove("công ty Ngó Sen")
+        self.assertEqual(my_words.read(my_words.path()), [])
+        self.assertEqual(section.phrase_rows, [])
+
+    def test_a_file_of_learned_words_saved_here_adds_back(self):
+        section = self.window.learned.learned_words
+        saved = "timsen-personal 1\n1\t5\tzorvek\n"
+        os.makedirs(os.path.dirname(learned.learned_path()))
+        write_text(learned.learned_path(), saved)
+        target = os.path.join(self.folder, "learned.json")
+        section.export_to(target)
+        self.assertIn("Saved what Đoán dấu learned", self.window.toast.get_title())
+        self.assertEqual(learned.load(target)["dictionary"], saved)
+        self.answers["ImportLearned"] = ("imported", "")
+        section.import_from(target)
+        self.assertEqual(self.window.toast.get_title(), "Added what the file holds.")
+        self.assertIn(("ImportLearned", saved), self.asked)
+        write_text(target, "{}")
+        section.import_from(target)
+        self.assertIn("not a file of learned words", self.window.toast.get_title())
 
     def test_forget_asks_first(self):
         page = self.window.learned
