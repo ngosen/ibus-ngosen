@@ -11,6 +11,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Thêm
 
 - Trang **Kiểm tra máy** nay chỉnh giúp Steam để gõ được tiếng Việt trong cửa sổ Steam: bấm **Chỉnh Steam**, thoát hẳn Steam rồi mở lại từ menu ứng dụng. Bấm **Trả về như cũ** để bỏ. Chỉ có với Steam cài bằng gói của bản phân phối, chưa có với Flatpak và Snap. (#340)
+- Trang **Kiểm tra máy** có phần **Test một app**: gõ câu mẫu trong app, lưu nhật ký gõ rồi đọc ở đây để biết app nhận đúng hay sai. Kết quả đi kèm khi gửi báo lỗi. (#PRNUM)
+- Trang **Kiểm tra máy** nay cho biết máy có bật repo Ngó Sen để nhận version mới không; chưa bật thì có link hướng dẫn. (#PRNUM)
 
 ### Thay đổi
 

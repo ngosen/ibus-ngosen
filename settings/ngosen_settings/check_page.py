@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gdk, GLib, Gtk
 
-from . import system_check
+from . import system_check, typing_log
 from .gnome_sources import GnomeSources, custom_binding  # noqa: F401
 from .i18n import _
 
@@ -58,6 +58,7 @@ class CheckPage:
         self.on_count = on_count
         self.fixes = system_check.Fixes(sources, config_dir=config_dir)
         self.rows = []
+        self.app_test = None
         page = Adw.PreferencesPage(
             title=_("Check my machine"), icon_name="preferences-system-symbolic"
         )
@@ -65,6 +66,7 @@ class CheckPage:
         self.steps = Adw.PreferencesGroup(title=_("Steps to type Vietnamese"))
         page.add(self.steps)
         page.add(self._try_group())
+        page.add(self._app_test_group())
         page.add(self._send_group())
         self.page = page
         self.run()
@@ -83,6 +85,13 @@ class CheckPage:
         buttons.append(self.fix_all_btn)
         buttons.append(self.again_btn)
         box.append(buttons)
+        self.version = _text("dim-label")
+        self.version.set_margin_top(6)
+        box.append(self.version)
+        # Its own label: dim-label fades links too, below readable contrast.
+        self.version_link = _text()
+        self.version_link.connect("activate-link", lambda label, uri: _open(label, uri) or True)
+        box.append(self.version_link)
         group.add(box)
         return group
 
@@ -96,11 +105,34 @@ class CheckPage:
         group.add(entry)
         return group
 
+    def _app_test_group(self):
+        group = Adw.PreferencesGroup(
+            title=_("Test an app"),
+            description=_(
+                "Open the app, switch to Ngó Sen and type “{sample}” ({telex} in Telex). Then "
+                "choose “Save typing log” in the Ngó Sen menu and read the log here."
+            ).format(sample=typing_log.SAMPLE, telex=typing_log.SAMPLE_TELEX),
+        )
+        read = Adw.ActionRow(title=_("Read typing log"), activatable=True)
+        read.connect("activated", lambda _r: self.read_typing_log())
+        group.add(read)
+        # App names and their text may hold & or <.
+        self.app_result = Adw.ActionRow(use_markup=False, visible=False)
+        group.add(self.app_result)
+        self.right_btn = _button(_("It typed right"), lambda: self._set_verdict(typing_log.RIGHT))
+        self.wrong_btn = _button(_("It typed wrong"), lambda: self._set_verdict(typing_log.WRONG))
+        self.verdict_buttons = Gtk.Box(spacing=12, margin_top=12, visible=False)
+        self.verdict_buttons.append(self.right_btn)
+        self.verdict_buttons.append(self.wrong_btn)
+        group.add(self.verdict_buttons)
+        return group
+
     def _send_group(self):
         group = Adw.PreferencesGroup(
             title=_("Send the result to Ngó Sen"),
             description=_(
-                "The result lists the steps above. Nothing is sent until you pick one below."
+                "The result lists the steps above and the typing log you read. Nothing is sent "
+                "until you pick one below."
             ),
         )
         # Rows, as three buttons side by side would keep the whole window from getting narrow.
@@ -127,6 +159,7 @@ class CheckPage:
         )
         self.found = system_check.steps(self.facts)
         self.findings = system_check.steps_left(self.found)
+        self._show_version()
         self._show_steps()
 
     def _show_steps(self):
@@ -220,8 +253,30 @@ class CheckPage:
         _copy(command)
         self.notify(_("Copied: {}").format(command), None)
 
+    def _show_version(self):
+        text, url = system_check.version_line(self.facts)
+        self.version.set_text(text)
+        self.version_link.set_visible(bool(url))
+        if url:
+            link = GLib.markup_escape_text(_("How to get new versions"))
+            self.version_link.set_markup(f'<a href="{GLib.markup_escape_text(url)}">{link}</a>')
+
+    def read_typing_log(self):
+        test = self.app_test = typing_log.read_latest()
+        typed = test is not None and bool(test.program or test.frontend)
+        self._show_app_test(asking=typed and test.verdict == typing_log.UNKNOWN)
+
+    def _set_verdict(self, verdict):
+        self.app_test.verdict = verdict
+        self._show_app_test(asking=False)
+
+    def _show_app_test(self, asking):
+        self.verdict_buttons.set_visible(asking)
+        self.app_result.set_title(typing_log.describe(self.app_test))
+        self.app_result.set_visible(True)
+
     def report_text(self):
-        return system_check.report(self.facts, self.found)
+        return system_check.report(self.facts, self.found, self.app_test)
 
     def copy_report(self):
         _copy(self.report_text())
