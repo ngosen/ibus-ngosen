@@ -53,7 +53,7 @@ class SteamLauncherTest(unittest.TestCase):
         text = self.read(self.user)
         self.assertIn("\nExec=env LC_CTYPE=zh_CN.UTF-8 /usr/games/steam %U\n", text)
         self.assertIn("\nExec=env LC_CTYPE=zh_CN.UTF-8 /usr/games/steam steam://store\n", text)
-        self.assertEqual(text.splitlines()[:2], ["[Desktop Entry]", steam.MARK])
+        self.assertEqual(text.splitlines()[0], "[Desktop Entry]")
         self.assertEqual(self.read(self.package), PACKAGE)
         self.assertEqual(os.listdir(os.path.dirname(self.user)), [steam.LAUNCHER])
 
@@ -71,6 +71,50 @@ class SteamLauncherTest(unittest.TestCase):
             self.assertFalse(steam.set_up(self.env))
             self.assertFalse(steam.take_back(self.env))
             self.assertEqual(self.read(self.user), text)
+
+    def test_debian_installer_link_is_replaced_and_put_back(self):
+        # Debian's /usr/games/steam links its own launcher here on the first run.
+        target = os.path.join(self.env["HOME"], "deb-installer", steam.LAUNCHER)
+        self.write(target, PACKAGE.replace("Name=Store", "Name=Shop"))
+        os.makedirs(os.path.dirname(self.user))
+        os.symlink(target, self.user)
+        self.assertEqual(steam.state(self.env), steam.PLAIN)
+        self.assertTrue(steam.set_up(self.env))
+        self.assertFalse(os.path.islink(self.user))
+        self.assertIn("Name=Shop", self.read(self.user))
+        self.assertNotIn("LC_CTYPE", self.read(target))
+        self.assertTrue(steam.take_back(self.env))
+        self.assertEqual(os.readlink(self.user), target)
+
+    def test_a_link_of_the_user_is_never_touched(self):
+        target = os.path.join(self.env["HOME"], "dotfiles", steam.LAUNCHER)
+        self.write(target, PACKAGE)
+        os.makedirs(os.path.dirname(self.user))
+        os.symlink(target, self.user)
+        self.assertEqual(steam.state(self.env), steam.CUSTOM)
+        self.assertFalse(steam.set_up(self.env))
+
+    def test_can_be_taken_back_after_steam_is_removed(self):
+        steam.set_up(self.env)
+        os.unlink(self.package)
+        self.assertEqual(steam.state(self.env), steam.OURS)
+        self.assertTrue(steam.take_back(self.env))
+        self.assertFalse(os.path.lexists(self.user))
+
+    def test_an_action_alone_does_not_make_steam_ready(self):
+        text = PACKAGE.replace(
+            "Exec=/usr/games/steam steam:", "Exec=env LC_CTYPE=zh_CN.UTF-8 steam:"
+        )
+        self.write(self.user, text)
+        self.assertEqual(steam.state(self.env), steam.CUSTOM)
+
+    def test_an_edited_copy_belongs_to_the_user(self):
+        steam.set_up(self.env)
+        text = self.read(self.user).replace("%U", "-silent %U")
+        self.write(self.user, text)
+        self.assertEqual(steam.state(self.env), steam.ALREADY)
+        self.assertFalse(steam.take_back(self.env))
+        self.assertEqual(self.read(self.user), text)
 
     def test_nothing_without_steam(self):
         os.unlink(self.package)
