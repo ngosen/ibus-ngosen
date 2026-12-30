@@ -12,6 +12,8 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - Lưu được mẫu tin nhắn nhiều dòng trong gõ tắt. Ở trang **Gõ nhanh**, bấm **Soạn mẫu nhiều dòng** hoặc dán cả đoạn vào ô **Thay bằng** để mở trang soạn. Mỗi mẫu tối đa 2.000 ký tự. (#346)
 - Trang **Kiểm tra máy** nay chỉnh giúp Steam để gõ được tiếng Việt trong cửa sổ Steam: bấm **Chỉnh Steam**, thoát hẳn Steam rồi mở lại từ menu ứng dụng. Bấm **Trả về như cũ** để bỏ. Chỉ có với Steam cài bằng gói của bản phân phối, chưa có với Flatpak và Snap. (#340)
+- Trang **Kiểm tra máy** có phần **Test một app**: gõ câu mẫu trong app, lưu nhật ký gõ rồi đọc ở đây để biết app nhận đúng hay sai. Kết quả đi kèm khi gửi báo lỗi. (#344)
+- Trang **Kiểm tra máy** nay cho biết máy có bật repo Ngó Sen để nhận version mới không; chưa bật thì có link hướng dẫn. (#344)
 
 ### Thay đổi
 

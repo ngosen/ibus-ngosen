@@ -10,11 +10,12 @@ import subprocess
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
-from . import fcitx5_leftovers, keys, steam_launcher
+from . import fcitx5_leftovers, keys, steam_launcher, update_repo
 from .i18n import _
 
 ISSUE_URL = "https://github.com/ngosen/ibus-ngosen/issues/new"
 MESSENGER_URL = "https://m.me/61595753582618"
+UPDATE_GUIDE_URL = "https://github.com/ngosen/ibus-ngosen#cai-qua-kho"
 
 IM_VARIABLES = ("GTK_IM_MODULE", "QT_IM_MODULE", "XMODIFIERS")
 
@@ -91,6 +92,8 @@ class Facts:
     leftovers: object = None
     # What the Steam launcher is like (steam_launcher.state).
     steam: str = steam_launcher.MISSING
+    # One of update_repo's states: whether new Ngó Sen versions reach this machine.
+    update_repo: str = update_repo.NONE
     # Apps with a typing mode of their own, and how many of them picked Sen.
     picked_apps: int = 0
     sen_apps: int = 0
@@ -745,6 +748,24 @@ class Fixes:
         return undo
 
 
+def version_line(facts):
+    """Text under the summary, and the page to link when new versions do not reach this machine."""
+    version = facts.ngosen_version or "?"
+    if facts.update_repo == update_repo.ON:
+        text = _(
+            "Ngó Sen {}. This machine has the Ngó Sen repository on: new versions come with "
+            "system updates."
+        )
+        return text.format(version), None
+    if facts.update_repo == update_repo.OFF:
+        text = _(
+            "Ngó Sen {}. This machine does not have the Ngó Sen repository, so it gets no new "
+            "versions; the problem you hit may already be fixed."
+        )
+        return text.format(version), UPDATE_GUIDE_URL
+    return f"Ngó Sen {version}", None
+
+
 MARKS = {OK: "OK", INFO: "i", WARN: "!", FAIL: "X"}
 AI_HELP_URL = "https://github.com/ngosen/ngosen/blob/main/docs/ai-help.md"
 
@@ -764,13 +785,17 @@ def _report_header(facts):
         line += f", portal: {'installed' if facts.has_gnome_portal else 'not installed'}"
         mode = "Sen" if facts.direct_typing else "underlined"
         lines.append(f"{line}, mode: {mode}, apps with their own mode: {facts.picked_apps}")
+    repo = {update_repo.ON: "ngosen repo on", update_repo.OFF: "no ngosen repo"}
+    lines.append("Updates: " + repo.get(facts.update_repo, "unknown"))
     return lines
 
 
-def report(facts, findings):
+def report(facts, findings, app_test=None):
     """Plain text for the bug report, which the user reviews before sending."""
     lines = _report_header(facts) + [""]
     lines += [f"[{MARKS[f.level]}] {f.title}" for f in findings] or ["[OK] no setup problem found"]
+    if app_test:
+        lines += ["", "App test: " + app_test.summary()]
     return "\n".join(lines)
 
 
@@ -848,6 +873,7 @@ def collect(
         facts.in_ibus_engines = None if engines is None else ENGINE in engines
     facts.leftovers = fcitx5_leftovers.find(env)
     facts.steam = steam_launcher.state(env)
+    facts.update_repo = update_repo.state()
     return facts
 
 

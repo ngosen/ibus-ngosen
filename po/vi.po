@@ -495,8 +495,53 @@ msgstr "Gõ vào đây để thử"
 msgid "Send the result to Ngó Sen"
 msgstr "Gửi kết quả cho Ngó Sen"
 
-msgid "The result lists the steps above. Nothing is sent until you pick one below."
-msgstr "Kết quả liệt kê các bước ở trên. Chưa có gì được gửi đi cho tới khi chọn một mục bên dưới."
+msgid "Test an app"
+msgstr "Test một app"
+
+msgid "Open the app, switch to Ngó Sen and type “{sample}” ({telex} in Telex). Then choose “Save typing log” in the Ngó Sen menu and read the log here."
+msgstr "Mở app, chuyển sang Ngó Sen và gõ “{sample}” (Telex: {telex}). Sau đó chọn “Lưu nhật ký gõ” trong menu Ngó Sen rồi đọc nhật ký ở đây."
+
+msgid "Read typing log"
+msgstr "Đọc nhật ký gõ"
+
+msgid "It typed right"
+msgstr "Gõ đúng"
+
+msgid "It typed wrong"
+msgstr "Gõ sai"
+
+msgid "{app} got the sample right."
+msgstr "{app} nhận đúng câu mẫu."
+
+msgid "{app} got the sample wrong."
+msgstr "{app} nhận sai câu mẫu."
+
+msgid "{app} does not tell Ngó Sen its text. Did the sample come out right?"
+msgstr "{app} không báo chữ cho Ngó Sen. Câu mẫu có hiện đúng không?"
+
+msgid "The app shows: {}"
+msgstr "App đang hiện: {}"
+
+msgid "No typing log found. Save one from the Ngó Sen menu first."
+msgstr "Chưa có nhật ký gõ. Hãy lưu nhật ký từ menu Ngó Sen trước."
+
+msgid "The log has no typing in it. Type the sample, then save the log again."
+msgstr "Nhật ký chưa ghi lần gõ nào. Gõ câu mẫu rồi lưu lại nhật ký."
+
+msgid "Ngó Sen {}. This machine has the Ngó Sen repository on: new versions come with system updates."
+msgstr "Ngó Sen {}. Máy đang bật repo Ngó Sen: version mới tới khi cập nhật hệ thống."
+
+msgid "Ngó Sen {}. This machine does not have the Ngó Sen repository, so it gets no new versions; the problem you hit may already be fixed."
+msgstr "Ngó Sen {}. Máy chưa bật repo Ngó Sen nên không nhận version mới; lỗi bạn gặp có thể đã sửa."
+
+msgid "Log saved at {}"
+msgstr "Nhật ký lưu lúc {}"
+
+msgid "How to get new versions"
+msgstr "Cách nhận version mới"
+
+msgid "The result lists the steps above and the typing log you read. Nothing is sent until you pick one below."
+msgstr "Kết quả gồm các bước ở trên và nhật ký gõ bạn vừa đọc. Chưa có gì được gửi đi cho tới khi chọn một mục bên dưới."
 
 msgid "Message on Facebook…"
 msgstr "Nhắn qua Facebook…"
