@@ -30,10 +30,16 @@ namespace ngosen {
 
     // Set while the X server reports mouse clicks to the engine, so a reset is not all that tells one.
     extern std::atomic<bool> clicksWatched;
+    // Set while every press on an X11 window reaches the engine, which a tap on a touch screen ends.
+    extern std::atomic<bool> x11PressesTold;
 
     // The client name IBus gives its own context, which has the focus while no field does, such as
     // while the tray or top bar menu is open.
     constexpr const char* FakeClient = "fake";
+
+    // The micro version of the IBus 1.5 library in use, from the file it was loaded from; 0 when unknown.
+    int  ibusMicroVersion(const std::string& libraryPath);
+    void setIBusMicroVersionForTest(int version);
 
     // The program a client types for: GNOME Shell relays every app under its own name.
     std::string programOf(const std::string& client);
@@ -69,6 +75,8 @@ namespace ngosen {
             purpose_ = purpose;
             hints_   = hints;
         }
+        // A backspace this host sent to the window itself, now back through ibus-x11.
+        bool sentByUs(guint sym, guint state) const;
         // Not a field marked private: Chrome marks every field of an incognito window that way.
         bool takesPassword() const {
             return purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
@@ -127,6 +135,10 @@ namespace ngosen {
         bool                         throughShell() const;
         // A click that moves the cursor reaches the engine through the click watcher.
         bool seesCursorMoves() const;
+        // Steam behind an ibus-x11 that drops letters committed alone; whole words get through.
+        bool losesLetters() const {
+            return losesLetters_;
+        }
         // Typing straight in with forwarded keys, not through GNOME Shell.
         bool typesWithKeys() const;
 
@@ -150,6 +162,8 @@ namespace ngosen {
         guint                        hints_       = IBUS_INPUT_HINT_NONE;
         std::string                  client_;
         std::string                  windowClass_;
+        bool                         losesLetters_  = false;
+        bool                         newerKeysOnly_ = false;
         Surrounding                  reported_;
         std::string                  preedit_;
         std::string                  status_;

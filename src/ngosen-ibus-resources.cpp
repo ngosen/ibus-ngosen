@@ -7,9 +7,11 @@
 
 #include "ngosen-ibus-announce.h"
 #include "ngosen-ibus-app-modes.h"
+#include "ngosen-ibus-host.h"
 #include "ngosen-ibus-i18n.h"
 #include "ngosen-ibus-sources.h"
 #include "bamboo-core.h"
+#include "ngosen-app-quirks.h"
 #include "ngosen-log.h"
 
 #include <algorithm>
@@ -313,8 +315,8 @@ namespace ngosen {
     // The fcitx5 edition keeps its table there too, so a table the user put there serves both.
     void IBusResources::openDiacritics(bool evenIfOff) {
         std::error_code error;
-        // Fixing misspellings must leave the words the user added, even while Đoán dấu is off.
-        const bool guardsOwnWords = settings_.options.fixMisspellings && std::filesystem::exists(paths_.dataDir + "/" + OwnWordsName, error);
+        // With Đoán dấu off, other rules must still leave the words the user added.
+        const bool guardsOwnWords = std::filesystem::exists(paths_.dataDir + "/" + OwnWordsName, error);
         if (diacritics_ != 0 || (!settings_.options.opensDiacritics() && !guardsOwnWords && !evenIfOff))
             return;
         // What the user typed is learned there; keep it from other users.
@@ -366,6 +368,11 @@ namespace ngosen {
             return "";
         // Only lists beside the table: a list made for another table can give marks it never had.
         return std::filesystem::path(diacriticsTable_).replace_filename("diacritics.names").string();
+    }
+
+    bool IBusResources::seesClicksIn(const Field& field) const {
+        // GNOME Shell resets the field when its window is clicked or touched, before it passes on the next key.
+        return keepsLastEditPerTurn(field) || (field.x11Window && x11PressesTold.load(std::memory_order_acquire));
     }
 
     uintptr_t IBusResources::shellDiacritics() {

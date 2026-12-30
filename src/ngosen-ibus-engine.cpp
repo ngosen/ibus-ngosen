@@ -169,7 +169,7 @@ namespace {
     // toggle key decides for the rest. Switching each app, the toggle key's last choice in the app
     // decides, else the mode picked for it, else the last switch anywhere. A mode picked for the app
     // then wins over the shared one.
-    ngosen::Mode typingMode(const ngosen::IBusHost& host) {
+    ngosen::Mode pickedMode(const ngosen::IBusHost& host) {
         const std::string app  = currentApp(host);
         const auto        mode = appModes().find(app);
         const bool vietnamese = !toggleEachApp() ? mode != ngosen::AppMode::Off && !englishOn : appSwitches().find(app).value_or(mode ? *mode != ngosen::AppMode::Off : !englishOn);
@@ -180,6 +180,11 @@ namespace {
         if (mode == ngosen::AppMode::Preedit)
             return ngosen::Mode::Preedit;
         return sharedVietnameseMode();
+    }
+
+    ngosen::Mode typingMode(const ngosen::IBusHost& host) {
+        const ngosen::Mode mode = pickedMode(host);
+        return mode == ngosen::Mode::Sen && host.losesLetters() ? ngosen::Mode::Preedit : mode;
     }
 
     ngosen::MenuMode menuModeOf(ngosen::Mode mode) {
@@ -529,8 +534,10 @@ namespace {
     }
 
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
-        auto       items   = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
-        const auto current = menuModeOf(realMode);
+        auto items = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
+        // Enter on the row the menu starts at must not save Steam's stand-in mode for every app.
+        const ngosen::Mode mode    = realMode;
+        const auto         current = menuModeOf(mode == ngosen::Mode::Preedit && session.host->losesLetters() ? pickedMode(*session.host) : mode);
         for (auto& item : items)
             item.current = item.mode == current;
         return items;
@@ -826,6 +833,9 @@ namespace {
     gboolean processKeyEvent(IBusEngine* engine, guint keyval, guint keycode, guint state) {
         Session* session = sessionOf(engine);
         if (session == nullptr)
+            return FALSE;
+        // The app has already acted on it, and the core never asked for it.
+        if (session->host->sentByUs(keyval, state))
             return FALSE;
         applyPendingReset(*session);
         if (session->applyNewSettings())
@@ -1299,7 +1309,7 @@ namespace ngosen {
         // click, so the watcher runs there too, as in the fcitx5 edition.
         return std::thread([&stop] {
             clicksWatched.store(true, std::memory_order_release);
-            watchX11PointerClicks(stop, [] {
+            const auto clicked = [] {
                 needEngineReset.store(true, std::memory_order_release);
                 g_mouse_clicked.store(true, std::memory_order_release);
                 const unsigned click = clicksSeen.fetch_add(1, std::memory_order_acq_rel) + 1;
@@ -1311,7 +1321,8 @@ namespace ngosen {
                         return G_SOURCE_REMOVE;
                     },
                     GUINT_TO_POINTER(click));
-            });
+            };
+            watchX11PointerClicks(stop, clicked, nullptr, &x11PressesTold);
             clicksWatched.store(false, std::memory_order_release);
         });
     }

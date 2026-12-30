@@ -9,6 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/ngosen/ibus-ngosen?label=version&color=1f6e5c)](https://github.com/ngosen/ibus-ngosen/releases/latest)
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-1f6e5c)](LICENSE)
 [![IBus · GNOME · KDE Plasma · Cinnamon · Xfce](https://img.shields.io/badge/IBus%20%C2%B7%20GNOME%20%C2%B7%20KDE%20Plasma%20%C2%B7%20Cinnamon%20%C2%B7%20Xfce-c9a96e)](#cai-dat)
+[![Stars](https://img.shields.io/github/stars/ngosen/ibus-ngosen?style=flat&label=stars&color=c9a96e)](#luot-sao)
 
 [Cài đặt](#cai-dat) · [Tính năng](#tinh-nang) · [Khắc phục sự cố](#khac-phuc-su-co) · [Windows](https://github.com/ngosen/wingosen) · [CHANGELOG](CHANGELOG.md) · [Báo lỗi](https://github.com/ngosen/ibus-ngosen/issues)
 
@@ -195,7 +196,7 @@ Tab Kiểm tra đọc biến bộ gõ (`GTK_IM_MODULE`, `QT_IM_MODULE`, `XMODIFI
 
 ### Cấu hình và thiết lập
 
-Cài đặt nằm trong `~/.config/ngosen/`, cùng định dạng và tên khoá với `ngosen.conf` của Ngó Sen đầy đủ. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím thì có hiệu lực từ chữ gõ tiếp theo. Vài cài đặt ít dùng không có trong cửa sổ cài đặt mà chỉ sửa trong `ngosen.conf`: `ModernStyle` (bỏ dấu kiểu mới `oà`, `uý`), `FreeMarking` (gõ dấu ở cuối chữ), `CapitalizeMacro` (gõ tắt chữ hoa), `RawWordAfterSlash` (giữ nguyên chữ bắt đầu bằng `/`), `EnableMacroInOffMode` (gõ tắt cả khi đang gõ tiếng Anh) và `GuessInTerminals` (Đoán dấu và Sửa chữ gõ sai cả trong terminal), ví dụ `ModernStyle=False`. Muốn về mặc định thì chọn **Đưa về mặc định…** trong menu ở góc trên cửa sổ cài đặt; xoá `ngosen.conf` chỉ đưa các cài đặt về mặc định, gõ tắt và các danh sách khác vẫn giữ.
+Cài đặt nằm trong `~/.config/ngosen/`, cùng định dạng và tên khoá với `ngosen.conf` của Ngó Sen đầy đủ. Sửa `ngosen.conf`, bảng gõ tắt hay bảng phím thì có hiệu lực từ chữ gõ tiếp theo. Vài cài đặt ít dùng không có trong cửa sổ cài đặt mà chỉ sửa trong `ngosen.conf`: `ModernStyle` (bỏ dấu kiểu mới `oà`, `uý`), `FreeMarking` (gõ dấu ở cuối chữ), `CapitalizeMacro` (gõ tắt chữ hoa), `RawWordAfterSlash` (giữ nguyên chữ bắt đầu bằng `/`), `EnableMacroInOffMode` (gõ tắt cả khi đang gõ tiếng Anh) và `GuessInTerminals` (Đoán dấu và Sửa lỗi trượt phím cả trong terminal), ví dụ `ModernStyle=False`. Muốn về mặc định thì chọn **Đưa về mặc định…** trong menu ở góc trên cửa sổ cài đặt; xoá `ngosen.conf` chỉ đưa các cài đặt về mặc định, gõ tắt và các danh sách khác vẫn giữ.
 
 ### Báo lỗi
 

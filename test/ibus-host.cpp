@@ -4,19 +4,27 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "ngosen-ibus-host.h"
+#include "ngosen-ibus-resources.h"
 #include "ngosen-ibus-shell.h"
 #include "ngosen-app-quirks.h"
 #include "ngosen-xtest.h"
 #include "ngosen-clock.h"
 
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
 
+namespace fs = std::filesystem;
 using namespace ngosen;
 
 namespace {
+
+    SettingsPaths pathsIn(const fs::path& root) {
+        return {root / "config/ngosen", root / "data/ngosen", root / "config/fcitx5/conf", root / "data/fcitx5/ngosen"};
+    }
 
     int  failures = 0;
 
@@ -80,6 +88,61 @@ namespace {
         host.setClient("gtk3-im:gedit");
         check(!host.pressSystemKeys(3) && sent.empty(), "other apps under Xwayland get no sent keys");
         setXSendSenderForTest({});
+    }
+
+    // ibus-x11 1.5.32 to 1.5.34 drops some letters committed alone (ibus/ibus#2896).
+    void testSteamKeepsItsLetters() {
+        check(ibusMicroVersion("/usr/lib/x86_64-linux-gnu/libibus-1.0.so.5.0.534") == 34, "the library's file name gives its version");
+        check(ibusMicroVersion("/usr/lib/libibus-1.0.so.5") == 0 && ibusMicroVersion("") == 0, "a name without the version gives none");
+        IBusEngine  engine{};
+        IBusHost    host(&engine);
+        std::string windowClass;
+        setXFocusedClassForTest([&windowClass] { return windowClass; });
+        const auto loses = [&](int version, const char* window, const char* client = "xim") {
+            setIBusMicroVersionForTest(version);
+            windowClass = window;
+            host.setClient(client);
+            return host.losesLetters();
+        };
+        for (const char* steam : {"steam", "steamwebhelper"}) {
+            check(loses(32, steam) && loses(34, steam), "Steam loses letters while ibus-x11 drops them");
+            check(!loses(31, steam) && !loses(35, steam) && !loses(0, steam), "Steam keeps its letters with any other IBus");
+        }
+        for (const char* other : {"xterm", "steam_app_489830", "steam_proton", ""})
+            check(!loses(34, other), "other X11 apps are left as they are");
+        check(!loses(34, "steam", "gtk3-im:steam"), "only what ibus-x11 relays is affected");
+        setXFocusedClassForTest({});
+        setIBusMicroVersionForTest(-1);
+    }
+
+    // Minecraft drops the time 0 of keys forwarded through ibus-x11, on X11 and Xwayland alike.
+    void testTimedKeys() {
+        struct Sent {
+            int  code;
+            int  state;
+            bool release;
+        };
+        IBusEngine        engine{};
+        IBusHost          host(&engine);
+        std::vector<Sent> sent;
+        setXTimedSenderForTest([&sent](int code, int state, bool release) {
+            sent.push_back({code, state, release});
+            return true;
+        });
+        setXFocusedClassForTest([] { return "Minecraft* 1.21.4"; });
+        host.setClient("xim");
+        check(host.field().newerKeysOnly && host.field().program == "xim", "Minecraft keeps the name its typing mode is stored under");
+        host.forwardKey(EditKey::BackSpace, false, 0);
+        host.forwardKey(EditKey::BackSpace, true, 0);
+        check(sent.size() == 2 && sent[0].code == 22 && !sent[0].release && sent[1].release, "Minecraft gets backspaces sent to its window");
+        sent.clear();
+        check(host.sentByUs(IBUS_KEY_BackSpace, XSentKeyState | IBUS_RELEASE_MASK), "our backspace is told apart when it comes back");
+        check(!host.sentByUs(IBUS_KEY_BackSpace, 0) && !host.sentByUs(IBUS_KEY_Return, XSentKeyState), "typed keys are not taken for ours");
+        setXFocusedClassForTest([] { return "xterm"; });
+        host.setClient("xim");
+        check(!host.sentByUs(IBUS_KEY_BackSpace, XSentKeyState), "other XIM clients get no sent keys");
+        setXFocusedClassForTest({});
+        setXTimedSenderForTest({});
     }
 
     // GNOME 50.0 to 50.3 drop forwarded keys whatever the typing mode, so with the underline an edit of
@@ -255,6 +318,38 @@ namespace {
         unsetenv("XDG_SESSION_TYPE");
         unsetenv("WAYLAND_DISPLAY");
     }
+
+    // Where the engine hears of every press, so the core may go by the words it remembers.
+    void testSeesClicks(const fs::path& root) {
+        IBusEngine    engine{};
+        IBusHost      host(&engine);
+        IBusResources resources(pathsIn(root));
+        const auto    sees = [&](const char* client, const char* session, bool told) {
+            setenv("XDG_SESSION_TYPE", session, 1);
+            x11PressesTold = told;
+            host.setClient(client);
+            return resources.seesClicksIn(host.field());
+        };
+        check(sees("gnome-shell", "wayland", false), "GNOME Shell resets the field at a click");
+        check(sees("gtk3-im:sublime_text", "x11", true), "an app on X11");
+        check(!sees("gtk3-im:sublime_text", "x11", false), "an app on X11 once a tap went untold");
+        check(sees("xim", "wayland", true), "an XIM client under Xwayland");
+        check(!sees("gtk3-im:sublime_text", "wayland", true), "an app that may be on Wayland");
+        x11PressesTold = false;
+        unsetenv("XDG_SESSION_TYPE");
+    }
+
+    // The core keeps both keys of a doubled tone key in a word the user added, whatever else is on.
+    void testOwnWordsWithGuessingOff(const fs::path& root) {
+        const SettingsPaths paths = pathsIn(root);
+        fs::create_directories(paths.configDir);
+        fs::create_directories(paths.dataDir);
+        std::ofstream(fs::path(paths.configDir) / "ngosen.conf") << "GuessDiacritics=False\nFixTypos=False\nLearnDiacritics=False\nFixMisspellings=False\n";
+        check(IBusResources(paths).ownWords() == 0, "no table is read while nothing needs it");
+        std::ofstream(fs::path(paths.dataDir) / "my-words") << "ngosen-my-words 1\nbarre\n";
+        check(IBusResources(paths).ownWords() != 0, "the user's words are read with guessing and fixing off");
+    }
+
     // The core ends the word on a key with a modifier.
     void testShiftForCharacters() {
         const auto shortcut = [](guint sym, guint state) { return IBusKeyPress(sym, 0, state).hasModifier(); };
@@ -276,6 +371,8 @@ int main() {
     unsetenv("WAYLAND_DISPLAY");
     testXTest();
     testXSend();
+    testSteamKeepsItsLetters();
+    testTimedKeys();
     testShellFields();
     testShellAddressBar();
     testAppNameAfterFocus();
@@ -285,6 +382,13 @@ int main() {
     testCandidates();
     testCandidateNumbers();
     testWaylandSession();
+    char        pattern[] = "/tmp/ngosen-host-XXXXXX";
+    const char* dir       = mkdtemp(pattern);
+    if (dir == nullptr)
+        return 2;
+    testSeesClicks(fs::path(dir) / "clicks");
+    testOwnWordsWithGuessingOff(fs::path(dir) / "own-words");
+    fs::remove_all(dir);
     testShiftForCharacters();
     if (failures == 0)
         std::cout << "all host checks passed\n";
