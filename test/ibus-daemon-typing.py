@@ -663,6 +663,33 @@ if os.environ.get("NGOSEN_TEST_GUESS"):
         "guess: the settings window can save what was learned",
         saved,
     )
+
+    def new_words():
+        listed = ask_engine("LearnedNewWords")
+        if listed is None or listed[0] != "true":
+            return listed
+        return [line.split("\t")[0] for line in listed[1].splitlines()]
+
+    my_words = os.path.join(os.environ["XDG_DATA_HOME"], "ngosen", "my-words")
+    write_file(my_words, "ngosen-my-words 1\nquazzle\n")
+    reloaded = ask_engine("ReloadMyWords")
+    check(reloaded == ("loaded", ""), "own words: the settings window reloads them", reloaded)
+    check("quazzle" in (new_words() or []), "own words: a reload adds the new ones", new_words())
+    imported = ask_engine("ImportLearned", "timsen-personal 1\n1\t5\tblorpt\n")
+    check(imported == ("imported", ""), "new words: a saved file is taken in", imported)
+    check("blorpt" in (new_words() or []), "new words: what was taken in is listed", new_words())
+    forgot = ask_engine("ForgetLearnedWord", "blorpt")
+    check(forgot == ("forgotten", ""), "new words: one word is forgotten", forgot)
+    check(
+        "blorpt" not in (new_words() or ["blorpt"]), "new words: a forgotten word goes", new_words()
+    )
+    refused = ask_engine("ImportLearned", "not a dictionary\n")
+    check(
+        refused is not None and refused[0] == "failed",
+        "new words: a file of another kind is refused",
+        refused,
+    )
+    os.remove(my_words)
     listed = ask_engine("ChatShorthandList")
     check(
         listed is not None and "ko\tkhông" in listed[1],
