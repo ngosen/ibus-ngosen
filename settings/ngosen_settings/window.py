@@ -119,7 +119,9 @@ class Window(Adw.ApplicationWindow):
             lambda: self.show_page("check"),
             lambda: self.show_page("learned"),
         )
-        self.learned = learned_page.LearnedPage(ask, self.say)
+        self.learned = learned_page.LearnedPage(
+            ask, self.say, (self.choose_learned_export, self.choose_learned_import)
+        )
         self.typing.page.connect("map", lambda _page: self._typing_shown())
         self.advanced = advanced.AdvancedPage(
             store, self.rows, self.show_page, self.open_setting, self.teencode_off
@@ -518,6 +520,19 @@ class Window(Adw.ApplicationWindow):
     def choose_macro_import(self):
         dialog = self._file_dialog(_("Add Macros From a File"), _(macro_file.FILTER_NAME), "txt")
         dialog.open(self, None, self._on_file, dialog.open_finish, self.import_macros)
+
+    def choose_learned_export(self):
+        dialog = self._file_dialog(_("Save What Đoán dấu Learned"), _("JSON Backup (*.json)"))
+        dialog.set_initial_name(f"ngosen-learned-{datetime.now():%Y%m%d-%H%M%S}.json")
+        dialog.save(
+            self, None, self._on_file, dialog.save_finish, self.learned.learned_words.export_to
+        )
+
+    def choose_learned_import(self):
+        dialog = self._file_dialog(_("Add Learned Words From a File"), _("JSON Backup (*.json)"))
+        dialog.open(
+            self, None, self._on_file, dialog.open_finish, self.learned.learned_words.import_from
+        )
 
     def export_macros(self, path):
         try:

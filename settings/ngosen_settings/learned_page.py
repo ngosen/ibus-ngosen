@@ -1,12 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Ngó Sen contributors
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The page opened from Typing: what Đoán dấu learned and the words it changes."""
+"""The page opened from Typing: what Đoán dấu learned, the words it changes and the user's own."""
 
 from gi.repository import Adw, GLib, Gtk
 
 from . import learned
 from .i18n import _
+from .learned_words import LearnedWords
 from .pages import preferences_group
 
 
@@ -34,9 +35,10 @@ class AskedWhenShown:
 
 
 class LearnedPage(AskedWhenShown):
-    """show_message(text) shows a toast."""
+    """show_message(text) shows a toast; file_actions holds the functions that ask for a file of
+    learned words to save or add."""
 
-    def __init__(self, ask, show_message):
+    def __init__(self, ask, show_message, file_actions):
         self.show_message = show_message
         self.learned = learned.Learned(ask)
         self.corrections = learned.Corrections(ask)
@@ -44,7 +46,7 @@ class LearnedPage(AskedWhenShown):
         self.correction_rows = []
         self.pending = None
         self.page = Adw.PreferencesPage(title=_("Learned words"))
-        first, second = preferences_group(), preferences_group()
+        first, mine, file = (preferences_group() for _i in range(3))
         self.learned_row = Adw.ActionRow(title=_("Learned"), use_markup=False)
         self.view_button = Gtk.Button(label=_("View"), valign=Gtk.Align.CENTER)
         self.view_button.connect("clicked", lambda _b: self.toggle_view())
@@ -81,6 +83,7 @@ class LearnedPage(AskedWhenShown):
         self.corrections_list = Adw.ExpanderRow(title=_("Words it changes"), use_markup=False)
         self.corrections_list.searchable = False
         first.add(self.corrections_list)
+        self.learned_words = LearnedWords(ask, (first, mine, file), show_message, *file_actions)
         how = Adw.ExpanderRow(title=_("How it learns and where it is kept"), use_markup=False)
         for text in learned.how_it_learns():
             label = Gtk.Label(
@@ -89,15 +92,16 @@ class LearnedPage(AskedWhenShown):
             label.set_margin_start(12)
             label.set_margin_end(12)
             how.add_row(label)
-        second.add(how)
-        self.page.add(first)
-        self.page.add(second)
+        file.add(how)
+        for group in (first, mine, file):
+            self.page.add(group)
         # What the engine holds changes as the user types, so it is read each time the page shows.
         self.page.connect("map", lambda _page: self._ask_soon())
 
     def show_learned(self):
         self.learned_row.set_subtitle(self.learned.status().line)
         self._show_corrections(*self.corrections.entries())
+        self.learned_words.refresh()
         if self.learned_view.get_visible():
             self._fill_view()
 
@@ -153,8 +157,8 @@ class LearnedPage(AskedWhenShown):
         dialog = Adw.AlertDialog(
             heading=_("Forget what Đoán dấu learned?"),
             body=_(
-                "Đoán dấu will guess from its table alone, as on a new machine."
-                " This cannot be undone."
+                "Đoán dấu will guess from its table alone, as on a new machine, and keep only"
+                " your own words. This cannot be undone."
             ),
         )
         dialog.add_response("cancel", _("Cancel"))
