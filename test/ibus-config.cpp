@@ -123,7 +123,7 @@ namespace {
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
         check(!readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
-        check(parseIni(text).top.size() == 45, "the file has every key");
+        check(parseIni(text).top.size() == 46, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -1084,6 +1084,26 @@ namespace {
         check(prepareSettings(paths) && saved(paths) == "False", "importing from fcitx5 keeps fixing turned off");
     }
 
+    // On for everyone, as in fcitx5, unless turned off here or there.
+    void testDropExtraKeys(const fs::path& root) {
+        const auto saved = [](const SettingsPaths& paths) { return valueOf(parseIni(read(paths.settingsFile())), "DropExtraKeys"); };
+        check(defaultSettings().options.dropExtraKeys, "extra keys are dropped by default");
+        IBusSettings off          = defaultSettings();
+        off.options.dropExtraKeys = false;
+        check(!readSettings(parseIni(settingsText(off))).options.dropExtraKeys, "DropExtraKeys round trip");
+
+        SettingsPaths paths = pathsIn(root / "earlier");
+        write(paths.settingsFile(), "InputMethod=VNI\n");
+        write(paths.importedMark(), "");
+        check(prepareSettings(paths) && saved(paths) == "True", "an earlier file keeps dropping extra keys");
+
+        paths = pathsIn(root / "earlier-fcitx5");
+        write(paths.settingsFile(), "InputMethod=VNI\n");
+        write(paths.importedMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nDropExtraKeys=False\n");
+        check(prepareSettings(paths) && saved(paths) == "False", "keeping extra keys in fcitx5 comes over to an earlier file");
+    }
+
 } // namespace
 
 int main() {
@@ -1122,6 +1142,7 @@ int main() {
     testShortTyping(root / "short");
     testPreferEnglish(root / "prefer-english");
     testFixMisspellings(root / "misspellings");
+    testDropExtraKeys(root / "extra-keys");
     fs::remove_all(root);
     if (failures == 0)
         std::cout << "all settings checks passed\n";

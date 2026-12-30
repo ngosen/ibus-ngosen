@@ -106,6 +106,10 @@ msgid "Prefer English words with the same keys"
 msgstr "Ưu tiên từ tiếng Anh trùng phím"
 
 #: settings/ngosen_settings/options.py
+msgid "Drop extra keys and add missing spaces"
+msgstr "Tự bỏ phím thừa và thêm space"
+
+#: settings/ngosen_settings/options.py
 msgid "Key to Keep the Word as Typed"
 msgstr "Phím chốt chữ"
 
@@ -2449,6 +2453,10 @@ msgstr "Gõ iphone17 vẫn ra iphone17, không thành iphoné7."
 #: settings/ngosen_settings/options.py
 msgid "is and of stay English. Off gives í and ò first."
 msgstr "is, of giữ tiếng Anh. Tắt thì ra í, ò trước."
+
+#: settings/ngosen_settings/options.py
+msgid "Applies to every word when you press Space. When off, only Fix mistyped words may still drop a key, if it is on."
+msgstr "Áp dụng cho mọi từ khi bấm Space. Khi tắt, chỉ Sửa lỗi trượt phím (nếu bật) còn bỏ phím thừa."
 
 #: settings/ngosen_settings/options.py
 msgid "Only for Telex: VNI types marks with digits, so is stays is."

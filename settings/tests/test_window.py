@@ -324,7 +324,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(advanced.folds[options.LISTS_GROUP].get_subtitle(), "2 settings")
         # Đoán dấu leads Fixing words, as in fcitx5.
         self.assertEqual(options.ADVANCED_GROUPS[0][1][0], "GuessDiacritics")
-        self.assertEqual(advanced.folds[options.FIXING_GROUP].get_subtitle(), "6 settings")
+        self.assertEqual(advanced.folds[options.FIXING_GROUP].get_subtitle(), "7 settings")
         # The Cứu chữ switch stays where a user who turned it off can turn it back on.
         fixing = advanced.folds[options.FIXING_GROUP]
         self.assertIs(rows["RetypeAfterSwitch"].get_ancestor(Adw.ExpanderRow), fixing)
@@ -537,7 +537,7 @@ class WindowTest(unittest.TestCase):
 
     def test_the_keys_to_try_end_the_hint_on_a_line_of_their_own(self):
         rows = self.window.rows.rows
-        self.assertEqual(len(options.EXAMPLES), 15)
+        self.assertEqual(len(options.EXAMPLES), 16)
         for key, keys_to_try in options.EXAMPLES.items():
             with self.subTest(key):
                 self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)
