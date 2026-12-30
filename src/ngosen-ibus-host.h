@@ -158,7 +158,7 @@ namespace ngosen {
         guint                        hints_       = IBUS_INPUT_HINT_NONE;
         std::string                  client_;
         std::string                  windowClass_;
-        bool                         losesLetters_ = false;
+        bool                         losesLetters_  = false;
         bool                         newerKeysOnly_ = false;
         Surrounding                  reported_;
         std::string                  preedit_;
