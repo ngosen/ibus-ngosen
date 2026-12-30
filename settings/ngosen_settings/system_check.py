@@ -399,7 +399,9 @@ def _steam_findings(facts):
     title = _("The Steam window does not type Vietnamese yet")
     if facts.steam == steam_launcher.CUSTOM:
         # The user's own launcher stays as it is.
-        text = _("You have your own Steam launcher. Start Steam with this command instead: {}")
+        text = _(
+            "You have your own Steam launcher. Quit Steam fully, then start it with this command: {}"
+        )
         return [Finding(INFO, title, text.format(f"{steam_launcher.LC_CTYPE} steam"))]
     return [
         Finding(
