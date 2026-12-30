@@ -826,6 +826,20 @@ def tap_ctrl_shift(app, extra=0, hold_ms=0):
 
 # Without a click watcher a reset may be a click, so an X11 app that resets after each key loses the
 # word typed straight in. As in the fcitx5 edition it is not underlined unasked: the mode menu does that.
+# A word erased back to is known only from memory in a field that shows no text, which a click makes wrong.
+def goes_back(app, click_elsewhere=None):
+    app.type("banf b")
+    if click_elsewhere:
+        click_elsewhere()
+    app.key(IBus.KEY_BackSpace)
+    app.key(IBus.KEY_BackSpace)
+    app.type("s ")
+    pump(300)
+    text = app.text
+    app.close()
+    return text
+
+
 if no_x:
     set_setting("DirectTyping", "True")
     for kwargs in ({}, {"surrounding": False}):
@@ -834,6 +848,8 @@ if no_x:
         check(app.text == "xin việt ", f"no click watcher, X11 app {kwargs}: the words", app.text)
         check(app.preedits == [], f"no click watcher, X11 app {kwargs}: no underline", app.preedits)
         app.close()
+    text = goes_back(App("gtk3-im:code", surrounding=False))
+    check(text == "bàns ", "no click watcher: a word erased back to is left alone", text)
     app = App("gtk3-im:firefox", resets_after_key=True)
     app.key(IBus.KEY_grave)
     pump(200)
@@ -905,6 +921,28 @@ if no_x:
         return app
 
     set_setting("DirectTyping", "True")
+
+    # Sublime Text claims to report its text but never does.
+    def sublime_goes_back(click_elsewhere=None):
+        portal.focus("sublime_text.desktop")
+        app = App("gnome-shell")
+        app.report = lambda: None
+        return goes_back(app, click_elsewhere and (lambda: click_elsewhere(app)))
+
+    # The next field gets the focus before the reset has been acted on.
+    def click_other_field(app):
+        app.ic.reset()
+        app.ic.focus_out()
+        app.ic.focus_in()
+        pump(50)
+
+    text = sublime_goes_back()
+    check(text == "bán ", "portal, Sublime Text: a word erased back to goes on", text)
+    text = sublime_goes_back(App.reset)
+    check(text == "bàns ", "portal, Sublime Text: not after a click", text)
+    text = sublime_goes_back(click_other_field)
+    check(text == "bàns ", "portal, Sublime Text: not in another field of its window", text)
+
     app = terminal_commits("org.gnome.Ptyxis.desktop", "Alacritty.desktop")
     check(any("\x7f" in c for c in app.commits), "portal, Ptyxis: erases with DEL", app.commits)
     # Alacritty would paste the DEL once bracketed paste is on.
@@ -1368,6 +1406,17 @@ app.type("xin vieetj ")
 check(app.text == "xin việt ", "direct, empty field: the words", app.text)
 check(app.preedits == [], "direct, empty field: no underline", app.preedits)
 app.close()
+
+
+text = goes_back(App("gnome-shell", surrounding=False))
+check(text == "bán ", "erased back, GNOME Shell: the word goes on", text)
+app = App("gnome-shell", surrounding=False)
+text = goes_back(app, app.reset)
+check(text == "bàns ", "erased back, GNOME Shell: not after a click", text)
+text = goes_back(App("gtk3-im:code", surrounding=False))
+check(text == "bán ", "erased back, X11: the word goes on", text)
+text = goes_back(App("gtk3-im:code", surrounding=False), click)
+check(text == "bàns ", "erased back, X11: not after a click", text)
 
 # Terminals erase with DEL, so even with keys delivered none is forwarded to them.
 app = field_with_text(purpose=IBus.InputPurpose.TERMINAL)
