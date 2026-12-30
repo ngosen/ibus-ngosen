@@ -1503,6 +1503,17 @@ check(app.text in ("xin đi chổ ", "xin đi choor "), "misspellings: not fixed
 app.close()
 set_setting("FixMisspellings", "True")
 
+app = field_with_text()
+app.type("visd ")
+check(app.text == "xin ví ", "extra keys: Space drops them", app.text)
+app.close()
+set_setting("DropExtraKeys", "False")
+app = field_with_text()
+app.type("visd ")
+check(app.text == "xin víd ", "extra keys: kept when off", app.text)
+app.close()
+set_setting("DropExtraKeys", "True")
+
 
 def shell_bounce(app):
     # GNOME Shell resets the context right before each focus out; the field sends its text on focus in.
