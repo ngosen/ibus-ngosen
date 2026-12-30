@@ -2396,3 +2396,87 @@ msgstr "“Gõ tiếng Anh” là lúc đang tắt tiếng Việt."
 #: settings/ngosen_settings/pages.py
 msgid "On this install “Both” expands only while typing Vietnamese."
 msgstr "Ở máy này “Cả hai” chỉ bung khi gõ tiếng Việt."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Multi-line templates…"
+msgstr "Soạn mẫu nhiều dòng…"
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "For a text of several lines, such as a message you send often."
+msgstr "Cho đoạn có xuống dòng, như tin nhắn hay gửi khách."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Texts of several lines do not expand in terminals or in this window."
+msgstr "Mẫu nhiều dòng không bung trong terminal và trong cửa sổ này."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "{} lines"
+msgstr "{} dòng"
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "{}/2,000"
+msgstr "{}/2.000"
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "These templates are not saved and will be lost: {}."
+msgstr "Các mẫu này chưa lưu và sẽ mất: {}."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Not saved yet: type an abbreviation."
+msgstr "Chưa lưu: hãy gõ chữ tắt."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Not saved yet: type the text."
+msgstr "Chưa lưu: hãy gõ nội dung."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Not saved: too long by {} characters."
+msgstr "Chưa lưu: dài quá {} ký tự."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Not saved: “{}” is already an abbreviation in this list."
+msgstr "Chưa lưu: chữ tắt “{}” đã có trong danh sách."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Removed “{}”."
+msgstr "Đã xoá “{}”."
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Expanded Text"
+msgstr "Thay bằng"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Untitled template"
+msgstr "Mẫu mới"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Not saved"
+msgstr "Chưa lưu"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Find an abbreviation or text"
+msgstr "Tìm chữ tắt hoặc nội dung"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "New template"
+msgstr "Thêm mẫu"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "File"
+msgstr "Tệp"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Remove template"
+msgstr "Xoá mẫu"
+
+#: settings/ngosen_settings/pages.py
+msgid "Edit template…"
+msgstr "Sửa mẫu…"
+
+#: settings/ngosen_settings/window.py
+msgid "Close _without saving"
+msgstr "Đóng, _không lưu"
+
+#: settings/ngosen_settings/window.py
+msgid "Templates not saved"
+msgstr "Còn mẫu chưa lưu"

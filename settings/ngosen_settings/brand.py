@@ -13,7 +13,8 @@ ENAMEL_TEXT = ("#1c6b5f", "#5fb8a6")
 
 # Some monospace fallbacks misplace stacked tone marks, so the system font is used as it is.
 MARKS = """
-.typed text { font-size: 17px; }
+.typed text, .typed.inline { font-size: 17px; }
+.inline, .inline text { background: transparent; }
 .wordmark { font-size: 26px; }
 .mode-button:checked { background: %(bg)s; color: %(fg)s; }
 """

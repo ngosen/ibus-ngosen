@@ -447,6 +447,11 @@ def controllers(key):
 KEY_SYMBOLS = frozenset(",;.\"'!?<>=+-*/\\_~`@#$%^&(){}[]|")
 
 
+INVALID_MACRO_KEY = N_(
+    "A macro key is either letters and digits, or keyboard symbols such as >= that may mix with plain letters and digits, as in g.h. It has no spaces or colons and cannot begin with # or ;."
+)
+
+
 def valid_macro_key(key):
     """Letters and digits, or keyboard symbols with plain letters, as the fcitx5 edition allows."""
     if not key or key.startswith(("#", ";")):
