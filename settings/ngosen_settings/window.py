@@ -119,7 +119,9 @@ class Window(Adw.ApplicationWindow):
             lambda: self.show_page("check"),
             lambda: self.show_page("learned"),
         )
-        self.learned = learned_page.LearnedPage(ask, self.say)
+        self.learned = learned_page.LearnedPage(
+            ask, self.say, (self.choose_learned_export, self.choose_learned_import)
+        )
         self.typing.page.connect("map", lambda _page: self._typing_shown())
         self.advanced = advanced.AdvancedPage(
             store, self.rows, self.show_page, self.open_setting, self.teencode_off
@@ -519,6 +521,19 @@ class Window(Adw.ApplicationWindow):
         dialog = self._file_dialog(_("Add Macros From a File"), _(macro_file.FILTER_NAME), "txt")
         dialog.open(self, None, self._on_file, dialog.open_finish, self.import_macros)
 
+    def choose_learned_export(self):
+        dialog = self._file_dialog(_("Save What Đoán dấu Learned"), _("JSON Backup (*.json)"))
+        dialog.set_initial_name(f"ngosen-learned-{datetime.now():%Y%m%d-%H%M%S}.json")
+        dialog.save(
+            self, None, self._on_file, dialog.save_finish, self.learned.learned_words.export_to
+        )
+
+    def choose_learned_import(self):
+        dialog = self._file_dialog(_("Add Learned Words From a File"), _("JSON Backup (*.json)"))
+        dialog.open(
+            self, None, self._on_file, dialog.open_finish, self.learned.learned_words.import_from
+        )
+
     def export_macros(self, path):
         try:
             macro_file.write(path, self.store.macros, self.store.macro_scopes)
@@ -661,9 +676,40 @@ class Window(Adw.ApplicationWindow):
         )
 
     def choose_backup_file(self):
+        """Asks first whether to take what Đoán dấu learned. Unticked at first: a backup is often
+        handed to others, and learned words can show what was typed."""
+        dialog = Adw.AlertDialog(
+            heading=_("Back Up Settings"),
+            body=_(
+                "What Đoán dấu learned can show sentences you typed. Leave it out of a file you"
+                " give to others."
+            ),
+        )
+        tick = Gtk.CheckButton(label=_("Include what Đoán dấu learned"))
+        dialog.set_extra_child(tick)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("export", _("Export…"))
+        dialog.set_default_response("export")
+        dialog.set_close_response("cancel")
+        dialog.connect(
+            "response",
+            lambda _d, response: (
+                response == "export" and self._choose_backup_path(tick.get_active())
+            ),
+        )
+        dialog.present(self)
+        return dialog
+
+    def _choose_backup_path(self, with_learned):
         dialog = self._file_dialog(_("Back Up Settings"))
         dialog.set_initial_name(f"ngosen-backup-{datetime.now():%Y%m%d-%H%M%S}.json")
-        dialog.save(self, None, self._on_file, dialog.save_finish, self.export_backup)
+        dialog.save(
+            self,
+            None,
+            self._on_file,
+            dialog.save_finish,
+            lambda path: self.export_backup(path, with_learned),
+        )
 
     def choose_restore_file(self):
         dialog = self._file_dialog(_("Restore Settings"))
@@ -687,9 +733,9 @@ class Window(Adw.ApplicationWindow):
         if file is not None and file.get_path():
             use(file.get_path())
 
-    def export_backup(self, path):
+    def export_backup(self, path, with_learned=False):
         try:
-            backup.export(self.engine, backup.Paths(self.store), path, self.ask)
+            backup.export(self.engine, backup.Paths(self.store), path, self.ask, with_learned)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             self._show(Adw.Toast(title=_("Cannot back up: {}").format(reason(error)), timeout=0))
             return
@@ -744,6 +790,12 @@ class Window(Adw.ApplicationWindow):
                 " Ngó Sen, then restore again."
             )
             toast = Adw.Toast(title=text.format(name), timeout=0)
+        # Learned words go in only once the settings did, as Undo cannot take them out.
+        note = backup.take_in_learned(data, self.ask)
+        if note:
+            toast.set_title(f"{toast.get_title()} {note}")
+            toast.set_timeout(0)
+            self.learned.refresh()
         self._reload()
         backup.engine_limited_macros(changes, backup.Paths(self.store))
         self.chat_shorthand.show()
