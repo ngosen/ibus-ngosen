@@ -11,13 +11,20 @@
 #include "ngosen-clock.h"
 
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
 
+namespace fs = std::filesystem;
 using namespace ngosen;
 
 namespace {
+
+    SettingsPaths pathsIn(const fs::path& root) {
+        return {root / "config/ngosen", root / "data/ngosen", root / "config/fcitx5/conf", root / "data/fcitx5/ngosen"};
+    }
 
     int  failures = 0;
 
@@ -288,10 +295,10 @@ namespace {
     }
 
     // Where the engine hears of every press, so the core may go by the words it remembers.
-    void testSeesClicks() {
+    void testSeesClicks(const fs::path& root) {
         IBusEngine    engine{};
         IBusHost      host(&engine);
-        IBusResources resources(SettingsPaths::fromEnvironment());
+        IBusResources resources(pathsIn(root));
         const auto    sees = [&](const char* client, const char* session, bool told) {
             setenv("XDG_SESSION_TYPE", session, 1);
             x11PressesTold = told;
@@ -305,6 +312,17 @@ namespace {
         check(!sees("gtk3-im:sublime_text", "wayland", true), "an app that may be on Wayland");
         x11PressesTold = false;
         unsetenv("XDG_SESSION_TYPE");
+    }
+
+    // The core keeps both keys of a doubled tone key in a word the user added, whatever else is on.
+    void testOwnWordsWithGuessingOff(const fs::path& root) {
+        const SettingsPaths paths = pathsIn(root);
+        fs::create_directories(paths.configDir);
+        fs::create_directories(paths.dataDir);
+        std::ofstream(fs::path(paths.configDir) / "ngosen.conf") << "GuessDiacritics=False\nFixTypos=False\nLearnDiacritics=False\nFixMisspellings=False\n";
+        check(IBusResources(paths).ownWords() == 0, "no table is read while nothing needs it");
+        std::ofstream(fs::path(paths.dataDir) / "my-words") << "ngosen-my-words 1\nbarre\n";
+        check(IBusResources(paths).ownWords() != 0, "the user's words are read with guessing and fixing off");
     }
 
     // The core ends the word on a key with a modifier.
@@ -338,7 +356,13 @@ int main() {
     testCandidates();
     testCandidateNumbers();
     testWaylandSession();
-    testSeesClicks();
+    char        pattern[] = "/tmp/ngosen-host-XXXXXX";
+    const char* dir       = mkdtemp(pattern);
+    if (dir == nullptr)
+        return 2;
+    testSeesClicks(fs::path(dir) / "clicks");
+    testOwnWordsWithGuessingOff(fs::path(dir) / "own-words");
+    fs::remove_all(dir);
     testShiftForCharacters();
     if (failures == 0)
         std::cout << "all host checks passed\n";

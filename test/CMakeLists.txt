@@ -11,7 +11,9 @@ set_tests_properties(ibus_app_modes PROPERTIES LABELS "unit;ibus")
 add_executable(ibus-host-test ibus-host.cpp)
 target_link_libraries(ibus-host-test PRIVATE ngosen_ibus)
 add_test(NAME ibus_host COMMAND ibus-host-test)
-set_tests_properties(ibus_host PROPERTIES LABELS "unit;ibus")
+# The engine edits GNOME's input sources once; keep that off the desktop's settings.
+set_tests_properties(ibus_host PROPERTIES LABELS "unit;ibus"
+                     ENVIRONMENT "GSETTINGS_BACKEND=memory;NGOSEN_IBUS_DIACRITICS=${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.timsen")
 
 add_executable(ibus-primary-test ibus-primary.cpp)
 target_link_libraries(ibus-primary-test PRIVATE ngosen_ibus)

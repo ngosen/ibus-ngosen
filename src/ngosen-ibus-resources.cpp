@@ -315,8 +315,8 @@ namespace ngosen {
     // The fcitx5 edition keeps its table there too, so a table the user put there serves both.
     void IBusResources::openDiacritics(bool evenIfOff) {
         std::error_code error;
-        // Fixing misspellings must leave the words the user added, even while Đoán dấu is off.
-        const bool guardsOwnWords = settings_.options.fixMisspellings && std::filesystem::exists(paths_.dataDir + "/" + OwnWordsName, error);
+        // With Đoán dấu off, other rules must still leave the words the user added.
+        const bool guardsOwnWords = std::filesystem::exists(paths_.dataDir + "/" + OwnWordsName, error);
         if (diacritics_ != 0 || (!settings_.options.opensDiacritics() && !guardsOwnWords && !evenIfOff))
             return;
         // What the user typed is learned there; keep it from other users.
