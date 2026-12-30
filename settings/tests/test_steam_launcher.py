@@ -1,0 +1,118 @@
+# SPDX-FileCopyrightText: 2026 Ngó Sen contributors
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+import os
+import tempfile
+import unittest
+from unittest import mock
+
+from ngosen_settings import steam_launcher as steam
+from ngosen_settings import system_check as sc
+
+from tests.test_system_check import facts
+from tests.test_window import FakeSources
+
+PACKAGE = """[Desktop Entry]
+Name=Steam
+Exec=/usr/games/steam %U
+Actions=Store;
+
+[Desktop Action Store]
+Name=Store
+Exec=/usr/games/steam steam://store
+"""
+
+
+class SteamLauncherTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.system = os.path.join(folder.name, "system")
+        self.env = {
+            "HOME": folder.name,
+            "XDG_DATA_HOME": os.path.join(folder.name, "user"),
+            "XDG_DATA_DIRS": self.system,
+        }
+        self.package = os.path.join(self.system, "applications", steam.LAUNCHER)
+        self.user = steam.user_launcher(self.env)
+        self.write(self.package, PACKAGE)
+
+    def write(self, path, text):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def read(self, path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+
+    def test_every_way_to_start_steam_gets_the_setting(self):
+        self.assertEqual(steam.state(self.env), steam.PLAIN)
+        self.assertTrue(steam.set_up(self.env))
+        self.assertEqual(steam.state(self.env), steam.OURS)
+        text = self.read(self.user)
+        self.assertIn("\nExec=env LC_CTYPE=zh_CN.UTF-8 /usr/games/steam %U\n", text)
+        self.assertIn("\nExec=env LC_CTYPE=zh_CN.UTF-8 /usr/games/steam steam://store\n", text)
+        self.assertEqual(text.splitlines()[:2], ["[Desktop Entry]", steam.MARK])
+        self.assertEqual(self.read(self.package), PACKAGE)
+        self.assertEqual(os.listdir(os.path.dirname(self.user)), [steam.LAUNCHER])
+
+    def test_taking_it_back_leaves_no_copy(self):
+        steam.set_up(self.env)
+        self.assertTrue(steam.take_back(self.env))
+        self.assertFalse(os.path.exists(self.user))
+        self.assertEqual(steam.state(self.env), steam.PLAIN)
+
+    def test_a_launcher_of_the_user_is_never_touched(self):
+        ready = PACKAGE.replace("Exec=", "Exec=env LC_CTYPE=ja_JP.UTF-8 ")
+        for text, state in ((PACKAGE, steam.CUSTOM), (ready, steam.ALREADY)):
+            self.write(self.user, text)
+            self.assertEqual(steam.state(self.env), state)
+            self.assertFalse(steam.set_up(self.env))
+            self.assertFalse(steam.take_back(self.env))
+            self.assertEqual(self.read(self.user), text)
+
+    def test_nothing_without_steam(self):
+        os.unlink(self.package)
+        self.assertEqual(steam.state(self.env), steam.MISSING)
+        self.assertFalse(steam.set_up(self.env))
+
+    def test_a_folder_that_cannot_be_written(self):
+        self.write(self.env["XDG_DATA_HOME"], "a file, not a folder")
+        self.assertFalse(steam.set_up(self.env))
+
+    def test_button_sets_steam_up_and_undo_takes_it_back(self):
+        with mock.patch.dict(os.environ, self.env):
+            fixes = sc.Fixes(FakeSources())
+            done, undos, _settle = fixes.run([sc.SET_UP_STEAM])
+            found = sc.steps(facts(steam=steam.state(self.env)))
+            message, undo = fixes.finish(done, undos, found)
+            self.assertIn("Quit Steam fully", message)
+            self.assertEqual(steam.state(self.env), steam.OURS)
+            self.assertTrue(undo())
+            self.assertEqual(steam.state(self.env), steam.PLAIN)
+
+
+class SteamStepTest(unittest.TestCase):
+    def step(self, state):
+        found = sc.steps(facts(steam=state))
+        steps = [f for f in found if "Steam" in f.title]
+        self.assertEqual(sc.steps_left(steps), [])
+        self.assertEqual(sc.Fixes(FakeSources()).fixable(steps), [])
+        return steps
+
+    def test_step_follows_the_launcher(self):
+        cases = {
+            steam.PLAIN: (sc.INFO, sc.SET_UP_STEAM),
+            steam.OURS: (sc.OK, sc.RESET_STEAM),
+            steam.ALREADY: (sc.OK, ""),
+            steam.CUSTOM: (sc.INFO, ""),
+        }
+        for state, expected in cases.items():
+            (step,) = self.step(state)
+            self.assertEqual((step.level, step.action), expected)
+        self.assertEqual(self.step(steam.MISSING), [])
+
+    def test_own_launcher_gets_the_command_to_copy(self):
+        (step,) = self.step(steam.CUSTOM)
+        self.assertIn("LC_CTYPE=zh_CN.UTF-8 steam", step.fix)
