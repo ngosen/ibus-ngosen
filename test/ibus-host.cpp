@@ -90,6 +90,31 @@ namespace {
         setXSendSenderForTest({});
     }
 
+    // ibus-x11 1.5.32 to 1.5.34 drops some letters committed alone (ibus/ibus#2896).
+    void testSteamKeepsItsLetters() {
+        check(ibusMicroVersion("/usr/lib/x86_64-linux-gnu/libibus-1.0.so.5.0.534") == 34, "the library's file name gives its version");
+        check(ibusMicroVersion("/usr/lib/libibus-1.0.so.5") == 0 && ibusMicroVersion("") == 0, "a name without the version gives none");
+        IBusEngine  engine{};
+        IBusHost    host(&engine);
+        std::string windowClass;
+        setXFocusedClassForTest([&windowClass] { return windowClass; });
+        const auto loses = [&](int version, const char* window, const char* client = "xim") {
+            setIBusMicroVersionForTest(version);
+            windowClass = window;
+            host.setClient(client);
+            return host.losesLetters();
+        };
+        for (const char* steam : {"steam", "steamwebhelper"}) {
+            check(loses(32, steam) && loses(34, steam), "Steam loses letters while ibus-x11 drops them");
+            check(!loses(31, steam) && !loses(35, steam) && !loses(0, steam), "Steam keeps its letters with any other IBus");
+        }
+        for (const char* other : {"xterm", "steam_app_489830", "steam_proton", ""})
+            check(!loses(34, other), "other X11 apps are left as they are");
+        check(!loses(34, "steam", "gtk3-im:steam"), "only what ibus-x11 relays is affected");
+        setXFocusedClassForTest({});
+        setIBusMicroVersionForTest(-1);
+    }
+
     // Minecraft drops the time 0 of keys forwarded through ibus-x11, on X11 and Xwayland alike.
     void testTimedKeys() {
         struct Sent {
@@ -346,6 +371,7 @@ int main() {
     unsetenv("WAYLAND_DISPLAY");
     testXTest();
     testXSend();
+    testSteamKeepsItsLetters();
     testTimedKeys();
     testShellFields();
     testShellAddressBar();

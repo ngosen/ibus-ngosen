@@ -94,3 +94,9 @@ add_test(NAME ibus_daemon_guess
                  ${PROJECT_SOURCE_DIR}/ngosen/data/dictionaries/vietnamese.cm.dict ${CMAKE_CURRENT_SOURCE_DIR}/ibus-daemon-typing.py)
 set_tests_properties(ibus_daemon_guess PROPERTIES LABELS "integration;ibus" TIMEOUT 120
                      ENVIRONMENT "NGOSEN_IBUS_LOCALEDIR=${PROJECT_BINARY_DIR}/po/locale;NGOSEN_IBUS_ENGLISH_WORDS=${PROJECT_SOURCE_DIR}/ngosen/data/english-common.txt;NGOSEN_IBUS_KEEP_WORDS=${PROJECT_SOURCE_DIR}/ngosen/data/keep-words.txt;NGOSEN_IBUS_DIACRITICS=${PROJECT_SOURCE_DIR}/ngosen/data/diacritics.timsen;NGOSEN_IBUS_CHAT_SHORTHAND=${PROJECT_SOURCE_DIR}/ngosen/data/chat-shorthand.tsv;LC_ALL=en_US.UTF-8;NGOSEN_TEST_GUESS=1")
+
+add_test(NAME ibus_steam_typing
+         COMMAND ${DBUS_RUN_SESSION} -- sh ${CMAKE_CURRENT_SOURCE_DIR}/run-with-daemon.sh ${Python3_EXECUTABLE} ${component_dir}
+                 ${PROJECT_SOURCE_DIR}/ngosen/data/dictionaries/vietnamese.cm.dict ${CMAKE_CURRENT_SOURCE_DIR}/ibus-steam-typing.py)
+set_tests_properties(ibus_steam_typing PROPERTIES LABELS "integration;ibus" TIMEOUT 60
+                     ENVIRONMENT "LC_ALL=en_US.UTF-8;NGOSEN_TEST_XWAYLAND=1")

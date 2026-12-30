@@ -32,6 +32,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Gõ tiếp ngay sau một mẫu gõ tắt nhiều dòng trong Tiptap và Quill trên Chrome nay ra đúng chỗ; trước đây chữ gõ tiếp chèn vào giữa mẫu. Chrome trên X11 vẫn còn lỗi này. (#336, ngosen/ngosen#1706)
 - Gõ tắt nhiều dòng trong ô soạn thảo của trang web trên Firefox nay xuống dòng đúng; trước đây các dòng có thể dính thành một. (#336, ngosen/ngosen#1706)
 - Gõ thêm một `e` (Telex) để bỏ dấu mũ trong từ tiếng Anh nay ra đúng từ: `keeep` ra `keep`, trước đây ra `kêep`. (#336, ngosen/ngosen#1709)
+- **Gõ Sen** trong cửa sổ Steam không còn mất chữ khi máy dùng IBus 1.5.32 đến 1.5.34, như Ubuntu 26.04: trước đây `việt` ra `vit`. Riêng Steam gõ theo kiểu gạch chân, chữ hiện khi gõ xong từ; các app khác giữ nguyên, và Steam trở lại Gõ Sen khi máy lên IBus 1.5.35. Vẫn phải mở Steam với `LC_CTYPE=zh_CN.UTF-8`. (#341, ibus/ibus#2896)
 
 ## [1.14.0-1] — 27/12/2026
 

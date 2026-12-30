@@ -37,6 +37,10 @@ namespace ngosen {
     // while the tray or top bar menu is open.
     constexpr const char* FakeClient = "fake";
 
+    // The micro version of the IBus 1.5 library in use, from the file it was loaded from; 0 when unknown.
+    int  ibusMicroVersion(const std::string& libraryPath);
+    void setIBusMicroVersionForTest(int version);
+
     // The program a client types for: GNOME Shell relays every app under its own name.
     std::string programOf(const std::string& client);
     // Label and text of each candidate: the "1.", "2."... the core numbers a list with, or no label.
@@ -131,6 +135,10 @@ namespace ngosen {
         bool                         throughShell() const;
         // A click that moves the cursor reaches the engine through the click watcher.
         bool seesCursorMoves() const;
+        // Steam behind an ibus-x11 that drops letters committed alone; whole words get through.
+        bool losesLetters() const {
+            return losesLetters_;
+        }
         // Typing straight in with forwarded keys, not through GNOME Shell.
         bool typesWithKeys() const;
 
@@ -154,6 +162,7 @@ namespace ngosen {
         guint                        hints_       = IBUS_INPUT_HINT_NONE;
         std::string                  client_;
         std::string                  windowClass_;
+        bool                         losesLetters_  = false;
         bool                         newerKeysOnly_ = false;
         Surrounding                  reported_;
         std::string                  preedit_;

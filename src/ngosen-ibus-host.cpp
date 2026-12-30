@@ -9,6 +9,7 @@
 #include "ngosen-ibus-primary.h"
 
 #include "ngosen-app-quirks.h"
+#include "ngosen-go-object.h"
 #include "ngosen-ibus-shell.h"
 #include "ngosen-keysym.h"
 #include "ngosen-log.h"
@@ -16,6 +17,9 @@
 #include "ngosen-xtest.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <dlfcn.h>
 
 namespace ngosen {
 
@@ -89,6 +93,48 @@ namespace ngosen {
                 (windowClass.size() > Suffix && g_ascii_strcasecmp(windowClass.c_str() + windowClass.size() - Suffix, ".exe") == 0);
         }
     } // namespace
+
+    namespace {
+        int microVersionForTest = -1;
+
+        int runningIBusMicroVersion() {
+            if (microVersionForTest >= 0)
+                return microVersionForTest;
+            static const int version = [] {
+                // Without PIE, &ibus_init points into the engine itself.
+                void*   init = dlsym(RTLD_NEXT, "ibus_init");
+                Dl_info library{};
+                if (init == nullptr || dladdr(init, &library) == 0 || library.dli_fname == nullptr)
+                    return 0;
+                UniqueCPtr<char> path(realpath(library.dli_fname, nullptr));
+                return path ? ibusMicroVersion(path.get()) : 0;
+            }();
+            return version;
+        }
+
+        // ibus-x11 drops some letters committed alone (ibus/ibus#2896).
+        bool ximDropsLetters() {
+            const int version = runningIBusMicroVersion();
+            return version >= 32 && version <= 34;
+        }
+
+        bool isSteamWindowClass(const std::string& windowClass) {
+            return windowClass == "steam" || windowClass == "steamwebhelper";
+        }
+    } // namespace
+
+    int ibusMicroVersion(const std::string& libraryPath) {
+        // libtool names it 5.0.(100 * minor + micro).
+        const size_t suffix = libraryPath.rfind(".so.5.0.5");
+        int          micro  = 0;
+        if (suffix == std::string::npos || sscanf(libraryPath.c_str() + suffix, ".so.5.0.5%2d", &micro) != 1)
+            return 0;
+        return micro;
+    }
+
+    void setIBusMicroVersionForTest(int version) {
+        microVersionForTest = version;
+    }
 
     void IBusHost::commitText(const std::string& text) {
         ibus_engine_commit_text(engine_, ibus_text_new_from_string(text.c_str()));
@@ -215,6 +261,7 @@ namespace ngosen {
         if (client_ == "xim" && isWineWindowClass(xFocusedWindowClass()))
             windowClass_ = "wine";
         newerKeysOnly_ = client_ == "xim" && xFocusTakesOnlyNewerKeys();
+        losesLetters_  = client_ == "xim" && ximDropsLetters() && isSteamWindowClass(xFocusedWindowClass());
     }
 
     Field IBusHost::field() const {
@@ -288,8 +335,10 @@ namespace ngosen {
         // Some apps draw a preedit without attributes as plain text, which looks already typed.
         if (length > 0)
             ibus_text_append_attribute(text, IBUS_ATTR_TYPE_UNDERLINE, IBUS_ATTR_UNDERLINE_SINGLE, 0, length);
-        // The app commits the preedit itself when it resets or loses focus, so no word is lost.
-        ibus_engine_update_preedit_text_with_mode(engine_, text, length, length > 0, IBUS_ENGINE_PREEDIT_COMMIT);
+        // The app commits the preedit itself when it resets or loses focus, so no word is lost. Steam keeps the
+        // word on a click too, and would get it twice if ibus-x11 also committed it.
+        const auto mode = losesLetters_ ? IBUS_ENGINE_PREEDIT_CLEAR : IBUS_ENGINE_PREEDIT_COMMIT;
+        ibus_engine_update_preedit_text_with_mode(engine_, text, length, length > 0, mode);
     }
 
     void IBusHost::refreshPanel() {

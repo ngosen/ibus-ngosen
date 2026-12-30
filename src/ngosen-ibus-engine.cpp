@@ -169,7 +169,7 @@ namespace {
     // toggle key decides for the rest. Switching each app, the toggle key's last choice in the app
     // decides, else the mode picked for it, else the last switch anywhere. A mode picked for the app
     // then wins over the shared one.
-    ngosen::Mode typingMode(const ngosen::IBusHost& host) {
+    ngosen::Mode pickedMode(const ngosen::IBusHost& host) {
         const std::string app  = currentApp(host);
         const auto        mode = appModes().find(app);
         const bool vietnamese = !toggleEachApp() ? mode != ngosen::AppMode::Off && !englishOn : appSwitches().find(app).value_or(mode ? *mode != ngosen::AppMode::Off : !englishOn);
@@ -180,6 +180,11 @@ namespace {
         if (mode == ngosen::AppMode::Preedit)
             return ngosen::Mode::Preedit;
         return sharedVietnameseMode();
+    }
+
+    ngosen::Mode typingMode(const ngosen::IBusHost& host) {
+        const ngosen::Mode mode = pickedMode(host);
+        return mode == ngosen::Mode::Sen && host.losesLetters() ? ngosen::Mode::Preedit : mode;
     }
 
     ngosen::MenuMode menuModeOf(ngosen::Mode mode) {
@@ -529,8 +534,10 @@ namespace {
     }
 
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
-        auto       items   = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
-        const auto current = menuModeOf(realMode);
+        auto items = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
+        // Enter on the row the menu starts at must not save Steam's stand-in mode for every app.
+        const ngosen::Mode mode    = realMode;
+        const auto         current = menuModeOf(mode == ngosen::Mode::Preedit && session.host->losesLetters() ? pickedMode(*session.host) : mode);
         for (auto& item : items)
             item.current = item.mode == current;
         return items;
