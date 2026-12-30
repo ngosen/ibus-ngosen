@@ -8,6 +8,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Trang **Kiểm tra máy** nay chỉnh giúp Steam để gõ được tiếng Việt trong cửa sổ Steam: bấm **Chỉnh Steam**, thoát hẳn Steam rồi mở lại từ menu ứng dụng. Bấm **Trả về như cũ** để bỏ. Chỉ có với Steam cài bằng gói của bản phân phối, chưa có với Flatpak và Snap. (#340)
+
 ### Thay đổi
 
 - Hai mục dễ nhầm trong cài đặt có tên mới: **Sửa lỗi trượt phím** (trước là Sửa chữ gõ sai) và **Giữ nguyên từ không phải tiếng Việt** (trước là Tự khôi phục từ gõ sai). Cài đặt của bạn giữ nguyên. (#339, ngosen/ngosen#1770)
