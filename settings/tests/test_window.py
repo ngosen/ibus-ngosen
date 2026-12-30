@@ -466,6 +466,34 @@ class WindowTest(unittest.TestCase):
         typing.running_row.emit("activated")
         self.assertIs(self.window.visible_page(), self.window.check.page)
 
+    def test_user_answers_when_the_app_hides_its_text(self):
+        check, log = self.window.check, window.check_page.typing_log
+        test = log.AppTest(path="log", program="edge", frontend="xim")
+        with mock.patch.object(log, "read_latest", return_value=test):
+            check.read_typing_log()
+        self.assertTrue(check.verdict_buttons.get_visible())
+        self.assertIn("edge (xim)", check.app_result.get_title())
+        check.wrong_btn.emit("clicked")
+        self.assertFalse(check.verdict_buttons.get_visible())
+        self.assertIn("App test: edge (xim)", check.report_text())
+        self.assertIn("result: wrong", check.report_text())
+
+    def test_a_log_without_typing_asks_nothing(self):
+        check, log = self.window.check, window.check_page.typing_log
+        for test in (None, log.AppTest(path="log")):
+            with mock.patch.object(log, "read_latest", return_value=test):
+                check.read_typing_log()
+            self.assertFalse(check.verdict_buttons.get_visible())
+            self.assertTrue(check.app_result.get_visible())
+
+    def test_the_check_page_says_whether_new_versions_arrive(self):
+        check = self.window.check
+        repo = window.check_page.system_check.update_repo
+        for state, linked in ((repo.ON, False), (repo.OFF, True), (repo.NONE, False)):
+            self.check_with(update_repo=state)
+            self.assertEqual(check.version_link.get_visible(), linked, state)
+        self.assertNotIn("repository", check.version.get_text())
+
     def test_revisiting_typing_runs_no_check(self):
         """A check can block on IBus for seconds; it runs when the window opens and on Check."""
         win, ran = self.window, []
