@@ -1037,6 +1037,13 @@ class WindowTest(unittest.TestCase):
             page.open_app(name)
         self.assertEqual(sorted(page.app_rows), ["org.telegram"])
 
+    def test_opening_an_app_closes_the_other_rows(self):
+        page = self.shown_per_app()
+        page.open_app("firefox")
+        page.open_app("kate")
+        self.assertTrue(page.app_rows["kate"].get_expanded())
+        self.assertFalse(page.app_rows["firefox"].get_expanded())
+
     def test_the_menu_opens_the_app_over_the_list_of_open_apps(self):
         page = self.shown_per_app()
         self.answers["OpenApps"] = ("true", "firefox")

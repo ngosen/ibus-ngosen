@@ -292,9 +292,9 @@ class PerAppPage:
     def _open_row(self, key):
         self.list.add(key)
         self.refresh()
-        row = self.app_rows.get(key)
-        if row is not None:
-            row.set_expanded(True)
+        # Rows left open above would push this one's settings out of sight.
+        for name, row in self.app_rows.items():
+            row.set_expanded(name == key)
 
     def pick(self, key):
         """Opens the app's row, adding it when it is new."""
