@@ -35,6 +35,7 @@ namespace {
         check(modeAppName("gtk3-im:firefox") == "firefox", "an IBus client is named by its program");
         check(modeAppName("firefox_firefox") == "firefox", "a snap is named once");
         check(modeAppName("org.gnome.TextEditor.desktop") == "org.gnome.TextEditor", "a GNOME app is named without .desktop");
+        check(modeAppName("org.telegram.desktop.desktop") == modeAppName("org.telegram.desktop"), "a name read back from a file is the same app");
         check(modeAppName("org.gnome.Ptyxis") == "org.gnome.Ptyxis", "a name stays as it is");
         for (const char* shared : {"", "gnome-shell", "QIBusInputContext", "xim", "wayland"})
             check(modeAppName(shared).empty(), std::string("no single app: ") + shared);

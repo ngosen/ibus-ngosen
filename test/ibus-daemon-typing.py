@@ -1072,6 +1072,13 @@ if no_x:
     _status, apps = ask_engine("OpenApps") or ("", "")
     check(apps.split("\n")[0] == "org.gnome.Maps", "own typing: an app only clicked in", apps)
     portal.focus(editor + ".desktop")
+    # The name of this app ends in ".desktop" itself.
+    write_own("input-method", ("org.telegram.desktop", "VNI"))
+    portal.focus("org.telegram.desktop.desktop")
+    app.text = ""
+    app.type("vie65t ")
+    check(app.text == "việt ", "own typing: a name that ends in .desktop", app.text)
+    portal.focus(editor + ".desktop")
     # The default menu key is a tone in VIQR.
     write_own("input-method", (editor, "VIQR"))
     app.text = ""

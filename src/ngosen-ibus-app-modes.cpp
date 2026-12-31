@@ -61,6 +61,9 @@ namespace ngosen {
 
     std::string modeAppName(const std::string& program) {
         std::string name = stripDesktopSuffix(program);
+        // Telegram's desktop file is org.telegram.desktop.desktop, and a name read back from a file must stay the same.
+        for (std::string shorter = stripDesktopSuffix(name); shorter != name; shorter = stripDesktopSuffix(name))
+            name = std::move(shorter);
         // As the core names an IBus client: "gtk3-im:firefox", and a snap's "firefox_firefox".
         const size_t colon = name.find(':');
         if (colon != std::string::npos && isEndsWith(name.substr(0, colon), "-im"))
