@@ -1777,47 +1777,11 @@ msgid ""
 msgstr ""
 "Ngó Sen bản fcitx5 đang chạy và còn giữ những gì đã học. Thoát fcitx5 rồi thử lại nhé."
 
-msgid "On"
-msgstr "Bật"
-
-msgid "What each app has of its own, set from the mode menu in that app. To add an app, do it there."
-msgstr "Những gì mỗi app có riêng, đặt từ menu chế độ trong chính app đó. Muốn thêm app thì làm ở đó."
-
 msgid "Language by the switch key"
 msgstr "Ngôn ngữ phím chuyển nhớ"
 
-msgid "Remove own mode of {}"
-msgstr "Bỏ chế độ riêng của {}"
-
 msgid "Forget the language of {}"
 msgstr "Quên ngôn ngữ đã nhớ cho {}"
-
-msgid "Turn off teencode in {}"
-msgstr "Tắt teencode trong {}"
-
-msgid "Turn off Vim mode in {}"
-msgstr "Tắt chế độ Vim trong {}"
-
-msgid "{} has no mode of its own now."
-msgstr "{} không còn chế độ riêng."
-
-msgid "The switch key forgot the language of {}."
-msgstr "Phím chuyển đã quên ngôn ngữ của {}."
-
-msgid "Vim mode is off in {}."
-msgstr "Đã tắt chế độ Vim trong {}."
-
-msgid "No app has anything of its own yet. Set a mode menu key on the Advanced page, then press it in an app while typing Vietnamese to give that app its own mode or turn Teencode, Vim mode or LaTeX symbols on there."
-msgstr "Chưa app nào có gì riêng. Đặt phím menu chế độ ở trang Nâng cao, rồi bấm phím đó trong một app khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Teencode, Vim mode hay Ký hiệu LaTeX ở đó."
-
-msgid "An app without its own mode still gets the language the switch key remembered for it."
-msgstr "App không có chế độ riêng vẫn dùng ngôn ngữ phím chuyển đã nhớ cho nó."
-
-msgid "No app has anything of its own yet. In the app you are typing in, press {} while typing Vietnamese to give it its own mode or turn Teencode, Vim mode or LaTeX symbols on there."
-msgstr "Chưa app nào có gì riêng. Trong app đang gõ, bấm {} khi đang gõ tiếng Việt để chọn chế độ riêng cho app đó, hoặc bật Teencode, Vim mode hay Ký hiệu LaTeX ở đó."
-
-msgid "Remove own mode"
-msgstr "Bỏ chế độ riêng"
 
 msgid "Forget"
 msgstr "Quên"
@@ -1827,9 +1791,6 @@ msgstr "Theo từng app"
 
 msgid "Could not read what each app has of its own: {}"
 msgstr "Không đọc được những gì mỗi app có riêng: {}"
-
-msgid "Not put back in {}: it was set again from the keyboard."
-msgstr "Không trả lại cho {}: bàn phím đã đặt lại."
 
 msgid "Marks for words typed without them"
 msgstr "Thêm dấu cho chữ gõ không dấu"
@@ -1857,9 +1818,6 @@ msgstr "Mặc định"
 
 msgid "Defaults restored."
 msgstr "Đã đưa về mặc định."
-
-msgid "Macros, words added to the dictionary, custom keys and what is remembered for each app, except Vim mode and LaTeX symbols, are cleared too. You can undo this right after."
-msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt và những gì đã nhớ cho từng app, trừ Vim mode và Ký hiệu LaTeX, cũng bị xoá. Có thể hoàn tác ngay sau đó."
 
 msgid "What Đoán dấu learned is kept, and so is whether it learns; Forget all on the Typing page clears it."
 msgstr "Những gì Đoán dấu đã học vẫn được giữ, cùng công tắc học; muốn xoá thì bấm Quên hết ở trang Gõ chữ."
@@ -1981,14 +1939,6 @@ msgstr "Hiển thị Ký hiệu LaTeX"
 #: settings/ngosen_settings/per_app_page.py
 msgid "LaTeX symbols"
 msgstr "Ký hiệu LaTeX"
-
-#: settings/ngosen_settings/per_app_page.py
-msgid "Turn off LaTeX symbols in {}"
-msgstr "Tắt Ký hiệu LaTeX trong {}"
-
-#: settings/ngosen_settings/per_app_page.py
-msgid "LaTeX symbols are off in {}."
-msgstr "Đã tắt Ký hiệu LaTeX trong {}."
 
 #: settings/ngosen_settings/options.py
 msgid "Not in the mode menu while Auto Restore Invalid Words is off."
@@ -2795,3 +2745,131 @@ msgstr "Chữ Đoán dấu đã học có thể cho thấy những câu bạn đ
 #: settings/ngosen_settings/window.py
 msgid "Include what Đoán dấu learned"
 msgstr "Kèm chữ Đoán dấu đã học"
+
+#: settings/ngosen_settings/page_status.py
+msgid "Custom has no keys yet: turn on {} and add keys on its page."
+msgstr "Custom chưa có phím nào: bật {} rồi thêm phím ở trang đó."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Apps not listed here use the common settings. A change takes effect at once."
+msgstr "App không có ở đây dùng cài đặt chung. Đổi là có tác dụng ngay."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "The Ngó Sen running is older than this window. Restart the computer to add apps here; until then, use the mode menu in each app."
+msgstr "Ngó Sen đang chạy là version cũ hơn cửa sổ này. Khởi động lại máy để thêm app ở đây; trước lúc đó, hãy dùng menu chế độ trong từng app."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Keeps words like zậy, đag and nhữg."
+msgstr "Giữ chữ như zậy, đag, nhữg."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Commands after Esc go through as typed."
+msgstr "Lệnh sau Esc giữ nguyên như gõ."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "\\alpha gives α."
+msgstr "\\alpha ra α."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "App not here? Open it, click where you type, then come back."
+msgstr "Chưa thấy app cần tìm? Mở app đó, bấm vào ô gõ chữ rồi quay lại đây."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "No app has anything of its own yet. Choose “Add app…” to set one up."
+msgstr "Chưa app nào đặt riêng. Bấm “Thêm app…” để đặt cho một app."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Start in English"
+msgstr "Bắt đầu ở tiếng Anh"
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "No Vietnamese"
+msgstr "Tắt tiếng Việt"
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Nothing to do while the app types no Vietnamese."
+msgstr "Không có tác dụng khi app đã tắt tiếng Việt."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "GNOME has not told Ngó Sen which app you type in. Check my machine says how to turn that on."
+msgstr "GNOME chưa báo cho Ngó Sen đang gõ ở app nào. Trang Kiểm tra máy chỉ cách bật."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "No app has anything of its own yet. Choose “Add app…”, or press {} in an app while typing Vietnamese."
+msgstr "Chưa app nào đặt riêng. Bấm “Thêm app…”, hoặc bấm {} trong một app khi đang gõ tiếng Việt."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Like other apps ({})"
+msgstr "Như chung ({})"
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Not needed while Auto Restore Invalid Words is off."
+msgstr "Không cần khi “Giữ nguyên từ không phải tiếng Việt” đang tắt."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Like other apps"
+msgstr "Như chung"
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "The switch key can still turn Vietnamese on there."
+msgstr "Phím chuyển vẫn bật lại được tiếng Việt trong app này."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Works only with the Unicode charset."
+msgstr "Chỉ chạy với bảng mã Unicode."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "{} is like other apps now."
+msgstr "Đã xoá cài đặt riêng của {}."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Saved for {app}: {summary}."
+msgstr "Đã lưu cho {app}: {summary}."
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Remembered: {}"
+msgstr "Đang nhớ: {}"
+
+#: settings/ngosen_settings/per_app_list.py
+msgid "Not all put back in {}: it was set again from the keyboard."
+msgstr "Chưa trả lại hết cho {}: bàn phím đã đặt lại."
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "Remove own settings"
+msgstr "Xoá cài đặt riêng"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "Remove own settings of {}"
+msgstr "Xoá cài đặt riêng của {}"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "Apps with own settings"
+msgstr "App đặt riêng"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "Add app…"
+msgstr "Thêm app…"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "Choose an open app"
+msgstr "Chọn app đang mở"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "The app calls itself {}"
+msgstr "Tên app báo cho Ngó Sen: {}"
+
+#: settings/ngosen_settings/per_app_page.py
+msgid "Already here, choose to change it"
+msgstr "Đã có trong danh sách, bấm để sửa"
+
+#: settings/ngosen_settings/defaults.py
+msgid "Macros, words added to the dictionary, custom keys and what is remembered for each app are cleared too. You can undo this right after."
+msgstr "Gõ tắt, từ đã thêm vào từ điển, phím tự đặt và những gì đã nhớ cho từng app cũng bị xoá. Có thể hoàn tác ngay sau đó."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Typing settings for each app"
+msgstr "Cài đặt gõ cho từng app"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "The Per app page sets how you type in each app, its input method and charset included. Changes take effect right away, and you can undo them."
+msgstr "Trang Theo từng app chỉnh cách gõ cho từng app, cả kiểu gõ và bảng mã. Thay đổi có hiệu lực ngay và bạn có thể bấm Hoàn tác."

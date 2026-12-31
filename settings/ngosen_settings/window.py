@@ -31,6 +31,7 @@ from . import (  # noqa: E402
     options,
     page_status,
     pages,
+    per_app_list,
     per_app_page,
     quick,
     search,
@@ -96,7 +97,12 @@ class Window(Adw.ApplicationWindow):
         self.quick.page.connect("map", lambda _page: self.chat_shorthand.show())
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
-        self.per_app = per_app_page.PerAppPage(store, self.notify, self._refresh_apps)
+        self.per_app = per_app_page.PerAppPage(
+            per_app_list.PerAppList(store, names, ask),
+            self.notify,
+            self._refresh_apps,
+            lambda: self.show_page("check"),
+        )
         self.check = check_page.CheckPage(
             sources,
             version,
@@ -205,7 +211,7 @@ class Window(Adw.ApplicationWindow):
         narrow.add_setter(self.split, "collapsed", True)
         self.add_breakpoint(narrow)
         # The engine's menu can switch teencode for an app while another window has the focus.
-        self.connect("notify::is-active", lambda w, _p: w.is_active() and w._refresh_apps())
+        self.connect("notify::is-active", lambda w, _p: w.is_active() and w._came_back())
         self.connect("close-request", self._on_close)
         self.refresh()
 
@@ -495,6 +501,11 @@ class Window(Adw.ApplicationWindow):
         facts = getattr(self.check, "facts", None)
         if facts is not None and facts.output_charset != self._output_charset():
             self.check.run()
+
+    def _came_back(self):
+        self._refresh_apps()
+        # The user may have come back from the app to add.
+        self.per_app.look()
 
     def _refresh_apps(self):
         self.store.reload_app_lists()

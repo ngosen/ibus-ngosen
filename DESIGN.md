@@ -69,6 +69,11 @@ Vietnamese names are never cut.
   each key; one that cannot be saved says why, and closing the window over it asks first. A text of
   several lines pasted into the one-line entry goes there too.
   Then come "Phím gõ", "Gõ ngắn" and "Dấu câu và viết hoa". `--page macros` opens this page.
+- Theo từng app, as the fcitx5 edition's: one folded row per app, by its name in the installed `.desktop`
+  files, that opens to its mode, input method, charset, switches and what the switch key remembered. The
+  window writes the files itself and the engine reads them again, so it works with no engine running. "Thêm
+  app…" asks the engine which apps were typed in, in memory only; an older engine, one that does not
+  run and a missing GNOME portal each say what to do. The keys that open the menu stay on Nâng cao.
 - Có gì mới & mẹo: the newest version, the tips, then the earlier versions folded in one row.
 - Kiểm tra máy: the setup steps, each with a fix where the window can do it, and the report to send or copy,
   as rows so the page fits a narrow window. Only a fix gets the accent colour.

@@ -1,248 +1,319 @@
 # SPDX-FileCopyrightText: 2026 Ngó Sen contributors
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The apps that have something of their own, each thing with a button that takes it off."""
+"""What each app has of its own: one row per app that opens to its settings."""
 
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, GLib, Gtk
 
-from . import options, per_app
+from . import per_app_list
 from .i18n import _
-from .per_app import LANGUAGE, LATEX, MODE, TEENCODE, VIM
+from .pages import whole_value_factory
 
 ICON = "view-list-symbolic"
 
 
-def _titles():
-    return {
-        MODE: _("Mode"),
-        LANGUAGE: _("Language by the switch key"),
-        TEENCODE: _("Teencode"),
-        VIM: _("Vim mode"),
-        LATEX: _("LaTeX symbols"),
-    }
+def _focus_row(row):
+    # child_focus() would move on from a focus already inside the row.
+    root = row.get_root()
+    focus = root.get_focus() if root else None
+    if focus is not None and focus.is_ancestor(row):
+        return
+    # grab_focus() on an expander row does nothing on libadwaita 1.5; this reaches its header.
+    row.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
 
-def shown_name(name):
-    """The name as text GTK can show: bytes that are not UTF-8 were kept as surrogates."""
-    return name.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+def _boxed_list():
+    return Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
 
 
-def value_text(table, value):
-    if table == MODE:
-        return {"Sen": _("Sen"), "Preedit": _("Preedit")}.get(value, _("OFF"))
-    if table == LANGUAGE:
-        return _("Vietnamese") if value else _("English")
-    return _("On")
+def _with_button(label, on_click):
+    """A line with one button at its end, as (row, button)."""
+    row = Adw.ActionRow(use_markup=False)
+    row.set_title_lines(0)
+    row.set_subtitle_lines(0)
+    button = Gtk.Button(label=label, valign=Gtk.Align.CENTER)
+    button.connect("clicked", lambda _b: on_click())
+    row.add_suffix(button)
+    return row, button
 
 
-def button_text(table):
-    return {MODE: _("Remove own mode"), LANGUAGE: _("Forget")}.get(table, _("Turn off"))
+class ValueRow(Adw.ComboRow):
+    """A choice of one value, with a hint below its name when there is something to say."""
+
+    def __init__(self, name, on_pick):
+        super().__init__(title=name, use_markup=False)
+        self.set_subtitle_lines(0)
+        # The default factory still draws the popup list, with its check marks.
+        self.set_list_factory(self.get_factory())
+        self.set_factory(whole_value_factory())
+        self._on_pick = on_pick
+        # Setting it from here must not count as the user changing it.
+        self._filling = False
+        self._options = []
+        self._value = ""
+        self.connect("notify::selected", self._picked)
+
+    def show_value(self, value, options, hint):
+        self._value = value
+        self._filling = True
+        if options != self._options:
+            self._options = options
+            self.set_model(Gtk.StringList.new([text for _value, text in options]))
+        self.set_selected([held for held, _text in options].index(value))
+        self.set_subtitle(hint)
+        self._filling = False
+
+    def _picked(self, *_args):
+        at = self.get_selected()
+        if self._filling or at >= len(self._options):
+            return
+        value = self._options[at][0]
+        # A choice put back after a failed save is reported late, once _filling is over.
+        if value != self._value:
+            self._on_pick(value)
 
 
-def accessible_name(table, app):
-    """The button's words first, so voice control finds it by them."""
-    names = {
-        MODE: _("Remove own mode of {}"),
-        LANGUAGE: _("Forget the language of {}"),
-        TEENCODE: _("Turn off teencode in {}"),
-        VIM: _("Turn off Vim mode in {}"),
-        LATEX: _("Turn off LaTeX symbols in {}"),
-    }
-    return names[table].format(app)
+class AppRow(Adw.ExpanderRow):
+    """One app. Its controls stay for as long as the app is listed, so focus stays on them too."""
 
-
-def done_text(table, app):
-    texts = {
-        MODE: _("{} has no mode of its own now."),
-        LANGUAGE: _("The switch key forgot the language of {}."),
-        TEENCODE: _("Teencode is off in {}."),
-        VIM: _("Vim mode is off in {}."),
-        LATEX: _("LaTeX symbols are off in {}."),
-    }
-    return texts[table].format(app)
-
-
-def shown_tables(app, each_app):
-    """The engine reads the remembered languages only when the switch is kept per app."""
-    return [t for t in per_app.ORDER if t in app.values and (t != LANGUAGE or each_app)]
-
-
-def description(each_app):
-    text = _(
-        "What each app has of its own, set from the mode menu in that app. To add an app, do it"
-        " there."
-    )
-    if each_app:
-        text += " " + _(
-            "An app without its own mode still gets the language the switch key remembered for it."
+    def __init__(self, page, key):
+        super().__init__(use_markup=False)
+        self.app_key = key
+        self._page = page
+        # Setting a switch from here must not count as the user changing it.
+        self._filling = False
+        self.mode = ValueRow(_("Mode"), lambda value: page.change("set_mode", key, value))
+        self.add_row(self.mode)
+        self.choices = {}
+        for table, (_key, name) in per_app_list.CHOICES.items():
+            choice = ValueRow(_(name), lambda v, t=table: page.change("set_choice", key, t, v))
+            self.add_row(choice)
+            self.choices[table] = choice
+        self.switches = {}
+        for table in per_app_list.SWITCHES:
+            switch = Adw.SwitchRow(use_markup=False)
+            switch.set_subtitle_lines(0)
+            switch.connect("notify::active", self._switched, table)
+            self.add_row(switch)
+            self.switches[table] = switch
+        self.language, self.forget = _with_button(_("Forget"), lambda: page.forget_language(key))
+        self.language.set_title(_("Language by the switch key"))
+        self.add_row(self.language)
+        self.ident, self.remove_button = _with_button(
+            _("Remove own settings"), lambda: page.change("remove", key)
         )
-    return text
+        self.remove_button.add_css_class("destructive-action")
+        self.add_row(self.ident)
 
+    def update_from(self, row):
+        self._row = row
+        self._filling = True
+        self.set_title(row.name)
+        self.set_subtitle(row.summary)
+        self.mode.show_value(row.mode, row.modes, row.mode_hint)
+        for choice in row.choices:
+            box = self.choices[choice.table]
+            box.show_value(choice.value, choice.options, choice.locked or choice.hint)
+            box.set_sensitive(not choice.locked)
+            box.set_visible(choice.shown)
+        for held in row.switches:
+            switch = self.switches[held.table]
+            switch.set_title(held.title)
+            switch.set_subtitle(held.locked or held.hint)
+            switch.set_active(held.on)
+            switch.set_sensitive(not held.locked)
+        self.language.set_subtitle(row.language)
+        self.language.set_visible(bool(row.language))
+        self.ident.set_title(_("The app calls itself {}").format(per_app_list.shown_name(row.key)))
+        # Each starts with the button's own words, so voice control finds it by them.
+        for button, label in (
+            (self.remove_button, _("Remove own settings of {}")),
+            (self.forget, _("Forget the language of {}")),
+        ):
+            button.update_property([Gtk.AccessibleProperty.LABEL], [label.format(row.name)])
+        self._filling = False
 
-def empty_text(values):
-    menu = values.get("ModeMenuKey", "grave")
-    label = dict(options.MODE_MENU_KEYS).get(menu)
-    if not menu or label is None:
-        return _(
-            "No app has anything of its own yet. Set a mode menu key on the Advanced page, then"
-            " press it in an app while typing Vietnamese to give that app its own mode or turn"
-            " Teencode, Vim mode or LaTeX symbols on there."
-        )
-    return _(
-        "No app has anything of its own yet. In the app you are typing in, press {} while typing"
-        " Vietnamese to give it its own mode or turn Teencode, Vim mode or LaTeX symbols on there."
-    ).format(_(label))
+    def _switched(self, switch, _pspec, table):
+        held = next(s.on for s in self._row.switches if s.table == table)
+        if not self._filling and switch.get_active() != held:
+            self._page.change("set_switch", self.app_key, table, switch.get_active())
 
 
 class PerAppPage:
     """show_message(text, undo) shows a toast with Undo when undo is given; on_change() runs after
-    a change, for the pages that list the same apps."""
+    a change, for the pages that list the same apps; open_check() shows the Check my machine page.
+    """
 
-    def __init__(self, store, show_message, on_change):
-        self.store = store
+    def __init__(self, apps, show_message, on_change, open_check):
+        self.list = apps
         self.show_message = show_message
         self.on_change = on_change
+        self.open_check = open_check
+        self.dialog = None
+        # What "Add app…" lists while open, and its rows by app key.
+        self._offer = None
+        self.offered = {}
+        self.app_rows = {}
         self.page = Adw.PreferencesPage(title=_("Per app"), icon_name=ICON)
-        self.group = Adw.PreferencesGroup()
-        self.rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
-        self.group.add(self.rows)
+        self.group = Adw.PreferencesGroup(title=_("Apps with own settings"))
+        self.add_button = Gtk.Button(label=_("Add app…"), valign=Gtk.Align.CENTER)
+        self.add_button.connect("clicked", lambda _b: self.show_offer())
+        self.group.set_header_suffix(self.add_button)
+        self.apps_box = _boxed_list()
+        self.empty = Adw.ActionRow(use_markup=False, css_classes=["dim-label"], activatable=False)
+        self.empty.set_title_lines(0)
+        self.apps_box.append(self.empty)
+        self.group.add(self.apps_box)
         self.page.add(self.group)
-        self.buttons = {}
-        self._shown = None
-        self.page.connect("map", lambda _page: self.refresh())
+        self.page.connect("map", lambda _page: self._mapped())
         self.refresh()
 
-    def _each_app(self):
-        return self.store.values.get("ToggleScope") == "Each app"
+    def _mapped(self):
+        self.refresh()
+        # An engine that does not answer would hold back the page itself.
+        GLib.idle_add(self.look)
 
-    def _read(self):
-        """(apps, None) or (None, why they cannot be shown)."""
-        try:
-            return per_app.read(self.store.folder), None
-        except OSError as error:
-            return None, _("Could not read what each app has of its own: {}").format(
-                error.strerror or error
-            )
+    def look(self):
+        """Reads the files again and asks the engine, while the page is on screen."""
+        if not self.page.get_mapped():
+            return
+        self.list.look()
+        self.refresh()
+        if self._offer is not None:
+            self._fill_offer()
 
     def refresh(self):
-        """Shows what the files hold now; the keyboard may have changed them since."""
-        apps, failed = self._read()
-        each_app = self._each_app()
-        listed = [(app, shown_tables(app, each_app)) for app in apps or []]
-        listed = [(app, tables) for app, tables in listed if tables]
-        apps = [(a.name, [(t, a.values[t]) for t in ts]) for a, ts in listed]
-        shown = (failed, each_app, empty_text(self.store.values), apps)
-        if shown == self._shown:
-            return
-        self._shown = shown
-        focus = self._focused()
-        expanded = {row.app for row in self._app_rows() if row.get_expanded()}
-        self.group.set_description(description(each_app))
-        self.rows.remove_all()
-        self.buttons = {}
-        for app, tables in listed:
-            self.rows.append(self._app_row(app, tables, app.name in expanded))
-        if not listed:
-            empty = Adw.ActionRow(
-                title=failed or empty_text(self.store.values),
-                use_markup=False,
-                css_classes=["dim-label"],
-            )
-            empty.set_title_lines(0)
-            empty.set_activatable(False)
-            self.rows.append(empty)
-        self._refocus(focus)
+        """Shows what the files hold now; rows still listed keep their controls and focus."""
+        self.list.load()
+        self._show()
 
-    def _app_rows(self):
-        rows = []
-        child = self.rows.get_first_child()
-        while child is not None:
-            if isinstance(child, Adw.ExpanderRow):
-                rows.append(child)
-            child = child.get_next_sibling()
-        return rows
+    def _show(self):
+        older = self.list.older
+        self.group.set_description(
+            per_app_list.older_text() if older else per_app_list.description()
+        )
+        self.add_button.set_sensitive(not older and not self.list.failed)
+        rows = self.list.rows()
+        self.empty.set_title(self.list.failed or per_app_list.empty_text(self.list.store.values))
+        self.empty.set_visible(not rows)
+        self._drop({row.key for row in rows})
+        for place, row in enumerate(rows):
+            widget = self.app_rows.get(row.key)
+            if widget is None:
+                widget = self.app_rows[row.key] = AppRow(self, row.key)
+                # The empty text is the first row, shown or not.
+                self.apps_box.insert(widget, place + 1)
+            widget.update_from(row)
 
-    def _app_row(self, app, tables, expanded):
-        titles = _titles()
-        row = Adw.ExpanderRow(title=shown_name(app.name), use_markup=False, expanded=expanded)
-        row.app = app.name
-        row.set_subtitle(" · ".join(titles[t] for t in tables))
-        for table in tables:
-            line = Adw.ActionRow(
-                title=titles[table], subtitle=value_text(table, app.values[table]), use_markup=False
-            )
-            button = Gtk.Button(label=button_text(table), valign=Gtk.Align.CENTER)
-            button.update_property(
-                [Gtk.AccessibleProperty.LABEL], [accessible_name(table, shown_name(app.name))]
-            )
-            button.connect("clicked", lambda _b, t=table, a=app.name: self.remove(t, a))
-            line.add_suffix(button)
-            row.add_row(line)
-            self.buttons[(app.name, table)] = button
-        return row
-
-    def _focused(self):
+    def _drop(self, listed):
         root = self.page.get_root()
-        widget = root.get_focus() if root else None
-        order = list(self.buttons)
-        for place, button in self.buttons.items():
-            if button is widget:
-                return place, order.index(place)
-        # On an app's own row: its header, which a redraw replaces.
-        for row in self._app_rows():
-            if widget is not None and (widget is row or widget.is_ancestor(row)):
-                return (row.app, None), None
-        return None
+        focus = root.get_focus() if root else None
+        for widget in [w for key, w in self.app_rows.items() if key not in listed]:
+            at = widget.get_index()
+            held = focus is not None and (focus is widget or focus.is_ancestor(widget))
+            del self.app_rows[widget.app_key]
+            self.apps_box.remove(widget)
+            if held:
+                self._focus_near(at, listed)
 
-    def _refocus(self, focus):
-        # The same button, else the one now in its place, else the list: never lost to the window.
-        if focus is None:
-            return
-        place, index = focus
-        if index is None:
-            row = next((r for r in self._app_rows() if r.app == place[0]), None)
-            if row is not None:
-                # grab_focus() on an expander row does nothing on libadwaita 1.5.
-                row.child_focus(Gtk.DirectionType.TAB_FORWARD)
-            else:
-                self.rows.grab_focus()
-            return
-        order = list(self.buttons)
-        if place not in self.buttons and order:
-            place = order[min(index, len(order) - 1)]
-        button = self.buttons.get(place)
-        if button is None:
-            self.rows.grab_focus()
-            return
-        button.get_ancestor(Adw.ExpanderRow).set_expanded(True)
-        button.grab_focus()
+    def _focus_near(self, at, listed):
+        # The app now in its place, else the one before, else the button that adds one.
+        left = sorted(
+            (w for key, w in self.app_rows.items() if key in listed), key=lambda w: w.get_index()
+        )
+        if left:
+            _focus_row(next((w for w in left if w.get_index() >= at), left[-1]))
+        else:
+            self.add_button.grab_focus()
 
-    def remove(self, table, app):
-        try:
-            undo = per_app.remove(self.store.folder, table, app)
-        except OSError as error:
-            self.show_message(_("Cannot save: {}").format(error.strerror or error), None)
-            self.refresh()
-            return
+    def show_offer(self):
+        """Lists the apps typed in, to add one or go to its row."""
+        self.dialog = dialog = Adw.Dialog(title=_("Choose an open app"), content_width=420)
+        self._offer_group = Adw.PreferencesGroup()
+        self._offer_rows = _boxed_list()
+        self._offer_rows.set_sort_func(
+            lambda a, b: self._places[a.app_key] - self._places[b.app_key]
+        )
+        self._offer_group.add(self._offer_rows)
+        self._offer_check = Gtk.Button(label=_("Check my machine"), halign=Gtk.Align.START)
+        self._offer_check.connect("clicked", lambda _b: self._leave_for_check())
+        self._offer_group.add(self._offer_check)
+        page = Adw.PreferencesPage()
+        page.add(self._offer_group)
+        view = Adw.ToolbarView(content=page)
+        view.add_top_bar(Adw.HeaderBar())
+        dialog.set_child(view)
+        self.offered = {}
+        self.list.look()
+        self._fill_offer()
+        dialog.connect("closed", self._offer_closed)
+        dialog.present(self.page.get_root())
+
+    def _offer_closed(self, _dialog):
+        self._offer = None
+
+    def _fill_offer(self):
+        """Shows what is open now; rows still listed stay, so focus stays on them."""
+        self._offer = offer = self.list.offer()
+        self._offer_group.set_description(offer.note)
+        self._offer_rows.set_visible(bool(offer.apps))
+        self._offer_check.set_visible(offer.open_check)
+        listed_now = [key for key, _name, _listed in offer.apps]
+        self._places = {key: place for place, key in enumerate(listed_now)}
+        for key in [key for key in self.offered if key not in listed_now]:
+            self._offer_rows.remove(self.offered.pop(key))
+        for key, name, listed in offer.apps:
+            row = self.offered.get(key)
+            if row is None:
+                row = self.offered[key] = Adw.ActionRow(use_markup=False, activatable=True)
+                row.app_key = key
+                row.connect("activated", lambda _r, k=key: self.pick(k))
+                self._offer_rows.append(row)
+            row.set_title(name)
+            row.set_subtitle(_("Already here, choose to change it") if listed else "")
+        self._offer_rows.invalidate_sort()
+
+    def _leave_for_check(self):
+        self.dialog.close()
+        self.open_check()
+
+    def pick(self, key):
+        """Opens the app's row, adding it when it is new."""
+        self.list.add(key)
         self.refresh()
-        self.on_change()
-        if undo is None:
-            # Taken off from the keyboard since the page drew.
-            return
-        self.show_message(done_text(table, shown_name(app)), self._undo(undo, shown_name(app)))
+        row = self.app_rows.get(key)
+        if row is not None:
+            row.set_expanded(True)
+        # Once closed, libadwaita gives focus back to the button that opened the dialog.
+        self.dialog.connect("closed", lambda _d: GLib.idle_add(self._refocus, key))
+        self.dialog.close()
 
-    def _undo(self, undo, app):
+    def _refocus(self, key):
+        # The window may have closed, or the user moved to another page, while this waited.
+        if self.page.get_mapped() and key in self.app_rows:
+            _focus_row(self.app_rows[key])
+        return GLib.SOURCE_REMOVE
+
+    def change(self, action, *args):
+        """Runs a change of self.list, then shows and tells what came of it."""
+        message, undo = getattr(self.list, action)(*args)
+        self._show()
+        self.on_change()
+        self.show_message(message, self._undo(undo) if undo else None)
+
+    def forget_language(self, key):
+        self.change("forget_language", key)
+        # The button goes with the language.
+        row = self.app_rows.get(key)
+        if row is not None and self.page.get_mapped():
+            _focus_row(row)
+
+    def _undo(self, undo):
         def take_back():
-            try:
-                done = undo()
-            except OSError as error:
-                self.show_message(_("Cannot save: {}").format(error.strerror or error), None)
-                return
-            self.refresh()
+            message = undo()
+            self._show()
             self.on_change()
-            if done == "kept":
-                self.show_message(
-                    _("Not put back in {}: it was set again from the keyboard.").format(app), None
-                )
+            if message:
+                self.show_message(message, None)
 
         return take_back

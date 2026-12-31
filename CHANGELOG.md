@@ -11,9 +11,15 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 ### Thêm
 
 - Mỗi app có thể dùng kiểu gõ và bảng mã riêng. Cài bản IBus lần đầu trên máy đã có bản fcitx5 thì các lựa chọn này tự chuyển sang. Nếu đã dùng bản IBus, bấm **Sao lưu** ở bản fcitx5 rồi **Khôi phục** ở bản IBus. (#352)
+- Trang **Theo từng app** hiện tên thật của app. Bấm **Thêm app…** để chọn app bạn đã gõ chữ từ lúc mở Ngó Sen, rồi chỉnh riêng chế độ gõ, kiểu gõ, bảng mã, Teencode, Vim mode và ký hiệu LaTeX. Thay đổi có hiệu lực ngay và có **Hoàn tác**. (#353)
+
+### Thay đổi
+
+- **Đưa về mặc định** nay xoá cả Vim mode và ký hiệu LaTeX của từng app. Có thể bấm **Hoàn tác**. (#353)
 
 ### Sửa
 
+- Bản sao lưu nay có cả danh sách app đã bật Vim mode. (#353)
 - Chế độ gõ, Teencode, Vim mode và ký hiệu LaTeX đặt riêng cho Telegram không còn bị mất. (#352)
 
 ## [1.15.0-1] — 31/12/2026
