@@ -17,6 +17,16 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.16",
+        "title": N_("Typing settings for each app"),
+        "how": N_(
+            "The Per app page sets how you type in each app, its input method and charset"
+            " included. Changes take effect right away, and you can undo them."
+        ),
+        "example": "VNI + TCVN3 (ABC)",
+        "target": ("page", "per-app"),
+    },
+    {
         "version": "1.15",
         "title": N_("Messages of several lines"),
         "how": N_(

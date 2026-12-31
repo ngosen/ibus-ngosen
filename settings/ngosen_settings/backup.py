@@ -8,7 +8,7 @@ import os
 import tempfile
 from datetime import datetime
 
-from . import app_lists, ini, keys, learned, windows_backup
+from . import app_lists, ini, keys, learned, per_app, windows_backup
 from .i18n import N_, _
 from .store import (
     KEYMAP_LIST,
@@ -28,6 +28,9 @@ COMPONENTS = (
     "switches",
     "teencode_apps",
     "latex_apps",
+    "vim_apps",
+    "input_method_apps",
+    "charset_apps",
     "dictionary",
     "dictionary_added",
     "kept_shorthand",
@@ -60,6 +63,7 @@ DIRECT_TYPING = {"off": "True", "sen": "True", "preedit": "False", "emoji picker
 APP_MODES = {"0", "1", "2", "3", "4", "5", "6", "8"}
 APP_MODES_HEADER = "# The typing mode picked for each app: 0 = Off, 2 = Sen, 5 = Preedit\n"
 SWITCHES = "Switches"
+CHOICE_LISTS = ("input_method_apps", "charset_apps")
 NEEDS_MODIFIER = N_("A switch key here needs Ctrl, Alt, Shift or Super with another key.")
 
 
@@ -90,6 +94,9 @@ class Paths:
         self.app_switches = os.path.join(folder, "ngosen-app-switch.conf")
         self.teencode_apps = store.teencode_apps_file
         self.latex_apps = store.latex_apps_file
+        self.vim_apps = os.path.join(folder, per_app.FILES[per_app.VIM])
+        self.input_method_apps = os.path.join(folder, per_app.FILES[per_app.METHOD])
+        self.charset_apps = os.path.join(folder, per_app.FILES[per_app.CHARSET])
         self.english = english_mark()
 
 
@@ -234,6 +241,11 @@ def export(engine, paths, target, ask=None, with_learned=False):
     backup["teencode_apps"] = [{"App": app} for app in apps]
     apps = app_lists.parse_apps(_current(paths.latex_apps))
     backup["latex_apps"] = [{"App": app} for app in apps]
+    apps = app_lists.parse_apps(_current(paths.vim_apps))
+    backup["vim_apps"] = [{"App": app} for app in apps]
+    for name in CHOICE_LISTS:
+        found = per_app.choices(_current(getattr(paths, name)))
+        backup[name] = [{"App": app, "Value": value} for app, value in found.items()]
     # The list in effect, so restoring brings back the packaged one over a later own list.
     dictionary = read_bytes(paths.dictionary)
     if dictionary is None:
@@ -289,6 +301,8 @@ def load(path):
         "switches",
         "teencode_apps",
         "latex_apps",
+        "vim_apps",
+        *CHOICE_LISTS,
     ):
         items = backup.get(name, [])
         if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
@@ -300,6 +314,8 @@ def load(path):
         ("switches", ("App",)),
         ("teencode_apps", ("App",)),
         ("latex_apps", ("App",)),
+        ("vim_apps", ("App",)),
+        *((name, ("App", "Value")) for name in CHOICE_LISTS),
     ):
         for item in backup.get(name, []):
             if not all(isinstance(item.get(k, ""), str) for k in fields):
@@ -605,6 +621,18 @@ def _app_switches_file(current, switches):
     return f"[{SWITCHES}]\n{sections}".encode("utf-8", "surrogateescape")
 
 
+def _choices_file(current, items):
+    """The input method or charset of each app, as the settings window writes it."""
+    found = {}
+    for item in items:
+        app, value = app_lists.app_name(item.get("App", "")), item.get("Value", "")
+        if app and value and not any(c in app + value for c in "\n\r"):
+            found[app] = value
+    if current is None and not found:
+        return None
+    return per_app.choices_text(found).encode("utf-8", "surrogateescape")
+
+
 def _apps_file(current, items, header):
     """The apps file as the engine writes it; a name that would read as a comment is left out."""
     apps = []
@@ -697,6 +725,14 @@ def plan(backup, paths, engine, taken=frozenset()):
         changes[paths.latex_apps] = _apps_file(
             _current(paths.latex_apps), backup["latex_apps"], app_lists.LATEX_APPS_HEADER
         )
+    if "vim_apps" in backup:
+        changes[paths.vim_apps] = _apps_file(
+            _current(paths.vim_apps), backup["vim_apps"], per_app.VIM_APPS_HEADER
+        )
+    for name in CHOICE_LISTS:
+        if name in backup:
+            path = getattr(paths, name)
+            changes[path] = _choices_file(_current(path), backup[name])
     # Last, so the running engine switches language only once the rest is written.
     if "VietnameseOn" in config:
         changes[paths.english] = _english(config, paths, notes)

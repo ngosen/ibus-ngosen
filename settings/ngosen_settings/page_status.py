@@ -52,3 +52,9 @@ def keymap_line(value_of):
     if other_method:
         return _("Not in use now: choose Custom in {}.").format(_name("InputMethod"))
     return _turn_on(value_of, ("EnableCustomKeymap",))
+
+
+def custom_without_keys_line():
+    return _("Custom has no keys yet: turn on {} and add keys on its page.").format(
+        _name("EnableCustomKeymap")
+    )

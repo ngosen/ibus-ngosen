@@ -4,7 +4,7 @@
 import os
 import unittest
 
-from ngosen_settings import backup, defaults, ini
+from ngosen_settings import backup, defaults, ini, per_app
 from ngosen_settings.store import Store, write_text
 
 from .test_backup import DEFAULT_TOGGLE, DEFAULTS, FileEngine, UserFiles
@@ -45,6 +45,8 @@ class UserChanges(UserFiles):
             "ngosen-suggest-apps.conf": "kate\n",
             "ngosen-vim-apps.conf": "konsole\n",
             "ngosen-latex-apps.conf": "texstudio\n",
+            "ngosen-input-method-apps.conf": per_app.choices_text({"kate": "VNI"}),
+            "ngosen-charset-apps.conf": per_app.choices_text({"kate": "TCVN3 (ABC)"}),
             "ngosen-web-terminal-apps.conf": "code\n",
         }
         for name, text in own.items():
@@ -54,14 +56,11 @@ class UserChanges(UserFiles):
         self.paths = backup.Paths(self.store)
         self.kept = {
             name: backup.read_bytes(os.path.join(self.folder, name))
-            # The fcitx5 edition's reset keeps Vim mode and LaTeX symbols too. The lists of earlier
-            # releases' emoji and word suggestions are left as they are.
+            # The lists of earlier releases' emoji and word suggestions are left as they are.
             for name in (
                 "ngosen-emoji-words.conf",
                 "ngosen-emoji-apps.conf",
                 "ngosen-suggest-apps.conf",
-                "ngosen-vim-apps.conf",
-                "ngosen-latex-apps.conf",
                 "ngosen-web-terminal-apps.conf",
             )
         }
@@ -101,6 +100,10 @@ class DefaultsTest(UserChanges, unittest.TestCase):
                 self.paths.app_modes,
                 self.paths.app_switches,
                 self.paths.teencode_apps,
+                self.paths.vim_apps,
+                self.paths.latex_apps,
+                self.paths.input_method_apps,
+                self.paths.charset_apps,
             },
         )
         self.assert_kept()
@@ -142,7 +145,7 @@ class DefaultsTest(UserChanges, unittest.TestCase):
         self.assertIn("Ctrl+Shift", defaults.warning({"ToggleKey": "Alt+z"}, default))
         same = defaults.warning({"ToggleKey": DEFAULT_TOGGLE}, default)
         self.assertNotIn("Ctrl+Shift", same)
-        self.assertIn("except Vim mode and LaTeX symbols", same)
+        self.assertIn("remembered for each app are cleared too", same)
 
 
 @unittest.skipUnless(CAN_RUN, "needs GTK 4, libadwaita and a display")

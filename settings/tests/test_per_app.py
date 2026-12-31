@@ -103,6 +103,27 @@ class PerAppTest(unittest.TestCase):
         self.assertEqual(undo(), "kept")
         self.assertNotIn("gedit", self.read("ngosen-app-switch.conf"))
 
+    def test_own_typing_is_read_and_written_as_the_fcitx5_edition_does(self):
+        name = "ngosen-charset-apps.conf"
+        self.write(
+            name, '[Apps]\n[Apps/0]\nApp=kate.desktop\nValue="TCVN3 (ABC)"\n\n[Apps/2]\nApp=a\n'
+        )
+        self.assertEqual(self.apps()["kate"][per_app.CHARSET], "TCVN3 (ABC)")
+        undo = per_app.put(self.folder, per_app.CHARSET, "code", "Unicode")
+        self.assertEqual(
+            self.read(name),
+            "[Apps]\n[Apps/0]\nApp=code\nValue=Unicode\n\n"
+            '[Apps/1]\nApp=kate\nValue="TCVN3 (ABC)"\n\n',
+        )
+        self.assertIs(undo(), True)
+        self.assertEqual(per_app.choices(self.read(name)), {"kate": "TCVN3 (ABC)"})
+
+    def test_undo_leaves_a_value_changed_since(self):
+        undo = per_app.put(self.folder, per_app.MODE, "firefox", "Sen")
+        per_app.put(self.folder, per_app.MODE, "firefox", "Off")
+        self.assertEqual(undo(), "kept")
+        self.assertEqual(self.apps()["firefox"][per_app.MODE], "Off")
+
     def test_turning_off_vim_and_lists(self):
         per_app.remove(self.folder, per_app.VIM, "kate")
         self.assertEqual(self.read("ngosen-vim-apps.conf"), per_app.VIM_APPS_HEADER + "\n")
