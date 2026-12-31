@@ -984,6 +984,15 @@ def requested_page(argv):
     return None
 
 
+def bring_to_front(window):
+    # GNOME leaves an open window behind when it asks for the focus, but raises one it is shown anew.
+    if window.get_visible() and not window.is_active():
+        window.set_visible(False)
+        # GTK would minimize it again, once its own button had minimized it.
+        window.unminimize()
+    window.present()
+
+
 def main(engine_path, localedir, version):
     i18n.setup(localedir)
     # IBus's GTK module reports this name on X11, which would be the script's.
@@ -1002,7 +1011,7 @@ def main(engine_path, localedir, version):
                 if error
                 else Window(app, store, names, version, engine=engine)
             )
-        window.present()
+        bring_to_front(window)
         return window
 
     def command_line(app, command_line):
