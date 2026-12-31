@@ -3784,8 +3784,10 @@ class PrimaryOwner:
             ("state", ctypes.c_int),
         ]
 
-    def __init__(self, text, parts=None):
-        """parts, if given, are sent one by one (ICCCM INCR), as an owner sends a large selection."""
+    def __init__(self, text, parts=None, focused=False):
+        """parts, if given, are sent one by one (ICCCM INCR), as an owner sends a large selection.
+        focused gives the owning window the keyboard focus, as the app being typed in has."""
+        self.focused = focused
         self.text = text.encode()
         self.parts = [part.encode() for part in parts] if parts else None
         self.asked = 0
@@ -3845,6 +3847,16 @@ class PrimaryOwner:
         primary, utf8 = 1, x.XInternAtom(d, b"UTF8_STRING", 0)
         incr = x.XInternAtom(d, b"INCR", 0)
         sending = None  # (requestor, property, parts left) while a transfer in parts runs
+        if self.focused:
+            x.XMapWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+            x.XSetInputFocus.argtypes = [
+                ctypes.c_void_p,
+                ctypes.c_ulong,
+                ctypes.c_int,
+                ctypes.c_ulong,
+            ]
+            x.XMapWindow(d, window)
+            x.XSetInputFocus(d, window, 2, 0)  # RevertToParent
         x.XSetSelectionOwner(d, primary, window, 0)
         x.XFlush(d)
         ready.set()
@@ -3888,6 +3900,46 @@ def press_convert(app):
     app.key(IBus.KEY_F6, IBus.ModifierType.CONTROL_MASK | IBus.ModifierType.SHIFT_MASK)
     pump(800)
 
+
+if not no_x:
+    set_setting("InputMethod", "Telex")
+    set_setting("DirectTyping", "True")
+    # Chrome on X11 reports no text; the selection its window owns tells which word the key went over.
+    app = App("gtk3-im:google-chrome", surrounding=False)
+    app.type("xin chao xyz")
+    click()
+    app.cursor, app.anchor = 8, 4
+    owner = PrimaryOwner("chao", focused=True)
+    pump(300)
+    app.type("f")
+    check(
+        owner.asked and app.text == "xin chào xyz",
+        "direct, X11 app without text, tone key over a selected word: retoned",
+        (owner.asked, app.text),
+    )
+    app.key(IBus.KEY_Tab)
+    pump(200)
+    check(
+        app.text == "xin f xyz",
+        "direct, X11 app without text, over a selected word: Tab puts the key back",
+        app.text,
+    )
+    app.close()
+    # A click after selecting means the word is no longer selected.
+    app = App("gtk3-im:google-chrome", surrounding=False)
+    app.type("xin chao")
+    owner = PrimaryOwner("chao", focused=True)
+    pump(300)
+    click()
+    app.type("f")
+    check(
+        owner.asked and app.text == "xin chaof",
+        "direct, X11 app without text, a click after selecting: the key stays",
+        (owner.asked, app.text),
+    )
+    app.close()
+    set_setting("DirectTyping", "False")
+    set_setting("InputMethod", "VNI")
 
 # As in fcitx5 the convert key changes the selected text in place with the convert options.
 set_setting("ConvertKey", "Control+Shift+F6")

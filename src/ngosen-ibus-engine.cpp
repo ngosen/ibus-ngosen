@@ -1369,7 +1369,8 @@ namespace ngosen {
                     },
                     GUINT_TO_POINTER(click));
             };
-            watchX11PointerClicks(stop, clicked, nullptr, &x11PressesTold);
+            // Xwayland's primary selection also carries what Wayland apps select, which no X11 window owns.
+            watchX11PointerClicks(stop, clicked, isWaylandSession() ? nullptr : &x11Selection, &x11PressesTold);
             clicksWatched.store(false, std::memory_order_release);
         });
     }
