@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest import mock
 
-from ngosen_settings import ini, keymap, options
+from ngosen_settings import ini, keymap, learned, my_words, options
 from ngosen_settings.store import Store, read_text, write_text
 
 try:
@@ -130,6 +130,8 @@ class WindowTest(unittest.TestCase):
         Adw.init()
         window.i18n._translation = Vietnamese()
         self.folder = tempfile.mkdtemp()
+        # What the user learned here must not reach a test, nor a test it.
+        os.environ["XDG_DATA_HOME"] = os.path.join(self.folder, "data")
         write_text(os.path.join(self.folder, "ngosen.conf"), "FreeMarking=True\nFutureKey=kept\n")
         write_text(os.path.join(self.folder, "bundled.dict"), "việt\nnam\n")
         self.store = Store(FakeEngine(self.folder), self.folder)
@@ -144,6 +146,7 @@ class WindowTest(unittest.TestCase):
             "SaveLearned": ("unchanged", ""),
             "LearnedCorrections": ("true", "cvais\tcái\n"),
             "DropCorrection": ("dropped", ""),
+            "LearnedNewWords": ("true", "côg\t2\ngemini\t5"),
             "ChatShorthandList": ("true", "ko\tkhông\ndc\tđược\tkept\n"),
             "ExpandShorthandAgain": ("true", ""),
             "KeepShorthandAsTyped": ("true", ""),
@@ -324,7 +327,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(advanced.folds[options.LISTS_GROUP].get_subtitle(), "2 settings")
         # Đoán dấu leads Fixing words, as in fcitx5.
         self.assertEqual(options.ADVANCED_GROUPS[0][1][0], "GuessDiacritics")
-        self.assertEqual(advanced.folds[options.FIXING_GROUP].get_subtitle(), "6 settings")
+        self.assertEqual(advanced.folds[options.FIXING_GROUP].get_subtitle(), "7 settings")
         # The Cứu chữ switch stays where a user who turned it off can turn it back on.
         fixing = advanced.folds[options.FIXING_GROUP]
         self.assertIs(rows["RetypeAfterSwitch"].get_ancestor(Adw.ExpanderRow), fixing)
@@ -463,6 +466,34 @@ class WindowTest(unittest.TestCase):
         typing.running_row.emit("activated")
         self.assertIs(self.window.visible_page(), self.window.check.page)
 
+    def test_user_answers_when_the_app_hides_its_text(self):
+        check, log = self.window.check, window.check_page.typing_log
+        test = log.AppTest(path="log", program="edge", frontend="xim")
+        with mock.patch.object(log, "read_latest", return_value=test):
+            check.read_typing_log()
+        self.assertTrue(check.verdict_buttons.get_visible())
+        self.assertIn("edge (xim)", check.app_result.get_title())
+        check.wrong_btn.emit("clicked")
+        self.assertFalse(check.verdict_buttons.get_visible())
+        self.assertIn("App test: edge (xim)", check.report_text())
+        self.assertIn("result: wrong", check.report_text())
+
+    def test_a_log_without_typing_asks_nothing(self):
+        check, log = self.window.check, window.check_page.typing_log
+        for test in (None, log.AppTest(path="log")):
+            with mock.patch.object(log, "read_latest", return_value=test):
+                check.read_typing_log()
+            self.assertFalse(check.verdict_buttons.get_visible())
+            self.assertTrue(check.app_result.get_visible())
+
+    def test_the_check_page_says_whether_new_versions_arrive(self):
+        check = self.window.check
+        repo = window.check_page.system_check.update_repo
+        for state, linked in ((repo.ON, False), (repo.OFF, True), (repo.NONE, False)):
+            self.check_with(update_repo=state)
+            self.assertEqual(check.version_link.get_visible(), linked, state)
+        self.assertNotIn("repository", check.version.get_text())
+
     def test_revisiting_typing_runs_no_check(self):
         """A check can block on IBus for seconds; it runs when the window opens and on Check."""
         win, ran = self.window, []
@@ -509,7 +540,7 @@ class WindowTest(unittest.TestCase):
 
     def test_the_keys_to_try_end_the_hint_on_a_line_of_their_own(self):
         rows = self.window.rows.rows
-        self.assertEqual(len(options.EXAMPLES), 15)
+        self.assertEqual(len(options.EXAMPLES), 16)
         for key, keys_to_try in options.EXAMPLES.items():
             with self.subTest(key):
                 self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)
@@ -570,6 +601,7 @@ class WindowTest(unittest.TestCase):
             ("add marks", "GuessDiacritics", win.advanced.page),
             ("learn from what", "LearnDiacritics", win.typing.page),
             ("fix mistyped", "FixTypos", win.typing.page),
+            ("sửa chữ gõ sai", "FixTypos", win.typing.page),
         ):
             with self.subTest(query):
                 results = [r for r in self.search(query) if hasattr(r, "found")]
@@ -883,6 +915,55 @@ class WindowTest(unittest.TestCase):
         win.show_page("convert")
         self.settle(lambda: False, 0.3)
         self.assertEqual(self.asked[asked:], [])
+
+    def test_new_words_are_listed_found_and_forgotten(self):
+        section = self.window.learned.learned_words
+        self.answers["ForgetLearnedWord"] = ("forgotten", "")
+        self.window.learned.show_learned()
+        self.assertEqual(section.list.get_subtitle(), "New words learned: 2.")
+        self.assertEqual([row.get_title() for row in section.word_rows], ["côg", "gemini"])
+        section.search.set_text("CÔ")
+        self.assertEqual([row.get_title() for row in section.word_rows], ["côg"])
+        section.forget("côg")
+        self.assertIn(("ForgetLearnedWord", "côg"), self.asked)
+        self.assertIn("learned again", self.window.toast.get_title())
+
+    def test_new_words_say_why_they_are_not_shown(self):
+        section = self.window.learned.learned_words
+        self.answers["LearnedNewWords"] = ("false", "")
+        self.window.learned.show_learned()
+        self.assertEqual(section.list.get_subtitle(), "Turn on learning to see the new words.")
+        self.assertFalse(section.list.get_enable_expansion())
+
+    def test_own_words_are_added_and_removed(self):
+        section = self.window.learned.learned_words
+        self.answers["ReloadMyWords"] = ("loaded", "")
+        section.phrase.set_text("công ty  Ngó Sen")
+        section.phrase.emit("entry-activated")
+        self.assertEqual(my_words.read(my_words.path()), ["công ty Ngó Sen"])
+        self.assertIn(("ReloadMyWords", ""), self.asked)
+        self.assertEqual(section.phrase.get_text(), "")
+        self.assertEqual([row.get_title() for row in section.phrase_rows], ["công ty Ngó Sen"])
+        section.remove("công ty Ngó Sen")
+        self.assertEqual(my_words.read(my_words.path()), [])
+        self.assertEqual(section.phrase_rows, [])
+
+    def test_a_file_of_learned_words_saved_here_adds_back(self):
+        section = self.window.learned.learned_words
+        saved = "timsen-personal 1\n1\t5\tzorvek\n"
+        os.makedirs(os.path.dirname(learned.learned_path()))
+        write_text(learned.learned_path(), saved)
+        target = os.path.join(self.folder, "learned.json")
+        section.export_to(target)
+        self.assertIn("Saved what Đoán dấu learned", self.window.toast.get_title())
+        self.assertEqual(learned.load(target)["dictionary"], saved)
+        self.answers["ImportLearned"] = ("imported", "")
+        section.import_from(target)
+        self.assertEqual(self.window.toast.get_title(), "Added what the file holds.")
+        self.assertIn(("ImportLearned", saved), self.asked)
+        write_text(target, "{}")
+        section.import_from(target)
+        self.assertIn("not a file of learned words", self.window.toast.get_title())
 
     def test_forget_asks_first(self):
         page = self.window.learned
@@ -1384,9 +1465,8 @@ class WindowTest(unittest.TestCase):
         self.assertIn("menu bar", capture.note.get_label())
 
     def test_the_menu_is_on_the_page_header(self):
-        menu = next(
-            w for w in descendants(self.window.split.get_content()) if isinstance(w, Gtk.MenuButton)
-        )
+        header = self.window.back.get_ancestor(Adw.HeaderBar)
+        menu = next(w for w in descendants(header) if isinstance(w, Gtk.MenuButton))
         self.assertEqual(menu.get_tooltip_text(), "Menu")
         side = descendants(self.window.split.get_sidebar())
         self.assertFalse([w for w in side if isinstance(w, Gtk.MenuButton)])
@@ -1706,6 +1786,7 @@ class WindowTest(unittest.TestCase):
             "macros": win.quick.page,
             "per-app": win.per_app.page,
             "check": win.check.page,
+            "learned": win.learned.page,
         }
         targets = [f["target"] for f in window.whats_new.FEATURES + window.whats_new.TIPS]
         for kind, name in filter(None, targets):

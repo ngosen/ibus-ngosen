@@ -35,7 +35,20 @@ if [ -z "$NGOSEN_TEST_NO_X" ]; then
     done
     export DISPLAY=":$(cat "$tmp/display")"
 fi
+# As under Xwayland, where the engine reads the class of the focused X window.
+if [ -n "$NGOSEN_TEST_XWAYLAND" ]; then
+    export XDG_SESSION_TYPE=wayland WAYLAND_DISPLAY=ngosen-test
+fi
 ibus-daemon --address="$IBUS_ADDRESS" --panel=disable --emoji-extension=disable --xim=false --config=disable --cache=none &
 daemon=$!
-trap 'kill $daemon $xvfb 2>/dev/null; rm -rf "$tmp"' EXIT
+# The engine outlives the daemon while it saves what it learned, which can fill a folder being removed.
+cleanup() {
+    kill $daemon $xvfb 2>/dev/null
+    for _ in 1 2 3 4 5; do
+        rm -rf "$tmp" 2>/dev/null && return
+        sleep 0.2
+    done
+    rm -rf "$tmp"
+}
+trap cleanup EXIT
 "$1" "$4"

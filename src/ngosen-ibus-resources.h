@@ -63,6 +63,7 @@ namespace ngosen {
             return diacritics_;
         }
         uintptr_t shellDiacritics() override;
+        bool      seesClicksIn(const Field& field) const override;
         Recorder& recorder() override {
             return recorder_;
         }
@@ -105,6 +106,8 @@ namespace ngosen {
 
         // The settings window left a question about Đoán dấu or the chat abbreviations; answers it.
         void noticeAsk(const std::string& path);
+        // The status and the text that answer one question; "unknown" for one this engine does not know.
+        std::pair<std::string, std::string> answerAsk(const std::string& command, const std::string& argument);
 
         // Writes what Đoán dấu learned and waits for the disk, for the engine about to exit.
         void saveLearnedNow();
@@ -119,6 +122,15 @@ namespace ngosen {
         // False when Đoán dấu is not open.
         std::pair<bool, std::string>        learnedCorrections() const;
         std::pair<std::string, std::string> dropCorrection(const std::string& typed);
+        // The learned words the table lacks or barely holds, one per line: the word, a tab, how often it was
+        // learned. False when Đoán dấu is not open.
+        std::pair<bool, std::string> learnedNewWords();
+        // Forgets one learned word and every phrase holding it: "forgotten", "closed" or "failed" with why.
+        std::pair<std::string, std::string> forgetLearnedWord(const std::string& word);
+        // Takes in a saved dictionary of what was learned: "imported", "closed" or "failed" with why.
+        std::pair<std::string, std::string> importLearned(const std::string& text);
+        // Reads the user's own words again: "loaded", "closed" or "failed" with why.
+        std::pair<std::string, std::string> reloadMyWords();
         // The chat abbreviations, one per line: key, text and "kept" when kept as typed, tab separated.
         std::string                  chatShorthandList() const;
         std::pair<bool, std::string> expandShorthandAgain(const std::string& key);
@@ -134,6 +146,7 @@ namespace ngosen {
         void          loadMacros();
         uintptr_t     openDictionary() const;
         void          openDiacritics(bool evenIfOff);
+        void          openSavedDiacritics();
         void          applyDiacriticsOptions();
         void          loadOwnWords();
         std::string   extrasBesideTable() const;

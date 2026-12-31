@@ -30,6 +30,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 namespace {
 
@@ -169,7 +170,7 @@ namespace {
     // toggle key decides for the rest. Switching each app, the toggle key's last choice in the app
     // decides, else the mode picked for it, else the last switch anywhere. A mode picked for the app
     // then wins over the shared one.
-    ngosen::Mode typingMode(const ngosen::IBusHost& host) {
+    ngosen::Mode pickedMode(const ngosen::IBusHost& host) {
         const std::string app  = currentApp(host);
         const auto        mode = appModes().find(app);
         const bool vietnamese = !toggleEachApp() ? mode != ngosen::AppMode::Off && !englishOn : appSwitches().find(app).value_or(mode ? *mode != ngosen::AppMode::Off : !englishOn);
@@ -180,6 +181,11 @@ namespace {
         if (mode == ngosen::AppMode::Preedit)
             return ngosen::Mode::Preedit;
         return sharedVietnameseMode();
+    }
+
+    ngosen::Mode typingMode(const ngosen::IBusHost& host) {
+        const ngosen::Mode mode = pickedMode(host);
+        return mode == ngosen::Mode::Sen && host.losesLetters() ? ngosen::Mode::Preedit : mode;
     }
 
     ngosen::MenuMode menuModeOf(ngosen::Mode mode) {
@@ -217,12 +223,14 @@ namespace {
         return std::any_of(chords.begin(), chords.end(), [&](const ngosen::KeyChord& chord) { return ngosen::matchesKey(chord, keyval, state); });
     }
 
-    // A tap of a modifier-only key such as Ctrl+Shift toggles once every modifier is up, as in the
-    // fcitx5 edition, so Ctrl+Shift+T or Ctrl+Shift then Ctrl+V does not. A key with a letter such as
-    // Alt+Z toggles on its first press, and the app sees neither its press nor its release.
+    // As in the fcitx5 edition, a tap of a modifier-only key toggles once every modifier is up, and
+    // Ctrl+Shift as Shift comes up, so Ctrl+Shift+T does not. A key with a letter such as Alt+Z
+    // toggles on its first press, and the app sees neither its press nor its release.
     struct ToggleTap {
         bool     armed        = false;
         bool     pending      = false;
+        bool     ctrlShift    = false;
+        bool     retypeLater  = false;
         gint64   since        = 0;
         unsigned clicks       = 0;
         guint    swallowedKey = 0;
@@ -423,6 +431,13 @@ namespace {
 
     void openModeMenu(IBusEngine* engine, Session& session);
 
+    void offerToRetype(Session& session) {
+        // A click moving the cursor must be seen, or the offer would replace text somewhere else. An
+        // address bar may select its completion after the typed text, which the deletion would take first.
+        if (!typesEnglish() && !session.host->inFakeContext() && session.host->seesCursorMoves() && !session.host->field().url)
+            session.state->offerRetype();
+    }
+
     void toggleLanguage(IBusEngine* engine, Session& session, bool offerRetype = true) {
         const bool        menuWasOpen = session.menuOpen;
         const std::string app         = currentApp(*session.host);
@@ -451,10 +466,8 @@ namespace {
             return;
         showLanguage(engine);
         session.showsNotice = true;
-        // A click moving the cursor must be seen, or the offer would replace text somewhere else. An
-        // address bar may select its completion after the typed text, which the deletion would take first.
-        if (offerRetype && !typesEnglish() && session.host->seesCursorMoves() && !session.host->field().url)
-            session.state->offerRetype();
+        if (offerRetype)
+            offerToRetype(session);
     }
 
     // True when the app must not see this key.
@@ -468,7 +481,7 @@ namespace {
             return true;
         }
         if (!release && !modifier) {
-            tap.armed = tap.pending = false;
+            tap.armed = tap.pending = tap.retypeLater = false;
             if (!isToggleKey(keyval, state))
                 return false;
             // A held chord repeats; only its first press switches.
@@ -491,7 +504,10 @@ namespace {
                 tap.since  = g_get_monotonic_time();
                 tap.clicks = clicksSeen.load(std::memory_order_acquire);
             }
-            tap.armed = matched;
+            tap.armed     = matched;
+            tap.ctrlShift = matched && ngosen::holdsOnlyCtrlShift(keyval, state);
+            if (!matched)
+                tap.retypeLater = false;
             return false;
         }
         // A grab can eat the release of the letter, so a modifier release ends the chord too.
@@ -500,12 +516,21 @@ namespace {
             tap.armed   = false;
             tap.pending = true;
         }
-        if (tap.pending && !ngosen::otherModifierHeld(keyval, state)) {
+        const bool otherHeld = ngosen::otherModifierHeld(keyval, state);
+        // Shift switches as it comes up, so tapping it again with Ctrl still held switches back.
+        const bool shiftUp = tap.ctrlShift && (keyval == IBUS_KEY_Shift_L || keyval == IBUS_KEY_Shift_R);
+        if (tap.pending && (!otherHeld || shiftUp)) {
             tap.pending = false;
             // Where clicks are not watched, only the time tells a tap from Ctrl+Shift with a click.
-            if (g_get_monotonic_time() - tap.since <= TapMicroseconds && clicksSeen.load(std::memory_order_acquire) == tap.clicks)
-                toggleLanguage(engine, session);
+            if (g_get_monotonic_time() - tap.since <= TapMicroseconds && clicksSeen.load(std::memory_order_acquire) == tap.clicks) {
+                // With Ctrl still down the deletions would reach the app as Ctrl+BackSpace.
+                tap.retypeLater = otherHeld;
+                toggleLanguage(engine, session, !otherHeld);
+                return false;
+            }
         }
+        if (!otherHeld && std::exchange(tap.retypeLater, false))
+            offerToRetype(session);
         return false;
     }
 
@@ -529,8 +554,10 @@ namespace {
     }
 
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
-        auto       items   = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
-        const auto current = menuModeOf(realMode);
+        auto items = ngosen::modeMenuItems(resources().settings(), switchesHere(session));
+        // Enter on the row the menu starts at must not save Steam's stand-in mode for every app.
+        const ngosen::Mode mode    = realMode;
+        const auto         current = menuModeOf(mode == ngosen::Mode::Preedit && session.host->losesLetters() ? pickedMode(*session.host) : mode);
         for (auto& item : items)
             item.current = item.mode == current;
         return items;
@@ -826,6 +853,9 @@ namespace {
     gboolean processKeyEvent(IBusEngine* engine, guint keyval, guint keycode, guint state) {
         Session* session = sessionOf(engine);
         if (session == nullptr)
+            return FALSE;
+        // The app has already acted on it, and the core never asked for it.
+        if (session->host->sentByUs(keyval, state))
             return FALSE;
         applyPendingReset(*session);
         if (session->applyNewSettings())
@@ -1299,7 +1329,7 @@ namespace ngosen {
         // click, so the watcher runs there too, as in the fcitx5 edition.
         return std::thread([&stop] {
             clicksWatched.store(true, std::memory_order_release);
-            watchX11PointerClicks(stop, [] {
+            const auto clicked = [] {
                 needEngineReset.store(true, std::memory_order_release);
                 g_mouse_clicked.store(true, std::memory_order_release);
                 const unsigned click = clicksSeen.fetch_add(1, std::memory_order_acq_rel) + 1;
@@ -1311,7 +1341,8 @@ namespace ngosen {
                         return G_SOURCE_REMOVE;
                     },
                     GUINT_TO_POINTER(click));
-            });
+            };
+            watchX11PointerClicks(stop, clicked, nullptr, &x11PressesTold);
             clicksWatched.store(false, std::memory_order_release);
         });
     }

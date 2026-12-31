@@ -663,6 +663,33 @@ if os.environ.get("NGOSEN_TEST_GUESS"):
         "guess: the settings window can save what was learned",
         saved,
     )
+
+    def new_words():
+        listed = ask_engine("LearnedNewWords")
+        if listed is None or listed[0] != "true":
+            return listed
+        return [line.split("\t")[0] for line in listed[1].splitlines()]
+
+    my_words = os.path.join(os.environ["XDG_DATA_HOME"], "ngosen", "my-words")
+    write_file(my_words, "ngosen-my-words 1\nquazzle\n")
+    reloaded = ask_engine("ReloadMyWords")
+    check(reloaded == ("loaded", ""), "own words: the settings window reloads them", reloaded)
+    check("quazzle" in (new_words() or []), "own words: a reload adds the new ones", new_words())
+    imported = ask_engine("ImportLearned", "timsen-personal 1\n1\t5\tblorpt\n")
+    check(imported == ("imported", ""), "new words: a saved file is taken in", imported)
+    check("blorpt" in (new_words() or []), "new words: what was taken in is listed", new_words())
+    forgot = ask_engine("ForgetLearnedWord", "blorpt")
+    check(forgot == ("forgotten", ""), "new words: one word is forgotten", forgot)
+    check(
+        "blorpt" not in (new_words() or ["blorpt"]), "new words: a forgotten word goes", new_words()
+    )
+    refused = ask_engine("ImportLearned", "not a dictionary\n")
+    check(
+        refused is not None and refused[0] == "failed",
+        "new words: a file of another kind is refused",
+        refused,
+    )
+    os.remove(my_words)
     listed = ask_engine("ChatShorthandList")
     check(
         listed is not None and "ko\tkhông" in listed[1],
@@ -826,6 +853,20 @@ def tap_ctrl_shift(app, extra=0, hold_ms=0):
 
 # Without a click watcher a reset may be a click, so an X11 app that resets after each key loses the
 # word typed straight in. As in the fcitx5 edition it is not underlined unasked: the mode menu does that.
+# A word erased back to is known only from memory in a field that shows no text, which a click makes wrong.
+def goes_back(app, click_elsewhere=None):
+    app.type("banf b")
+    if click_elsewhere:
+        click_elsewhere()
+    app.key(IBus.KEY_BackSpace)
+    app.key(IBus.KEY_BackSpace)
+    app.type("s ")
+    pump(300)
+    text = app.text
+    app.close()
+    return text
+
+
 if no_x:
     set_setting("DirectTyping", "True")
     for kwargs in ({}, {"surrounding": False}):
@@ -834,6 +875,8 @@ if no_x:
         check(app.text == "xin việt ", f"no click watcher, X11 app {kwargs}: the words", app.text)
         check(app.preedits == [], f"no click watcher, X11 app {kwargs}: no underline", app.preedits)
         app.close()
+    text = goes_back(App("gtk3-im:code", surrounding=False))
+    check(text == "bàns ", "no click watcher: a word erased back to is left alone", text)
     app = App("gtk3-im:firefox", resets_after_key=True)
     app.key(IBus.KEY_grave)
     pump(200)
@@ -905,6 +948,28 @@ if no_x:
         return app
 
     set_setting("DirectTyping", "True")
+
+    # Sublime Text claims to report its text but never does.
+    def sublime_goes_back(click_elsewhere=None):
+        portal.focus("sublime_text.desktop")
+        app = App("gnome-shell")
+        app.report = lambda: None
+        return goes_back(app, click_elsewhere and (lambda: click_elsewhere(app)))
+
+    # The next field gets the focus before the reset has been acted on.
+    def click_other_field(app):
+        app.ic.reset()
+        app.ic.focus_out()
+        app.ic.focus_in()
+        pump(50)
+
+    text = sublime_goes_back()
+    check(text == "bán ", "portal, Sublime Text: a word erased back to goes on", text)
+    text = sublime_goes_back(App.reset)
+    check(text == "bàns ", "portal, Sublime Text: not after a click", text)
+    text = sublime_goes_back(click_other_field)
+    check(text == "bàns ", "portal, Sublime Text: not in another field of its window", text)
+
     app = terminal_commits("org.gnome.Ptyxis.desktop", "Alacritty.desktop")
     check(any("\x7f" in c for c in app.commits), "portal, Ptyxis: erases with DEL", app.commits)
     # Alacritty would paste the DEL once bracketed paste is on.
@@ -1169,6 +1234,25 @@ app.type("ko ")
 check(app.commits == ["không "], "macro: expands on space", app.commits)
 app.close()
 
+# The settings window writes the table; a template must not expand inside the one being written.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "settings"))
+from ngosen_settings.store import macro_text  # noqa: E402
+
+LINES = 'Chào anh,\n\tSTK: "0123" \\ VCB\nCảm ơn ạ'
+write_file(
+    os.path.join(config_dir, "ngosen-macro-table.conf"),
+    macro_text([("ko", "không"), ("stk", LINES)], {}),
+)
+for name, want in (
+    ("macro-lines", LINES + " không "),
+    ("gtk4-im:io.github.ngosen.IBusNgoSen", "stk không "),
+):
+    app = App(name)
+    app.type("stk ko ")
+    check(app.text == want, f"macro of several lines ({name})", app.text)
+    app.close()
+write_file(os.path.join(config_dir, "ngosen-macro-table.conf"), "[Macro/0]\nKey=ko\nValue=không\n")
+
 # The engine commits the word itself before Enter, which must leave it as Enter would.
 for typed, want, enter in (
     ("mootxj", "một", IBus.KEY_Return),
@@ -1369,6 +1453,17 @@ check(app.text == "xin việt ", "direct, empty field: the words", app.text)
 check(app.preedits == [], "direct, empty field: no underline", app.preedits)
 app.close()
 
+
+text = goes_back(App("gnome-shell", surrounding=False))
+check(text == "bán ", "erased back, GNOME Shell: the word goes on", text)
+app = App("gnome-shell", surrounding=False)
+text = goes_back(app, app.reset)
+check(text == "bàns ", "erased back, GNOME Shell: not after a click", text)
+text = goes_back(App("gtk3-im:code", surrounding=False))
+check(text == "bán ", "erased back, X11: the word goes on", text)
+text = goes_back(App("gtk3-im:code", surrounding=False), click)
+check(text == "bàns ", "erased back, X11: not after a click", text)
+
 # Terminals erase with DEL, so even with keys delivered none is forwarded to them.
 app = field_with_text(purpose=IBus.InputPurpose.TERMINAL)
 forwarded = []
@@ -1453,6 +1548,17 @@ app.type("ddi choor ")
 check(app.text in ("xin đi chổ ", "xin đi choor "), "misspellings: not fixed when off", app.text)
 app.close()
 set_setting("FixMisspellings", "True")
+
+app = field_with_text()
+app.type("visd ")
+check(app.text == "xin ví ", "extra keys: Space drops them", app.text)
+app.close()
+set_setting("DropExtraKeys", "False")
+app = field_with_text()
+app.type("visd ")
+check(app.text == "xin víd ", "extra keys: kept when off", app.text)
+app.close()
+set_setting("DropExtraKeys", "True")
 
 
 def shell_bounce(app):
@@ -2044,6 +2150,46 @@ check(
 )
 app.close()
 
+# Ctrl stays down while Shift is tapped again and again.
+app = App("toggle-shift-again")
+ctrl, shift = IBus.ModifierType.CONTROL_MASK, IBus.ModifierType.SHIFT_MASK
+release = IBus.ModifierType.RELEASE_MASK
+
+
+def tap_shift_only(*held):
+    app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl)
+    for key in held:
+        app.key(key, ctrl | shift)
+    app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl | shift | release)
+    pump(200)
+
+
+app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
+tap_shift_only()
+check(os.path.exists(english_mark), "toggle: switches as Shift comes up", english_mark)
+tap_shift_only()
+check(not os.path.exists(english_mark), "toggle: Shift again, Ctrl held: back", english_mark)
+tap_shift_only(IBus.KEY_T)
+check(not os.path.exists(english_mark), "toggle: Ctrl+Shift+T after a tap", english_mark)
+tap_shift_only()
+app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
+pump(200)
+check(os.path.exists(english_mark), "toggle: Ctrl coming up does not switch again", english_mark)
+app.close()
+
+# Deleting to retype with Ctrl still down would erase whole words.
+app = App("toggle-retype-later")
+app.type("vieetj")
+app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
+tap_shift_only()
+check(app.text == "vieetj", "toggle: no retype while Ctrl is held", app.text)
+app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
+pump(200)
+check(app.text == "việt", "toggle: retyped once Ctrl is up", app.text)
+if os.path.exists(english_mark):
+    tap_ctrl_shift(app)
+app.close()
+
 app = App("toggle-not-a-tap")
 ctrl_shift = IBus.ModifierType.CONTROL_MASK | IBus.ModifierType.SHIFT_MASK
 app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
@@ -2105,7 +2251,7 @@ if os.path.exists(english_mark):
     tap_ctrl_shift(app)
 app.close()
 
-# Ctrl stays down for a Ctrl+click after the Shift tap, a click the engine cannot see on Wayland.
+# Shift switched as it came up; Ctrl may stay down for a Ctrl+click.
 app = App("toggle-ctrl-held")
 app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
 app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl)
@@ -2114,8 +2260,8 @@ pump(1300)
 app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
 pump(200)
 check(
-    not os.path.exists(english_mark),
-    "toggle: Ctrl held long after a quick Shift is a hold",
+    os.path.exists(english_mark),
+    "toggle: Ctrl held long after a quick Shift does not switch back",
     english_mark,
 )
 if os.path.exists(english_mark):
@@ -2128,15 +2274,18 @@ app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
 app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl)
 app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl | shift | release)
 pump(700)
+check(os.path.exists(english_mark), "toggle: a tap whose last release is lost", english_mark)
 tap_ctrl_shift(app)
 check(
-    os.path.exists(english_mark), "toggle: a tap after a lost release still switches", english_mark
+    not os.path.exists(english_mark),
+    "toggle: a tap after a lost release still switches",
+    english_mark,
 )
 if os.path.exists(english_mark):
     tap_ctrl_shift(app)
 app.close()
 
-# As in the fcitx5 edition, the tap counts once every modifier is up.
+# As in the fcitx5 edition, the shortcut comes after the switch and leaves it alone.
 app = App("toggle-ctrl-v")
 app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
 app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl)
@@ -2144,9 +2293,7 @@ app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl | shift | release)
 app.key(IBus.KEY_v, ctrl)
 app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
 pump(200)
-check(
-    not os.path.exists(english_mark), "toggle: Ctrl+Shift then Ctrl+V does not switch", english_mark
-)
+check(os.path.exists(english_mark), "toggle: Ctrl+V after the switch keeps it", english_mark)
 if os.path.exists(english_mark):
     tap_ctrl_shift(app)
 app.close()
@@ -3173,7 +3320,32 @@ app = App("toggle-off")
 tap_ctrl_shift(app)
 check(not os.path.exists(english_mark), "toggle: no key when turned off", english_mark)
 app.close()
+# Only Ctrl+Shift switches early: letting go of Shift first with other keys may still become a shortcut.
+set_setting("ToggleKey", "Alt+Shift_L")
+app = App("toggle-alt-shift")
+alt, shift = IBus.ModifierType.MOD1_MASK, IBus.ModifierType.SHIFT_MASK
+release = IBus.ModifierType.RELEASE_MASK
+app.ic.process_key_event(IBus.KEY_Alt_L, 0, 0)
+app.ic.process_key_event(IBus.KEY_Shift_L, 0, alt)
+app.ic.process_key_event(IBus.KEY_Shift_L, 0, alt | shift | release)
+pump(200)
+check(not os.path.exists(english_mark), "toggle: Alt+Shift waits for Alt", english_mark)
+app.ic.process_key_event(IBus.KEY_Alt_L, 0, alt | release)
+pump(200)
+check(os.path.exists(english_mark), "toggle: Alt+Shift switches once Alt is up", english_mark)
+app.ic.process_key_event(IBus.KEY_Alt_L, 0, 0)
+app.ic.process_key_event(IBus.KEY_Shift_L, 0, alt)
+app.ic.process_key_event(IBus.KEY_Shift_L, 0, alt | shift | release)
+app.key(IBus.KEY_Left, alt)
+app.ic.process_key_event(IBus.KEY_Alt_L, 0, alt | release)
+pump(200)
+check(os.path.exists(english_mark), "toggle: Alt+Shift then Alt+Left does not", english_mark)
+app.close()
 set_setting("ToggleKey", "Control+Shift_L Control+Shift_R Shift+Control_L Shift+Control_R")
+if os.path.exists(english_mark):
+    app = App("toggle-back")
+    tap_ctrl_shift(app)
+    app.close()
 
 # A click in the GNOME input source menu, which the panel sends as a property activation.
 menus = []

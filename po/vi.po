@@ -99,11 +99,15 @@ msgstr "Từ điển tuỳ chỉnh"
 
 #: settings/ngosen_settings/options.py
 msgid "Auto Restore Invalid Words"
-msgstr "Tự khôi phục từ gõ sai"
+msgstr "Giữ nguyên từ không phải tiếng Việt"
 
 #: settings/ngosen_settings/options.py
 msgid "Prefer English words with the same keys"
 msgstr "Ưu tiên từ tiếng Anh trùng phím"
+
+#: settings/ngosen_settings/options.py
+msgid "Drop extra keys and add missing spaces"
+msgstr "Tự bỏ phím thừa và thêm space"
 
 #: settings/ngosen_settings/options.py
 msgid "Key to Keep the Word as Typed"
@@ -495,8 +499,53 @@ msgstr "Gõ vào đây để thử"
 msgid "Send the result to Ngó Sen"
 msgstr "Gửi kết quả cho Ngó Sen"
 
-msgid "The result lists the steps above. Nothing is sent until you pick one below."
-msgstr "Kết quả liệt kê các bước ở trên. Chưa có gì được gửi đi cho tới khi chọn một mục bên dưới."
+msgid "Test an app"
+msgstr "Test một app"
+
+msgid "Open the app, switch to Ngó Sen and type “{sample}” ({telex} in Telex). Then choose “Save typing log” in the Ngó Sen menu and read the log here."
+msgstr "Mở app, chuyển sang Ngó Sen và gõ “{sample}” (Telex: {telex}). Sau đó chọn “Lưu nhật ký gõ” trong menu Ngó Sen rồi đọc nhật ký ở đây."
+
+msgid "Read typing log"
+msgstr "Đọc nhật ký gõ"
+
+msgid "It typed right"
+msgstr "Gõ đúng"
+
+msgid "It typed wrong"
+msgstr "Gõ sai"
+
+msgid "{app} got the sample right."
+msgstr "{app} nhận đúng câu mẫu."
+
+msgid "{app} got the sample wrong."
+msgstr "{app} nhận sai câu mẫu."
+
+msgid "{app} does not tell Ngó Sen its text. Did the sample come out right?"
+msgstr "{app} không báo chữ cho Ngó Sen. Câu mẫu có hiện đúng không?"
+
+msgid "The app shows: {}"
+msgstr "App đang hiện: {}"
+
+msgid "No typing log found. Save one from the Ngó Sen menu first."
+msgstr "Chưa có nhật ký gõ. Hãy lưu nhật ký từ menu Ngó Sen trước."
+
+msgid "The log has no typing in it. Type the sample, then save the log again."
+msgstr "Nhật ký chưa ghi lần gõ nào. Gõ câu mẫu rồi lưu lại nhật ký."
+
+msgid "Ngó Sen {}. This machine has the Ngó Sen repository on: new versions come with system updates."
+msgstr "Ngó Sen {}. Máy đang bật repo Ngó Sen: version mới tới khi cập nhật hệ thống."
+
+msgid "Ngó Sen {}. This machine does not have the Ngó Sen repository, so it gets no new versions; the problem you hit may already be fixed."
+msgstr "Ngó Sen {}. Máy chưa bật repo Ngó Sen nên không nhận version mới; lỗi bạn gặp có thể đã sửa."
+
+msgid "Log saved at {}"
+msgstr "Nhật ký lưu lúc {}"
+
+msgid "How to get new versions"
+msgstr "Cách nhận version mới"
+
+msgid "The result lists the steps above and the typing log you read. Nothing is sent until you pick one below."
+msgstr "Kết quả gồm các bước ở trên và nhật ký gõ bạn vừa đọc. Chưa có gì được gửi đi cho tới khi chọn một mục bên dưới."
 
 msgid "Message on Facebook…"
 msgstr "Nhắn qua Facebook…"
@@ -560,6 +609,42 @@ msgstr "Khởi động lại IBus, hoặc đăng xuất rồi đăng nhập lạ
 
 msgid "Ngó Sen is in the input sources"
 msgstr "Ngó Sen đã có trong nguồn nhập"
+
+#: settings/ngosen_settings/system_check.py
+msgid "Steam starts ready for Vietnamese"
+msgstr "Steam đã sẵn sàng gõ tiếng Việt"
+
+#: settings/ngosen_settings/system_check.py
+msgid "The Steam window does not type Vietnamese yet"
+msgstr "Cửa sổ Steam chưa gõ được tiếng Việt"
+
+#: settings/ngosen_settings/system_check.py
+msgid "You have your own Steam launcher. Quit Steam fully, then start it with this command: {}"
+msgstr "Máy đã có lối tắt Steam riêng của bạn. Hãy thoát hẳn Steam rồi mở lại bằng lệnh này: {}"
+
+#: settings/ngosen_settings/system_check.py
+msgid "Press Set up Steam, then quit Steam fully and open it again. Games started from Steam get this setting too."
+msgstr "Bấm Chỉnh Steam, rồi thoát hẳn Steam và mở lại. Game mở từ Steam cũng nhận thiết lập này."
+
+#: settings/ngosen_settings/system_check.py
+msgid "Set up Steam"
+msgstr "Chỉnh Steam"
+
+#: settings/ngosen_settings/system_check.py
+msgid "Put back"
+msgstr "Trả về như cũ"
+
+#: settings/ngosen_settings/system_check.py
+msgid "Set up Steam. Quit Steam fully, then open it from the app menu."
+msgstr "Đã chỉnh Steam. Hãy thoát hẳn Steam rồi mở lại từ menu ứng dụng."
+
+#: settings/ngosen_settings/system_check.py
+msgid "Put the Steam launcher back. Quit Steam fully, then open it again."
+msgstr "Đã trả lối tắt Steam về như cũ. Hãy thoát hẳn Steam rồi mở lại."
+
+#: settings/ngosen_settings/system_check.py
+msgid "Could not change the Steam launcher in {}."
+msgstr "Không đổi được lối tắt Steam trong {}."
 
 msgid "English (US) is also an input source"
 msgstr "Tiếng Anh (Mỹ) cũng là một nguồn nhập"
@@ -1116,8 +1201,8 @@ msgid "Typing wrong in some app? The Check page says why."
 msgstr "Gõ sai ở app nào đó? Trang Kiểm tra cho biết vì sao."
 
 #: settings/ngosen_settings/whats_new.py
-msgid "Steam types plain letters? Start it from a terminal with LC_CTYPE=zh_CN.UTF-8 steam; its menus keep your language."
-msgstr "Steam không gõ được tiếng Việt? Mở Steam từ terminal bằng lệnh LC_CTYPE=zh_CN.UTF-8 steam, giao diện vẫn giữ ngôn ngữ cũ."
+msgid "Steam types plain letters? The Check page can set it up; its menus keep your language."
+msgstr "Steam không gõ được tiếng Việt? Trang Kiểm tra chỉnh giúp được, giao diện vẫn giữ ngôn ngữ cũ."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "“Save typing log” in the top bar menu records what you type, to attach to a bug report."
@@ -1172,8 +1257,8 @@ msgid "Capitals after a full stop and at the start of a line are two settings ag
 msgstr "Tự viết hoa đầu câu và Tự viết hoa đầu dòng nay là hai mục riêng. Nếu đã bật viết hoa tự động, cả hai vẫn bật. Chữ đầu giữ nguyên khi app báo đó là ô email."
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.14: is typed alone in Telex gives í, and long text converts whole. See What's new for more."
-msgstr "Version 1.14: gõ Telex, is đứng riêng nay ra í, chuyển mã đoạn dài không mất chữ. Xem thêm ở trang Có gì mới & mẹo."
+msgid "Version 1.15: messages of several lines as macros, and your learned words one by one. See What's new for more."
+msgstr "Version 1.15: lưu mẫu tin nhắn nhiều dòng trong gõ tắt, xem và sửa từng chữ đã học. Xem thêm ở trang Có gì mới & mẹo."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
@@ -1185,7 +1270,7 @@ msgid "Learning runs on its own"
 msgstr "Học chữ chạy riêng"
 
 msgid "With Đoán dấu and Fix mistyped words both off, Ngó Sen keeps the words you type with marks on this computer and leaves everything as typed. This helps it add marks and fix typos more accurately when you turn those settings on. The “Learn from what you type” switch is on the Typing page."
-msgstr "Khi tắt cả Đoán dấu lẫn Sửa chữ gõ sai, Ngó Sen vẫn lưu chữ có dấu bạn gõ trên máy này và giữ nguyên mọi chữ như bạn gõ. Nhờ vậy, Ngó Sen đoán dấu và sửa chữ gõ sai chính xác hơn khi bạn bật lại hai mục đó. Công tắc “Học từ chữ bạn gõ” nằm ở trang Gõ chữ."
+msgstr "Khi tắt cả Đoán dấu lẫn Sửa lỗi trượt phím, Ngó Sen vẫn lưu chữ có dấu bạn gõ trên máy này và giữ nguyên mọi chữ như bạn gõ. Nhờ vậy, Ngó Sen đoán dấu và sửa chữ gõ sai chính xác hơn khi bạn bật lại hai mục đó. Công tắc “Học từ chữ bạn gõ” nằm ở trang Gõ chữ."
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Vim mode: on"
@@ -1201,7 +1286,7 @@ msgstr "Ngó Sen học những chữ bạn gõ"
 
 #: src/ngosen-ibus-engine.cpp
 msgid "It keeps the words you type with marks on this computer and changes none of them, so that adding marks and fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the Typing page."
-msgstr "Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này, và không đổi chữ nào. Nhờ vậy khi bạn bật Đoán dấu hay Sửa chữ gõ sai, Ngó Sen đoán đúng hơn. Xem những gì đã học, quên hết hoặc tắt ở trang Gõ chữ."
+msgstr "Ngó Sen lưu những chữ có dấu bạn gõ, ngay trên máy này, và không đổi chữ nào. Nhờ vậy khi bạn bật Đoán dấu hay Sửa lỗi trượt phím, Ngó Sen đoán đúng hơn. Xem những gì đã học, quên hết hoặc tắt ở trang Gõ chữ."
 
 #: src/ngosen-ibus-engine.cpp
 msgid "Đoán dấu adds marks as you type"
@@ -1563,8 +1648,8 @@ msgstr "Thôi thay"
 msgid "Forget what Đoán dấu learned?"
 msgstr "Quên những gì Đoán dấu đã học?"
 
-msgid "Đoán dấu will guess from its table alone, as on a new machine. This cannot be undone."
-msgstr "Đoán dấu sẽ chỉ đoán theo bảng, như trên máy mới cài. Việc này không hoàn tác được."
+msgid "Đoán dấu will guess from its table alone, as on a new machine, and keep only your own words. This cannot be undone."
+msgstr "Đoán dấu sẽ chỉ đoán theo bảng, như trên máy mới cài, và chỉ giữ lại Chữ của tôi. Việc này không hoàn tác được."
 
 msgid "The list"
 msgstr "Danh sách"
@@ -1787,7 +1872,7 @@ msgstr "Sửa lỗi hỏi, ngã"
 
 #: settings/ngosen_settings/options.py
 msgid "Fix mistyped words"
-msgstr "Sửa chữ gõ sai"
+msgstr "Sửa lỗi trượt phím"
 
 #: settings/ngosen_settings/options.py
 msgid "Fixing typos"
@@ -1903,7 +1988,7 @@ msgstr "Đã tắt Ký hiệu LaTeX trong {}."
 
 #: settings/ngosen_settings/options.py
 msgid "Not in the mode menu while Auto Restore Invalid Words is off."
-msgstr "Không có trong menu chế độ khi Tự khôi phục từ gõ sai đang tắt."
+msgstr "Không có trong menu chế độ khi “Giữ nguyên từ không phải tiếng Việt” đang tắt."
 
 #: settings/ngosen_settings/mode_page.py
 msgid "On in {}"
@@ -1965,7 +2050,7 @@ msgstr "Ít sửa nhầm hơn"
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Fixing mistyped words keeps app names such as zalo and ibus, chat words such as kk and vcl, and names such as cô An as typed. Chat abbreviations add onl, đh, ktx and stk."
-msgstr "Sửa chữ gõ sai giữ nguyên tên app như zalo và ibus, chữ chat như kk và vcl, và tên riêng như cô An. Bung chữ viết tắt khi chat có thêm onl, đh, ktx và stk."
+msgstr "Sửa lỗi trượt phím giữ nguyên tên app như zalo và ibus, chữ chat như kk và vcl, và tên riêng như cô An. Bung chữ viết tắt khi chat có thêm onl, đh, ktx và stk."
 
 #: settings/ngosen_settings/windows_backup.py
 msgid "A newer Ngó Sen for Windows made this file; update Ngó Sen, then restore it again."
@@ -2093,7 +2178,7 @@ msgstr "Từ điển tuỳ chỉnh…"
 
 #: settings/ngosen_settings/options.py
 msgid "Words Auto Restore leaves as you type them, such as names."
-msgstr "Chữ mà Tự khôi phục từ gõ sai để nguyên như bạn gõ, như tên riêng."
+msgstr "Chữ được “Giữ nguyên từ không phải tiếng Việt” để nguyên như bạn gõ, như tên riêng."
 
 #: settings/ngosen_settings/options.py
 msgid "Custom keymap…"
@@ -2161,7 +2246,7 @@ msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán h�
 
 #: settings/ngosen_settings/options.py
 msgid "This goes on while adding marks and fixing typos are off. Never in password fields."
-msgstr "Việc này vẫn chạy khi đang tắt Đoán dấu và Sửa chữ gõ sai. Không học ô mật khẩu."
+msgstr "Việc này vẫn chạy khi đang tắt Đoán dấu và Sửa lỗi trượt phím. Không học ô mật khẩu."
 
 #: settings/ngosen_settings/options.py
 msgid "Learn more"
@@ -2231,7 +2316,7 @@ msgstr "Cửa sổ cài đặt gọn hơn"
 
 #: settings/ngosen_settings/whats_new.py
 msgid "The window now has seven pages, as in the fcitx5 edition. Typing starts by saying whether Ngó Sen is running, then fixing mistyped words and learning; Quick typing holds macros, chat abbreviations and short typing; the rest of Advanced, Đoán dấu included, sits in groups you open when you need them. Your settings stay as they were, apart from a few options that were removed."
-msgstr "Cửa sổ nay còn 7 trang như bản fcitx5. Trang Gõ chữ mở đầu bằng dòng cho biết Ngó Sen đang chạy hay chưa, rồi tới Sửa chữ gõ sai và Học từ chữ bạn gõ. Trang Gõ nhanh gom gõ tắt, chữ viết tắt khi chat và Gõ ngắn. Các mục còn lại ở trang Nâng cao, kể cả Đoán dấu, được gom thành nhóm, mở khi cần. Cài đặt của bạn vẫn giữ nguyên, trừ vài mục đã bỏ."
+msgstr "Cửa sổ nay còn 7 trang như bản fcitx5. Trang Gõ chữ mở đầu bằng dòng cho biết Ngó Sen đang chạy hay chưa, rồi tới Sửa lỗi trượt phím và Học từ chữ bạn gõ. Trang Gõ nhanh gom gõ tắt, chữ viết tắt khi chat và Gõ ngắn. Các mục còn lại ở trang Nâng cao, kể cả Đoán dấu, được gom thành nhóm, mở khi cần. Cài đặt của bạn vẫn giữ nguyên, trừ vài mục đã bỏ."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "A new group on the Quick typing page, with two settings that are both off, for Telex and VNI. khoog (VNI kho6g) gives không, and zi gives đi. A few English words change too, such as log to long. If you turned them on in the fcitx5 edition, they come along."
@@ -2370,6 +2455,10 @@ msgid "is and of stay English. Off gives í and ò first."
 msgstr "is, of giữ tiếng Anh. Tắt thì ra í, ò trước."
 
 #: settings/ngosen_settings/options.py
+msgid "Applies to every word when you press Space. When off, only Fix mistyped words may still drop a key, if it is on."
+msgstr "Áp dụng cho mọi từ khi bấm Space. Khi tắt, chỉ Sửa lỗi trượt phím (nếu bật) còn bỏ phím thừa."
+
+#: settings/ngosen_settings/options.py
 msgid "Only for Telex: VNI types marks with digits, so is stays is."
 msgstr "Chỉ dùng cho Telex: VNI bỏ dấu bằng số nên is vẫn là is."
 
@@ -2396,3 +2485,309 @@ msgstr "“Gõ tiếng Anh” là lúc đang tắt tiếng Việt."
 #: settings/ngosen_settings/pages.py
 msgid "On this install “Both” expands only while typing Vietnamese."
 msgstr "Ở máy này “Cả hai” chỉ bung khi gõ tiếng Việt."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Multi-line templates…"
+msgstr "Soạn mẫu nhiều dòng…"
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "For a text of several lines, such as a message you send often."
+msgstr "Cho đoạn có xuống dòng, như tin nhắn hay gửi khách."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Texts of several lines do not expand in terminals or in this window."
+msgstr "Mẫu nhiều dòng không bung trong terminal và trong cửa sổ này."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "{} lines"
+msgstr "{} dòng"
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "{}/2,000"
+msgstr "{}/2.000"
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "These templates are not saved and will be lost: {}."
+msgstr "Các mẫu này chưa lưu và sẽ mất: {}."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Not saved yet: type an abbreviation."
+msgstr "Chưa lưu: hãy gõ chữ tắt."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Not saved yet: type the text."
+msgstr "Chưa lưu: hãy gõ nội dung."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Not saved: too long by {} characters."
+msgstr "Chưa lưu: dài quá {} ký tự."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Not saved: “{}” is already an abbreviation in this list."
+msgstr "Chưa lưu: chữ tắt “{}” đã có trong danh sách."
+
+#: settings/ngosen_settings/macro_templates.py
+msgid "Removed “{}”."
+msgstr "Đã xoá “{}”."
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Expanded Text"
+msgstr "Thay bằng"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Untitled template"
+msgstr "Mẫu mới"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Not saved"
+msgstr "Chưa lưu"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Find an abbreviation or text"
+msgstr "Tìm chữ tắt hoặc nội dung"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "New template"
+msgstr "Thêm mẫu"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "File"
+msgstr "Tệp"
+
+#: settings/ngosen_settings/macro_templates_page.py
+msgid "Remove template"
+msgstr "Xoá mẫu"
+
+#: settings/ngosen_settings/pages.py
+msgid "Edit template…"
+msgstr "Sửa mẫu…"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Messages of several lines"
+msgstr "Mẫu tin nhắn nhiều dòng"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "On the Quick typing page, “Multi-line templates…” saves a message of up to 2,000 characters as one macro."
+msgstr "Ở trang Gõ nhanh, bấm Soạn mẫu nhiều dòng… để lưu cả tin nhắn, tối đa 2.000 ký tự, thành một từ gõ tắt."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Words it learned, one by one"
+msgstr "Chữ đã học, xem và sửa từng chữ"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "The Learned words page lists the new words Đoán dấu picked up, so you can forget one. Add words of your own there, or save everything to a file."
+msgstr "Trang Chữ đã học liệt kê những chữ mới mà Đoán dấu đã học, để bạn quên từng chữ. Ở đó bạn thêm được chữ của mình, hoặc lưu tất cả ra tệp."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Tap Shift again to switch back"
+msgstr "Bấm Shift lần nữa để chuyển lại"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "With Ctrl+Shift as the switch key, hold Ctrl and tap Shift as often as you like: each tap switches between Vietnamese and English."
+msgstr "Khi dùng phím chuyển Ctrl+Shift, giữ Ctrl rồi bấm Shift bao nhiêu lần cũng được: mỗi lần bấm là chuyển giữa tiếng Việt và tiếng Anh."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Test an app, set up Steam"
+msgstr "Test một app, chỉnh Steam"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "On the Check my machine page, Test an app tells whether an app takes your typing right, and Set up Steam lets you type Vietnamese in Steam."
+msgstr "Ở trang Kiểm tra máy, Test một app cho biết app có nhận đúng chữ bạn gõ không, còn Chỉnh Steam giúp gõ được tiếng Việt trong Steam."
+
+#: settings/ngosen_settings/window.py
+msgid "Close _without saving"
+msgstr "Đóng, _không lưu"
+
+#: settings/ngosen_settings/window.py
+msgid "Templates not saved"
+msgstr "Còn mẫu chưa lưu"
+
+#: settings/ngosen_settings/backup.py
+msgid "Added to Your words; Undo leaves them there."
+msgstr "Đã thêm vào Chữ của tôi; Hoàn tác không gỡ phần này."
+
+#: settings/ngosen_settings/backup.py
+msgid "Learned words added; Undo leaves them."
+msgstr "Đã thêm chữ đã học; Hoàn tác không gỡ phần này."
+
+#: settings/ngosen_settings/backup.py
+msgid "This file holds learned words; add it on the Learned words page."
+msgstr "Tệp này chứa chữ đã học; hãy nhập nó ở trang Chữ đã học."
+
+#: settings/ngosen_settings/learned.py
+msgid "the file holds no learned words"
+msgstr "tệp không có chữ đã học nào"
+
+#: settings/ngosen_settings/learned.py
+msgid "the learned words in the file are damaged"
+msgstr "chữ đã học trong tệp bị hỏng"
+
+#: settings/ngosen_settings/learned.py
+msgid "this is not a file of learned words"
+msgstr "đây không phải tệp chữ đã học"
+
+#: settings/ngosen_settings/learned.py
+msgid "Your words were added."
+msgstr "Đã thêm chữ của bạn."
+
+#: settings/ngosen_settings/learned.py
+msgid "Your words are kept in {}, as plain text only you can read. Forget all leaves them; remove them one by one."
+msgstr "Chữ của tôi được lưu trong {}, dạng chữ thường chỉ bạn đọc được. Quên hết không xoá phần này; hãy xoá từng chữ."
+
+#: settings/ngosen_settings/learned.py
+msgid "Added what the file holds."
+msgstr "Đã thêm những gì có trong tệp."
+
+#: settings/ngosen_settings/learned.py
+msgid "Ngó Sen did not answer, so it may not have added them. Try again."
+msgstr "Ngó Sen không trả lời nên có thể chưa thêm. Hãy thử lại."
+
+#: settings/ngosen_settings/learned.py
+msgid "Turn on learning, then add them again."
+msgstr "Bật Học từ chữ bạn gõ rồi thêm lại."
+
+#: settings/ngosen_settings/learned.py
+msgid "Turn on learning to see the new words."
+msgstr "Bật Học từ chữ bạn gõ để xem chữ mới."
+
+#: settings/ngosen_settings/learned.py
+msgid "Turn on learning first."
+msgstr "Hãy bật Học từ chữ bạn gõ trước."
+
+#: settings/ngosen_settings/learned.py
+msgid "Type a word or phrase first."
+msgstr "Hãy gõ một chữ hoặc cụm chữ trước."
+
+#: settings/ngosen_settings/learned.py
+msgid "Saved what Đoán dấu learned to {}."
+msgstr "Đã lưu những gì Đoán dấu đã học vào {}."
+
+#: settings/ngosen_settings/learned.py
+msgid "Could not add the learned words: {}"
+msgstr "Không thêm được chữ đã học: {}"
+
+#: settings/ngosen_settings/learned.py
+msgid "Could not forget it: {}"
+msgstr "Không quên được chữ này: {}"
+
+#: settings/ngosen_settings/learned.py
+msgid "Added {}."
+msgstr "Đã thêm {}."
+
+#: settings/ngosen_settings/learned.py
+msgid "Removed {}. Đoán dấu forgets it in time unless you keep typing it."
+msgstr "Đã xoá {}. Đoán dấu sẽ dần quên chữ này, trừ khi bạn còn gõ nó."
+
+#: settings/ngosen_settings/learned.py
+msgid "Could not use your words: {}"
+msgstr "Không dùng được chữ của bạn: {}"
+
+#: settings/ngosen_settings/learned.py
+msgid "Forgot {}. It is learned again if you keep typing it."
+msgstr "Đã quên {}. Nếu bạn còn gõ chữ này thì nó sẽ được học lại."
+
+#: settings/ngosen_settings/learned.py
+msgid "A phrase can have at most {} words."
+msgstr "Một cụm chỉ được tối đa {} chữ."
+
+#: settings/ngosen_settings/learned.py
+msgid "Could not write the file: {}"
+msgstr "Không ghi được tệp: {}"
+
+#: settings/ngosen_settings/learned.py
+msgid "Could not read your words: {}"
+msgstr "Không đọc được chữ của bạn: {}"
+
+#: settings/ngosen_settings/learned.py
+msgid "{} is not UTF-8 text"
+msgstr "{} không phải văn bản UTF-8"
+
+msgid "the first line of {} must be “{}”"
+msgstr "dòng đầu của {} phải là “{}”"
+
+msgid "Could not save your words: {}"
+msgstr "Không lưu được chữ của bạn: {}"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "New words it learned"
+msgstr "Chữ mới đã học"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Find a word"
+msgstr "Tìm chữ"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Your words"
+msgstr "Chữ của tôi"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Đoán dấu knows them, and they never fade."
+msgstr "Đoán dấu biết những chữ này, và không bao giờ phai."
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Add a word or phrase"
+msgstr "Thêm chữ hoặc cụm chữ"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "File of what it learned"
+msgstr "Tệp chữ đã học"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "It can show sentences you typed."
+msgstr "Tệp có thể cho thấy những câu bạn đã gõ."
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Save what Đoán dấu learned to a file"
+msgstr "Lưu những gì Đoán dấu đã học ra tệp"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Add learned words from a file"
+msgstr "Nhập chữ đã học từ tệp"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "No new words learned yet."
+msgstr "Chưa học chữ mới nào."
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Learned {} times"
+msgstr "Đã học {} lần"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Forget {}"
+msgstr "Quên {}"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Remove {}"
+msgstr "Xoá {}"
+
+#: settings/ngosen_settings/learned_words.py
+msgid "New words learned: {}."
+msgstr "Đã học {} chữ mới."
+
+#: settings/ngosen_settings/learned_words.py
+msgid "Could not open the file: {}"
+msgstr "Không mở được tệp: {}"
+
+#: settings/ngosen_settings/window.py
+msgid "Save What Đoán dấu Learned"
+msgstr "Lưu những gì Đoán dấu đã học"
+
+#: settings/ngosen_settings/window.py
+msgid "JSON Backup (*.json)"
+msgstr "Tệp sao lưu JSON (*.json)"
+
+#: settings/ngosen_settings/window.py
+msgid "Add Learned Words From a File"
+msgstr "Nhập chữ đã học từ tệp"
+
+#: settings/ngosen_settings/window.py
+msgid "Export…"
+msgstr "Xuất…"
+
+#: settings/ngosen_settings/window.py
+msgid "What Đoán dấu learned can show sentences you typed. Leave it out of a file you give to others."
+msgstr "Chữ Đoán dấu đã học có thể cho thấy những câu bạn đã gõ. Đừng đưa vào tệp bạn gửi cho người khác."
+
+#: settings/ngosen_settings/window.py
+msgid "Include what Đoán dấu learned"
+msgstr "Kèm chữ Đoán dấu đã học"

@@ -4,11 +4,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "ngosen-ibus-host.h"
+#include "ngosen-ibus-program-name.h"
 
 #include "ngosen-ibus-i18n.h"
 #include "ngosen-ibus-primary.h"
 
 #include "ngosen-app-quirks.h"
+#include "ngosen-go-object.h"
 #include "ngosen-ibus-shell.h"
 #include "ngosen-keysym.h"
 #include "ngosen-log.h"
@@ -16,6 +18,9 @@
 #include "ngosen-xtest.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <dlfcn.h>
 
 namespace ngosen {
 
@@ -26,6 +31,7 @@ namespace ngosen {
     static_assert(modifier::Ctrl == IBUS_CONTROL_MASK);
 
     std::atomic<bool> clicksWatched{false};
+    std::atomic<bool> x11PressesTold{false};
 
     namespace {
         // IBus keycodes are evdev codes: KEY_BACKSPACE, KEY_TAB, KEY_RIGHT, KEY_LEFTSHIFT, KEY_ENTER.
@@ -89,6 +95,48 @@ namespace ngosen {
         }
     } // namespace
 
+    namespace {
+        int microVersionForTest = -1;
+
+        int runningIBusMicroVersion() {
+            if (microVersionForTest >= 0)
+                return microVersionForTest;
+            static const int version = [] {
+                // Without PIE, &ibus_init points into the engine itself.
+                void*   init = dlsym(RTLD_NEXT, "ibus_init");
+                Dl_info library{};
+                if (init == nullptr || dladdr(init, &library) == 0 || library.dli_fname == nullptr)
+                    return 0;
+                UniqueCPtr<char> path(realpath(library.dli_fname, nullptr));
+                return path ? ibusMicroVersion(path.get()) : 0;
+            }();
+            return version;
+        }
+
+        // ibus-x11 drops some letters committed alone (ibus/ibus#2896).
+        bool ximDropsLetters() {
+            const int version = runningIBusMicroVersion();
+            return version >= 32 && version <= 34;
+        }
+
+        bool isSteamWindowClass(const std::string& windowClass) {
+            return windowClass == "steam" || windowClass == "steamwebhelper";
+        }
+    } // namespace
+
+    int ibusMicroVersion(const std::string& libraryPath) {
+        // libtool names it 5.0.(100 * minor + micro).
+        const size_t suffix = libraryPath.rfind(".so.5.0.5");
+        int          micro  = 0;
+        if (suffix == std::string::npos || sscanf(libraryPath.c_str() + suffix, ".so.5.0.5%2d", &micro) != 1)
+            return 0;
+        return micro;
+    }
+
+    void setIBusMicroVersionForTest(int version) {
+        microVersionForTest = version;
+    }
+
     void IBusHost::commitText(const std::string& text) {
         ibus_engine_commit_text(engine_, ibus_text_new_from_string(text.c_str()));
     }
@@ -100,7 +148,15 @@ namespace ngosen {
         reported_         = cursor <= length && anchor <= length ? Surrounding(text, cursor, anchor) : Surrounding();
     }
 
+    bool IBusHost::sentByUs(guint sym, guint state) const {
+        return newerKeysOnly_ && sym == IBUS_KEY_BackSpace && (state & XSentKeyState) != 0;
+    }
+
     void IBusHost::forwardKey(EditKey key, bool release, uint32_t /*time*/) {
+        // ibus-x11 stamps forwarded keys with time 0, which such an app drops once the user has pressed that
+        // key. Enter and the others are only held back typed keys, on which it has acted already.
+        if (newerKeysOnly_ && key == EditKey::BackSpace && xsendTimedKey(BackSpaceKeycode + 8, 0, release))
+            return;
         const guint state = release ? IBUS_RELEASE_MASK : 0;
         switch (key) {
             case EditKey::BackSpace: ibus_engine_forward_key_event(engine_, IBUS_KEY_BackSpace, BackSpaceKeycode, state); break;
@@ -205,6 +261,8 @@ namespace ngosen {
         // ibus-x11 names every XIM client "xim", while Wine needs its own rule. The others keep that name.
         if (client_ == "xim" && isWineWindowClass(xFocusedWindowClass()))
             windowClass_ = "wine";
+        newerKeysOnly_ = client_ == "xim" && xFocusTakesOnlyNewerKeys();
+        losesLetters_  = client_ == "xim" && ximDropsLetters() && isSteamWindowClass(xFocusedWindowClass());
     }
 
     Field IBusHost::field() const {
@@ -215,6 +273,8 @@ namespace ngosen {
         f.program = windowClass_.empty() ? programOf(client_) : windowClass_;
         if (f.program != client_)
             f.reportedProgram = client_;
+        f.relayedByShell  = client_ == "gnome-shell";
+        f.macroTextBox    = isSettingsWindow(stripImClientPrefix(f.program));
         f.appNameCurrent  = focus_ && monotonicUs() > focus_in_us_ + AppNameDelayUs;
         f.surroundingText = throughShell() ? reportsText() : (engine_->client_capabilities & IBUS_CAP_SURROUNDING_TEXT) != 0;
         f.preedit         = (engine_->client_capabilities & IBUS_CAP_PREEDIT_TEXT) != 0;
@@ -233,7 +293,10 @@ namespace ngosen {
             f.surroundingText = false;
         // As in fcitx5, only XIM clients drop forwarded backspaces.
         f.shellPressesKeys = client_ == "xim" && shellPressesKeys();
-        f.password         = purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
+        f.newerKeysOnly    = newerKeysOnly_;
+        // Other clients do not say whether they run under Wayland or Xwayland.
+        f.x11Window = client_ == "xim" || !isWaylandSession();
+        f.password  = purpose_ == IBUS_INPUT_PURPOSE_PASSWORD || purpose_ == IBUS_INPUT_PURPOSE_PIN;
         // Chrome marks every field of an incognito window; that keeps the text out of logs, not out of typing.
         f.sensitive = (hints_ & IBUS_INPUT_HINT_PRIVATE) != 0;
         return f;
@@ -275,8 +338,10 @@ namespace ngosen {
         // Some apps draw a preedit without attributes as plain text, which looks already typed.
         if (length > 0)
             ibus_text_append_attribute(text, IBUS_ATTR_TYPE_UNDERLINE, IBUS_ATTR_UNDERLINE_SINGLE, 0, length);
-        // The app commits the preedit itself when it resets or loses focus, so no word is lost.
-        ibus_engine_update_preedit_text_with_mode(engine_, text, length, length > 0, IBUS_ENGINE_PREEDIT_COMMIT);
+        // The app commits the preedit itself when it resets or loses focus, so no word is lost. Steam keeps the
+        // word on a click too, and would get it twice if ibus-x11 also committed it.
+        const auto mode = losesLetters_ ? IBUS_ENGINE_PREEDIT_CLEAR : IBUS_ENGINE_PREEDIT_COMMIT;
+        ibus_engine_update_preedit_text_with_mode(engine_, text, length, length > 0, mode);
     }
 
     void IBusHost::refreshPanel() {

@@ -53,6 +53,11 @@ int main() {
     g_setenv("XDG_DATA_HOME", (root + "/home").c_str(), TRUE);
     g_setenv("XDG_DATA_DIRS", (root + "/" + userExports + ":" + root + "/" + systemExports + ":" + root + "/native").c_str(), TRUE);
 
+    // The first is what GNOME Shell calls it on Wayland.
+    for (const char* name : {"ibus-setup-ngosen.desktop", "io.github.ngosen.IBusNgoSen.desktop", "io.github.ngosen.IBusNgoSen"})
+        expect(name, isSettingsWindow(name) ? "settings" : "other", "settings");
+    expect("another app", isSettingsWindow("org.gnome.TextEditor.desktop") ? "settings" : "other", "other");
+
     expect("the class", wmClass("[Desktop Entry]\nStartupWMClass=imgview\n"), "imgview");
     expect("spaces around the value", wmClass("[Desktop Entry]\nStartupWMClass=  imgview  \n"), "imgview");
     expect("a space in the key", wmClass("[Desktop Entry]\nStartupWMClass = imgview\n"), "");
