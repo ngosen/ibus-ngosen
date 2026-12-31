@@ -6,6 +6,7 @@
 #pragma once
 
 #include "ngosen-ibus-config.h"
+#include "ngosen-state.h"
 
 #include <ibus.h>
 #include <string>
@@ -13,7 +14,8 @@
 namespace ngosen {
 
     // The six items of the fcitx5 edition's tray menu, the same for everyone, shown in the GNOME input source menu.
-    IBusPropList*         newSettingsMenu(const IBusSettings& settings, bool english = false);
+    // own: what the app in use has of its own, which the menu names beside the shared choices it changes.
+    IBusPropList*         newSettingsMenu(const IBusSettings& settings, bool english = false, const TypingState::OwnTyping& own = {});
 
     constexpr const char* SettingsWindowItem = "Settings";
     constexpr const char* SaveTypingLogItem  = "SaveTypingLog";

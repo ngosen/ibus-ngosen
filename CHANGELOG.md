@@ -8,6 +8,14 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Mỗi app có thể dùng kiểu gõ và bảng mã riêng. Cài bản IBus lần đầu trên máy đã có bản fcitx5 thì các lựa chọn này tự chuyển sang. Nếu đã dùng bản IBus, bấm **Sao lưu** ở bản fcitx5 rồi **Khôi phục** ở bản IBus. (#352)
+
+### Sửa
+
+- Chế độ gõ, Teencode, Vim mode và ký hiệu LaTeX đặt riêng cho Telegram không còn bị mất. (#352)
+
 ## [1.15.0-1] — 31/12/2026
 
 Lưu được mẫu tin nhắn nhiều dòng trong gõ tắt, xem và quên từng chữ đã học, chỉnh Steam để gõ tiếng Việt. Dùng lõi

@@ -357,6 +357,14 @@ namespace {
 
     using Answer = std::pair<std::string, std::string>;
 
+    void testOpenApps(const fs::path& root) {
+        IBusResources resources(pathsIn(root));
+        check(resources.answerAsk("OpenApps", "") == Answer{"true", ""}, "open apps: none before the first key");
+        for (const char* app : {"kate", "firefox", "", "window:12", "two\nlines", "bad\xff", "io.github.ngosen.IBusNgoSen", "kate"})
+            resources.noteApp(app);
+        check(resources.answerAsk("OpenApps", "") == Answer{"true", "kate\nfirefox"}, "open apps: each once, the latest first, only names that last");
+    }
+
     // The settings load only between words, and the window asks right after it saves one.
     void testAsksWithTheTableClosed(const fs::path& root) {
         const SettingsPaths paths = pathsIn(root);
@@ -424,6 +432,7 @@ int main() {
         return 2;
     testSeesClicks(fs::path(dir) / "clicks");
     testOwnWordsWithGuessingOff(fs::path(dir) / "own-words");
+    testOpenApps(fs::path(dir) / "open-apps");
     testAsksWithTheTableClosed(fs::path(dir) / "asks");
     testTheFirstOwnWordOpensTheTable(fs::path(dir) / "first-word");
     fs::remove_all(dir);

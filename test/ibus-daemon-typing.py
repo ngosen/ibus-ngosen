@@ -1006,6 +1006,92 @@ if no_x:
     got = typed_before_app_change("k", lambda app: app.type("o "), True)
     check(got == "ko ", "portal, another app: keys from the earlier app start no macro", got)
 
+    # Each app may have an input method and a charset of its own.
+    editor, calculator = "org.gnome.TextEditor", "org.gnome.Calculator"
+
+    def write_own(name, *choices):
+        rows = [f"[Apps/{i}]\nApp={app}\nValue={own}\n" for i, (app, own) in enumerate(choices)]
+        write_file(
+            os.path.join(config_dir, f"ngosen-{name}-apps.conf"), "\n".join(["[Apps]"] + rows)
+        )
+
+    write_own("input-method", (editor, "VNI"))
+    write_own("charset", (calculator, '"TCVN3 (ABC)"'))
+    portal.focus(editor + ".desktop")
+    app = App("gnome-shell")
+    app.ic.set_capabilities(
+        IBus.Capabilite.FOCUS
+        | IBus.Capabilite.PREEDIT_TEXT
+        | IBus.Capabilite.SURROUNDING_TEXT
+        | IBus.Capabilite.PROPERTY
+    )
+    shown = {}
+    updated = []
+
+    def on_item(_ic, prop):
+        updated.append(prop.get_key())
+        shown[prop.get_key()] = (prop.get_label().get_text(), prop.get_symbol().get_text())
+
+    listen(app.ic, "update-property", on_item)
+    app.type("vie65t ")
+    portal.focus(calculator + ".desktop")
+    app.type("vieetj ")
+    check(app.text == "việt viÖt ", "own typing: each app types its own way", app.text)
+    check(
+        "TCVN3 (ABC) trong app này" in shown.get("OutputCharset", ("",))[0]
+        and shown.get("InputMode", ("", ""))[1] == "V•",
+        "own typing: the menu names the charset of the app",
+        shown,
+    )
+    updated.clear()
+    app.type("vieetj ")
+    check(updated == [], "own typing: the menu is not sent again at each key", updated)
+    app.text = ""
+    app.type("vie")
+    portal.focus(editor + ".desktop")
+    app.type("etj vie65t ")
+    check(app.text == "viÖt việt ", "own typing: a word ends the way it began", app.text)
+    check(
+        "VNI trong app này" in shown.get("InputMethod", ("",))[0]
+        and shown.get("OutputCharset") == ("Bảng mã", "")
+        and shown.get("InputMode", ("", ""))[1] == "V",
+        "own typing: the menu follows the app",
+        shown,
+    )
+    status, apps = ask_engine("OpenApps") or ("", "")
+    check(
+        status == "true" and apps.split("\n")[:2] == [editor, calculator],
+        "own typing: the open apps, the latest first",
+        (status, apps),
+    )
+    # A click where text goes is enough, with nothing typed.
+    app.ic.focus_out()
+    portal.focus("org.gnome.Maps.desktop")
+    app.ic.focus_in()
+    pump(200)
+    _status, apps = ask_engine("OpenApps") or ("", "")
+    check(apps.split("\n")[0] == "org.gnome.Maps", "own typing: an app only clicked in", apps)
+    portal.focus(editor + ".desktop")
+    # The name of this app ends in ".desktop" itself.
+    write_own("input-method", ("org.telegram.desktop", "VNI"))
+    portal.focus("org.telegram.desktop.desktop")
+    app.text = ""
+    app.type("vie65t ")
+    check(app.text == "việt ", "own typing: a name that ends in .desktop", app.text)
+    portal.focus(editor + ".desktop")
+    # The default menu key is a tone in VIQR.
+    write_own("input-method", (editor, "VIQR"))
+    app.text = ""
+    app.type("ma` ")
+    check(app.text == "mà ", "own typing: the menu leaves the app its VIQR tone", app.text)
+    app.close()
+    for name in ("input-method", "charset"):
+        write_own(name)
+    app = App("gnome-shell")
+    app.type("vieetj ")
+    check(app.text == "việt ", "own typing: off the list, the app follows the settings", app.text)
+    app.close()
+
     # The app is named with the underline too.
     set_setting("DirectTyping", "False")
     write_file(

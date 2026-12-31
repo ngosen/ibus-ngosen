@@ -905,7 +905,7 @@ def app_modes(text):
 
 def mode_app_name(program):
     name = program
-    if len(name) > len(".desktop") and name.endswith(".desktop"):
+    while len(name) > len(".desktop") and name.endswith(".desktop"):
         name = name[: -len(".desktop")]
     # As the core names an IBus client: "gtk3-im:firefox", and a snap's "firefox_firefox".
     colon = name.find(":")

@@ -48,8 +48,8 @@ namespace ngosen {
 
     bool                  convertsSelection(const IBusSettings& settings, guint keyval, guint state);
 
-    // keymap is the custom keymap in use, if any.
-    bool opensModeMenu(const IBusSettings& settings, const std::vector<KeymapEntry>& keymap, guint keyval, guint state);
+    // inputMethod is the one the app types with, and keymap the custom keymap in use, if any.
+    bool opensModeMenu(const IBusSettings& settings, const std::string& inputMethod, const std::vector<KeymapEntry>& keymap, guint keyval, guint state);
 
     // What a key pressed while the menu is open does.
     struct MenuKey {

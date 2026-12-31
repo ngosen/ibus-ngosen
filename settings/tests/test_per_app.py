@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from ngosen_settings import app_lists, per_app, store
+from ngosen_settings import app_lists, per_app, store, system_check
 
 MODES = "# The typing mode picked for each app: 0 = Off, 2 = Sen, 5 = Preedit\ncode=2\nfirefox.desktop=5\nodd=7\ngtk3-im:kate=0\ncode=0\n"
 SWITCHES = "[Switches]\n[Switches/0]\nApp=gedit\nVietnamese=False\n\n[Switches/1]\nApp=code\nVietnamese=True\n\n"
@@ -61,6 +61,11 @@ class PerAppTest(unittest.TestCase):
         )
         per_app.remove(self.folder, per_app.MODE, "foo\u2028bar")
         self.assertEqual(self.read("ngosen-app-rules.conf"), "keep=5\n")
+
+    def test_a_name_that_ends_in_desktop_is_the_same_read_back(self):
+        for name in ("org.telegram.desktop.desktop", "org.telegram.desktop"):
+            for named in (app_lists.app_name, system_check.mode_app_name):
+                self.assertEqual(named(name), "org.telegram")
 
     def test_no_files_is_no_apps(self):
         self.assertEqual(per_app.read(tempfile.mkdtemp()), [])

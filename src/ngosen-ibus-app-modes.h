@@ -13,6 +13,7 @@
 #include <set>
 #include <string>
 #include <unordered_set>
+#include <vector>
 
 namespace ngosen {
 
@@ -77,6 +78,32 @@ namespace ngosen {
         std::string                                    path_;
         FileWriter                                     write_;
         AppSwitchMap                                   switches_;
+        std::optional<std::filesystem::file_time_type> mtime_;
+        bool                                           loaded_ = false;
+    };
+
+    // The input method or charset each app has of its own.
+    using AppChoiceMap = std::map<std::string, std::string>;
+
+    // The fcitx5 edition's ngosen-input-method-apps.conf and ngosen-charset-apps.conf, fcitx5 lists: "[Apps/0]",
+    // "App=", "Value=".
+    AppChoiceMap parseAppChoices(const std::string& text);
+
+    // The settings window writes these files; the engine only reads them.
+    class AppChoices {
+      public:
+        // known: the values this version has.
+        AppChoices(std::string path, std::vector<std::string> known);
+
+        // Empty when the app follows the settings, or has a value from a newer version or a typing error.
+        std::string find(const std::string& app);
+
+      private:
+        void                                           reloadIfChanged();
+
+        std::string                                    path_;
+        std::vector<std::string>                       known_;
+        AppChoiceMap                                   choices_;
         std::optional<std::filesystem::file_time_type> mtime_;
         bool                                           loaded_ = false;
     };
