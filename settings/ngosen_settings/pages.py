@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
-from . import key_savings, keymap, keys, macro_file, options, page_status
+from . import key_savings, keymap, keys, macro_file, macro_templates, options, page_status
 from . import store as stored
 from .i18n import N_, _
 
@@ -257,6 +257,20 @@ def show_refusal(entry, note, error, text=""):
     show_status(note, error or text)
 
 
+class PageList(Gtk.ListBox):
+    """The pages of the window, passed with one Tab; the arrow keys move between them."""
+
+    def __init__(self):
+        super().__init__(css_classes=["navigation-sidebar"])
+
+    def do_focus(self, direction):
+        # GtkListBox stops at each row and selects it. Its tab-behavior needs GTK 4.18.
+        tab = direction in (Gtk.DirectionType.TAB_FORWARD, Gtk.DirectionType.TAB_BACKWARD)
+        if tab and self.get_focus_child() is not None:
+            return False
+        return Gtk.ListBox.do_focus(self, direction)
+
+
 def clear_list(box):
     """remove_all() takes the placeholder away with the rows."""
     while (row := box.get_row_at_index(0)) is not None:
@@ -396,10 +410,16 @@ def scope_hint(values):
 class MacroPage:
     """The macro switches and the list, which saves on every add, edit and removal."""
 
-    def __init__(self, store, rows, on_list_change, files, page, chat=None):
-        """page holds the macros after what it already has; chat, a group, comes before the editor."""
+    def __init__(self, store, rows, on_list_change, files, page, chat=None, open_templates=None):
+        """page holds the macros after what it already has; chat, a group, comes before the editor.
+        open_templates() shows the page for texts of several lines and returns it."""
         self.store = store
         self.on_list_change = on_list_change
+        self.open_templates = open_templates
+        # The text typed before the box showed a macro of several lines, which it cannot edit.
+        self._set_aside = None
+        # Set while the page itself changes the text box.
+        self._filling = False
         self.on_export, self.on_import, self.on_take = files
         self.page = page
         group = preferences_group(options.MACROS_GROUP)
@@ -461,9 +481,23 @@ class MacroPage:
         self.scope_row.add_suffix(self.add_button)
         self.key_row.connect("changed", lambda _r: self._show_scope_of_key())
         for row in (self.key_row, self.value_row):
-            row.connect("changed", lambda _r: self._check())
+            row.connect("changed", lambda _r: self._on_typed())
             row.connect("entry-activated", lambda _r: self._add())
-        for row in (self.key_row, self.key_note, self.value_row, self.scope_row):
+        self.templates_row = Adw.ActionRow(
+            title=_(macro_templates.OPEN).rstrip("…"),
+            subtitle=_(macro_templates.OPEN_HINT),
+            activatable=True,
+            use_markup=False,
+        )
+        self.templates_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        self.templates_row.connect("activated", lambda _r: self.open_templates().open_first())
+        for row in (
+            self.key_row,
+            self.key_note,
+            self.value_row,
+            self.scope_row,
+            self.templates_row,
+        ):
             group.add(row)
         self._check()
         return group
@@ -486,6 +520,7 @@ class MacroPage:
     def _show_scope_of_key(self):
         """Shows the scope of the macro whose key is typed, so Update keeps it unless it is changed."""
         key = self.key_row.get_text()
+        key = self._template_key(key) or key
         exists = any(k == key for k, _v in self.store.macros)
         if exists:
             self.scope_row.set_selected(stored.SCOPES.index(self.store.scope_of(key)))
@@ -494,13 +529,78 @@ class MacroPage:
         # A scope picked for a new key stays while that key is corrected.
         self._scope_is_of_row = exists
 
+    def _template_key(self, key):
+        """The key of the macro of several lines that key stands for, as the engine ignores case."""
+        texts = dict(self.store.macros)
+        if key not in texts:
+            key = next((k for k in texts if k.lower() == key.lower()), None)
+        return key if key is not None and macro_templates.has_lines(texts[key]) else None
+
+    def _on_typed(self):
+        if self._filling:
+            return
+        text = self.value_row.get_text()
+        if macro_templates.has_lines(text) and self._set_aside is None:
+            self._take_lines(macro_templates.clean(text))
+        else:
+            self._check()
+
+    def _take_lines(self, text):
+        """Takes a pasted text of several lines to the page that has room for it."""
+        if not macro_templates.has_lines(text):
+            # Not while the entry is still putting the paste in.
+            GLib.idle_add(self.value_row.set_text, text)
+            return
+        self._filling = True
+        key = self.key_row.get_text().strip()
+        scope = stored.SCOPES[self.scope_row.get_selected()]
+
+        def move():
+            self._clear_editor()
+            page = self.open_templates()
+            if page.templates.find(key) is None:
+                page.open_new(key, text, scope)
+            else:
+                page.open_key(key, text, scope)
+
+        GLib.idle_add(move)
+
+    def _clear_editor(self):
+        # A text of several lines is still there when the key goes, and must not move twice.
+        self._filling = True
+        self.key_row.set_text("")
+        self.value_row.set_text("")
+        self.value_row.set_editable(True)
+        self._set_aside = None
+        self._filling = False
+        self.scope_row.set_selected(0)
+        self._check()
+
+    def _show_lines(self, template):
+        """Shows the first line of a macro of several lines without letting one line replace it."""
+        if template is not None:
+            if self._set_aside is None:
+                self._set_aside = self.value_row.get_text()
+            shown = macro_templates.summary(dict(self.store.macros)[template])
+        elif self._set_aside is not None:
+            shown, self._set_aside = self._set_aside, None
+        else:
+            return
+        self.value_row.set_editable(template is None)
+        self._filling = True
+        self.value_row.set_text(shown)
+        self._filling = False
+
     def _check(self):
         key = self.key_row.get_text()
+        template = self._template_key(key)
+        self._show_lines(template)
         bad = bool(key) and not options.valid_macro_key(key)
-        error = _(
-            "A macro key is either letters and digits, or keyboard symbols such as >= that may mix with plain letters and digits, as in g.h. It has no spaces or colons and cannot begin with # or ;."
-        )
-        show_refusal(self.key_row, self.key_note, error if bad else "")
+        show_refusal(self.key_row, self.key_note, _(options.INVALID_MACRO_KEY) if bad else "")
+        if template is not None:
+            self.add_button.set_label(_("Edit template…"))
+            self.add_button.set_sensitive(True)
+            return
         exists = any(k == key for k, _v in self.store.macros)
         self.add_button.set_label(_("Update") if exists else _("Add"))
         self.add_button.set_sensitive(bool(key) and not bad and bool(self.value_row.get_text()))
@@ -509,6 +609,11 @@ class MacroPage:
         if not self.add_button.get_sensitive():
             return
         key, value = self.key_row.get_text(), self.value_row.get_text()
+        template = self._template_key(key)
+        if template is not None:
+            scope = stored.SCOPES[self.scope_row.get_selected()]
+            self._open_template(template, scope)
+            return
         macros = list(self.store.macros)
         index = next((i for i, (k, _v) in enumerate(macros) if k == key), None)
         if index is None:
@@ -520,15 +625,27 @@ class MacroPage:
             key: stored.SCOPES[self.scope_row.get_selected()],
         }
         if self.on_list_change(macros, key, scopes):
-            self.key_row.set_text("")
-            self.value_row.set_text("")
-            self.scope_row.set_selected(0)
+            self._clear_editor()
             self.key_row.grab_focus()
 
     def _remove(self, key):
         self.on_list_change([(k, v) for k, v in self.store.macros if k != key], key)
 
+    def _open_template(self, key, scope=None):
+        # The text typed before the key turned out to be a template's is not saved anywhere.
+        typed = self._set_aside
+        self._clear_editor()
+        if typed:
+            self.value_row.set_text(typed)
+        # A scope not picked here must not undo one picked there and not saved yet.
+        self.open_templates().open_key(
+            key, scope=scope if scope != self.store.scope_of(key) else None
+        )
+
     def _edit(self, key, value):
+        if macro_templates.has_lines(value):
+            self._open_template(key)
+            return
         self.key_row.set_text(key)
         self.value_row.set_text(value)
         # A key that was already typed sends no change.
@@ -556,7 +673,8 @@ class MacroPage:
         row.set_title(key)
         scope = self.store.scope_of(key)
         limited = scope != stored.SCOPES[0]
-        row.set_subtitle(f"{value} · {_(SCOPE_LABELS[scope])}" if limited else value)
+        text = macro_templates.summary(value)
+        row.set_subtitle(f"{text} · {_(SCOPE_LABELS[scope])}" if limited else text)
         row.macro = (key, value)
         row.connect("activated", lambda _r: self._edit(key, value))
         remove = Gtk.Button(

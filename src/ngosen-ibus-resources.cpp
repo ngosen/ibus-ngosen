@@ -356,6 +356,12 @@ namespace ngosen {
         }
     }
 
+    // The settings window asks right after it saves a setting, which settings_ takes up only between words.
+    void IBusResources::openSavedDiacritics() {
+        if (diacritics_ == 0)
+            openDiacritics(savedSettings().options.opensDiacritics());
+    }
+
     void IBusResources::loadOwnWords() {
         if (diacritics_ == 0)
             return;
@@ -395,9 +401,19 @@ namespace ngosen {
         std::error_code error;
         if (!readFile(path, request) || !std::filesystem::remove(path, error))
             return;
-        const size_t                        split    = request.find('\n');
-        const std::string                   command  = request.substr(0, split);
-        const std::string                   argument = split == std::string::npos ? "" : request.substr(split + 1);
+        const size_t                split  = request.find('\n');
+        const auto                  answer = answerAsk(request.substr(0, split), split == std::string::npos ? "" : request.substr(split + 1));
+        const std::filesystem::path asked(path);
+        const std::filesystem::path reply = asked.parent_path() / ("answer-" + asked.filename().string().substr(sizeof("ask-") - 1));
+        const std::string           text  = answer.first + '\n' + answer.second;
+        GError*                     write = nullptr;
+        if (!g_file_set_contents_full(reply.c_str(), text.data(), static_cast<gssize>(text.size()), G_FILE_SET_CONTENTS_CONSISTENT, 0600, &write)) {
+            NGOSEN_WARN(std::string("Cannot answer the settings window: ") + write->message);
+            g_error_free(write);
+        }
+    }
+
+    std::pair<std::string, std::string> IBusResources::answerAsk(const std::string& command, const std::string& argument) {
         std::pair<std::string, std::string> answer{"unknown", ""};
         const auto                          boolText = [](bool ok) { return std::string(ok ? "true" : "false"); };
         if (command == "DiacriticsStatus") {
@@ -412,6 +428,15 @@ namespace ngosen {
             answer                = {boolText(ok), list};
         } else if (command == "DropCorrection") {
             answer = dropCorrection(argument);
+        } else if (command == "LearnedNewWords") {
+            const auto [ok, list] = learnedNewWords();
+            answer                = {boolText(ok), list};
+        } else if (command == "ForgetLearnedWord") {
+            answer = forgetLearnedWord(argument);
+        } else if (command == "ImportLearned") {
+            answer = importLearned(argument);
+        } else if (command == "ReloadMyWords") {
+            answer = reloadMyWords();
         } else if (command == "ChatShorthandList") {
             answer = {"true", chatShorthandList()};
         } else if (command == "ExpandShorthandAgain") {
@@ -423,14 +448,7 @@ namespace ngosen {
         } else {
             NGOSEN_WARN("Unknown request from the settings window: " + command);
         }
-        const std::filesystem::path asked(path);
-        const std::filesystem::path reply = asked.parent_path() / ("answer-" + asked.filename().string().substr(sizeof("ask-") - 1));
-        const std::string           text  = answer.first + '\n' + answer.second;
-        GError*                     write = nullptr;
-        if (!g_file_set_contents_full(reply.c_str(), text.data(), static_cast<gssize>(text.size()), G_FILE_SET_CONTENTS_CONSISTENT, 0600, &write)) {
-            NGOSEN_WARN(std::string("Cannot answer the settings window: ") + write->message);
-            g_error_free(write);
-        }
+        return answer;
     }
 
     void IBusResources::saveLearnedNow() {
@@ -482,6 +500,49 @@ namespace ngosen {
             return {"failed", error};
         }
         return {"dropped", ""};
+    }
+
+    std::pair<bool, std::string> IBusResources::learnedNewWords() {
+        openSavedDiacritics();
+        if (diacritics_ == 0)
+            return {false, ""};
+        return {true, takeText(DiacriticsNewWords(diacritics_))};
+    }
+
+    std::pair<std::string, std::string> IBusResources::forgetLearnedWord(const std::string& word) {
+        if (diacritics_ == 0)
+            return {"closed", ""};
+        const std::string error = takeText(DiacriticsForgetWord(diacritics_, word.c_str()));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not forget a learned word: " + error);
+            return {"failed", error};
+        }
+        return {"forgotten", ""};
+    }
+
+    std::pair<std::string, std::string> IBusResources::importLearned(const std::string& text) {
+        openSavedDiacritics();
+        if (diacritics_ == 0)
+            return {"closed", ""};
+        const std::string error = takeText(DiacriticsTakeIn(diacritics_, text.c_str()));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not import what Đoán dấu learned: " + error);
+            return {"failed", error};
+        }
+        return {"imported", ""};
+    }
+
+    std::pair<std::string, std::string> IBusResources::reloadMyWords() {
+        // The first word added while Đoán dấu is off creates the file that opens it.
+        openSavedDiacritics();
+        if (diacritics_ == 0)
+            return {"closed", ""};
+        const std::string error = takeText(DiacriticsLoadMine(diacritics_));
+        if (!error.empty()) {
+            NGOSEN_WARN("Could not read your own words: " + error);
+            return {"failed", error};
+        }
+        return {"loaded", ""};
     }
 
     std::string IBusResources::chatShorthandList() const {

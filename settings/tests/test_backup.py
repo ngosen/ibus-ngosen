@@ -3,12 +3,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
 import os
+import stat
 import tempfile
 import unittest
+from unittest import mock
 
-from ngosen_settings import app_lists, backup, ini, keys
+from ngosen_settings import app_lists, backup, ini, keys, learned, my_words
 from ngosen_settings.store import Engine, Store, read_text, write_text
 
+from .test_learned import FakeAsk
 from .test_window import CAN_RUN, FakeSources, Vietnamese, window
 
 DEFAULT_TOGGLE = "Control+Shift_L Control+Shift_R Shift+Control_L Shift+Control_R"
@@ -108,6 +111,8 @@ class UserFiles:
     def setUp(self):
         self.home = tempfile.mkdtemp()
         os.environ["XDG_STATE_HOME"] = os.path.join(self.home, "state")
+        # What the user learned here must not reach a test, nor a test it.
+        os.environ["XDG_DATA_HOME"] = os.path.join(self.home, "data")
         self.folder = os.path.join(self.home, "config")
         self.engine = FileEngine(self.folder)
         write_text(os.path.join(self.folder, "ngosen.conf"), "FreeMarking=True\nFutureKey=kept\n")
@@ -149,6 +154,82 @@ class UserFiles:
         with open(path, "w", encoding="utf-8") as f:
             f.write(data if isinstance(data, str) else json.dumps(data))
         return path
+
+
+SAVED = "timsen-personal 1\n1\t5\tzorvek\n"
+
+
+class LearnedFiles(UserFiles):
+    """The same home once Đoán dấu learned a word and the user added one."""
+
+    def learn(self):
+        folder = os.path.dirname(learned.learned_path())
+        os.makedirs(folder)
+        write_text(learned.learned_path(), SAVED)
+        my_words.write(my_words.path(), ["gemini"])
+
+    def learned_ask(self):
+        return FakeAsk(
+            {
+                "ChatShorthandList": ("true", ""),
+                "SaveLearned": ("unchanged", ""),
+                "ImportLearned": ("imported", ""),
+                "ReloadMyWords": ("loaded", ""),
+            }
+        )
+
+
+class LearnedBackupTest(LearnedFiles, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        self.target = os.path.join(self.home, "out.json")
+
+    def test_learned_words_go_in_only_when_asked(self):
+        self.learn()
+        ask = self.learned_ask()
+        backup.export(self.engine, self.paths, self.target, ask)
+        self.assertNotIn("learned", backup.load(self.target))
+        self.assertNotIn(("SaveLearned", ""), ask.asked)
+        backup.export(self.engine, self.paths, self.target, ask, with_learned=True)
+        self.assertEqual(stat.S_IMODE(os.stat(self.target).st_mode), 0o600)
+        exported = backup.load(self.target)
+        self.assertIn("learned", exported["meta"]["components"])
+        self.assertEqual(exported["learned"]["dictionary"], SAVED)
+        self.assertEqual(my_words.parse(exported["learned"]["my_words"]), ["gemini"])
+
+    def test_learned_words_that_cannot_be_saved_write_no_backup(self):
+        ask = self.learned_ask()
+        ask.answers["SaveLearned"] = ("failed", "disk full")
+        with self.assertRaisesRegex(ValueError, "disk full"):
+            backup.export(self.engine, self.paths, self.target, ask, with_learned=True)
+        self.assertFalse(os.path.exists(self.target))
+
+    def test_a_file_of_learned_words_is_not_a_backup(self):
+        self.learn()
+        self.assertTrue(learned.Learned(self.learned_ask()).export(self.target)[0])
+        with self.assertRaisesRegex(ValueError, "learned words"):
+            backup.load(self.target)
+
+    def test_damaged_learned_words_are_refused(self):
+        for part in (5, {"dictionary": 5}, {"dictionary": "not one\n"}, {"my_words": "gemini\n"}):
+            with self.subTest(part), self.assertRaises(ValueError):
+                backup.load(self.save({"config": {}, "learned": part}))
+
+    def test_taking_them_in_says_what_undo_leaves(self):
+        ask = self.learned_ask()
+        self.assertEqual(backup.take_in_learned({"config": {}}, ask), "")
+        self.assertEqual(ask.asked, [])
+        both = {"dictionary": SAVED, "my_words": my_words.text(["gemini"])}
+        self.assertEqual(
+            backup.take_in_learned({"learned": both}, ask),
+            "Learned words added; Undo leaves them.",
+        )
+        self.assertEqual(my_words.read(my_words.path()), ["gemini"])
+        mine = {"dictionary": "", "my_words": my_words.text(["zorvek"])}
+        self.assertEqual(
+            backup.take_in_learned({"learned": mine}, ask),
+            "Added to Your words; Undo leaves them there.",
+        )
 
 
 CHAT_TABLE = {"ko": "không", "ae": "anh em", "dc": "được"}
@@ -221,6 +302,15 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(ini.read_list(keymaps, "CustomKeymap"), [("z", "Tone0")])
         self.assertEqual(read_text(self.paths.dictionary), "việt\nnam\n")
         self.assertFalse(os.path.exists(self.paths.english))
+
+    def test_a_macro_of_several_lines_comes_back_whole(self):
+        macros = [("stk", 'Chào anh,\n\n\tSTK: "0123" \\ VCB\nCảm ơn ạ')]
+        self.store.set_macros(macros)
+        path = os.path.join(self.home, "lines.json")
+        backup.export(self.engine, self.paths, path)
+        self.store.set_macros([])
+        self.restore(backup.load(path))
+        self.assertEqual(Store(self.engine, self.folder).macros, macros)
 
     def test_a_backup_from_before_fix_typos_moves_guessing_to_fixing(self):
         self.engine = UpgradingEngine(self.folder)
@@ -904,7 +994,7 @@ class UpgradeTest(unittest.TestCase):
 
 
 @unittest.skipUnless(CAN_RUN, "needs GTK 4, libadwaita and a display")
-class WindowBackupTest(UserFiles, unittest.TestCase):
+class WindowBackupTest(LearnedFiles, unittest.TestCase):
     def setUp(self):
         window.Adw.init()
         window.i18n._translation = Vietnamese()
@@ -931,6 +1021,52 @@ class WindowBackupTest(UserFiles, unittest.TestCase):
         self.assertEqual(self.store.macros, [("dt", "điện thoại")])
         self.assertEqual(self.store.keymap, [])
         self.assertIsNone(self.window.keymap.list.get_row_at_index(0))
+
+    def test_back_up_asks_about_learned_words_first(self):
+        dialog = self.window.choose_backup_file()
+        tick = dialog.get_extra_child()
+        self.assertFalse(tick.get_active(), "left out unless ticked")
+        with mock.patch.object(self.window, "_choose_backup_path") as chosen:
+            dialog.emit("response", "cancel")
+            chosen.assert_not_called()
+            tick.set_active(True)
+            dialog.emit("response", "export")
+        chosen.assert_called_once_with(True)
+
+    def test_back_up_with_learned_words(self):
+        self.learn()
+        target = os.path.join(self.home, "out.json")
+        self.window.ask = self.learned_ask()
+        self.window.export_backup(target)
+        self.assertNotIn("learned", backup.load(target))
+        self.window.export_backup(target, True)
+        self.assertEqual(self.window.toast.get_title(), f"Backed up to {target}.")
+        self.assertEqual(backup.load(target)["learned"]["dictionary"], SAVED)
+
+    def test_restoring_learned_words_is_said_apart_from_undo(self):
+        self.window.ask = ask = self.learned_ask()
+        before = self.files()
+        data = fcitx5_backup()
+        data["learned"] = {"dictionary": SAVED, "my_words": ""}
+        self.window.restore_backup(self.save(data))
+        self.assertIn(("ImportLearned", SAVED), ask.asked)
+        self.assertEqual(
+            self.window.toast.get_title(),
+            "Restored from backup.json. Learned words added; Undo leaves them.",
+        )
+        self.window.toast.emit("button-clicked")
+        self.assertEqual(self.files(), before)
+
+    def test_learned_words_not_taken_in_say_why(self):
+        self.window.ask = ask = self.learned_ask()
+        ask.answers["ImportLearned"] = ("closed", "")
+        data = fcitx5_backup()
+        data["learned"] = {"dictionary": SAVED, "my_words": ""}
+        self.window.restore_backup(self.save(data))
+        self.assertEqual(
+            self.window.toast.get_title(),
+            "Restored from backup.json. Turn on learning, then add them again.",
+        )
 
     def test_losses_are_asked_about_first(self):
         before = self.files()

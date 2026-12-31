@@ -123,7 +123,7 @@ namespace {
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
         check(!readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
-        check(parseIni(text).top.size() == 45, "the file has every key");
+        check(parseIni(text).top.size() == 46, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -340,6 +340,9 @@ namespace {
         // The US layout puts Meta on the second level of Alt, so Shift then Alt arrives as Meta.
         check(matches("Shift+Alt_L", IBUS_KEY_Meta_L, IBUS_SHIFT_MASK), "Alt pressed with Shift held reads as Meta");
         check(matches("Shift+Alt_L", IBUS_KEY_Meta_L, IBUS_SHIFT_MASK | IBUS_MOD1_MASK | IBUS_RELEASE_MASK), "Meta released with Shift held");
+        check(holdsOnlyCtrlShift(IBUS_KEY_Shift_L, IBUS_CONTROL_MASK) && holdsOnlyCtrlShift(IBUS_KEY_Control_R, IBUS_SHIFT_MASK | IBUS_MOD2_MASK), "Ctrl+Shift in either order");
+        check(!holdsOnlyCtrlShift(IBUS_KEY_Shift_L, IBUS_MOD1_MASK), "Alt+Shift is not Ctrl+Shift");
+        check(!holdsOnlyCtrlShift(IBUS_KEY_Shift_L, IBUS_CONTROL_MASK | IBUS_MOD1_MASK), "Ctrl+Alt+Shift is not Ctrl+Shift");
         check(!otherModifierHeld(IBUS_KEY_Meta_R, IBUS_MOD1_MASK | IBUS_RELEASE_MASK), "Meta released alone holds nothing else");
         // GTK 4 can report the Meta bit beside Mod1 while Alt is held.
         check(matches("Alt+Shift_L", IBUS_KEY_Shift_L, IBUS_SHIFT_MASK | IBUS_MOD1_MASK | IBUS_META_MASK | IBUS_RELEASE_MASK), "Shift released with Alt and its Meta bit held");
@@ -1084,6 +1087,26 @@ namespace {
         check(prepareSettings(paths) && saved(paths) == "False", "importing from fcitx5 keeps fixing turned off");
     }
 
+    // On for everyone, as in fcitx5, unless turned off here or there.
+    void testDropExtraKeys(const fs::path& root) {
+        const auto saved = [](const SettingsPaths& paths) { return valueOf(parseIni(read(paths.settingsFile())), "DropExtraKeys"); };
+        check(defaultSettings().options.dropExtraKeys, "extra keys are dropped by default");
+        IBusSettings off          = defaultSettings();
+        off.options.dropExtraKeys = false;
+        check(!readSettings(parseIni(settingsText(off))).options.dropExtraKeys, "DropExtraKeys round trip");
+
+        SettingsPaths paths = pathsIn(root / "earlier");
+        write(paths.settingsFile(), "InputMethod=VNI\n");
+        write(paths.importedMark(), "");
+        check(prepareSettings(paths) && saved(paths) == "True", "an earlier file keeps dropping extra keys");
+
+        paths = pathsIn(root / "earlier-fcitx5");
+        write(paths.settingsFile(), "InputMethod=VNI\n");
+        write(paths.importedMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=14\nDropExtraKeys=False\n");
+        check(prepareSettings(paths) && saved(paths) == "False", "keeping extra keys in fcitx5 comes over to an earlier file");
+    }
+
 } // namespace
 
 int main() {
@@ -1122,6 +1145,7 @@ int main() {
     testShortTyping(root / "short");
     testPreferEnglish(root / "prefer-english");
     testFixMisspellings(root / "misspellings");
+    testDropExtraKeys(root / "extra-keys");
     fs::remove_all(root);
     if (failures == 0)
         std::cout << "all settings checks passed\n";

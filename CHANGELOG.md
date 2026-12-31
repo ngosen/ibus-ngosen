@@ -8,12 +8,31 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.15.0-1] — 31/12/2026
+
+Lưu được mẫu tin nhắn nhiều dòng trong gõ tắt, xem và quên từng chữ đã học, chỉnh Steam để gõ tiếng Việt. Dùng lõi
+Ngó Sen `ngosen-1.23.5-1`. Tải gói ở
+[release ibus-ngosen-1.15.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.15.0-1).
+
+### Thêm
+
+- Lưu được mẫu tin nhắn nhiều dòng trong gõ tắt. Ở trang **Gõ nhanh**, bấm **Soạn mẫu nhiều dòng** hoặc dán cả đoạn vào ô **Thay bằng** để mở trang soạn. Mỗi mẫu tối đa 2.000 ký tự. (#346)
+- Tắt được việc tự bỏ phím thừa và thêm space khi bấm Space, với mọi từ, như `víd` ra `ví`, ở **Nâng cao → Sửa chữ → Tự bỏ phím thừa và thêm space**. Mặc định vẫn bật. (#343, ngosen/ngosen#1777)
+- Trang **Kiểm tra máy** nay chỉnh giúp Steam để gõ được tiếng Việt trong cửa sổ Steam: bấm **Chỉnh Steam**, thoát hẳn Steam rồi mở lại từ menu ứng dụng. Bấm **Trả về như cũ** để bỏ. Chỉ có với Steam cài bằng gói của bản phân phối, chưa có với Flatpak và Snap. (#340)
+- Trang **Chữ đã học** có thêm những phần như bản fcitx5: **Chữ mới đã học** để tìm và quên từng chữ, **Chữ của tôi** để thêm chữ và cụm chữ không bao giờ phai (dùng chung với bản fcitx5), và nút lưu chữ đã học ra tệp hoặc nhập lại từ tệp. (#345)
+- Khi sao lưu có thể chọn **Kèm chữ Đoán dấu đã học**. Mục này bỏ trống sẵn vì chữ đã học có thể cho thấy câu bạn đã gõ. Khôi phục thì chữ được thêm vào, Hoàn tác không gỡ phần này. (#345)
+- Trang **Kiểm tra máy** có phần **Test một app**: gõ câu mẫu trong app, lưu nhật ký gõ rồi đọc ở đây để biết app nhận đúng hay sai. Kết quả đi kèm khi gửi báo lỗi. (#344, #347)
+- Trang **Kiểm tra máy** nay cho biết máy có bật repo Ngó Sen để nhận version mới không; chưa bật thì có link hướng dẫn. (#344)
+
 ### Thay đổi
 
+- Phím chuyển `Ctrl+Shift`: giữ Ctrl rồi bấm Shift nhiều lần để chuyển Anh/Việt qua lại, không cần nhả Ctrl. (#348, ngosen/ngosen#1791)
 - Hai mục dễ nhầm trong cài đặt có tên mới: **Sửa lỗi trượt phím** (trước là Sửa chữ gõ sai) và **Giữ nguyên từ không phải tiếng Việt** (trước là Tự khôi phục từ gõ sai). Cài đặt của bạn giữ nguyên. (#339, ngosen/ngosen#1770)
 
 ### Sửa
 
+- Ở trang **Gõ nhanh**, lưu ra tệp và nhập từ tệp nay giữ đủ các dòng của từ gõ tắt nhiều dòng, kể cả tệp của EVKey và bản sao lưu từ Windows. (#346)
+- Khi đang soạn gõ tắt trong cửa sổ cài đặt, mẫu nhiều dòng khác không bung chen vào giữa nữa. Từ gõ tắt một dòng vẫn bung. (#346)
 - Gõ dấu trong Minecraft Java không còn thừa chữ sau khi bấm Backspace: trước đây `aa` ra `aâ`, `trowif` ra `troơiời`. (#335, ngosen/ngosen#1736)
 - **Sửa lỗi trượt phím** trong Minecraft Java: bấm Backspace ngay sau khi chữ được sửa không còn xoá lố một chữ. Chỉ gặp khi bật đoán dấu trong terminal. (#336, ngosen/ngosen#1741)
 - Gõ tắt nhiều dòng ở kiểu gạch chân trong Firefox: rời ô giữa chừng thì các dòng còn lại không còn rơi sang ô kế tiếp. (#336, ngosen/ngosen#1741)
@@ -33,6 +52,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Gõ tắt nhiều dòng trong ô soạn thảo của trang web trên Firefox nay xuống dòng đúng; trước đây các dòng có thể dính thành một. (#336, ngosen/ngosen#1706)
 - Gõ thêm một `e` (Telex) để bỏ dấu mũ trong từ tiếng Anh nay ra đúng từ: `keeep` ra `keep`, trước đây ra `kêep`. (#336, ngosen/ngosen#1709)
 - **Gõ Sen** trong cửa sổ Steam không còn mất chữ khi máy dùng IBus 1.5.32 đến 1.5.34, như Ubuntu 26.04: trước đây `việt` ra `vit`. Riêng Steam gõ theo kiểu gạch chân, chữ hiện khi gõ xong từ; các app khác giữ nguyên, và Steam trở lại Gõ Sen khi máy lên IBus 1.5.35. Vẫn phải mở Steam với `LC_CTYPE=zh_CN.UTF-8`. (#341, ibus/ibus#2896)
+- **Quên hết** khi Ngó Sen không chạy nay xoá cả danh sách chữ được giữ như đã gõ và chữ đã quên; trước đây các tệp này còn lại trên máy. (#345)
+- **Gõ Sen** trong thanh địa chỉ Chrome, Brave: bỏ dấu nay phần lớn hiện ngay, trước đây lần nào chữ cũng bị thiếu một thoáng. (#348, ngosen/ngosen#1792)
+- **Gõ Sen** trong kitty và Konsole: quay lại từ `được`, gõ nhầm `f` rồi bấm Backspace nay ra lại `được`, trước đây ra `duơcfđược`. (#348, ngosen/ngosen#1783)
+- Trong terminal và các app không báo chữ cho bộ gõ: quay lại từ bằng Backspace rồi gõ số nay giữ nguyên dấu, cả VNI và Telex. Từ `việt` gõ tiếp `2026` ra `việt2026`, trước đây ra `viêt2026`. (#348, ngosen/ngosen#1784, ngosen/ngosen#1788)
+- Terminal: vừa chuyển sang cửa sổ terminal là xoá lùi về chữ trước rồi sửa dấu được ngay, kể cả khi vừa dùng Vim ở terminal khác. (#348, ngosen/ngosen#1786)
+- **Sửa lỗi trượt phím**: quay lại từ `được`, gõ nhầm `f`, bấm Space rồi Backspace, gõ `j` nay luôn ra lại `được`. Trước đây trong app như Sublime Text có lúc ra `duocfj`. (#348, ngosen/ngosen#1785)
 
 ## [1.14.0-1] — 27/12/2026
 

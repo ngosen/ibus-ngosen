@@ -18,7 +18,7 @@ namespace ngosen {
         const char* const Interface = "org.freedesktop.Notifications";
 
         // Names the release, so it changes with each feature release.
-        const char* const NoticeText = "Version 1.14: is typed alone in Telex gives í, and long text converts whole. "
+        const char* const NoticeText = "Version 1.15: messages of several lines as macros, and your learned words one by one. "
                                        "See What's new for more.";
 
         struct Notice {

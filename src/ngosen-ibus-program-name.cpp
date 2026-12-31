@@ -109,6 +109,13 @@ namespace ngosen {
     }
 
     // Not cached, so an app installed during the session is named; this runs once per app switch.
+    bool isSettingsWindow(std::string program) {
+        const std::string suffix = ".desktop";
+        if (program.size() > suffix.size() && program.compare(program.size() - suffix.size(), suffix.size(), suffix) == 0)
+            program.erase(program.size() - suffix.size());
+        return program == "io.github.ngosen.IBusNgoSen" || program == "ibus-setup-ngosen";
+    }
+
     std::string gnomeProgramName(const std::string& appId) {
         return flatpakProgramName(appId, desktopFiles, readStartupWmClass);
     }
