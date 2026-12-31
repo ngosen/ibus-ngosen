@@ -1786,6 +1786,7 @@ class WindowTest(unittest.TestCase):
             "macros": win.quick.page,
             "per-app": win.per_app.page,
             "check": win.check.page,
+            "learned": win.learned.page,
         }
         targets = [f["target"] for f in window.whats_new.FEATURES + window.whats_new.TIPS]
         for kind, name in filter(None, targets):
