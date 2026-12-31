@@ -1257,8 +1257,8 @@ msgid "Capitals after a full stop and at the start of a line are two settings ag
 msgstr "Tự viết hoa đầu câu và Tự viết hoa đầu dòng nay là hai mục riêng. Nếu đã bật viết hoa tự động, cả hai vẫn bật. Chữ đầu giữ nguyên khi app báo đó là ô email."
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.14: is typed alone in Telex gives í, and long text converts whole. See What's new for more."
-msgstr "Version 1.14: gõ Telex, is đứng riêng nay ra í, chuyển mã đoạn dài không mất chữ. Xem thêm ở trang Có gì mới & mẹo."
+msgid "Version 1.15: messages of several lines as macros, and your learned words one by one. See What's new for more."
+msgstr "Version 1.15: lưu mẫu tin nhắn nhiều dòng trong gõ tắt, xem và sửa từng chữ đã học. Xem thêm ở trang Có gì mới & mẹo."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
@@ -2569,6 +2569,30 @@ msgstr "Mẫu tin nhắn nhiều dòng"
 #: settings/ngosen_settings/whats_new.py
 msgid "On the Quick typing page, “Multi-line templates…” saves a message of up to 2,000 characters as one macro."
 msgstr "Ở trang Gõ nhanh, bấm Soạn mẫu nhiều dòng… để lưu cả tin nhắn, tối đa 2.000 ký tự, thành một từ gõ tắt."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Words it learned, one by one"
+msgstr "Chữ đã học, xem và sửa từng chữ"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "The Learned words page lists the new words Đoán dấu picked up, so you can forget one. Add words of your own there, or save everything to a file."
+msgstr "Trang Chữ đã học liệt kê những chữ mới mà Đoán dấu đã học, để bạn quên từng chữ. Ở đó bạn thêm được chữ của mình, hoặc lưu tất cả ra tệp."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Tap Shift again to switch back"
+msgstr "Bấm Shift lần nữa để chuyển lại"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "With Ctrl+Shift as the switch key, hold Ctrl and tap Shift as often as you like: each tap switches between Vietnamese and English."
+msgstr "Khi dùng phím chuyển Ctrl+Shift, giữ Ctrl rồi bấm Shift bao nhiêu lần cũng được: mỗi lần bấm là chuyển giữa tiếng Việt và tiếng Anh."
+
+#: settings/ngosen_settings/whats_new.py
+msgid "Test an app, set up Steam"
+msgstr "Test một app, chỉnh Steam"
+
+#: settings/ngosen_settings/whats_new.py
+msgid "On the Check my machine page, Test an app tells whether an app takes your typing right, and Set up Steam lets you type Vietnamese in Steam."
+msgstr "Ở trang Kiểm tra máy, Test một app cho biết app có nhận đúng chữ bạn gõ không, còn Chỉnh Steam giúp gõ được tiếng Việt trong Steam."
 
 #: settings/ngosen_settings/window.py
 msgid "Close _without saving"

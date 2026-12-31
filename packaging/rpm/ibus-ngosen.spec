@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.14.0
+Version:        1.15.0
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -81,6 +81,17 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Thu Dec 31 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.15.0-1
+- Macros of several lines have a page to write them, up to 2,000
+  characters each.
+- New words that were learned can be forgotten one by one; words of your
+  own never fade, and all of them can be saved to a file.
+- Check my machine tests one app and sets up Steam for Vietnamese.
+- Holding Ctrl and tapping Shift again switches back.
+- Dropping extra keys at the space can be turned off.
+- Deleting back to a word in terminals and Sublime Text edits it again.
+- Core ngosen-1.23.4-1.
+
 * Sun Dec 27 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.14.0-1
 - In Telex, is and if typed alone give í and ì; after an English word
   they stay English. A setting puts English first again.

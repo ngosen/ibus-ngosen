@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.15.0-1] — 31/12/2026
+
+Lưu được mẫu tin nhắn nhiều dòng trong gõ tắt, xem và quên từng chữ đã học, chỉnh Steam để gõ tiếng Việt. Dùng lõi
+Ngó Sen `ngosen-1.23.4-1`. Tải gói ở
+[release ibus-ngosen-1.15.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.15.0-1).
+
 ### Thêm
 
 - Lưu được mẫu tin nhắn nhiều dòng trong gõ tắt. Ở trang **Gõ nhanh**, bấm **Soạn mẫu nhiều dòng** hoặc dán cả đoạn vào ô **Thay bằng** để mở trang soạn. Mỗi mẫu tối đa 2.000 ký tự. (#346)
