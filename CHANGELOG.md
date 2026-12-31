@@ -20,6 +20,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ### Thay đổi
 
+- Phím chuyển `Ctrl+Shift`: giữ Ctrl rồi bấm Shift nhiều lần để chuyển Anh/Việt qua lại, không cần nhả Ctrl. (#348, ngosen/ngosen#1791)
 - Hai mục dễ nhầm trong cài đặt có tên mới: **Sửa lỗi trượt phím** (trước là Sửa chữ gõ sai) và **Giữ nguyên từ không phải tiếng Việt** (trước là Tự khôi phục từ gõ sai). Cài đặt của bạn giữ nguyên. (#339, ngosen/ngosen#1770)
 
 ### Sửa
@@ -46,6 +47,11 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Gõ thêm một `e` (Telex) để bỏ dấu mũ trong từ tiếng Anh nay ra đúng từ: `keeep` ra `keep`, trước đây ra `kêep`. (#336, ngosen/ngosen#1709)
 - **Gõ Sen** trong cửa sổ Steam không còn mất chữ khi máy dùng IBus 1.5.32 đến 1.5.34, như Ubuntu 26.04: trước đây `việt` ra `vit`. Riêng Steam gõ theo kiểu gạch chân, chữ hiện khi gõ xong từ; các app khác giữ nguyên, và Steam trở lại Gõ Sen khi máy lên IBus 1.5.35. Vẫn phải mở Steam với `LC_CTYPE=zh_CN.UTF-8`. (#341, ibus/ibus#2896)
 - **Quên hết** khi Ngó Sen không chạy nay xoá cả danh sách chữ được giữ như đã gõ và chữ đã quên; trước đây các tệp này còn lại trên máy. (#345)
+- **Gõ Sen** trong thanh địa chỉ Chrome, Brave: bỏ dấu nay phần lớn hiện ngay, trước đây lần nào chữ cũng bị thiếu một thoáng. (#348, ngosen/ngosen#1792)
+- **Gõ Sen** trong kitty và Konsole: quay lại từ `được`, gõ nhầm `f` rồi bấm Backspace nay ra lại `được`, trước đây ra `duơcfđược`. (#348, ngosen/ngosen#1783)
+- Trong terminal và các app không báo chữ cho bộ gõ: quay lại từ bằng Backspace rồi gõ số nay giữ nguyên dấu, cả VNI và Telex. Từ `việt` gõ tiếp `2026` ra `việt2026`, trước đây ra `viêt2026`. (#348, ngosen/ngosen#1784, ngosen/ngosen#1788)
+- Terminal: vừa chuyển sang cửa sổ terminal là xoá lùi về chữ trước rồi sửa dấu được ngay, kể cả khi vừa dùng Vim ở terminal khác. (#348, ngosen/ngosen#1786)
+- **Sửa lỗi trượt phím**: quay lại từ `được`, gõ nhầm `f`, bấm Space rồi Backspace, gõ `j` nay luôn ra lại `được`. Trước đây trong app như Sublime Text có lúc ra `duocfj`. (#348, ngosen/ngosen#1785)
 
 ## [1.14.0-1] — 27/12/2026
 
