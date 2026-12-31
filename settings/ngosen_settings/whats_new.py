@@ -27,6 +27,36 @@ FEATURES = [
         "target": ("page", "macros"),
     },
     {
+        "version": "1.15",
+        "title": N_("Words it learned, one by one"),
+        "how": N_(
+            "The Learned words page lists the new words Đoán dấu picked up, so you can forget"
+            " one. Add words of your own there, or save everything to a file."
+        ),
+        "example": "",
+        "target": ("page", "learned"),
+    },
+    {
+        "version": "1.15",
+        "title": N_("Tap Shift again to switch back"),
+        "how": N_(
+            "With Ctrl+Shift as the switch key, hold Ctrl and tap Shift as often as you like:"
+            " each tap switches between Vietnamese and English."
+        ),
+        "example": "",
+        "target": None,
+    },
+    {
+        "version": "1.15",
+        "title": N_("Test an app, set up Steam"),
+        "how": N_(
+            "On the Check my machine page, Test an app tells whether an app takes your typing"
+            " right, and Set up Steam lets you type Vietnamese in Steam."
+        ),
+        "example": "",
+        "target": ("page", "check"),
+    },
+    {
         "version": "1.14",
         "title": N_("Typing is gives í"),
         "how": N_(
