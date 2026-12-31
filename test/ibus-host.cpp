@@ -178,6 +178,7 @@ namespace {
         host.setContentType(IBUS_INPUT_PURPOSE_URL, IBUS_INPUT_HINT_NONE);
         setShellDeliversKeysForTest(true);
         check(host.field().url && !host.field().sendsNoKeys && host.field().surroundingText, "Sen in an address bar through GNOME Shell forwards keys");
+        check(host.field().relayedByShell, "the core knows GNOME Shell passes the edits on");
         setShellDeliversKeysForTest(false);
         check(host.field().sendsNoKeys && host.field().preeditFallback, "an address bar through a GNOME Shell that drops keys keeps the preedit");
     }
@@ -229,6 +230,7 @@ namespace {
         check(!erasesWithCommittedDel(f), "an XIM client never erases with DEL");
         host.setClient("gtk3-im:gedit");
         check(host.field().frontend == "ibus" && host.field().program == "gtk3-im:gedit", "other clients stay IBus clients");
+        check(!host.field().relayedByShell, "an IBus client of its own is not relayed by GNOME Shell");
         check(!host.field().macroTextBox, "a text editor is no place where macros are written");
         host.setClient("gtk4-im:io.github.ngosen.IBusNgoSen");
         check(host.field().macroTextBox, "the settings window is where macros are written");

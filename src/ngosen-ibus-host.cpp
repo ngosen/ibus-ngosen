@@ -273,6 +273,7 @@ namespace ngosen {
         f.program = windowClass_.empty() ? programOf(client_) : windowClass_;
         if (f.program != client_)
             f.reportedProgram = client_;
+        f.relayedByShell  = client_ == "gnome-shell";
         f.macroTextBox    = isSettingsWindow(stripImClientPrefix(f.program));
         f.appNameCurrent  = focus_ && monotonicUs() > focus_in_us_ + AppNameDelayUs;
         f.surroundingText = throughShell() ? reportsText() : (engine_->client_capabilities & IBUS_CAP_SURROUNDING_TEXT) != 0;
