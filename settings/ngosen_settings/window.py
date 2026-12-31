@@ -988,10 +988,10 @@ def load(engine):
         return None, None, str(error)
 
 
-def requested_page(argv):
-    """The NAME of --page NAME, as the fcitx5 settings take it."""
-    if "--page" in argv[:-1]:
-        return argv[argv.index("--page") + 1]
+def requested(option, argv):
+    """What follows an option such as --page, as the fcitx5 settings take it."""
+    if option in argv[:-1]:
+        return argv[argv.index(option) + 1]
     return None
 
 
@@ -1018,9 +1018,11 @@ def main(engine_path, localedir, version):
 
     def command_line(app, command_line):
         window = activate(app)
-        page = requested_page(command_line.get_arguments())
+        argv = command_line.get_arguments()
+        page = requested("--page", argv)
         if page is not None and isinstance(window, Window):
             window.show_page(page)
+            window.per_app.open_app(requested("--app", argv) or "")
         return 0
 
     app.connect("activate", activate)

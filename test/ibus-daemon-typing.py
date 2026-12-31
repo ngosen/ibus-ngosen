@@ -500,6 +500,7 @@ class TrayPanel(IBus.PanelService):
     def __init__(self):
         super().__init__(connection=bus.get_connection(), object_path=IBus.PATH_PANEL)
         self.symbols = []
+        self.app_item = None
         self.notices = []
         self.tables = 0
 
@@ -512,6 +513,8 @@ class TrayPanel(IBus.PanelService):
     def do_update_property(self, prop):
         if prop.get_key() == "InputMode":
             self.symbols.append(prop.get_symbol().get_text())
+        if prop.get_key() == "AppSettings":
+            self.app_item = prop.get_visible()
 
     def do_update_auxiliary_text(self, text, visible):
         if visible and text.get_text():
@@ -1173,6 +1176,15 @@ if no_x:
     )
     check(
         tray.symbols[-1:] == ["E"], "tray, GNOME: the menu shows the editor's English", tray.symbols
+    )
+    check(
+        tray.app_item
+        and logs_after(
+            lambda: tray.property_activate("AppSettings", IBus.PropState.UNCHECKED) or pump(300),
+            "Open the settings of the app: org.gnome.TextEditor\n",
+        ),
+        "tray, GNOME: the menu opens the settings of the editor",
+        tray.app_item,
     )
     tray.notices, tray.tables = [], 0
     tray.property_activate("InputMode", IBus.PropState.CHECKED)

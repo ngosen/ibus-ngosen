@@ -547,12 +547,18 @@ namespace {
             parseIni(std::string("InputMethod=VNI\nFreeMarking=False\nShowModeVim=False\nShowModeTeencode=True\nShowModeLatex=True\nLockWordModifier=Alt\n") + DroppedKeys));
         IBusPropList* tray = newSettingsMenu(old);
         g_object_ref_sink(tray);
-        check(topItems(tray) == std::vector<std::string>{InputModeItem, "InputMethod", "OutputCharset", "EnableMacro", SaveTypingLogItem, SettingsWindowItem},
-              "the tray menu has its six items in order");
+        check(topItems(tray) == std::vector<std::string>{InputModeItem, "InputMethod", "OutputCharset", "EnableMacro", SaveTypingLogItem, AppSettingsItem, SettingsWindowItem},
+              "the tray menu has its seven items in order");
         bool allShown = true;
         for (guint i = 0; IBusProperty* item = ibus_prop_list_get(tray, i); ++i)
-            allShown = allShown && ibus_property_get_visible(item);
-        check(allShown, "an item hidden by an older release shows again");
+            allShown = allShown && ibus_property_get_visible(item) == (std::string(ibus_property_get_key(item)) != AppSettingsItem);
+        check(allShown, "an item hidden by an older release shows again, and only the item for an app without a name is hidden");
+        IBusPropList* named = newSettingsMenu(old, false, {}, true);
+        g_object_ref_sink(named);
+        // GNOME Shell updates the item it has with the new one, so showing it must pass that way.
+        IBusProperty* item = findItem(tray, AppSettingsItem);
+        check(ibus_property_update(item, findItem(named, AppSettingsItem)) && ibus_property_get_visible(item), "the item for the app shows once the app has a name");
+        g_object_unref(named);
         g_object_unref(tray);
         std::string key;
         std::string value;

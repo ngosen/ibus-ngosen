@@ -185,7 +185,7 @@ FEATURES = [
         "version": "1.11",
         "title": N_("Fixed top bar and ` menus"),
         "how": N_(
-            "The top bar menu always shows the same six items, as in the fcitx5 edition. The ` menu"
+            "The top bar menu always shows the same items, as in the fcitx5 edition. The ` menu"
             " has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show"
             " on the Advanced page."
         ),

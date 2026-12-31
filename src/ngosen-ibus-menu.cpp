@@ -65,7 +65,7 @@ namespace ngosen {
 
     } // namespace
 
-    IBusPropList* newSettingsMenu(const IBusSettings& settings, bool english, const TypingState::OwnTyping& own) {
+    IBusPropList* newSettingsMenu(const IBusSettings& settings, bool english, const TypingState::OwnTyping& own, bool appNamed) {
         IBusPropList* menu      = ibus_prop_list_new();
         IBusProperty* inputMode = newMarkedItem(InputModeItem, _("Vietnamese"), !english);
         // The top bar shows only text, so a dot stands for the fcitx5 edition's orange dot: text typed in an
@@ -79,6 +79,9 @@ namespace ngosen {
         ibus_prop_list_append(menu, newChoice("OutputCharset", withOwn(_("Charset"), own.outputCharset, shared.outputCharset), charsetNames(), shared.outputCharset));
         ibus_prop_list_append(menu, newToggle(Macro, settings));
         ibus_prop_list_append(menu, newItem(SaveTypingLogItem, PROP_TYPE_NORMAL, _("Save typing log")));
+        IBusProperty* appSettings = newItem(AppSettingsItem, PROP_TYPE_NORMAL, _("Settings for this app…"));
+        ibus_property_set_visible(appSettings, appNamed);
+        ibus_prop_list_append(menu, appSettings);
         ibus_prop_list_append(menu, newItem(SettingsWindowItem, PROP_TYPE_NORMAL, _("Settings")));
         return menu;
     }
