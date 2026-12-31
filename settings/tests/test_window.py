@@ -1870,16 +1870,14 @@ class WindowTest(unittest.TestCase):
         self.window.show_page("no-such-page")
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
 
-    def test_a_window_left_behind_is_shown_anew(self):
+    def test_an_open_window_is_shown_anew(self):
         shown = []
         self.window.connect("map", lambda _w: shown.append("map"))
         self.window.connect("unmap", lambda _w: shown.append("unmap"))
         window.bring_to_front(self.window)
         self.assertEqual(shown, ["map"])
+        # A minimized window may say it is active.
         with mock.patch.object(self.window, "is_active", return_value=True):
-            window.bring_to_front(self.window)
-        self.assertEqual(shown, ["map"])
-        with mock.patch.object(self.window, "is_active", return_value=False):
             window.bring_to_front(self.window)
         self.assertEqual(shown, ["map", "unmap", "map"])
 
