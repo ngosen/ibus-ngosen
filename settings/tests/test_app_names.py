@@ -36,6 +36,24 @@ class AppNamesTest(unittest.TestCase):
         self.install("org.telegram.desktop.desktop", "Name=Telegram")
         self.assertEqual(self.names.name("org.telegram"), "Telegram")
 
+    def test_a_flatpak_is_found_by_the_short_name_the_engine_gives_it(self):
+        flatpak = "flatpak/exports/share"
+        self.names.dirs.append(os.path.join(self.base, flatpak))
+        # The distribution's own copy has the same file name.
+        for base in ("usr", flatpak):
+            self.install("org.gnome.TextEditor.desktop", "Name=Text Editor", base=base)
+        self.install(
+            "net.mullvad.MullvadBrowser.desktop",
+            "Name=Mullvad",
+            "StartupWMClass=Mullvad Browser",
+            base=flatpak,
+        )
+        self.install("org.example.Player.desktop", "Name=Player App")
+        self.assertEqual(self.names.name("texteditor"), "Text Editor")
+        self.assertEqual(self.names.name("mullvadbrowser"), "Mullvad")
+        # Only a Flatpak goes by the last part of its ID.
+        self.assertEqual(self.names.name("player"), "player")
+
     def test_an_unknown_app_keeps_the_name_it_gave(self):
         self.install("a.desktop", "Name=A", "Exec=")
         self.assertEqual(self.names.name("mystery"), "mystery")
