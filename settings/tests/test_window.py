@@ -2027,6 +2027,19 @@ class WindowTest(unittest.TestCase):
         self.window.show_page("no-such-page")
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
 
+    def test_a_window_left_behind_is_shown_anew(self):
+        shown = []
+        self.window.connect("map", lambda _w: shown.append("map"))
+        self.window.connect("unmap", lambda _w: shown.append("unmap"))
+        window.bring_to_front(self.window)
+        self.assertEqual(shown, ["map"])
+        with mock.patch.object(self.window, "is_active", return_value=True):
+            window.bring_to_front(self.window)
+        self.assertEqual(shown, ["map"])
+        with mock.patch.object(self.window, "is_active", return_value=False):
+            window.bring_to_front(self.window)
+        self.assertEqual(shown, ["map", "unmap", "map"])
+
     def test_search_opens_the_per_app_page_by_its_name(self):
         results = [r for r in self.search("per app") if hasattr(r, "page")]
         self.assertEqual(len(results), 1)
