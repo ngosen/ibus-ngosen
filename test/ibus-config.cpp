@@ -340,6 +340,9 @@ namespace {
         // The US layout puts Meta on the second level of Alt, so Shift then Alt arrives as Meta.
         check(matches("Shift+Alt_L", IBUS_KEY_Meta_L, IBUS_SHIFT_MASK), "Alt pressed with Shift held reads as Meta");
         check(matches("Shift+Alt_L", IBUS_KEY_Meta_L, IBUS_SHIFT_MASK | IBUS_MOD1_MASK | IBUS_RELEASE_MASK), "Meta released with Shift held");
+        check(holdsOnlyCtrlShift(IBUS_KEY_Shift_L, IBUS_CONTROL_MASK) && holdsOnlyCtrlShift(IBUS_KEY_Control_R, IBUS_SHIFT_MASK | IBUS_MOD2_MASK), "Ctrl+Shift in either order");
+        check(!holdsOnlyCtrlShift(IBUS_KEY_Shift_L, IBUS_MOD1_MASK), "Alt+Shift is not Ctrl+Shift");
+        check(!holdsOnlyCtrlShift(IBUS_KEY_Shift_L, IBUS_CONTROL_MASK | IBUS_MOD1_MASK), "Ctrl+Alt+Shift is not Ctrl+Shift");
         check(!otherModifierHeld(IBUS_KEY_Meta_R, IBUS_MOD1_MASK | IBUS_RELEASE_MASK), "Meta released alone holds nothing else");
         // GTK 4 can report the Meta bit beside Mod1 while Alt is held.
         check(matches("Alt+Shift_L", IBUS_KEY_Shift_L, IBUS_SHIFT_MASK | IBUS_MOD1_MASK | IBUS_META_MASK | IBUS_RELEASE_MASK), "Shift released with Alt and its Meta bit held");

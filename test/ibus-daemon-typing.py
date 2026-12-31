@@ -2150,6 +2150,46 @@ check(
 )
 app.close()
 
+# Ctrl stays down while Shift is tapped again and again.
+app = App("toggle-shift-again")
+ctrl, shift = IBus.ModifierType.CONTROL_MASK, IBus.ModifierType.SHIFT_MASK
+release = IBus.ModifierType.RELEASE_MASK
+
+
+def tap_shift_only(*held):
+    app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl)
+    for key in held:
+        app.key(key, ctrl | shift)
+    app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl | shift | release)
+    pump(200)
+
+
+app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
+tap_shift_only()
+check(os.path.exists(english_mark), "toggle: switches as Shift comes up", english_mark)
+tap_shift_only()
+check(not os.path.exists(english_mark), "toggle: Shift again, Ctrl held: back", english_mark)
+tap_shift_only(IBus.KEY_T)
+check(not os.path.exists(english_mark), "toggle: Ctrl+Shift+T after a tap", english_mark)
+tap_shift_only()
+app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
+pump(200)
+check(os.path.exists(english_mark), "toggle: Ctrl coming up does not switch again", english_mark)
+app.close()
+
+# Deleting to retype with Ctrl still down would erase whole words.
+app = App("toggle-retype-later")
+app.type("vieetj")
+app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
+tap_shift_only()
+check(app.text == "vieetj", "toggle: no retype while Ctrl is held", app.text)
+app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
+pump(200)
+check(app.text == "việt", "toggle: retyped once Ctrl is up", app.text)
+if os.path.exists(english_mark):
+    tap_ctrl_shift(app)
+app.close()
+
 app = App("toggle-not-a-tap")
 ctrl_shift = IBus.ModifierType.CONTROL_MASK | IBus.ModifierType.SHIFT_MASK
 app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
@@ -2211,7 +2251,7 @@ if os.path.exists(english_mark):
     tap_ctrl_shift(app)
 app.close()
 
-# Ctrl stays down for a Ctrl+click after the Shift tap, a click the engine cannot see on Wayland.
+# Shift switched as it came up; Ctrl may stay down for a Ctrl+click.
 app = App("toggle-ctrl-held")
 app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
 app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl)
@@ -2220,8 +2260,8 @@ pump(1300)
 app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
 pump(200)
 check(
-    not os.path.exists(english_mark),
-    "toggle: Ctrl held long after a quick Shift is a hold",
+    os.path.exists(english_mark),
+    "toggle: Ctrl held long after a quick Shift does not switch back",
     english_mark,
 )
 if os.path.exists(english_mark):
@@ -2234,15 +2274,18 @@ app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
 app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl)
 app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl | shift | release)
 pump(700)
+check(os.path.exists(english_mark), "toggle: a tap whose last release is lost", english_mark)
 tap_ctrl_shift(app)
 check(
-    os.path.exists(english_mark), "toggle: a tap after a lost release still switches", english_mark
+    not os.path.exists(english_mark),
+    "toggle: a tap after a lost release still switches",
+    english_mark,
 )
 if os.path.exists(english_mark):
     tap_ctrl_shift(app)
 app.close()
 
-# As in the fcitx5 edition, the tap counts once every modifier is up.
+# As in the fcitx5 edition, the shortcut comes after the switch and leaves it alone.
 app = App("toggle-ctrl-v")
 app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
 app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl)
@@ -2250,9 +2293,7 @@ app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl | shift | release)
 app.key(IBus.KEY_v, ctrl)
 app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
 pump(200)
-check(
-    not os.path.exists(english_mark), "toggle: Ctrl+Shift then Ctrl+V does not switch", english_mark
-)
+check(os.path.exists(english_mark), "toggle: Ctrl+V after the switch keeps it", english_mark)
 if os.path.exists(english_mark):
     tap_ctrl_shift(app)
 app.close()
@@ -3279,7 +3320,32 @@ app = App("toggle-off")
 tap_ctrl_shift(app)
 check(not os.path.exists(english_mark), "toggle: no key when turned off", english_mark)
 app.close()
+# Only Ctrl+Shift switches early: letting go of Shift first with other keys may still become a shortcut.
+set_setting("ToggleKey", "Alt+Shift_L")
+app = App("toggle-alt-shift")
+alt, shift = IBus.ModifierType.MOD1_MASK, IBus.ModifierType.SHIFT_MASK
+release = IBus.ModifierType.RELEASE_MASK
+app.ic.process_key_event(IBus.KEY_Alt_L, 0, 0)
+app.ic.process_key_event(IBus.KEY_Shift_L, 0, alt)
+app.ic.process_key_event(IBus.KEY_Shift_L, 0, alt | shift | release)
+pump(200)
+check(not os.path.exists(english_mark), "toggle: Alt+Shift waits for Alt", english_mark)
+app.ic.process_key_event(IBus.KEY_Alt_L, 0, alt | release)
+pump(200)
+check(os.path.exists(english_mark), "toggle: Alt+Shift switches once Alt is up", english_mark)
+app.ic.process_key_event(IBus.KEY_Alt_L, 0, 0)
+app.ic.process_key_event(IBus.KEY_Shift_L, 0, alt)
+app.ic.process_key_event(IBus.KEY_Shift_L, 0, alt | shift | release)
+app.key(IBus.KEY_Left, alt)
+app.ic.process_key_event(IBus.KEY_Alt_L, 0, alt | release)
+pump(200)
+check(os.path.exists(english_mark), "toggle: Alt+Shift then Alt+Left does not", english_mark)
+app.close()
 set_setting("ToggleKey", "Control+Shift_L Control+Shift_R Shift+Control_L Shift+Control_R")
+if os.path.exists(english_mark):
+    app = App("toggle-back")
+    tap_ctrl_shift(app)
+    app.close()
 
 # A click in the GNOME input source menu, which the panel sends as a property activation.
 menus = []
