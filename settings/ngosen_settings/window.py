@@ -136,6 +136,7 @@ class Window(Adw.ApplicationWindow):
                 "macros": self.quick.page.get_title(),
                 "per-app": self.per_app.page.get_title(),
                 "check": self.check.page.get_title(),
+                "learned": self.learned.page.get_title(),
             },
         )
         self.about = pages.about_page(
