@@ -82,7 +82,7 @@ jobs:
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${{ matrix.packages }} \
               ibus dbus python3-gi gir1.2-ibus-1.0 \
-              gettext desktop-file-utils appstream gir1.2-gtk-4.0 gir1.2-adw-1 xvfb xauth libxtst6 libxcb-xinput0 libwayland-dev locales
+              gettext desktop-file-utils appstream gir1.2-gtk-4.0 gir1.2-adw-1 xvfb xauth libxtst6 libxcb-xinput0 libxcb-xfixes0 libwayland-dev locales
             sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
             locale-gen
           fi
