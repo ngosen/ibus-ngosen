@@ -52,6 +52,14 @@ def _program(command):
     return "" if program in RUNNERS else program
 
 
+def _flatpak_program(ident, wm_class):
+    """The name the engine gives a Flatpak, as flatpakProgramName() in the core works it out."""
+    wm_class = wm_class.lower().replace(" ", "")
+    if wm_class and wm_class.count(".") < 2:
+        return wm_class
+    return ident.rsplit(".", 1)[-1].lower().replace(" ", "")
+
+
 class AppNames:
     """Looks an app up by what it calls itself to an input method; reads the files once."""
 
@@ -61,9 +69,11 @@ class AppNames:
 
     def _load(self):
         self._by_id, self._by_class, self._by_program = {}, {}, {}
+        self._by_flatpak = {}
         own_language = "Name[vi]" if i18n.vietnamese() else "Name"
         for base in self.dirs if self.dirs is not None else data_dirs():
             root = os.path.join(base, "applications")
+            flatpak = "/flatpak/exports/share" in base
             for folder, _folders, files in os.walk(root):
                 for file in sorted(files):
                     if not file.endswith(".desktop"):
@@ -71,10 +81,15 @@ class AppNames:
                     path = os.path.join(folder, file)
                     # A file in a subfolder is named by its path, with dashes.
                     ident = os.path.relpath(path, root)[: -len(".desktop")].replace(os.sep, "-")
-                    if ident.lower() in self._by_id:
+                    if ident.lower() in self._by_id and not flatpak:
                         continue
                     entry = _entry(path)
                     name = entry.get(own_language) or entry.get("Name")
+                    if flatpak and name:
+                        program = _flatpak_program(ident, entry.get("StartupWMClass", ""))
+                        self._by_flatpak.setdefault(program, name)
+                    if ident.lower() in self._by_id:
+                        continue
                     self._by_id[ident.lower()] = name
                     if not name or entry.get("Hidden") == "true":
                         continue
@@ -90,7 +105,7 @@ class AppNames:
             self._load()
         # The engine takes ".desktop" off, which is part of some names, such as org.telegram.desktop.
         for key in (app.lower(), app.lower() + ".desktop"):
-            for names in (self._by_id, self._by_class, self._by_program):
+            for names in (self._by_id, self._by_class, self._by_program, self._by_flatpak):
                 if app and names.get(key):
                     return names[key]
         return app
