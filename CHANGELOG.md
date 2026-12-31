@@ -8,6 +8,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Sửa
+
+- Bấm **Cài đặt** trong menu **V** khi cửa sổ cài đặt đang mở nằm sau app khác thì cửa sổ nay hiện lên trước. Trước đây nó vẫn nằm sau và GNOME chỉ hiện một thông báo. (#PR)
+
 ## [1.15.0-1] — 31/12/2026
 
 Lưu được mẫu tin nhắn nhiều dòng trong gõ tắt, xem và quên từng chữ đã học, chỉnh Steam để gõ tiếng Việt. Dùng lõi
