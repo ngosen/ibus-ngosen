@@ -36,5 +36,7 @@ namespace ngosen {
 
     // Whether a modifier other than the key itself is still down.
     bool otherModifierHeld(guint keyval, guint state);
+    // Whether pressing this key leaves Ctrl and Shift held and no other modifier.
+    bool holdsOnlyCtrlShift(guint keyval, guint state);
 
 } // namespace ngosen

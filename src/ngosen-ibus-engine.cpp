@@ -30,6 +30,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 namespace {
 
@@ -87,18 +88,18 @@ namespace {
         if (o.guessDiacritics) {
             title = _("Đoán dấu adds marks as you type");
             body  = _("Words typed without marks get them, and slipped keys are fixed. In most apps, Backspace right after the space gives "
-                       "back what you typed. To guess better, it keeps the words you type with marks on this computer. See what it learned, "
-                       "forget it or turn it off on the Typing page.");
+                      "back what you typed. To guess better, it keeps the words you type with marks on this computer. See what it learned, "
+                      "forget it or turn it off on the Typing page.");
         } else if (o.fixTypos) {
             title = _("Ngó Sen fixes slipped keys as you type");
             body  = _("Words with a slipped key are fixed and keep the marks you typed. In most apps, Backspace right after the space "
-                       "gives back what you typed. To fix better, it keeps the words you type with marks on this computer. See what "
-                       "it learned, forget it or turn it off on the Typing page.");
+                      "gives back what you typed. To fix better, it keeps the words you type with marks on this computer. See what "
+                      "it learned, forget it or turn it off on the Typing page.");
         } else {
             title = _("Ngó Sen learns the words you type");
             body  = _("It keeps the words you type with marks on this computer and changes none of them, so that adding marks and "
-                       "fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the "
-                       "Typing page.");
+                      "fixing typos guess better once you turn them on. See what it learned, forget it or turn it off on the "
+                      "Typing page.");
         }
         ngosen::announce(
             title, body, 5, [] { ngosen::openSettingsPage("guessing"); },
@@ -222,12 +223,14 @@ namespace {
         return std::any_of(chords.begin(), chords.end(), [&](const ngosen::KeyChord& chord) { return ngosen::matchesKey(chord, keyval, state); });
     }
 
-    // A tap of a modifier-only key such as Ctrl+Shift toggles once every modifier is up, as in the
-    // fcitx5 edition, so Ctrl+Shift+T or Ctrl+Shift then Ctrl+V does not. A key with a letter such as
-    // Alt+Z toggles on its first press, and the app sees neither its press nor its release.
+    // As in the fcitx5 edition, a tap of a modifier-only key toggles once every modifier is up, and
+    // Ctrl+Shift as Shift comes up, so Ctrl+Shift+T does not. A key with a letter such as Alt+Z
+    // toggles on its first press, and the app sees neither its press nor its release.
     struct ToggleTap {
         bool     armed        = false;
         bool     pending      = false;
+        bool     ctrlShift    = false;
+        bool     retypeLater  = false;
         gint64   since        = 0;
         unsigned clicks       = 0;
         guint    swallowedKey = 0;
@@ -428,6 +431,13 @@ namespace {
 
     void openModeMenu(IBusEngine* engine, Session& session);
 
+    void offerToRetype(Session& session) {
+        // A click moving the cursor must be seen, or the offer would replace text somewhere else. An
+        // address bar may select its completion after the typed text, which the deletion would take first.
+        if (!typesEnglish() && !session.host->inFakeContext() && session.host->seesCursorMoves() && !session.host->field().url)
+            session.state->offerRetype();
+    }
+
     void toggleLanguage(IBusEngine* engine, Session& session, bool offerRetype = true) {
         const bool        menuWasOpen = session.menuOpen;
         const std::string app         = currentApp(*session.host);
@@ -456,10 +466,8 @@ namespace {
             return;
         showLanguage(engine);
         session.showsNotice = true;
-        // A click moving the cursor must be seen, or the offer would replace text somewhere else. An
-        // address bar may select its completion after the typed text, which the deletion would take first.
-        if (offerRetype && !typesEnglish() && session.host->seesCursorMoves() && !session.host->field().url)
-            session.state->offerRetype();
+        if (offerRetype)
+            offerToRetype(session);
     }
 
     // True when the app must not see this key.
@@ -473,7 +481,7 @@ namespace {
             return true;
         }
         if (!release && !modifier) {
-            tap.armed = tap.pending = false;
+            tap.armed = tap.pending = tap.retypeLater = false;
             if (!isToggleKey(keyval, state))
                 return false;
             // A held chord repeats; only its first press switches.
@@ -496,7 +504,10 @@ namespace {
                 tap.since  = g_get_monotonic_time();
                 tap.clicks = clicksSeen.load(std::memory_order_acquire);
             }
-            tap.armed = matched;
+            tap.armed     = matched;
+            tap.ctrlShift = matched && ngosen::holdsOnlyCtrlShift(keyval, state);
+            if (!matched)
+                tap.retypeLater = false;
             return false;
         }
         // A grab can eat the release of the letter, so a modifier release ends the chord too.
@@ -505,12 +516,21 @@ namespace {
             tap.armed   = false;
             tap.pending = true;
         }
-        if (tap.pending && !ngosen::otherModifierHeld(keyval, state)) {
+        const bool otherHeld = ngosen::otherModifierHeld(keyval, state);
+        // Shift switches as it comes up, so tapping it again with Ctrl still held switches back.
+        const bool shiftUp = tap.ctrlShift && (keyval == IBUS_KEY_Shift_L || keyval == IBUS_KEY_Shift_R);
+        if (tap.pending && (!otherHeld || shiftUp)) {
             tap.pending = false;
             // Where clicks are not watched, only the time tells a tap from Ctrl+Shift with a click.
-            if (g_get_monotonic_time() - tap.since <= TapMicroseconds && clicksSeen.load(std::memory_order_acquire) == tap.clicks)
-                toggleLanguage(engine, session);
+            if (g_get_monotonic_time() - tap.since <= TapMicroseconds && clicksSeen.load(std::memory_order_acquire) == tap.clicks) {
+                // With Ctrl still down the deletions would reach the app as Ctrl+BackSpace.
+                tap.retypeLater = otherHeld;
+                toggleLanguage(engine, session, !otherHeld);
+                return false;
+            }
         }
+        if (!otherHeld && std::exchange(tap.retypeLater, false))
+            offerToRetype(session);
         return false;
     }
 

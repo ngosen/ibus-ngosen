@@ -2150,6 +2150,43 @@ check(
 )
 app.close()
 
+# Ctrl stays down while Shift is tapped again and again.
+app = App("toggle-ctrl-held")
+ctrl, shift = IBus.ModifierType.CONTROL_MASK, IBus.ModifierType.SHIFT_MASK
+release = IBus.ModifierType.RELEASE_MASK
+
+
+def tap_shift_only(*held):
+    app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl)
+    for key in held:
+        app.key(key, ctrl | shift)
+    app.ic.process_key_event(IBus.KEY_Shift_L, 0, ctrl | shift | release)
+    pump(200)
+
+
+app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
+tap_shift_only()
+check(os.path.exists(english_mark), "toggle: switches as Shift comes up", english_mark)
+tap_shift_only()
+check(not os.path.exists(english_mark), "toggle: Shift again, Ctrl held: back", english_mark)
+tap_shift_only(IBus.KEY_T)
+check(not os.path.exists(english_mark), "toggle: Ctrl+Shift+T after a tap", english_mark)
+tap_shift_only()
+app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
+pump(200)
+check(os.path.exists(english_mark), "toggle: Ctrl coming up does not switch again", english_mark)
+# Deleting to retype with Ctrl still down would erase whole words.
+app.type("vieetj")
+app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)
+tap_shift_only()
+check(app.text == "vieetj", "toggle: no retype while Ctrl is held", app.text)
+app.ic.process_key_event(IBus.KEY_Control_L, 0, ctrl | release)
+pump(200)
+check(app.text == "việt", "toggle: retyped once Ctrl is up", app.text)
+if os.path.exists(english_mark):
+    tap_ctrl_shift(app)
+app.close()
+
 app = App("toggle-not-a-tap")
 ctrl_shift = IBus.ModifierType.CONTROL_MASK | IBus.ModifierType.SHIFT_MASK
 app.ic.process_key_event(IBus.KEY_Control_L, 0, 0)

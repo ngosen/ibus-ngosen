@@ -89,6 +89,10 @@ namespace ngosen {
         return (heldModifiers(state) & ~ownModifier(keyval)) != 0;
     }
 
+    bool holdsOnlyCtrlShift(guint keyval, guint state) {
+        return (heldModifiers(state) | ownModifier(keyval)) == (IBUS_CONTROL_MASK | IBUS_SHIFT_MASK);
+    }
+
     bool matchesKey(const KeyChord& chord, guint keyval, guint state) {
         return canonicalKey(keyval) == chord.keyval && (heldModifiers(state) & ~ownModifier(keyval)) == chord.modifiers;
     }
