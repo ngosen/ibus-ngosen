@@ -10,11 +10,12 @@ import subprocess
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
-from . import fcitx5_leftovers, keys
+from . import fcitx5_leftovers, keys, steam_launcher, update_repo
 from .i18n import _
 
 ISSUE_URL = "https://github.com/ngosen/ibus-ngosen/issues/new"
 MESSENGER_URL = "https://m.me/61595753582618"
+UPDATE_GUIDE_URL = "https://github.com/ngosen/ibus-ngosen#cai-qua-kho"
 
 IM_VARIABLES = ("GTK_IM_MODULE", "QT_IM_MODULE", "XMODIFIERS")
 
@@ -36,8 +37,9 @@ ENABLE_FORWARD_KEYS = "enable-forward-keys"
 CLEAN_FCITX5 = "clean-fcitx5"
 ONLY_NGOSEN = "only-ngosen"
 ADD_ENGINE = "add-engine"
-# Fixes that delete the user's files or settings run only from their own button, never from "Fix all".
-MANUAL_ONLY = {CLEAN_FCITX5, ONLY_NGOSEN}
+SET_UP_STEAM, RESET_STEAM = "set-up-steam", "reset-steam"
+# Fixes that change the user's files or settings run only from their own button, never from "Fix all".
+MANUAL_ONLY = {CLEAN_FCITX5, ONLY_NGOSEN, SET_UP_STEAM, RESET_STEAM}
 
 SEN, PREEDIT = "sen", "preedit"
 # As the engine reads ngosen-app-rules.conf (src/ngosen-ibus-app-modes.cpp).
@@ -88,6 +90,10 @@ class Facts:
     has_gnome_portal: bool = False
     # What the fcitx5 edition's installer left on this account (fcitx5_leftovers.Leftovers).
     leftovers: object = None
+    # What the Steam launcher is like (steam_launcher.state).
+    steam: str = steam_launcher.MISSING
+    # One of update_repo's states: whether new Ngó Sen versions reach this machine.
+    update_repo: str = update_repo.NONE
     # Apps with a typing mode of their own, and how many of them picked Sen.
     picked_apps: int = 0
     sen_apps: int = 0
@@ -146,7 +152,8 @@ def steps(facts):
                 "ibus start",
             )
         # The fcitx5 edition's files are often why IBus does not get the session.
-        return [first] + leftovers
+        steam = _steam_findings(facts) if facts.steam == steam_launcher.OURS else []
+        return [first] + leftovers + steam
     found = [Finding(OK, _("IBus is running"))]
     if facts.engine_replaced:
         found.append(_restart_finding(_("IBus still runs Ngó Sen from before the update")))
@@ -157,6 +164,7 @@ def steps(facts):
     found += _variable_findings(facts)
     found += _shell_findings(facts)
     found += _charset_findings(facts)
+    found += _steam_findings(facts)
     found += leftovers
     if facts.fcitx_running and not _leftovers_start_fcitx5(facts.leftovers):
         found.append(
@@ -384,6 +392,33 @@ def _charset_findings(facts):
     return [Finding(INFO, title, fix)]
 
 
+def _steam_findings(facts):
+    if facts.steam == steam_launcher.MISSING:
+        return []
+    if facts.steam == steam_launcher.OURS:
+        return [Finding(OK, _("Steam starts ready for Vietnamese"), action=RESET_STEAM)]
+    if facts.steam == steam_launcher.ALREADY:
+        return [Finding(OK, _("Steam starts ready for Vietnamese"))]
+    title = _("The Steam window does not type Vietnamese yet")
+    if facts.steam == steam_launcher.CUSTOM:
+        # The user's own launcher stays as it is.
+        text = _(
+            "You have your own Steam launcher. Quit Steam fully, then start it with this command: {}"
+        )
+        return [Finding(INFO, title, text.format(f"{steam_launcher.LC_CTYPE} steam"))]
+    return [
+        Finding(
+            INFO,
+            title,
+            _(
+                "Press Set up Steam, then quit Steam fully and open it again. Games started from "
+                "Steam get this setting too."
+            ),
+            SET_UP_STEAM,
+        )
+    ]
+
+
 def _shell_findings(facts):
     if not facts.gnome:
         return []
@@ -436,6 +471,8 @@ def fix_label(action):
         ENABLE_FORWARD_KEYS: _("Turn on"),
         CLEAN_FCITX5: _("Remove"),
         ONLY_NGOSEN: _("Use only Ngó Sen"),
+        SET_UP_STEAM: _("Set up Steam"),
+        RESET_STEAM: _("Put back"),
     }[action]
 
 
@@ -461,6 +498,8 @@ def fixed_message(action, removed=()):
         ),
         ONLY_NGOSEN: _("Removed English (US) from the input sources."),
         ENABLE_FORWARD_KEYS: _("Turned on the GNOME extension."),
+        SET_UP_STEAM: _("Set up Steam. Quit Steam fully, then open it from the app menu."),
+        RESET_STEAM: _("Put the Steam launcher back. Quit Steam fully, then open it again."),
     }[action]
 
 
@@ -475,6 +514,8 @@ FIX_ORDER = (
     ADD_SOURCE,
     ADD_ENGINE,
     ONLY_NGOSEN,
+    SET_UP_STEAM,
+    RESET_STEAM,
     ENABLE_FORWARD_KEYS,
     START_IBUS_X11,
     RESTART_IBUS,
@@ -516,6 +557,10 @@ def steps_left(found):
 
 
 def failed_text(finding):
+    if finding.action in (SET_UP_STEAM, RESET_STEAM):
+        return _("Could not change the Steam launcher in {}.").format(
+            _short_path(os.path.dirname(steam_launcher.user_launcher(os.environ)))
+        )
     if finding.action == ONLY_NGOSEN:
         return (
             _("Could not fix this.")
@@ -578,6 +623,10 @@ def run_fix(action, sources, config_dir=None):
         if not _succeeds(["gnome-extensions", "enable", FORWARD_KEYS]):
             return False, None
         return True, lambda: _succeeds(["gnome-extensions", "disable", FORWARD_KEYS])
+    if action == SET_UP_STEAM:
+        return steam_launcher.set_up(os.environ), lambda: steam_launcher.take_back(os.environ)
+    if action == RESET_STEAM:
+        return steam_launcher.take_back(os.environ), lambda: steam_launcher.set_up(os.environ)
     return False, None
 
 
@@ -699,6 +748,24 @@ class Fixes:
         return undo
 
 
+def version_line(facts):
+    """Text under the summary, and the page to link when new versions do not reach this machine."""
+    version = facts.ngosen_version or "?"
+    if facts.update_repo == update_repo.ON:
+        text = _(
+            "Ngó Sen {}. This machine has the Ngó Sen repository on: new versions come with "
+            "system updates."
+        )
+        return text.format(version), None
+    if facts.update_repo == update_repo.OFF:
+        text = _(
+            "Ngó Sen {}. This machine does not have the Ngó Sen repository, so it gets no new "
+            "versions; the problem you hit may already be fixed."
+        )
+        return text.format(version), UPDATE_GUIDE_URL
+    return f"Ngó Sen {version}", None
+
+
 MARKS = {OK: "OK", INFO: "i", WARN: "!", FAIL: "X"}
 AI_HELP_URL = "https://github.com/ngosen/ngosen/blob/main/docs/ai-help.md"
 
@@ -718,13 +785,17 @@ def _report_header(facts):
         line += f", portal: {'installed' if facts.has_gnome_portal else 'not installed'}"
         mode = "Sen" if facts.direct_typing else "underlined"
         lines.append(f"{line}, mode: {mode}, apps with their own mode: {facts.picked_apps}")
+    repo = {update_repo.ON: "ngosen repo on", update_repo.OFF: "no ngosen repo"}
+    lines.append("Updates: " + repo.get(facts.update_repo, "unknown"))
     return lines
 
 
-def report(facts, findings):
+def report(facts, findings, app_test=None):
     """Plain text for the bug report, which the user reviews before sending."""
     lines = _report_header(facts) + [""]
     lines += [f"[{MARKS[f.level]}] {f.title}" for f in findings] or ["[OK] no setup problem found"]
+    if app_test:
+        lines += ["", "App test: " + app_test.summary()]
     return "\n".join(lines)
 
 
@@ -801,6 +872,8 @@ def collect(
         engines = sources.ibus_engines()
         facts.in_ibus_engines = None if engines is None else ENGINE in engines
     facts.leftovers = fcitx5_leftovers.find(env)
+    facts.steam = steam_launcher.state(env)
+    facts.update_repo = update_repo.state()
     return facts
 
 

@@ -31,6 +31,7 @@ COMPONENTS = (
     "dictionary",
     "dictionary_added",
     "kept_shorthand",
+    "learned",
 )
 # Parts that earlier releases and the fcitx5 edition back up, for features this edition does not have.
 LEFT_OUT = {
@@ -206,9 +207,10 @@ def _macros(path):
     return rows, top.get(SYMBOLS_SCOPED) == "True"
 
 
-def export(engine, paths, target, ask=None):
-    """Writes the backup to target; raises OSError or ValueError. ask reaches the running engine,
-    which alone holds the chat abbreviations turned off."""
+def export(engine, paths, target, ask=None, with_learned=False):
+    """Writes the backup to target, and what Đoán dấu learned too when asked; raises OSError or
+    ValueError. ask reaches the running engine, which alone holds the chat abbreviations turned off
+    and what was learned since the last save."""
     values = engine.settings()
     config = {key: value for key, value in values.items() if key not in IBUS_ONLY}
     config["Mode"] = "Sen" if values.get("DirectTyping") == "True" else "Preedit"
@@ -250,6 +252,11 @@ def export(engine, paths, target, ask=None):
     # An engine without the list: the file leaves the list alone when restored.
     if kept is not None:
         backup["kept_shorthand"] = kept
+    if with_learned:
+        data, failed = learned.Learned(ask).bundle()
+        if failed:
+            raise ValueError(failed)
+        backup["learned"] = data
     backup["meta"] = {
         "version": 1,
         "edition": "ibus",
@@ -268,6 +275,9 @@ def load(path):
     meta = backup.get("meta") if isinstance(backup, dict) else None
     if isinstance(meta, dict) and meta.get("kind") == SHARE_KIND:
         raise ValueError(_("This file holds emoji words, not settings."))
+    # Its dictionary is what Đoán dấu learned, which would replace the user's word list.
+    if isinstance(meta, dict) and meta.get("kind") == learned.KIND:
+        raise ValueError(_("This file holds learned words; add it on the Learned words page."))
     if not isinstance(backup, dict) or not any(k in backup for k in COMPONENTS):
         raise ValueError(_("No settings found in the file."))
     if not isinstance(backup.get("config", {}), dict):
@@ -308,6 +318,8 @@ def load(path):
             raise ValueError(damaged)
     if not all(key.isalpha() for key in backup.get("kept_shorthand", [])):
         raise ValueError(_("The chat abbreviations in the file are damaged."))
+    if "learned" in backup:
+        backup["learned"] = learned.checked(backup["learned"])
     try:
         # JSON can hold half of a surrogate pair, which no UTF-8 file can.
         json.dumps(backup, ensure_ascii=False).encode("utf-8")
@@ -331,6 +343,19 @@ def restore_kept(backup, ask):
     if "kept_shorthand" not in backup:
         return True
     return learned.ChatShorthand(ask).keep_only(backup["kept_shorthand"])
+
+
+def take_in_learned(backup, ask):
+    """A line on what became of the learned words in a backup, said apart since Undo leaves them;
+    empty when it holds none."""
+    if "learned" not in backup:
+        return ""
+    done, line = learned.Learned(ask).take_in(backup["learned"])
+    if not done:
+        return line
+    if learned.phrases(backup["learned"]["dictionary"]):
+        return _("Learned words added; Undo leaves them.")
+    return _("Added to Your words; Undo leaves them there.")
 
 
 def _words(text):

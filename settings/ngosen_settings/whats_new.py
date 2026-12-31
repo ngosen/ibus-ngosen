@@ -17,6 +17,46 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.15",
+        "title": N_("Messages of several lines"),
+        "how": N_(
+            "On the Quick typing page, “Multi-line templates…” saves a message of up to 2,000 characters"
+            " as one macro."
+        ),
+        "example": "",
+        "target": ("page", "macros"),
+    },
+    {
+        "version": "1.15",
+        "title": N_("Words it learned, one by one"),
+        "how": N_(
+            "The Learned words page lists the new words Đoán dấu picked up, so you can forget"
+            " one. Add words of your own there, or save everything to a file."
+        ),
+        "example": "",
+        "target": ("page", "learned"),
+    },
+    {
+        "version": "1.15",
+        "title": N_("Tap Shift again to switch back"),
+        "how": N_(
+            "With Ctrl+Shift as the switch key, hold Ctrl and tap Shift as often as you like:"
+            " each tap switches between Vietnamese and English."
+        ),
+        "example": "",
+        "target": None,
+    },
+    {
+        "version": "1.15",
+        "title": N_("Test an app, set up Steam"),
+        "how": N_(
+            "On the Check my machine page, Test an app tells whether an app takes your typing"
+            " right, and Set up Steam lets you type Vietnamese in Steam."
+        ),
+        "example": "",
+        "target": ("page", "check"),
+    },
+    {
         "version": "1.14",
         "title": N_("Typing is gives í"),
         "how": N_(
@@ -573,10 +613,9 @@ TIPS = [
     {
         # Steam passes no keys to the input method unless LC_CTYPE is a CJK one such as zh_CN.
         "text": N_(
-            "Steam types plain letters? Start it from a terminal with LC_CTYPE=zh_CN.UTF-8 steam; "
-            "its menus keep your language."
+            "Steam types plain letters? The Check page can set it up; its menus keep your language."
         ),
-        "target": None,
+        "target": ("page", "check"),
     },
     {
         "text": N_(

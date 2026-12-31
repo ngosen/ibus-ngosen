@@ -26,6 +26,8 @@ from . import (  # noqa: E402
     keys,
     learned_page,
     macro_file,
+    macro_templates,
+    macro_templates_page,
     options,
     page_status,
     pages,
@@ -55,20 +57,6 @@ CLOSED_DIALOG = [
 ]
 
 
-class PageList(Gtk.ListBox):
-    """The pages of the window, passed with one Tab; the arrow keys move between them."""
-
-    def __init__(self):
-        super().__init__(css_classes=["navigation-sidebar"])
-
-    def do_focus(self, direction):
-        # GtkListBox stops at each row and selects it. Its tab-behavior needs GTK 4.18.
-        tab = direction in (Gtk.DirectionType.TAB_FORWARD, Gtk.DirectionType.TAB_BACKWARD)
-        if tab and self.get_focus_child() is not None:
-            return False
-        return Gtk.ListBox.do_focus(self, direction)
-
-
 class Window(Adw.ApplicationWindow):
     def __init__(self, app, store, names, version, sources=None, engine=None, ask=None):
         super().__init__(application=app, title="Ngó Sen", default_width=800, default_height=720)
@@ -90,10 +78,21 @@ class Window(Adw.ApplicationWindow):
             store,
             self.rows,
             lambda page: pages.MacroPage(
-                store, self.rows, self.save_macros, files, page, self.chat_shorthand.group
+                store,
+                self.rows,
+                self.save_macros,
+                files,
+                page,
+                self.chat_shorthand.group,
+                self._open_templates,
             ),
         )
         self.macros = self.quick.macros
+        self.templates = macro_templates_page.MacroTemplatesPage(
+            TemplateStore(store, self._put_macros),
+            self.choose_macro_import,
+            self.choose_macro_export,
+        )
         self.quick.page.connect("map", lambda _page: self.chat_shorthand.show())
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
@@ -119,7 +118,9 @@ class Window(Adw.ApplicationWindow):
             lambda: self.show_page("check"),
             lambda: self.show_page("learned"),
         )
-        self.learned = learned_page.LearnedPage(ask, self.say)
+        self.learned = learned_page.LearnedPage(
+            ask, self.say, (self.choose_learned_export, self.choose_learned_import)
+        )
         self.typing.page.connect("map", lambda _page: self._typing_shown())
         self.advanced = advanced.AdvancedPage(
             store, self.rows, self.show_page, self.open_setting, self.teencode_off
@@ -135,6 +136,7 @@ class Window(Adw.ApplicationWindow):
                 "macros": self.quick.page.get_title(),
                 "per-app": self.per_app.page.get_title(),
                 "check": self.check.page.get_title(),
+                "learned": self.learned.page.get_title(),
             },
         )
         self.about = pages.about_page(
@@ -162,6 +164,11 @@ class Window(Adw.ApplicationWindow):
         stack.add_titled(self.learned.page, None, self.learned.page.get_title())
         self.parents[self.learned.page] = self.typing.page
         self.named_pages["learned"] = self.learned.page
+        stack.add_titled(self.templates.page, None, _("Your macros"))
+        # Not the page's unmap: newer libadwaita also sends one while it first lays the page out.
+        stack.connect("notify::visible-child", self._leave_templates)
+        self.parents[self.templates.page] = self.quick.page
+        self.named_pages["templates"] = self.templates.page
         for name, page, title in (
             ("dictionary", self.dictionary.page, _("Dictionary & keymap")),
             ("keymap", self.keymap.page, _("Dictionary & keymap")),
@@ -199,6 +206,7 @@ class Window(Adw.ApplicationWindow):
         self.add_breakpoint(narrow)
         # The engine's menu can switch teencode for an app while another window has the focus.
         self.connect("notify::is-active", lambda w, _p: w.is_active() and w._refresh_apps())
+        self.connect("close-request", self._on_close)
         self.refresh()
 
     def _name_old_pages(self):
@@ -219,7 +227,7 @@ class Window(Adw.ApplicationWindow):
             page.show_running(page_status.running_line(facts, method), page_status.stopped(facts))
 
     def _sidebar_page(self, version):
-        self.sidebar = PageList()
+        self.sidebar = pages.PageList()
         for page in self.side_pages:
             self.sidebar.append(self._sidebar_row(self.stack.get_page(page)))
         self.sidebar.connect("row-selected", self._page_selected)
@@ -340,6 +348,44 @@ class Window(Adw.ApplicationWindow):
         self.stack.set_visible_child(page)
         self.split.set_show_content(True)
 
+    def _leave_templates(self, stack, _property):
+        if stack.get_visible_child() is not self.templates.page:
+            self.templates.leave()
+
+    def _open_templates(self):
+        self.templates.show_list()
+        self._open_page(self.templates.page)
+        return self.templates
+
+    def _go_back(self):
+        shown = self.shown_page()
+        if shown is not self.templates.page:
+            self._open_page(self.parents[shown])
+        elif not self.templates.back():
+            self._show_row(self.quick.page, self.macros.templates_row)
+
+    def _on_close(self, _window):
+        """Asks before closing over a template that could not be saved."""
+        unsaved = self.templates.unsaved_keys()
+        if not unsaved:
+            return False
+        dialog = Adw.AlertDialog(
+            heading=_("Templates not saved"), body=macro_templates.unsaved_text(unsaved)
+        )
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("close", _("Close _without saving"))
+        dialog.set_response_appearance("close", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+        dialog.connect(
+            "response",
+            lambda _d, answer: (
+                self.destroy() if answer == "close" else self._open_page(self.templates.page)
+            ),
+        )
+        dialog.present(self)
+        return True
+
     def visible_page(self):
         """The page on screen, the tab when the entry holds tabs."""
         shown = self.stack.get_visible_child()
@@ -390,12 +436,12 @@ class Window(Adw.ApplicationWindow):
 
     def _content_page(self):
         view = Adw.ToolbarView(content=self.stack)
-        header = Adw.HeaderBar()
+        header = self.header = Adw.HeaderBar()
         # Shown on a page opened from a row of another, to go back to that one.
         self.back = Gtk.Button(
             icon_name="go-previous-symbolic", tooltip_text=_("Back"), visible=False
         )
-        self.back.connect("clicked", lambda _b: self._open_page(self.parents[self.shown_page()]))
+        self.back.connect("clicked", lambda _b: self._go_back())
         header.pack_start(self.back)
         header.pack_end(self._menu())
         view.add_top_bar(header)
@@ -426,6 +472,8 @@ class Window(Adw.ApplicationWindow):
         self.content.set_title(stack.get_page(shown).get_title())
         parent = self.parents.get(shown)
         self.back.set_visible(parent is not None)
+        # One arrow at a time: a narrow window has its own to the list of pages.
+        self.header.set_show_back_button(parent is None)
         # The sidebar keeps the entry a page was opened from.
         index = self.side_pages.index(parent or shown)
         self.sidebar.select_row(self.sidebar.get_row_at_index(index))
@@ -434,6 +482,7 @@ class Window(Adw.ApplicationWindow):
         self.rows.refresh()
         self.quick.show_savings()
         self.macros.refresh()
+        self.templates.refresh()
         self.dictionary.refresh()
         self.keymap.refresh()
         self.teencode.refresh()
@@ -508,6 +557,7 @@ class Window(Adw.ApplicationWindow):
     def save_macros(self, macros, _key, scopes=None):
         saved = self._write(lambda: self.store.set_macros(macros, scopes) or True, _("Macro"))
         self.macros.refresh()
+        self.templates.refresh()
         return saved
 
     def choose_macro_export(self):
@@ -518,6 +568,19 @@ class Window(Adw.ApplicationWindow):
     def choose_macro_import(self):
         dialog = self._file_dialog(_("Add Macros From a File"), _(macro_file.FILTER_NAME), "txt")
         dialog.open(self, None, self._on_file, dialog.open_finish, self.import_macros)
+
+    def choose_learned_export(self):
+        dialog = self._file_dialog(_("Save What Đoán dấu Learned"), _("JSON Backup (*.json)"))
+        dialog.set_initial_name(f"ngosen-learned-{datetime.now():%Y%m%d-%H%M%S}.json")
+        dialog.save(
+            self, None, self._on_file, dialog.save_finish, self.learned.learned_words.export_to
+        )
+
+    def choose_learned_import(self):
+        dialog = self._file_dialog(_("Add Learned Words From a File"), _("JSON Backup (*.json)"))
+        dialog.open(
+            self, None, self._on_file, dialog.open_finish, self.learned.learned_words.import_from
+        )
 
     def export_macros(self, path):
         try:
@@ -545,12 +608,16 @@ class Window(Adw.ApplicationWindow):
             {**self.store.macro_scopes, **macro_file.added_scopes(self.store.macros, found)},
         ):
             return
+        self.templates.refresh()
         self.macros.show_details(details, merged.differing)
+        if details and self.shown_page() is self.templates.page:
+            self._show_row(self.quick.page, self.macros.details_row)
 
     def take_file_macros(self, differing):
         keys = [key for key, _text in differing]
         taken = macro_file.take_from_file(self.store.macros, differing)
         if self._put_macros(taken, macro_file.took_text(keys)):
+            self.templates.refresh()
             self.macros.show_details()
 
     def _put_macros(self, macros, text, scopes=None):
@@ -661,9 +728,40 @@ class Window(Adw.ApplicationWindow):
         )
 
     def choose_backup_file(self):
+        """Asks first whether to take what Đoán dấu learned. Unticked at first: a backup is often
+        handed to others, and learned words can show what was typed."""
+        dialog = Adw.AlertDialog(
+            heading=_("Back Up Settings"),
+            body=_(
+                "What Đoán dấu learned can show sentences you typed. Leave it out of a file you"
+                " give to others."
+            ),
+        )
+        tick = Gtk.CheckButton(label=_("Include what Đoán dấu learned"))
+        dialog.set_extra_child(tick)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("export", _("Export…"))
+        dialog.set_default_response("export")
+        dialog.set_close_response("cancel")
+        dialog.connect(
+            "response",
+            lambda _d, response: (
+                response == "export" and self._choose_backup_path(tick.get_active())
+            ),
+        )
+        dialog.present(self)
+        return dialog
+
+    def _choose_backup_path(self, with_learned):
         dialog = self._file_dialog(_("Back Up Settings"))
         dialog.set_initial_name(f"ngosen-backup-{datetime.now():%Y%m%d-%H%M%S}.json")
-        dialog.save(self, None, self._on_file, dialog.save_finish, self.export_backup)
+        dialog.save(
+            self,
+            None,
+            self._on_file,
+            dialog.save_finish,
+            lambda path: self.export_backup(path, with_learned),
+        )
 
     def choose_restore_file(self):
         dialog = self._file_dialog(_("Restore Settings"))
@@ -687,9 +785,9 @@ class Window(Adw.ApplicationWindow):
         if file is not None and file.get_path():
             use(file.get_path())
 
-    def export_backup(self, path):
+    def export_backup(self, path, with_learned=False):
         try:
-            backup.export(self.engine, backup.Paths(self.store), path, self.ask)
+            backup.export(self.engine, backup.Paths(self.store), path, self.ask, with_learned)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             self._show(Adw.Toast(title=_("Cannot back up: {}").format(reason(error)), timeout=0))
             return
@@ -744,6 +842,12 @@ class Window(Adw.ApplicationWindow):
                 " Ngó Sen, then restore again."
             )
             toast = Adw.Toast(title=text.format(name), timeout=0)
+        # Learned words go in only once the settings did, as Undo cannot take them out.
+        note = backup.take_in_learned(data, self.ask)
+        if note:
+            toast.set_title(f"{toast.get_title()} {note}")
+            toast.set_timeout(0)
+            self.learned.refresh()
         self._reload()
         backup.engine_limited_macros(changes, backup.Paths(self.store))
         self.chat_shorthand.show()
@@ -830,6 +934,23 @@ class Window(Adw.ApplicationWindow):
         self.refresh()
 
 
+class TemplateStore:
+    """The saved macros as the templates page takes them; put(macros, text, scopes) saves them and
+    shows the text with Undo."""
+
+    def __init__(self, store, put):
+        self.store = store
+        self._put = put
+
+    def macros(self):
+        # A file written by hand may hold a key twice; the engine takes the last text.
+        texts = dict(self.store.macros)
+        return [macro_templates.Macro(k, v, self.store.scope_of(k)) for k, v in texts.items()]
+
+    def put(self, macros, text):
+        return self._put([m[:2] for m in macros], text, {m.key: m.scope for m in macros})
+
+
 def reason(error):
     return getattr(error, "strerror", None) or str(error)
 
@@ -865,6 +986,8 @@ def requested_page(argv):
 
 def main(engine_path, localedir, version):
     i18n.setup(localedir)
+    # IBus's GTK module reports this name on X11, which would be the script's.
+    GLib.set_prgname(APP_ID)
     # A second launch hands its arguments to the open window, which then shows the page asked for.
     app = Adw.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
 

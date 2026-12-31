@@ -87,6 +87,7 @@ LABELS = {
     "EnableDictionary": N_("Custom Dictionary"),
     "AutoNonVnRestore": N_("Auto Restore Invalid Words"),
     "PreferEnglish": N_("Prefer English words with the same keys"),
+    "DropExtraKeys": N_("Drop extra keys and add missing spaces"),
     "LockWordModifier": N_("Key to Keep the Word as Typed"),
     "RetoneSelection": N_("Change the tone of a typed word"),
     "RetypeAfterSwitch": N_("Retype text typed before switching on"),
@@ -140,6 +141,10 @@ HINTS = {
     ),
     "AutoNonVnRestore": N_("Typing google still gives google, not gôgle."),
     "PreferEnglish": N_("is and of stay English. Off gives í and ò first."),
+    "DropExtraKeys": N_(
+        "Applies to every word when you press Space. When off, only Fix mistyped words may still"
+        " drop a key, if it is on."
+    ),
     "LockWordModifier": N_(
         "Tap the key alone to keep the word as shown, with no restore or macro."
     ),
@@ -247,6 +252,7 @@ EXAMPLES = {
     "CapitalizeStartOfText": "xin → Xin",
     "GuessDiacritics": "toi di hoc → toi đi học",
     "PreferEnglish": "is → is    em is → em í",
+    "DropExtraKeys": "đượcd → được    côngty → công ty",
     "LockWordModifier": "tunx, Ctrl → tũn",
     "DoubleHyphenToEmDash": "a--b → a—b",
     "ConvertStripDiacritics": "Tiếng Việt → Tieng Viet",
@@ -317,6 +323,7 @@ ADVANCED_GROUPS = [
             "GuessDiacritics",
             "AutoNonVnRestore",
             "PreferEnglish",
+            "DropExtraKeys",
             "RetoneSelection",
             "LockWordModifier",
             "RetypeAfterSwitch",
@@ -368,6 +375,7 @@ SEARCH_WORDS = {
     # The Vietnamese titles these two had, for people following an older guide.
     "AutoNonVnRestore": [N_("Spelling"), N_("English"), "Tự khôi phục từ gõ sai"],
     "PreferEnglish": [N_("Spelling")],
+    "DropExtraKeys": [N_("Spelling")],
     "FixMisspellings": [N_("Spelling")],
     "FixTypos": [N_("Spelling"), "Sửa chữ gõ sai"],
     "EnableDictionary": [N_("Spelling")],
@@ -382,6 +390,7 @@ COMMON_CHOICES = ("Disabled", "None")
 DEPENDS = {
     "ChatShorthandInTerminals": "ChatShorthand",
     "PreferEnglish": "AutoNonVnRestore",
+    "DropExtraKeys": "AutoNonVnRestore",
 }
 # The mode of apps not set on their own, shown as the fcitx5 edition shows its Mode: (saved value, label, hint).
 TYPING_MODES = [
@@ -445,6 +454,11 @@ def controllers(key):
 # the engine ends a word at each symbol; its letters are the plain keys typed. In macro files a colon
 # parts key from text, and a line beginning with # or ; is a comment.
 KEY_SYMBOLS = frozenset(",;.\"'!?<>=+-*/\\_~`@#$%^&(){}[]|")
+
+
+INVALID_MACRO_KEY = N_(
+    "A macro key is either letters and digits, or keyboard symbols such as >= that may mix with plain letters and digits, as in g.h. It has no spaces or colons and cannot begin with # or ;."
+)
 
 
 def valid_macro_key(key):
