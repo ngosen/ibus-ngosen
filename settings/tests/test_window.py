@@ -1037,6 +1037,15 @@ class WindowTest(unittest.TestCase):
             page.open_app(name)
         self.assertEqual(sorted(page.app_rows), ["org.telegram"])
 
+    def test_the_page_is_ready_before_the_window_comes_to_the_front(self):
+        page = self.shown_per_app()
+        ready = []
+        with mock.patch.object(
+            window, "bring_to_front", side_effect=lambda _w: ready.append("kate" in page.app_rows)
+        ):
+            window.open_at(self.window, ["x", "--page", "per-app", "--app", "kate"])
+        self.assertEqual(ready, [True])
+
     def test_opening_an_app_closes_the_other_rows(self):
         page = self.shown_per_app()
         page.open_app("firefox")

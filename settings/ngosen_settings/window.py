@@ -1002,6 +1002,15 @@ def bring_to_front(window):
     window.present()
 
 
+def open_at(window, argv):
+    page = requested("--page", argv)
+    if page is not None and isinstance(window, Window):
+        window.show_page(page)
+        window.per_app.open_app(requested("--app", argv) or "")
+    # Last: a dialog told to close right after its window is shown anew stays open on GNOME.
+    bring_to_front(window)
+
+
 def main(engine_path, localedir, version):
     i18n.setup(localedir)
     # IBus's GTK module reports this name on X11, which would be the script's.
@@ -1009,7 +1018,7 @@ def main(engine_path, localedir, version):
     # A second launch hands its arguments to the open window, which then shows the page asked for.
     app = Adw.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
 
-    def activate(app):
+    def window_of(app):
         window = app.get_active_window()
         if window is None:
             brand.install_css()
@@ -1020,18 +1029,12 @@ def main(engine_path, localedir, version):
                 if error
                 else Window(app, store, names, version, engine=engine)
             )
-        bring_to_front(window)
         return window
 
     def command_line(app, command_line):
-        window = activate(app)
-        argv = command_line.get_arguments()
-        page = requested("--page", argv)
-        if page is not None and isinstance(window, Window):
-            window.show_page(page)
-            window.per_app.open_app(requested("--app", argv) or "")
+        open_at(window_of(app), command_line.get_arguments())
         return 0
 
-    app.connect("activate", activate)
+    app.connect("activate", lambda app: bring_to_front(window_of(app)))
     app.connect("command-line", command_line)
     return app.run(sys.argv)
