@@ -95,7 +95,7 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 - Holding Ctrl and tapping Shift again switches back.
 - Dropping extra keys at the space can be turned off.
 - Deleting back to a word in terminals and Sublime Text edits it again.
-- Core ngosen-1.23.4-1.
+- Core ngosen-1.23.5-1.
 
 * Sun Dec 27 2026 Nguyen Phi <nguyenphidt@gmail.com> - 1.14.0-1
 - In Telex, is and if typed alone give í and ì; after an English word
