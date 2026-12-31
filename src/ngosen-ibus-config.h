@@ -100,6 +100,8 @@ namespace ngosen {
         std::string          dictionaryFile() const;
         std::string          appModesFile() const;
         std::string          appSwitchesFile() const;
+        std::string          inputMethodAppsFile() const;
+        std::string          charsetAppsFile() const;
         std::string          vimAppsFile() const;
         std::string          teencodeAppsFile() const;
         std::string          latexAppsFile() const;

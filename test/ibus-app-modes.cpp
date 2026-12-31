@@ -149,6 +149,24 @@ namespace {
         check(!failing.set("code", true) && !failing.has("code"), "a failed write changes nothing");
     }
 
+    void testChoiceFile(const fs::path& root) {
+        const std::string  written = "[Apps]\n[Apps/0]\nApp=org.kde.kate.desktop\nValue=VNI\n\n[Apps/1]\nApp=soffice\nValue=\"TCVN3 (ABC)\"\n\n"
+                                     "[Apps/2]\nApp=gnome-shell\nValue=VNI\n[Apps/3]\nApp=empty\n[Apps/5]\nApp=late\nValue=VNI\n";
+        const AppChoiceMap choices = parseAppChoices(written);
+        check(choices == AppChoiceMap{{"org.kde.kate", "VNI"}, {"soffice", "TCVN3 (ABC)"}}, "named apps with a value are read as fcitx5 writes them, up to a gap");
+
+        const std::string path = (root / "ngosen-input-method-apps.conf").string();
+        AppChoices        methods(path, {"Telex", "VNI"});
+        check(methods.find("kate").empty(), "no file, every app follows the settings");
+        writeFileAtomically(path, "[Apps/0]\nApp=kate\nValue=VNI\n[Apps/1]\nApp=code\nValue=Newer Method\n");
+        check(methods.find("kate") == "VNI", "a file written later applies without a restart");
+        check(methods.find("code").empty(), "a value this version does not know follows the settings");
+        check(methods.find("firefox").empty() && methods.find("").empty(), "other apps follow the settings");
+        writeFileAtomically(path, "[Apps]\n");
+        fs::last_write_time(path, fs::last_write_time(path) + std::chrono::seconds(2));
+        check(methods.find("kate").empty(), "an app taken off the list follows the settings again");
+    }
+
     void testWebTerminalFile(const fs::path& root) {
         const std::string path = (root / "ngosen-web-terminal-apps.conf").string();
         check(readWebTerminalApps(path).empty(), "no file, no learned apps");
@@ -175,6 +193,7 @@ int main() {
     testSwitchFormat();
     testSwitchFile(root);
     testVimFile(root);
+    testChoiceFile(root);
     testWebTerminalFile(root);
     fs::remove_all(root);
     if (failures == 0)

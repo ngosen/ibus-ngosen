@@ -8,6 +8,7 @@
 #include "ngosen-log.h"
 #include "ngosen-strings.h"
 
+#include <algorithm>
 #include <sstream>
 #include <system_error>
 #include <utility>
@@ -220,6 +221,47 @@ namespace ngosen {
         if (const auto time = std::filesystem::last_write_time(path_, error); !error)
             mtime_ = time;
         return true;
+    }
+
+    AppChoiceMap parseAppChoices(const std::string& text) {
+        AppChoiceMap  choices;
+        const IniFile ini = parseIni(text);
+        // fcitx5 stops at the first missing index.
+        for (size_t i = 0;; ++i) {
+            const auto section = ini.sections.find("Apps/" + std::to_string(i));
+            if (section == ini.sections.end())
+                break;
+            const auto        app   = section->second.find("App");
+            const auto        value = section->second.find("Value");
+            const std::string name  = app == section->second.end() ? std::string() : modeAppName(app->second);
+            if (!name.empty() && value != section->second.end())
+                choices[name] = value->second;
+        }
+        return choices;
+    }
+
+    AppChoices::AppChoices(std::string path, std::vector<std::string> known) : path_(std::move(path)), known_(std::move(known)) {}
+
+    void AppChoices::reloadIfChanged() {
+        std::error_code                                error;
+        const auto                                     time = std::filesystem::last_write_time(path_, error);
+        std::optional<std::filesystem::file_time_type> now;
+        if (!error)
+            now = time;
+        if (loaded_ && now == mtime_)
+            return;
+        loaded_ = true;
+        mtime_  = now;
+        std::string text;
+        choices_ = now && readFile(path_, text) ? parseAppChoices(text) : AppChoiceMap{};
+    }
+
+    std::string AppChoices::find(const std::string& app) {
+        if (app.empty())
+            return {};
+        reloadIfChanged();
+        const auto it = choices_.find(app);
+        return it != choices_.end() && std::find(known_.begin(), known_.end(), it->second) != known_.end() ? it->second : std::string();
     }
 
     AppNameSet parseAppList(const std::string& text) {

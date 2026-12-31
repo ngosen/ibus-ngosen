@@ -9,16 +9,19 @@
 #include "ngosen-ibus-app-modes.h"
 #include "ngosen-ibus-host.h"
 #include "ngosen-ibus-i18n.h"
+#include "ngosen-ibus-program-name.h"
 #include "ngosen-ibus-sources.h"
 #include "bamboo-core.h"
 #include "ngosen-app-quirks.h"
 #include "ngosen-log.h"
+#include "ngosen-strings.h"
 
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fcntl.h>
+#include <iterator>
 
 namespace ngosen {
 
@@ -437,6 +440,8 @@ namespace ngosen {
             answer = importLearned(argument);
         } else if (command == "ReloadMyWords") {
             answer = reloadMyWords();
+        } else if (command == "OpenApps") {
+            answer = {"true", openApps()};
         } else if (command == "ChatShorthandList") {
             answer = {"true", chatShorthandList()};
         } else if (command == "ExpandShorthandAgain") {
@@ -449,6 +454,27 @@ namespace ngosen {
             NGOSEN_WARN("Unknown request from the settings window: " + command);
         }
         return answer;
+    }
+
+    void IBusResources::noteApp(const std::string& app) {
+        if (!recentApps_.empty() && recentApps_.front() == app)
+            return;
+        // GNOME Shell's "window:N" names last one session, and one name a line is what the window reads.
+        const bool oneLine = app.find_first_of("\r\n") == std::string::npos && g_utf8_validate(app.c_str(), -1, nullptr);
+        if (app.empty() || isStartsWith(app, "window:") || !oneLine || isSettingsWindow(app))
+            return;
+        const auto known = std::find(recentApps_.begin(), recentApps_.end(), app);
+        if (known == recentApps_.end())
+            recentApps_.insert(recentApps_.begin(), app);
+        else
+            std::rotate(recentApps_.begin(), known, std::next(known));
+    }
+
+    std::string IBusResources::openApps() const {
+        std::string list;
+        for (const auto& app : recentApps_)
+            list += (list.empty() ? "" : "\n") + app;
+        return list;
     }
 
     void IBusResources::saveLearnedNow() {

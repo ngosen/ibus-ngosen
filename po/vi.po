@@ -326,6 +326,10 @@ msgid "Charset"
 msgstr "Bảng mã"
 
 #: src/ngosen-ibus-menu.cpp
+msgid "{} in this app"
+msgstr "{} trong app này"
+
+#: src/ngosen-ibus-menu.cpp
 msgid "Save typing log"
 msgstr "Lưu nhật ký gõ"
 

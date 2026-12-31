@@ -8,6 +8,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Mỗi app gõ được bằng kiểu gõ và bảng mã riêng, như bản fcitx5; menu **V** trên thanh trên cùng ghi rõ app đang dùng gì. Cài mới trên máy đã có bản fcitx5 thì các lựa chọn này được mang sang. (#PR)
+
 ## [1.15.0-1] — 31/12/2026
 
 Lưu được mẫu tin nhắn nhiều dòng trong gõ tắt, xem và quên từng chữ đã học, chỉnh Steam để gõ tiếng Việt. Dùng lõi
