@@ -3902,6 +3902,7 @@ def press_convert(app):
 
 
 if not no_x:
+    set_setting("InputMethod", "Telex")
     set_setting("DirectTyping", "True")
     # Chrome on X11 reports no text; the selection its window owns tells which word the key went over.
     app = App("gtk3-im:google-chrome", surrounding=False)
@@ -3938,6 +3939,7 @@ if not no_x:
     )
     app.close()
     set_setting("DirectTyping", "False")
+    set_setting("InputMethod", "VNI")
 
 # As in fcitx5 the convert key changes the selected text in place with the convert options.
 set_setting("ConvertKey", "Control+Shift+F6")
