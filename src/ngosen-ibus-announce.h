@@ -20,6 +20,9 @@ namespace ngosen {
 
     // Opens the settings window on page, such as "guessing" or "macros".
     void openSettingsPage(const std::string& page);
+    // The Per app page, on the app's row when it can have settings of its own.
+    void openAppSettings(const std::string& app);
+    void openSettingsWindow();
 
     // A desktop notice that goes away by itself, for when there is no field to show text next to.
     void notify(const std::string& title, const std::string& body = {});

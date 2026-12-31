@@ -26,6 +26,15 @@ SWITCHES = {
 NOT_OFFERED = re.compile(r"main\.py|python[\d.]*", re.I)
 
 
+def offered_key(app):
+    """The key an app's settings are kept under; empty when it cannot have its own."""
+    key = app_lists.app_name(app)
+    # The mode file has "app=mode" lines and "#" comments, so it cannot hold such a name.
+    if not key or "=" in key or key[0] == "#" or NOT_OFFERED.fullmatch(key):
+        return ""
+    return key
+
+
 def shown_name(name):
     """The name as text GTK can show: bytes that are not UTF-8 were kept as surrogates."""
     return name.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
@@ -217,13 +226,7 @@ class PerAppList:
         """The apps typed in since the engine started, this window left out."""
         if self._unknown:
             return Offer([], self._unknown)
-        keys = dict.fromkeys(app_lists.app_name(app) for app in self._opened)
-        # The mode file has "app=mode" lines and "#" comments, so it cannot hold such a name.
-        keys = [
-            key
-            for key in keys
-            if key and "=" not in key and key[0] != "#" and not NOT_OFFERED.fullmatch(key)
-        ]
+        keys = [key for key in dict.fromkeys(map(offered_key, self._opened)) if key]
         listed = {row.key for row in self.rows()}
         names = self._names_of({*keys, *listed})
         if not keys and self._shell_hides_names():

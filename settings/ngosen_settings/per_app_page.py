@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, GLib, Gtk
 
-from . import per_app_list
+from . import per_app_list, search
 from .i18n import _
 from .pages import whole_value_factory
 
@@ -277,13 +277,28 @@ class PerAppPage:
         self.dialog.close()
         self.open_check()
 
-    def pick(self, key):
-        """Opens the app's row, adding it when it is new."""
+    def open_app(self, app):
+        """Opens the row of the app the menu was opened in; an app that cannot have one is ignored."""
+        key = per_app_list.offered_key(app)
+        if not key:
+            return
+        if self._offer is not None:
+            self.pick(key)
+            return
+        self._open_row(key)
+        if key in self.app_rows:
+            search.focus_when_laid_out(self.app_rows[key])
+
+    def _open_row(self, key):
         self.list.add(key)
         self.refresh()
         row = self.app_rows.get(key)
         if row is not None:
             row.set_expanded(True)
+
+    def pick(self, key):
+        """Opens the app's row, adding it when it is new."""
+        self._open_row(key)
         # Once closed, libadwaita gives focus back to the button that opened the dialog.
         self.dialog.connect("closed", lambda _d: GLib.idle_add(self._refocus, key))
         self.dialog.close()

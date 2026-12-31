@@ -116,6 +116,17 @@ namespace ngosen {
         return program == "io.github.ngosen.IBusNgoSen" || program == "ibus-setup-ngosen";
     }
 
+    bool canHaveOwnSettings(const std::string& app) {
+        // The mode file has "app=mode" lines and "#" comments, and the window reads one name a line.
+        if (app.empty() || app[0] == '#' || app.find_first_of("=\r\n") != std::string::npos || !g_utf8_validate(app.c_str(), -1, nullptr))
+            return false;
+        // Every Python app is python3 to some toolkits, so settings under that name would reach other apps.
+        if (app == "main.py" || (isStartsWith(app, "python") && app.find_first_not_of("0123456789.", 6) == std::string::npos))
+            return false;
+        // GNOME Shell's "window:N" names last one session.
+        return !isStartsWith(app, "window:") && !isSettingsWindow(app);
+    }
+
     std::string gnomeProgramName(const std::string& appId) {
         return flatpakProgramName(appId, desktopFiles, readStartupWmClass);
     }

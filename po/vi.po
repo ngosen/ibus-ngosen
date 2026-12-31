@@ -342,6 +342,10 @@ msgid "Could not save the typing log to "
 msgstr "Không lưu được nhật ký gõ vào "
 
 #: src/ngosen-ibus-menu.cpp
+msgid "Settings for this app…"
+msgstr "Chỉnh riêng cho app này…"
+
+#: src/ngosen-ibus-menu.cpp
 msgid "Settings"
 msgstr "Cài đặt"
 
@@ -2281,8 +2285,8 @@ msgid "Fixed top bar and ` menus"
 msgstr "Menu thanh trên cùng và menu ` cố định"
 
 #: settings/ngosen_settings/whats_new.py
-msgid "The top bar menu always shows the same six items, as in the fcitx5 edition. The ` menu has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show on the Advanced page."
-msgstr "Menu trên thanh trên cùng luôn có cùng 6 mục như bản fcitx5. Trong menu `, các phím 1, q và e dùng để chọn chế độ gõ, còn t, v và l dành cho các mục bật thêm mà bạn chọn hiển thị ở trang Nâng cao."
+msgid "The top bar menu always shows the same items, as in the fcitx5 edition. The ` menu has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show on the Advanced page."
+msgstr "Menu trên thanh trên cùng luôn có cùng các mục như bản fcitx5. Trong menu `, các phím 1, q và e dùng để chọn chế độ gõ, còn t, v và l dành cho các mục bật thêm mà bạn chọn hiển thị ở trang Nâng cao."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Backups from Windows"

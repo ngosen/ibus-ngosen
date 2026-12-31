@@ -13,10 +13,13 @@
 
 namespace ngosen {
 
-    // The six items of the fcitx5 edition's tray menu, the same for everyone, shown in the GNOME input source menu.
+    // The seven items of the fcitx5 edition's tray menu, shown in the GNOME input source menu.
     // own: what the app in use has of its own, which the menu names beside the shared choices it changes.
-    IBusPropList*         newSettingsMenu(const IBusSettings& settings, bool english = false, const TypingState::OwnTyping& own = {});
+    // appNamed: whether the settings window can list that app. The item for it is hidden otherwise, not left out, as
+    // GNOME Shell takes the list of items only once.
+    IBusPropList*         newSettingsMenu(const IBusSettings& settings, bool english = false, const TypingState::OwnTyping& own = {}, bool appNamed = false);
 
+    constexpr const char* AppSettingsItem    = "AppSettings";
     constexpr const char* SettingsWindowItem = "Settings";
     constexpr const char* SaveTypingLogItem  = "SaveTypingLog";
     // GNOME Shell shows the symbol of the item with this key in the top bar, whatever its type, and

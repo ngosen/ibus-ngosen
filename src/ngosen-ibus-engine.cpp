@@ -394,9 +394,11 @@ namespace {
 
     // What the menu last said the app in use has of its own.
     ngosen::TypingState::OwnTyping shownOwn;
+    // Whether the menu last had the item that opens the app's settings.
+    bool shownAppItem = false;
 
-    void                           showMenu(IBusEngine* engine, const ngosen::IBusSettings& settings, bool clicked = false);
-    void                           showLanguageItem(IBusEngine* engine);
+    void showMenu(IBusEngine* engine, const ngosen::IBusSettings& settings, bool clicked = false);
+    void showLanguageItem(IBusEngine* engine);
 
     // Clears a menu left where no click reaches the engine.
     constexpr guint MenuTimeoutMs = 5000;
@@ -874,7 +876,7 @@ namespace {
         resources().noteApp(session.app);
         const auto own = ownTyping(*session.host);
         session.state->setOwnTyping(own);
-        if (!(own == shownOwn))
+        if (!(own == shownOwn) || ngosen::canHaveOwnSettings(session.app) != shownAppItem)
             showMenu(engine, resources().savedSettings());
     }
 
@@ -975,7 +977,8 @@ namespace {
     void showMenu(IBusEngine* engine, const ngosen::IBusSettings& settings, bool clicked) {
         const Session* session = sessionOf(engine);
         shownOwn               = session != nullptr ? ownTyping(*session->host) : ngosen::TypingState::OwnTyping{};
-        IBusPropList* menu     = ngosen::newSettingsMenu(settings, typesEnglish(), shownOwn);
+        shownAppItem           = session != nullptr && ngosen::canHaveOwnSettings(currentApp(*session->host));
+        IBusPropList* menu     = ngosen::newSettingsMenu(settings, typesEnglish(), shownOwn, shownAppItem);
         g_object_ref_sink(menu);
         ibus_engine_register_properties(engine, menu);
         updateItems(engine, menu, clicked);
@@ -1079,11 +1082,14 @@ namespace {
 
     void propertyActivate(IBusEngine* engine, const gchar* name, guint state) {
         if (g_strcmp0(name, ngosen::SettingsWindowItem) == 0) {
-            gchar*  argv[] = {const_cast<gchar*>(NGOSEN_SETUP_EXEC), nullptr}; //NOLINT
-            GError* error  = nullptr;
-            if (!g_spawn_async(nullptr, argv, nullptr, G_SPAWN_DEFAULT, nullptr, nullptr, nullptr, &error)) {
-                NGOSEN_WARN(std::string("Cannot open the settings window: ") + error->message);
-                g_error_free(error);
+            ngosen::openSettingsWindow();
+            return;
+        }
+        if (g_strcmp0(name, ngosen::AppSettingsItem) == 0) {
+            if (const Session* session = sessionOf(engine)) {
+                const std::string app = currentApp(*session->host);
+                NGOSEN_INFO("Open the settings of the app: " + app);
+                ngosen::openAppSettings(app);
             }
             return;
         }

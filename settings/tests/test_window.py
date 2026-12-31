@@ -1022,6 +1022,32 @@ class WindowTest(unittest.TestCase):
         page.app_rows["gedit"].forget.emit("clicked")
         self.assertEqual(per_app.switches(self.read("ngosen-app-switch.conf")), {})
 
+    def test_the_menu_opens_the_row_of_the_app_in_use(self):
+        self.window.per_app.list.names = app_names.AppNames([])
+        self.window.present()
+        self.window.show_page("per-app")
+        page = self.window.per_app
+        page.open_app("org.telegram.desktop.desktop")
+        settle()
+        row = page.app_rows["org.telegram"]
+        self.assertTrue(row.get_expanded())
+        self.assertTrue(self.window.get_focus().is_ancestor(row))
+        self.assertFalse(os.path.exists(os.path.join(self.folder, "ngosen-app-rules.conf")))
+        for name in ("", "python3", "a=b", "gnome-shell"):
+            page.open_app(name)
+        self.assertEqual(sorted(page.app_rows), ["org.telegram"])
+
+    def test_the_menu_opens_the_app_over_the_list_of_open_apps(self):
+        page = self.shown_per_app()
+        self.answers["OpenApps"] = ("true", "firefox")
+        page.show_offer()
+        # libadwaita 1.5 ignores close() while the dialog still slides in.
+        wait_for(lambda: self.window.get_focus() is page.offered["firefox"])
+        page.open_app("kate")
+        wait_for(lambda: page._offer is None)
+        self.assertIsNone(page._offer)
+        self.assertTrue(page.app_rows["kate"].get_expanded())
+
     def test_building_the_per_app_page_saves_nothing(self):
         text = "firefox=3\n"
         self.write("ngosen-app-rules.conf", text)
@@ -1993,9 +2019,9 @@ class WindowTest(unittest.TestCase):
             )
 
     def test_page_from_the_command_line(self):
-        self.assertEqual(window.requested_page(["x", "--page", "whats-new"]), "whats-new")
-        self.assertIsNone(window.requested_page(["x", "--page"]))
-        self.assertIsNone(window.requested_page(["x"]))
+        self.assertEqual(window.requested("--page", ["x", "--page", "whats-new"]), "whats-new")
+        self.assertIsNone(window.requested("--page", ["x", "--page"]))
+        self.assertIsNone(window.requested("--page", ["x"]))
         self.window.show_page("whats-new")
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
         self.window.show_page("no-such-page")

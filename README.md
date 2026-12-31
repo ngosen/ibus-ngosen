@@ -53,7 +53,7 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 - **Cứu chữ:** quên bật tiếng Việt mà gõ `vieetj`? Chuyển sang tiếng Việt, Cứu chữ sẽ sửa thành `việt`; nhấn `Tab` hoặc `Esc` để lấy lại chữ gốc.
 - **Cứu dấu:** ở chế độ Gõ Sen, bấm chuột ngay sau một từ rồi gõ phím dấu thanh để thêm, đổi hoặc bỏ dấu. Trên app X11, có thể bôi đen chữ rồi gõ phím dấu.
 - **Vim mode riêng cho từng app:** bật/tắt nhanh trong menu `` ` `` (tiện cho nvim và các app dùng phím Vim).
-- **Cài đặt gõ cho từng app:** trong trang **Theo từng app**, bạn chọn riêng chế độ gõ, kiểu gõ, bảng mã, Teencode, Vim mode và ký hiệu LaTeX cho mỗi app. Menu **V** trên thanh trên cùng ghi rõ khi app đang dùng có kiểu gõ hoặc bảng mã riêng.
+- **Cài đặt gõ cho từng app:** trong trang **Theo từng app**, bạn chọn riêng chế độ gõ, kiểu gõ, bảng mã, Teencode, Vim mode và ký hiệu LaTeX cho mỗi app. Menu **V** trên thanh trên cùng ghi rõ khi app đang dùng có kiểu gõ hoặc bảng mã riêng, và có mục **Chỉnh riêng cho app này…** để mở thẳng phần của app đó.
 - **Lệnh và đường dẫn:** từ bắt đầu bằng `/` được giữ nguyên (`/cost`, `cd /usr/share`).
 - **Chuyển mã:** bôi đen chữ bảng mã cũ (TCVN3, VNI…) rồi bấm phím tắt để đổi sang Unicode hoặc bảng mã khác ngay tại chỗ (có thể đổi hoa/thường và bỏ dấu). Cấu hình và ô dán chuyển trực tiếp nằm ở trang **Chuyển mã**. Hoạt động trong app GTK và Firefox (LibreOffice chưa hỗ trợ).
 - **Gõ tắt, từ điển & bảng phím riêng:** hỗ trợ gõ tắt ký hiệu (`>=` → `≥`) hoặc trộn chữ (`g.h` → `GitHub`). Mỗi từ gõ tắt có mục **Dùng khi** để chọn bung khi **Gõ tiếng Việt**, **Gõ tiếng Anh** hay **Cả hai**. Trang **Gõ nhanh** nhập/xuất được tệp của UniKey, EVKey và ibus-bamboo. Chỉnh `ngosen.conf`, bảng gõ tắt hay bảng phím đều có hiệu lực ngay ở chữ tiếp theo.

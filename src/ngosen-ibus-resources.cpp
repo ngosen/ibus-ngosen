@@ -459,9 +459,7 @@ namespace ngosen {
     void IBusResources::noteApp(const std::string& app) {
         if (!recentApps_.empty() && recentApps_.front() == app)
             return;
-        // GNOME Shell's "window:N" names last one session, and one name a line is what the window reads.
-        const bool oneLine = app.find_first_of("\r\n") == std::string::npos && g_utf8_validate(app.c_str(), -1, nullptr);
-        if (app.empty() || isStartsWith(app, "window:") || !oneLine || isSettingsWindow(app))
+        if (!canHaveOwnSettings(app))
             return;
         const auto known = std::find(recentApps_.begin(), recentApps_.end(), app);
         if (known == recentApps_.end())
