@@ -1186,6 +1186,16 @@ if no_x:
         "tray, GNOME: the menu opens the settings of the editor",
         tray.app_item,
     )
+    portal.focus("ibus-setup-ngosen.desktop")
+    check(
+        logs_after(
+            lambda: tray.property_activate("AppSettings", IBus.PropState.UNCHECKED) or pump(300),
+            "Open the settings of the app: \n",
+        ),
+        "tray, GNOME: a menu left over the settings window adds no app",
+        log_path,
+    )
+    portal.focus("org.gnome.TextEditor.desktop")
     tray.notices, tray.tables = [], 0
     tray.property_activate("InputMode", IBus.PropState.CHECKED)
     pump_until(lambda: app_switch_of("org.gnome.TextEditor") == "Vietnamese=True", 5000)

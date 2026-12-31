@@ -1037,6 +1037,22 @@ class WindowTest(unittest.TestCase):
             page.open_app(name)
         self.assertEqual(sorted(page.app_rows), ["org.telegram"])
 
+    def test_the_page_is_ready_before_the_window_comes_to_the_front(self):
+        page = self.shown_per_app()
+        ready = []
+        with mock.patch.object(
+            window, "bring_to_front", side_effect=lambda _w: ready.append("kate" in page.app_rows)
+        ):
+            window.open_at(self.window, ["x", "--page", "per-app", "--app", "kate"])
+        self.assertEqual(ready, [True])
+
+    def test_opening_an_app_closes_the_other_rows(self):
+        page = self.shown_per_app()
+        page.open_app("firefox")
+        page.open_app("kate")
+        self.assertTrue(page.app_rows["kate"].get_expanded())
+        self.assertFalse(page.app_rows["firefox"].get_expanded())
+
     def test_the_menu_opens_the_app_over_the_list_of_open_apps(self):
         page = self.shown_per_app()
         self.answers["OpenApps"] = ("true", "firefox")
@@ -2026,6 +2042,24 @@ class WindowTest(unittest.TestCase):
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
         self.window.show_page("no-such-page")
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
+
+    def test_a_window_left_behind_is_shown_anew(self):
+        shown = []
+        self.window.connect("map", lambda _w: shown.append("map"))
+        self.window.connect("unmap", lambda _w: shown.append("unmap"))
+        window.bring_to_front(self.window)
+        self.assertEqual(shown, ["map"])
+        with mock.patch.object(self.window, "is_active", return_value=True):
+            window.bring_to_front(self.window)
+        self.assertEqual(shown, ["map"])
+        with (
+            mock.patch.object(self.window, "is_active", return_value=False),
+            mock.patch.object(
+                self.window, "unminimize", side_effect=lambda: shown.append("unminimize")
+            ),
+        ):
+            window.bring_to_front(self.window)
+        self.assertEqual(shown, ["map", "unmap", "unminimize", "map"])
 
     def test_search_opens_the_per_app_page_by_its_name(self):
         results = [r for r in self.search("per app") if hasattr(r, "page")]

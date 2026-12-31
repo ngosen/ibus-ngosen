@@ -22,6 +22,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - Bản sao lưu nay có cả danh sách app đã bật Vim mode. (#353)
 - Chế độ gõ, Teencode, Vim mode và ký hiệu LaTeX đặt riêng cho Telegram không còn bị mất. (#352)
+- Bấm **Cài đặt** trong menu **V** khi cửa sổ cài đặt đang mở nằm sau app khác thì cửa sổ nay hiện lên trước. Trước đây nó vẫn nằm sau và GNOME chỉ hiện một thông báo. (#355)
 
 ## [1.15.0-1] — 31/12/2026
 

@@ -1087,7 +1087,10 @@ namespace {
         }
         if (g_strcmp0(name, ngosen::AppSettingsItem) == 0) {
             if (const Session* session = sessionOf(engine)) {
-                const std::string app = currentApp(*session->host);
+                std::string app = currentApp(*session->host);
+                // A window with no text field leaves the menu of the app before it.
+                if (!ngosen::canHaveOwnSettings(app))
+                    app.clear();
                 NGOSEN_INFO("Open the settings of the app: " + app);
                 ngosen::openAppSettings(app);
             }
