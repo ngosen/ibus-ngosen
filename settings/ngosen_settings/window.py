@@ -31,6 +31,7 @@ from . import (  # noqa: E402
     options,
     page_status,
     pages,
+    per_app_list,
     per_app_page,
     quick,
     search,
@@ -96,7 +97,12 @@ class Window(Adw.ApplicationWindow):
         self.quick.page.connect("map", lambda _page: self.chat_shorthand.show())
         self.dictionary = pages.DictionaryPage(store, self.rows, self.save_words)
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
-        self.per_app = per_app_page.PerAppPage(store, self.notify, self._refresh_apps)
+        self.per_app = per_app_page.PerAppPage(
+            per_app_list.PerAppList(store, names, ask),
+            self.notify,
+            self._refresh_apps,
+            lambda: self.show_page("check"),
+        )
         self.check = check_page.CheckPage(
             sources,
             version,
@@ -205,7 +211,7 @@ class Window(Adw.ApplicationWindow):
         narrow.add_setter(self.split, "collapsed", True)
         self.add_breakpoint(narrow)
         # The engine's menu can switch teencode for an app while another window has the focus.
-        self.connect("notify::is-active", lambda w, _p: w.is_active() and w._refresh_apps())
+        self.connect("notify::is-active", lambda w, _p: w.is_active() and w._came_back())
         self.connect("close-request", self._on_close)
         self.refresh()
 
@@ -495,6 +501,11 @@ class Window(Adw.ApplicationWindow):
         facts = getattr(self.check, "facts", None)
         if facts is not None and facts.output_charset != self._output_charset():
             self.check.run()
+
+    def _came_back(self):
+        self._refresh_apps()
+        # The user may have come back from the app to add.
+        self.per_app.look()
 
     def _refresh_apps(self):
         self.store.reload_app_lists()
@@ -977,11 +988,29 @@ def load(engine):
         return None, None, str(error)
 
 
-def requested_page(argv):
-    """The NAME of --page NAME, as the fcitx5 settings take it."""
-    if "--page" in argv[:-1]:
-        return argv[argv.index("--page") + 1]
+def requested(option, argv):
+    """What follows an option such as --page, as the fcitx5 settings take it."""
+    if option in argv[:-1]:
+        return argv[argv.index(option) + 1]
     return None
+
+
+def bring_to_front(window):
+    # GNOME leaves an open window behind when it asks for the focus, but raises one it is shown anew.
+    if window.get_visible() and not window.is_active():
+        window.set_visible(False)
+        # GTK would minimize it again, once its own button had minimized it.
+        window.unminimize()
+    window.present()
+
+
+def open_at(window, argv):
+    page = requested("--page", argv)
+    if page is not None and isinstance(window, Window):
+        window.show_page(page)
+        window.per_app.open_app(requested("--app", argv) or "")
+    # Last: a dialog told to close right after its window is shown anew stays open on GNOME.
+    bring_to_front(window)
 
 
 def main(engine_path, localedir, version):
@@ -991,7 +1020,7 @@ def main(engine_path, localedir, version):
     # A second launch hands its arguments to the open window, which then shows the page asked for.
     app = Adw.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
 
-    def activate(app):
+    def window_of(app):
         window = app.get_active_window()
         if window is None:
             brand.install_css()
@@ -1002,16 +1031,12 @@ def main(engine_path, localedir, version):
                 if error
                 else Window(app, store, names, version, engine=engine)
             )
-        window.present()
         return window
 
     def command_line(app, command_line):
-        window = activate(app)
-        page = requested_page(command_line.get_arguments())
-        if page is not None and isinstance(window, Window):
-            window.show_page(page)
+        open_at(window_of(app), command_line.get_arguments())
         return 0
 
-    app.connect("activate", activate)
+    app.connect("activate", lambda app: bring_to_front(window_of(app)))
     app.connect("command-line", command_line)
     return app.run(sys.argv)

@@ -8,7 +8,7 @@ from gi.repository import Adw, Gtk
 
 from . import options, per_app
 from .i18n import _
-from .per_app_page import shown_name
+from .per_app_list import shown_name
 
 # The file of each switch, to say which apps have it on.
 SWITCH_TABLES = {

@@ -52,6 +52,16 @@ namespace {
         return switches;
     }
 
+    ngosen::AppChoices& inputMethodApps() {
+        static ngosen::AppChoices apps(resources().paths().inputMethodAppsFile(), ngosen::inputMethodNames());
+        return apps;
+    }
+
+    ngosen::AppChoices& charsetApps() {
+        static ngosen::AppChoices apps(resources().paths().charsetAppsFile(), ngosen::charsetNames());
+        return apps;
+    }
+
     ngosen::AppList& vimApps() {
         static ngosen::AppList apps(resources().paths().vimAppsFile(), ngosen::VimAppsHeader);
         return apps;
@@ -154,6 +164,11 @@ namespace {
         if (host.inFakeContext())
             return ngosen::modeAppName(ngosen::programOf(lastClient));
         return ngosen::modeAppName(ngosen::programOf(host.client()));
+    }
+
+    ngosen::TypingState::OwnTyping ownTyping(const ngosen::IBusHost& host) {
+        const std::string app = currentApp(host);
+        return {inputMethodApps().find(app), charsetApps().find(app)};
     }
 
     // In Preedit every word goes into the preedit; in Sen the core picks for each word whether it goes
@@ -376,6 +391,11 @@ namespace {
         if (Session* session = sessionOf(engine))
             session->host->showNotice(typesEnglish() ? _("English") : _("Vietnamese"));
     }
+
+    // What the menu last said the app in use has of its own.
+    ngosen::TypingState::OwnTyping shownOwn;
+    // Whether the menu last had the item that opens the app's settings.
+    bool shownAppItem = false;
 
     void showMenu(IBusEngine* engine, const ngosen::IBusSettings& settings, bool clicked = false);
     void showLanguageItem(IBusEngine* engine);
@@ -826,8 +846,9 @@ namespace {
             return false;
         } else {
             // In English the key types as usual, as in the fcitx5 edition.
-            const auto keymap = resources().settings().options.inputMethod == "Custom" ? resources().customKeymap() : std::vector<ngosen::KeymapEntry>{};
-            if (typesEnglish() || !ngosen::opensModeMenu(resources().settings(), keymap, keyval, state))
+            const std::string& method = session.state->inputMethod();
+            const auto         keymap = method == "Custom" ? resources().customKeymap() : std::vector<ngosen::KeymapEntry>{};
+            if (typesEnglish() || !ngosen::opensModeMenu(resources().settings(), method, keymap, keyval, state))
                 return false;
             openModeMenu(engine, session);
         }
@@ -850,6 +871,15 @@ namespace {
             closeModeMenu(engine, session);
     }
 
+    // The portal may name the app after focus-in, so what the app has of its own is looked up at each key.
+    void applyOwnTyping(IBusEngine* engine, Session& session) {
+        resources().noteApp(session.app);
+        const auto own = ownTyping(*session.host);
+        session.state->setOwnTyping(own);
+        if (!(own == shownOwn) || ngosen::canHaveOwnSettings(session.app) != shownAppItem)
+            showMenu(engine, resources().savedSettings());
+    }
+
     gboolean processKeyEvent(IBusEngine* engine, guint keyval, guint keycode, guint state) {
         Session* session = sessionOf(engine);
         if (session == nullptr)
@@ -862,6 +892,7 @@ namespace {
             showLanguageItem(engine);
         // Before the toggle key, which would offer the previous app's text to Cứu chữ.
         session->leaveAppIfChanged();
+        applyOwnTyping(engine, *session);
         if ((state & IBUS_RELEASE_MASK) == 0 && !ngosen::IBusKeyPress(keyval, keycode, state).isModifier() && session->followApp())
             showLanguageItem(engine);
         // Shown until the next key typed, not the release of the toggle key itself.
@@ -912,31 +943,30 @@ namespace {
         return FALSE;
     }
 
-    void updateItems(IBusEngine* engine, IBusPropList* items) {
-        for (guint i = 0; IBusProperty* item = ibus_prop_list_get(items, i); ++i) {
-            ibus_engine_update_property(engine, item);
-            updateItems(engine, ibus_property_get_sub_props(item));
-        }
+    // What the panel was last told of each item, the same for every engine.
+    std::map<std::string, std::string> shownItems;
+
+    std::string                        looksOf(IBusProperty* item) {
+        std::string looks = ibus_property_get_state(item) == PROP_STATE_CHECKED ? "+" : "-";
+        // Hiding an item changes no state, and must still reach the panel.
+        looks += ibus_property_get_visible(item) ? "" : "~";
+        for (IBusText* text : {ibus_property_get_label(item), ibus_property_get_symbol(item)})
+            looks += std::string("\n") + (text != nullptr ? ibus_text_get_text(text) : "");
+        return looks;
     }
 
-    std::string itemStates(IBusPropList* items) {
-        std::string states;
+    // GNOME Shell takes the whole menu only once after the engine is chosen, then single items. It
+    // rebuilds the menu on each item, so only the changed ones are sent (#28).
+    void updateItems(IBusEngine* engine, IBusPropList* items, bool all) {
         for (guint i = 0; IBusProperty* item = ibus_prop_list_get(items, i); ++i) {
-            states += ibus_property_get_key(item);
-            states += ibus_property_get_state(item) == PROP_STATE_CHECKED ? "+" : "-";
-            // Hiding an item changes no state, and must still reach the panel.
-            states += ibus_property_get_visible(item) ? "" : "~";
-            states += itemStates(ibus_property_get_sub_props(item));
+            std::string  looks = looksOf(item);
+            std::string& shown = shownItems[ibus_property_get_key(item)];
+            if (all || shown != looks) {
+                ibus_engine_update_property(engine, item);
+                shown = std::move(looks);
+            }
+            updateItems(engine, ibus_property_get_sub_props(item), all);
         }
-        return states;
-    }
-
-    // What the panel was last told, the same for every engine since the settings are shared. A new
-    // interface language changes only labels, so it counts as a change too.
-    std::string shownStates;
-
-    std::string menuStates(IBusPropList* menu) {
-        return (ngosen::uiEnglish() ? "en:" : "vi:") + itemStates(menu);
     }
 
     void useUiLanguage(const ngosen::IBusSettings& settings) {
@@ -945,31 +975,19 @@ namespace {
 
     // clicked: the panel already flipped the item itself, so its state goes out even when unchanged.
     void showMenu(IBusEngine* engine, const ngosen::IBusSettings& settings, bool clicked) {
-        IBusPropList* menu = ngosen::newSettingsMenu(settings, typesEnglish());
+        const Session* session = sessionOf(engine);
+        shownOwn               = session != nullptr ? ownTyping(*session->host) : ngosen::TypingState::OwnTyping{};
+        shownAppItem           = session != nullptr && ngosen::canHaveOwnSettings(currentApp(*session->host));
+        IBusPropList* menu     = ngosen::newSettingsMenu(settings, typesEnglish(), shownOwn, shownAppItem);
         g_object_ref_sink(menu);
         ibus_engine_register_properties(engine, menu);
-        // GNOME Shell takes the whole menu only once after the engine is chosen, then single items.
-        // It rebuilds the menu on each item, so resending them on every focus change stalls it (#28).
-        std::string states = menuStates(menu);
-        if (clicked || states != shownStates) {
-            updateItems(engine, menu);
-            shownStates = std::move(states);
-        }
+        updateItems(engine, menu, clicked);
         g_object_unref(menu);
     }
 
-    // Only the language item changed; the whole menu would stall GNOME Shell for a second, and the
-    // keys typed meanwhile reach the core in one burst.
+    // The file, as settings() may still lack a click made in the middle of a word.
     void showLanguageItem(IBusEngine* engine) {
-        IBusPropList* menu = ngosen::newSettingsMenu(resources().settings(), typesEnglish());
-        g_object_ref_sink(menu);
-        ibus_engine_register_properties(engine, menu);
-        for (guint i = 0; IBusProperty* item = ibus_prop_list_get(menu, i); ++i) {
-            if (g_strcmp0(ibus_property_get_key(item), ngosen::InputModeItem) == 0)
-                ibus_engine_update_property(engine, item);
-        }
-        shownStates = menuStates(menu);
-        g_object_unref(menu);
+        showMenu(engine, resources().savedSettings());
     }
 
     // The panel shows this engine's menu, which a change from the settings window updates at once.
@@ -1050,6 +1068,9 @@ namespace {
             // With use-global-engine off each field has its own engine, the toggle key may have switched
             // elsewhere, and the app may have a mode of its own.
             applyTypingMode(*session->host);
+            session->state->setOwnTyping(ownTyping(*session->host));
+            // Clicking where text goes is enough for the settings window to offer the app.
+            resources().noteApp(currentApp(*session->host));
             // The per-field checks of Sen start over, as the fcitx5 frontend does on focus-in.
             if (realMode == ngosen::Mode::Sen)
                 session->state->activate(ngosen::Mode::Sen, true);
@@ -1061,11 +1082,17 @@ namespace {
 
     void propertyActivate(IBusEngine* engine, const gchar* name, guint state) {
         if (g_strcmp0(name, ngosen::SettingsWindowItem) == 0) {
-            gchar*  argv[] = {const_cast<gchar*>(NGOSEN_SETUP_EXEC), nullptr}; //NOLINT
-            GError* error  = nullptr;
-            if (!g_spawn_async(nullptr, argv, nullptr, G_SPAWN_DEFAULT, nullptr, nullptr, nullptr, &error)) {
-                NGOSEN_WARN(std::string("Cannot open the settings window: ") + error->message);
-                g_error_free(error);
+            ngosen::openSettingsWindow();
+            return;
+        }
+        if (g_strcmp0(name, ngosen::AppSettingsItem) == 0) {
+            if (const Session* session = sessionOf(engine)) {
+                std::string app = currentApp(*session->host);
+                // A window with no text field leaves the menu of the app before it.
+                if (!ngosen::canHaveOwnSettings(app))
+                    app.clear();
+                NGOSEN_INFO("Open the settings of the app: " + app);
+                ngosen::openAppSettings(app);
             }
             return;
         }
@@ -1342,7 +1369,8 @@ namespace ngosen {
                     },
                     GUINT_TO_POINTER(click));
             };
-            watchX11PointerClicks(stop, clicked, nullptr, &x11PressesTold);
+            // Xwayland's primary selection also carries what Wayland apps select, which no X11 window owns.
+            watchX11PointerClicks(stop, clicked, isWaylandSession() ? nullptr : &x11Selection, &x11PressesTold);
             clicksWatched.store(false, std::memory_order_release);
         });
     }

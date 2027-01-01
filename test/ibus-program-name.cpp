@@ -58,6 +58,11 @@ int main() {
         expect(name, isSettingsWindow(name) ? "settings" : "other", "settings");
     expect("another app", isSettingsWindow("org.gnome.TextEditor.desktop") ? "settings" : "other", "other");
 
+    for (const char* name : {"kate", "org.gnome.TextEditor", "pythonista", "my app"})
+        expect(name, canHaveOwnSettings(name) ? "listed" : "left out", "listed");
+    for (const char* name : {"", "window:12", "#app", "a=b", "a\nb", "\xff", "python3", "python3.12", "python", "main.py", "io.github.ngosen.IBusNgoSen"})
+        expect(name, canHaveOwnSettings(name) ? "listed" : "left out", "left out");
+
     expect("the class", wmClass("[Desktop Entry]\nStartupWMClass=imgview\n"), "imgview");
     expect("spaces around the value", wmClass("[Desktop Entry]\nStartupWMClass=  imgview  \n"), "imgview");
     expect("a space in the key", wmClass("[Desktop Entry]\nStartupWMClass = imgview\n"), "");

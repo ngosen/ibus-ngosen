@@ -2,12 +2,13 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 import os
+import sys
 import tempfile
 import time
 import unittest
 from unittest import mock
 
-from ngosen_settings import ini, keymap, learned, my_words, options
+from ngosen_settings import app_names, ini, keymap, learned, my_words, options, per_app
 from ngosen_settings.store import Store, read_text, write_text
 
 try:
@@ -66,6 +67,19 @@ class FakeEngine:
 CAN_RUN = bool(window and os.environ.get("DISPLAY"))
 # CI sets this, so a missing package fails the run instead of skipping these tests.
 REQUIRED = os.environ.get("NGOSEN_WINDOW_TESTS") == "required"
+
+
+def settle():
+    context = GLib.MainContext.default()
+    while context.pending():
+        context.iteration(False)
+
+
+def wait_for(done, seconds=5):
+    deadline = time.monotonic() + seconds
+    while not done() and time.monotonic() < deadline:
+        settle()
+        time.sleep(0.01)
 
 
 def descendants(widget):
@@ -147,6 +161,7 @@ class WindowTest(unittest.TestCase):
             "LearnedCorrections": ("true", "cvais\tcái\n"),
             "DropCorrection": ("dropped", ""),
             "LearnedNewWords": ("true", "côg\t2\ngemini\t5"),
+            "OpenApps": ("true", ""),
             "ChatShorthandList": ("true", "ko\tkhông\ndc\tđược\tkept\n"),
             "ExpandShorthandAgain": ("true", ""),
             "KeepShorthandAsTyped": ("true", ""),
@@ -774,7 +789,6 @@ class WindowTest(unittest.TestCase):
 
     def test_hints_name_the_page_the_mode_menu_is_on(self):
         self.assertIn("Advanced page", window.pages.teencode_hint("", "True"))
-        self.assertIn("Advanced page", window.per_app_page.empty_text({"ModeMenuKey": ""}))
 
     def test_teencode_off_in_an_app_and_undo(self):
         path = os.path.join(self.folder, "ngosen-teencode-apps.conf")
@@ -974,68 +988,227 @@ class WindowTest(unittest.TestCase):
         self.assertIn(("ForgetLearned", ""), self.asked)
         self.assertEqual(self.window.toast.get_title(), "Forgot everything Đoán dấu learned.")
 
-    def per_app_rows(self):
-        rows, child = [], self.window.per_app.rows.get_first_child()
-        while child is not None:
-            rows.append(child)
-            child = child.get_next_sibling()
-        return rows
+    def write(self, name, text):
+        write_text(os.path.join(self.folder, name), text)
 
-    def test_per_app_lists_and_takes_off_with_undo(self):
-        rules = os.path.join(self.folder, "ngosen-app-rules.conf")
-        write_text(rules, "firefox=5\n")
-        write_text(
-            os.path.join(self.folder, "ngosen-app-switch.conf"),
-            "[Switches]\n[Switches/0]\nApp=gedit\nVietnamese=False\n\n",
-        )
-        write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "zalo\n")
+    def read(self, name):
+        return read_text(os.path.join(self.folder, name)) or ""
+
+    def shown_per_app(self):
+        """The per-app page on screen, with app names as the engine gives them."""
+        page = self.window.per_app
+        page.list.names = app_names.AppNames([])
+        self.window.present()
+        self.window.show_page("per-app")
+        settle()
+        page.look()
+        return page
+
+    def test_per_app_lists_what_each_app_has(self):
+        self.write("ngosen-app-rules.conf", "firefox=5\n")
+        self.write("ngosen-input-method-apps.conf", per_app.choices_text({"firefox": "VNI"}))
+        self.write("ngosen-app-switch.conf", per_app.switches_text({"gedit": False}))
+        self.write("ngosen-teencode-apps.conf", "zalo\n")
         page = self.window.per_app
         page.refresh()
         # The language is left out while the switch applies to all apps.
-        self.assertEqual([row.get_title() for row in self.per_app_rows()], ["firefox", "zalo"])
-        self.assertEqual(self.per_app_rows()[0].get_subtitle(), "Mode")
-        self.window.store.values["ToggleScope"] = "Each app"
+        self.assertEqual(sorted(page.app_rows), ["firefox", "zalo"])
+        self.assertEqual(page.app_rows["firefox"].get_subtitle(), "Preedit · VNI")
+        self.assertFalse(page.empty.get_visible())
+        self.store.values["ToggleScope"] = "Each app"
         page.refresh()
+        self.assertEqual(sorted(page.app_rows), ["firefox", "gedit", "zalo"])
+        self.assertEqual(page.app_rows["gedit"].get_subtitle(), "Remembered: Tiếng Anh")
+        page.app_rows["gedit"].forget.emit("clicked")
+        self.assertEqual(per_app.switches(self.read("ngosen-app-switch.conf")), {})
+
+    def test_the_menu_opens_the_row_of_the_app_in_use(self):
+        self.window.per_app.list.names = app_names.AppNames([])
+        self.window.present()
+        self.window.show_page("per-app")
+        page = self.window.per_app
+        page.open_app("org.telegram.desktop.desktop")
+        settle()
+        row = page.app_rows["org.telegram"]
+        self.assertTrue(row.get_expanded())
+        self.assertTrue(self.window.get_focus().is_ancestor(row))
+        self.assertFalse(os.path.exists(os.path.join(self.folder, "ngosen-app-rules.conf")))
+        for name in ("", "python3", "a=b", "gnome-shell"):
+            page.open_app(name)
+        self.assertEqual(sorted(page.app_rows), ["org.telegram"])
+
+    def test_the_page_is_ready_before_the_window_comes_to_the_front(self):
+        page = self.shown_per_app()
+        ready = []
+        with mock.patch.object(
+            window, "bring_to_front", side_effect=lambda _w: ready.append("kate" in page.app_rows)
+        ):
+            window.open_at(self.window, ["x", "--page", "per-app", "--app", "kate"])
+        self.assertEqual(ready, [True])
+
+    def test_opening_an_app_closes_the_other_rows(self):
+        page = self.shown_per_app()
+        page.open_app("firefox")
+        page.open_app("kate")
+        self.assertTrue(page.app_rows["kate"].get_expanded())
+        self.assertFalse(page.app_rows["firefox"].get_expanded())
+
+    def test_the_menu_opens_the_app_over_the_list_of_open_apps(self):
+        page = self.shown_per_app()
+        self.answers["OpenApps"] = ("true", "firefox")
+        page.show_offer()
+        # libadwaita 1.5 ignores close() while the dialog still slides in.
+        wait_for(lambda: self.window.get_focus() is page.offered["firefox"])
+        page.open_app("kate")
+        wait_for(lambda: page._offer is None)
+        self.assertIsNone(page._offer)
+        self.assertTrue(page.app_rows["kate"].get_expanded())
+
+    def test_building_the_per_app_page_saves_nothing(self):
+        text = "firefox=3\n"
+        self.write("ngosen-app-rules.conf", text)
+        self.write("ngosen-charset-apps.conf", per_app.choices_text({"firefox": "From 2030"}))
+        page = self.shown_per_app()
+        page.app_rows["firefox"].set_expanded(True)
+        settle()
+        self.assertEqual(self.read("ngosen-app-rules.conf"), text)
+        self.assertIn("From 2030", self.read("ngosen-charset-apps.conf"))
+        self.assertFalse(os.path.exists(os.path.join(self.folder, "ngosen-vim-apps.conf")))
+
+    def test_per_app_saves_each_control_and_undoes(self):
+        self.write("ngosen-vim-apps.conf", "kitty\n")
+        page = self.shown_per_app()
+        row = page.app_rows["kitty"]
+        row.mode.set_selected(2)
+        self.assertEqual(self.read("ngosen-app-rules.conf").splitlines()[-1], "kitty=5")
+        row.choices[per_app.METHOD].set_selected(2)
+        row.choices[per_app.CHARSET].set_selected(2)
         self.assertEqual(
-            [row.get_title() for row in self.per_app_rows()], ["firefox", "gedit", "zalo"]
+            per_app.choices(self.read("ngosen-input-method-apps.conf")), {"kitty": "VNI"}
         )
-        page.buttons[("firefox", "mode")].emit("clicked")
-        self.assertNotIn("firefox", read_text(rules))
-        self.assertEqual(self.window.toast.get_title(), "firefox has no mode of its own now.")
-        self.assertNotIn(("firefox", "mode"), page.buttons)
+        self.assertEqual(
+            per_app.choices(self.read("ngosen-charset-apps.conf")), {"kitty": "TCVN3 (ABC)"}
+        )
+        # LaTeX symbols exist only in Unicode.
+        self.assertFalse(row.switches[per_app.LATEX].get_sensitive())
+        self.assertIn("Saved for kitty", self.window.toast.get_title())
         self.window.toast.emit("button-clicked")
-        self.assertIn("firefox=5", read_text(rules))
-        self.assertIn(("firefox", "mode"), page.buttons)
+        settle()
+        self.assertEqual(per_app.choices(self.read("ngosen-charset-apps.conf")), {})
+        self.assertEqual(row.choices[per_app.CHARSET].get_selected(), 0)
+        self.assertTrue(row.switches[per_app.LATEX].get_sensitive())
+        row.switches[per_app.VIM].set_active(False)
+        self.assertNotIn("kitty", self.read("ngosen-vim-apps.conf"))
+
+    def test_removing_an_app_undoes_and_moves_focus_to_the_next(self):
+        self.write("ngosen-app-rules.conf", "firefox=5\nkitty=2\n")
+        self.write("ngosen-latex-apps.conf", "firefox\n")
+        page = self.shown_per_app()
+        row = page.app_rows["firefox"]
+        row.set_expanded(True)
+        settle()
+        row.remove_button.grab_focus()
+        row.remove_button.emit("clicked")
+        settle()
+        self.assertEqual(sorted(page.app_rows), ["kitty"])
+        self.assertNotIn("firefox", self.read("ngosen-app-rules.conf"))
+        self.assertNotIn("firefox", self.read("ngosen-latex-apps.conf"))
+        focus = self.window.get_focus()
+        self.assertTrue(focus.is_ancestor(page.app_rows["kitty"]))
+        self.assertEqual(self.window.toast.get_title(), "firefox is like other apps now.")
+        self.window.toast.emit("button-clicked")
+        self.assertEqual(page.app_rows["firefox"].get_subtitle(), "Preedit · LaTeX symbols")
+
+    def test_adding_an_app_opens_its_row_with_the_focus(self):
+        self.write("ngosen-app-rules.conf", "firefox=5\n")
+        self.answers["OpenApps"] = ("true", "org.gnome.TextEditor\nfirefox\npython3")
+        page = self.shown_per_app()
+        page.add_button.emit("clicked")
+        # libadwaita 1.5 ignores close() while the dialog still slides in.
+        wait_for(lambda: self.window.get_focus() is page.offered["org.gnome.TextEditor"])
+        self.assertEqual(list(page.offered), ["org.gnome.TextEditor", "firefox"])
+        self.assertIn("Already here", page.offered["firefox"].get_subtitle())
+        # Back from an app opened since: it takes its place, and nothing fails unseen in GTK.
+        self.answers["OpenApps"] = ("true", "kitty\nfirefox\norg.gnome.TextEditor")
+        failed = []
+        with mock.patch.object(sys, "excepthook", lambda *error: failed.append(error)):
+            page.look()
+        self.assertEqual(failed, [])
+        rows = [page._offer_rows.get_row_at_index(i).get_title() for i in range(3)]
+        self.assertEqual(rows, ["kitty", "firefox", "org.gnome.TextEditor"])
+        page.offered["org.gnome.TextEditor"].emit("activated")
+        row = page.app_rows["org.gnome.TextEditor"]
+        # libadwaita gives the focus back only once the dialog has gone.
+        wait_for(lambda: self.window.get_focus() and self.window.get_focus().is_ancestor(row))
+        self.assertTrue(row.get_expanded())
+        self.assertEqual(row.get_subtitle(), "Like other apps")
+        self.assertTrue(self.window.get_focus().is_ancestor(row))
+        # Nothing is saved until something is changed for it.
+        self.assertEqual(self.read("ngosen-app-rules.conf"), "firefox=5\n")
+
+    def test_an_older_engine_cannot_add_apps(self):
+        self.write("ngosen-app-rules.conf", "firefox=5\n")
+        self.answers["OpenApps"] = ("unknown", "")
+        page = self.shown_per_app()
+        self.assertFalse(page.add_button.get_sensitive())
+        self.assertIn("older than this window", page.group.get_description())
+        row = page.app_rows["firefox"]
+        self.assertFalse(row.choices[per_app.METHOD].get_visible())
+        self.assertTrue(row.mode.get_visible())
+
+    def test_adding_says_when_the_engine_does_not_run(self):
+        del self.answers["OpenApps"]
+        self.window.ask.ran = False
+        page = self.shown_per_app()
+        self.assertTrue(page.add_button.get_sensitive())
+        page.show_offer()
+        self.assertIn("is not running", page._offer_group.get_description())
+        self.assertFalse(page._offer_rows.get_visible())
+
+    def test_a_change_that_cannot_be_saved_goes_back(self):
+        self.write("ngosen-app-rules.conf", "firefox=5\n")
+        page = self.shown_per_app()
+        row = page.app_rows["firefox"]
+        with mock.patch.object(per_app.store, "write_text", side_effect=OSError(28, "Disk full")):
+            row.choices[per_app.METHOD].set_selected(1)
+        settle()
+        self.assertEqual(self.window.toast.get_title(), "Cannot save: Disk full")
+        self.assertEqual(row.choices[per_app.METHOD].get_selected(), 0)
 
     def test_per_app_leaves_out_emoji_and_word_suggestions(self):
-        write_text(os.path.join(self.folder, "ngosen-emoji-apps.conf"), "zalo\n")
-        write_text(os.path.join(self.folder, "ngosen-suggest-apps.conf"), "kate\n")
-        self.window.per_app.refresh()
-        self.assertEqual(self.window.per_app.buttons, {})
-        self.assertIn("No app has anything", self.per_app_rows()[0].get_title())
-
-    def test_per_app_shows_an_unreadable_file_and_no_buttons(self):
-        os.mkdir(os.path.join(self.folder, "ngosen-vim-apps.conf"))
-        write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "zalo\n")
+        self.write("ngosen-emoji-apps.conf", "zalo\n")
+        self.write("ngosen-suggest-apps.conf", "kate\n")
         page = self.window.per_app
         page.refresh()
-        self.assertEqual(page.buttons, {})
-        self.assertIn("Could not read", self.per_app_rows()[0].get_title())
+        self.assertEqual(page.app_rows, {})
+        self.assertIn("No app has anything", page.empty.get_title())
+
+    def test_per_app_shows_an_unreadable_file_and_no_apps(self):
+        os.mkdir(os.path.join(self.folder, "ngosen-vim-apps.conf"))
+        self.write("ngosen-teencode-apps.conf", "zalo\n")
+        page = self.window.per_app
+        page.refresh()
+        self.assertEqual(page.app_rows, {})
+        self.assertIn("Could not read", page.empty.get_title())
+        self.assertFalse(page.add_button.get_sensitive())
 
     def test_per_app_empty_says_how_to_add(self):
-        self.assertIn("press ` (key above Tab)", self.per_app_rows()[0].get_title())
-        # The hint follows the menu key set on the Typing page.
-        self.window.store.values["ModeMenuKey"] = ""
+        page = self.window.per_app
+        self.assertIn("press ` in an app", page.empty.get_title())
+        # The hint follows the menu key.
+        self.store.values["ModeMenuKey"] = ""
         self.window.refresh()
-        self.assertIn("Set a mode menu key", self.per_app_rows()[0].get_title())
+        self.assertNotIn("press", page.empty.get_title())
 
     def test_per_app_shows_a_name_that_is_not_utf8(self):
         with open(os.path.join(self.folder, "ngosen-app-rules.conf"), "wb") as f:
             f.write(b"caf\xe9=2\n")
-        self.window.per_app.refresh()
-        self.assertEqual(self.per_app_rows()[0].get_title(), "caf\ufffd")
-        self.window.per_app.buttons[("caf\udce9", "mode")].emit("clicked")
-        self.assertNotIn("caf", read_text(os.path.join(self.folder, "ngosen-app-rules.conf")))
+        page = self.window.per_app
+        page.refresh()
+        row = page.app_rows["caf\udce9"]
+        self.assertEqual(row.get_title(), "caf\ufffd")
+        row.remove_button.emit("clicked")
+        self.assertNotIn("caf", self.read("ngosen-app-rules.conf"))
 
     def test_chat_shorthand_switches_expand_or_keep_as_typed(self):
         group = self.window.chat_shorthand
@@ -1862,13 +2035,31 @@ class WindowTest(unittest.TestCase):
             )
 
     def test_page_from_the_command_line(self):
-        self.assertEqual(window.requested_page(["x", "--page", "whats-new"]), "whats-new")
-        self.assertIsNone(window.requested_page(["x", "--page"]))
-        self.assertIsNone(window.requested_page(["x"]))
+        self.assertEqual(window.requested("--page", ["x", "--page", "whats-new"]), "whats-new")
+        self.assertIsNone(window.requested("--page", ["x", "--page"]))
+        self.assertIsNone(window.requested("--page", ["x"]))
         self.window.show_page("whats-new")
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
         self.window.show_page("no-such-page")
         self.assertIs(self.window.stack.get_visible_child(), self.window.whats_new.page)
+
+    def test_a_window_left_behind_is_shown_anew(self):
+        shown = []
+        self.window.connect("map", lambda _w: shown.append("map"))
+        self.window.connect("unmap", lambda _w: shown.append("unmap"))
+        window.bring_to_front(self.window)
+        self.assertEqual(shown, ["map"])
+        with mock.patch.object(self.window, "is_active", return_value=True):
+            window.bring_to_front(self.window)
+        self.assertEqual(shown, ["map"])
+        with (
+            mock.patch.object(self.window, "is_active", return_value=False),
+            mock.patch.object(
+                self.window, "unminimize", side_effect=lambda: shown.append("unminimize")
+            ),
+        ):
+            window.bring_to_front(self.window)
+        self.assertEqual(shown, ["map", "unmap", "unminimize", "map"])
 
     def test_search_opens_the_per_app_page_by_its_name(self):
         results = [r for r in self.search("per app") if hasattr(r, "page")]

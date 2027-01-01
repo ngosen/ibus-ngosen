@@ -17,6 +17,16 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.16",
+        "title": N_("Typing settings for each app"),
+        "how": N_(
+            "The Per app page sets how you type in each app, its input method and charset"
+            " included. Changes take effect right away, and you can undo them."
+        ),
+        "example": "VNI + TCVN3 (ABC)",
+        "target": ("page", "per-app"),
+    },
+    {
         "version": "1.15",
         "title": N_("Messages of several lines"),
         "how": N_(
@@ -175,7 +185,7 @@ FEATURES = [
         "version": "1.11",
         "title": N_("Fixed top bar and ` menus"),
         "how": N_(
-            "The top bar menu always shows the same six items, as in the fcitx5 edition. The ` menu"
+            "The top bar menu always shows the same items, as in the fcitx5 edition. The ` menu"
             " has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show"
             " on the Advanced page."
         ),

@@ -32,6 +32,7 @@ namespace ngosen {
 
     std::atomic<bool> clicksWatched{false};
     std::atomic<bool> x11PressesTold{false};
+    X11Selection      x11Selection;
 
     namespace {
         // IBus keycodes are evdev codes: KEY_BACKSPACE, KEY_TAB, KEY_RIGHT, KEY_LEFTSHIFT, KEY_ENTER.
@@ -307,9 +308,8 @@ namespace ngosen {
         return focus_ && !inFakeContext();
     }
 
-    // IBus gives an engine no access to the X11 selection.
     std::optional<std::string> IBusHost::takeSelection() {
-        return std::nullopt;
+        return x11Selection.take();
     }
 
     // Asked only when the convert key is pressed, so waiting for the owner costs nothing while typing.

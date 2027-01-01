@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from ngosen_settings import app_lists, per_app, store
+from ngosen_settings import app_lists, per_app, store, system_check
 
 MODES = "# The typing mode picked for each app: 0 = Off, 2 = Sen, 5 = Preedit\ncode=2\nfirefox.desktop=5\nodd=7\ngtk3-im:kate=0\ncode=0\n"
 SWITCHES = "[Switches]\n[Switches/0]\nApp=gedit\nVietnamese=False\n\n[Switches/1]\nApp=code\nVietnamese=True\n\n"
@@ -62,6 +62,11 @@ class PerAppTest(unittest.TestCase):
         per_app.remove(self.folder, per_app.MODE, "foo\u2028bar")
         self.assertEqual(self.read("ngosen-app-rules.conf"), "keep=5\n")
 
+    def test_a_name_that_ends_in_desktop_is_the_same_read_back(self):
+        for name in ("org.telegram.desktop.desktop", "org.telegram.desktop"):
+            for named in (app_lists.app_name, system_check.mode_app_name):
+                self.assertEqual(named(name), "org.telegram")
+
     def test_no_files_is_no_apps(self):
         self.assertEqual(per_app.read(tempfile.mkdtemp()), [])
 
@@ -97,6 +102,27 @@ class PerAppTest(unittest.TestCase):
         self.write("ngosen-app-rules.conf", MODES + "gedit=5\n")
         self.assertEqual(undo(), "kept")
         self.assertNotIn("gedit", self.read("ngosen-app-switch.conf"))
+
+    def test_own_typing_is_read_and_written_as_the_fcitx5_edition_does(self):
+        name = "ngosen-charset-apps.conf"
+        self.write(
+            name, '[Apps]\n[Apps/0]\nApp=kate.desktop\nValue="TCVN3 (ABC)"\n\n[Apps/2]\nApp=a\n'
+        )
+        self.assertEqual(self.apps()["kate"][per_app.CHARSET], "TCVN3 (ABC)")
+        undo = per_app.put(self.folder, per_app.CHARSET, "code", "Unicode")
+        self.assertEqual(
+            self.read(name),
+            "[Apps]\n[Apps/0]\nApp=code\nValue=Unicode\n\n"
+            '[Apps/1]\nApp=kate\nValue="TCVN3 (ABC)"\n\n',
+        )
+        self.assertIs(undo(), True)
+        self.assertEqual(per_app.choices(self.read(name)), {"kate": "TCVN3 (ABC)"})
+
+    def test_undo_leaves_a_value_changed_since(self):
+        undo = per_app.put(self.folder, per_app.MODE, "firefox", "Sen")
+        per_app.put(self.folder, per_app.MODE, "firefox", "Off")
+        self.assertEqual(undo(), "kept")
+        self.assertEqual(self.apps()["firefox"][per_app.MODE], "Off")
 
     def test_turning_off_vim_and_lists(self):
         per_app.remove(self.folder, per_app.VIM, "kate")

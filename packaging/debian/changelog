@@ -1,3 +1,16 @@
+ibus-ngosen (1.16.0-1) unstable; urgency=medium
+
+  * Each app can have its own input method and charset.
+  * The Per app page adds apps, sets each one up at once and can undo
+    it.
+  * The menu opens the Per app page at the app being typed in.
+  * Settings opens in front when its window was behind another one.
+  * Choices made for Telegram are kept.
+  * On X11, a tone key over a selected word in Chrome retones it.
+  * Core ngosen-1.23.5-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Fri, 01 Jan 2027 08:00:00 +0700
+
 ibus-ngosen (1.15.0-1) unstable; urgency=medium
 
   * Macros of several lines have a page to write them, up to 2,000
