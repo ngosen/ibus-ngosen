@@ -8,6 +8,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Kiểu gõ mới **BiAn**: gõ ít hơn Telex khoảng một phần ba số phím, nhưng phải học cách gõ mới (`vvtj` ra `việt`). Chọn ở **Gõ chữ → Kiểu gõ**, trang **Gõ BiAn** có cấp độ và bài học. Telex vẫn là mặc định. (#362)
+
 ## [1.16.0-1] — 01/01/2027
 
 Mỗi app có thể có kiểu gõ và bảng mã riêng, chỉnh ở trang **Theo từng app** hoặc mở thẳng từ menu **V**. Dùng lõi

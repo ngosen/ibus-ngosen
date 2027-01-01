@@ -47,6 +47,7 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 
 ## ✨ Tính năng nổi bật
 
+- **Kiểu gõ BiAn:** gõ ít hơn Telex khoảng một phần ba số phím, nhưng phải học cách gõ mới (`vvtj` → `việt`): xem [bài học từ đầu](https://ngosen.github.io/bian/). Chọn BiAn ở **Gõ chữ → Kiểu gõ** hoặc menu **V**, hoặc đặt riêng ở trang **Theo từng app**. Khung nhỏ cạnh con trỏ nhắc phím gõ tiếp khi bạn ngập ngừng. Gõ tắt, **Gõ ngắn**, **Đoán dấu**, **Cứu dấu** và sửa lỗi gõ chưa chạy với BiAn.
 - **Gõ thẳng không gạch chân (Gõ Sen):** bật mặc định ở mọi app như bản fcitx5, chữ vào thẳng ô gõ.
 - **Menu chế độ riêng cho từng app:** bấm `` ` `` để mở menu cạnh con trỏ, chọn **Gõ Sen (1)**, **Gạch chân (q)** hoặc **Tắt (e)** riêng cho app đang dùng; Ngó Sen sẽ tự nhớ lựa chọn đó. Gặp app gõ sai thì chuyển app sang Gạch chân và báo lỗi giúp nhé. Menu còn bật được **Teencode (t)**, **Vim mode (v)** và **Ký hiệu LaTeX (l)** cho từng app; ba mục này ẩn sẵn khi mới cài, muốn hiện thì bật ở **Nâng cao › Chế độ và menu `` ` ``**. Chế độ mặc định đổi được sang Gạch chân trong cài đặt.
 - **Phím chuyển Anh/Việt riêng (`Ctrl + Shift`):** nhấn để đổi Anh/Việt như UniKey (biểu tượng hiện chữ `V` hoặc `E`). Mặc định đổi mọi app cùng lúc (trừ app đã Tắt trong menu `` ` ``); có thể chỉnh sang "Từng app", đổi thành `Shift + Alt`, hoặc tắt đi. Muốn đổi cả khi chưa bấm vào ô nhập (như `Alt + Z` của UniKey), gán lệnh `ibus-ngosen-toggle` vào phím tắt tự chọn của desktop. `Super + Space` vẫn đổi nguồn nhập như bình thường của GNOME.

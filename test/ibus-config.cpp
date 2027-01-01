@@ -123,7 +123,7 @@ namespace {
         check(!readSettings(parseIni(text)).options.rawWordAfterSlash, "RawWordAfterSlash round trip");
         check(!readSettings(parseIni(text)).options.retypeAfterSwitch, "RetypeAfterSwitch round trip");
         check(!readSettings(parseIni(text)).options.enableMacroInOffMode, "EnableMacroInOffMode round trip");
-        check(parseIni(text).top.size() == 46, "the file has every key");
+        check(parseIni(text).top.size() == 51, "the file has every key");
         {
             IBusSettings guessing                     = defaultSettings();
             guessing.options.guessDiacritics          = false;
@@ -1094,6 +1094,35 @@ namespace {
         check(prepareSettings(paths) && saved(paths) == "True", "PreferEnglish turned on in fcitx5 comes over to an earlier file");
     }
 
+    // BiAn is typed by the core; the shell only names it and hands its settings over.
+    void testBian(const fs::path& root) {
+        const auto methods = inputMethodNames();
+        check(methods.size() > 3 && methods[0] == "Telex" && methods[1] == "VNI" && methods[2] == "BiAn" && methods.back() == "Custom", "BiAn is listed after VNI");
+
+        IBusSettings on            = defaultSettings();
+        on.options.inputMethod     = "BiAn";
+        on.options.bianLevel       = 3;
+        on.options.bianHints       = BianHints::Always;
+        on.options.bianHintShorter = false;
+        on.options.bianMendTone    = false;
+        on.options.bianWriteY      = true;
+        const Options saw          = readSettings(parseIni(settingsText(on))).options;
+        check(saw.inputMethod == "BiAn" && saw.bianLevel == 3 && saw.bianHints == BianHints::Always, "the BiAn level and hints round trip");
+        check(!saw.bianHintShorter && !saw.bianMendTone && saw.bianWriteY, "the BiAn switches round trip");
+        for (const char* level : {"0", "5", "12", "x", ""})
+            check(readSettings(parseIni(std::string("BiAnLevel=") + level + "\n")).options.bianLevel == 1, "a level BiAn does not have is left out");
+        check(readSettings(parseIni("BiAnHints=Off\n")).options.bianHints == BianHints::Off, "the hints are turned off by name");
+
+        SettingsPaths paths = pathsIn(root / "earlier-fcitx5");
+        write(paths.settingsFile(), "InputMethod=Telex\n");
+        write(paths.importedMark(), "");
+        write(paths.fcitxConfigDir + "/ngosen.conf", "SettingsVersion=15\nBiAnLevel=2\nBiAnWriteY=True\n");
+        check(prepareSettings(paths), "an earlier file is brought up to date");
+        const auto saved = parseIni(read(paths.settingsFile()));
+        check(valueOf(saved, "BiAnLevel") == "2" && valueOf(saved, "BiAnWriteY") == "True" && valueOf(saved, "BiAnHints") == "Pause",
+              "the BiAn settings of fcitx5 come over to an earlier file");
+    }
+
     // On for everyone, as in fcitx5, unless turned off here or there.
     void testFixMisspellings(const fs::path& root) {
         const auto saved = [](const SettingsPaths& paths) { return valueOf(parseIni(read(paths.settingsFile())), "FixMisspellings"); };
@@ -1175,6 +1204,7 @@ int main() {
     testFixedMenus(root / "fixed");
     testShortTyping(root / "short");
     testPreferEnglish(root / "prefer-english");
+    testBian(root / "bian");
     testFixMisspellings(root / "misspellings");
     testDropExtraKeys(root / "extra-keys");
     fs::remove_all(root);

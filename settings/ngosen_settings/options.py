@@ -48,6 +48,17 @@ TEENCODE_LEFT_OUT = N_("Not in the mode menu while Auto Restore Invalid Words is
 UI_LANGUAGES = [("Vietnamese", "Tiếng Việt"), ("English", "English")]
 # Stored by their English labels, as fcitx5 stores the enum.
 TOGGLE_SCOPES = [("All apps", N_("All apps")), ("Each app", N_("Each app"))]
+BIAN_LEVELS = [
+    ("1", N_("1. Every word in full")),
+    ("2", N_("2. Short words")),
+    ("3", N_("3. Combined keys")),
+    ("4", N_("4. Phrases")),
+]
+BIAN_HINT_TIMES = [
+    ("Pause", N_("When you pause")),
+    ("Always", N_("Always")),
+    ("Off", N_("Never")),
+]
 LOCK_KEYS = [("Disabled", N_("Disabled")), ("Shift", "Shift"), ("Ctrl", "Ctrl"), ("Alt", "Alt")]
 # Choices shown as one check box: the value it sets when ticked, and when not, as in fcitx5.
 ON_OFF = {"LockWordModifier": ("Ctrl", "Disabled")}
@@ -99,6 +110,11 @@ LABELS = {
     "DoubleHyphenToEmDash": N_("Double Hyphen to Em-Dash (--)"),
     "ShortFinals": N_("One key for ng, nh and ch at the end of a word"),
     "ShortOnsets": N_("One key for đ, ph, gi and qu at the start of a word"),
+    "BiAnLevel": N_("BiAn level"),
+    "BiAnHints": N_("Show the keys that can follow"),
+    "BiAnHintShorter": N_("Remind of the shorter way"),
+    "BiAnMendTone": N_("Add the tone key a word lacks"),
+    "BiAnWriteY": N_("Write y for i in lý, mỹ, kỹ"),
     "EnableMacro": N_("Enable Macro"),
     "TimeFormat": N_("Time Format ($TIME in macro)"),
     "DateFormat": N_("Date Format ($DATE in macro)"),
@@ -169,6 +185,14 @@ HINTS = {
         "At the start of a word, z for đ, f for ph, j for gi and q for qu. zalo and facebook stay"
         " as typed, but fair gives phải."
     ),
+    "BiAnHints": N_("A small box by the cursor. Never in password fields."),
+    "BiAnHintShorter": N_(
+        "From level 2, after a word typed the long way, the box shows its shorter one."
+    ),
+    "BiAnMendTone": N_(
+        "A word left without the tone key it needs gets the tone it nearly always has."
+    ),
+    "BiAnWriteY": N_("On: lis gives lý and liys gives lí. Off: the other way round."),
     "TimeFormat": N_("Macros support dynamic placeholders: $TIME and $DATE."),
     "ChatShorthand": N_("Backspace right after the space gives back what you typed."),
     "ChatShorthandInTerminals": N_("For chatting in a terminal app, in Gõ Sen."),
@@ -254,6 +278,7 @@ EXAMPLES = {
     "PreferEnglish": "is → is    em is → em í",
     "DropExtraKeys": "đượcd → được    côngty → công ty",
     "LockWordModifier": "tunx, Ctrl → tũn",
+    "BiAnMendTone": "mkt␣ → một",
     "DoubleHyphenToEmDash": "a--b → a—b",
     "ConvertStripDiacritics": "Tiếng Việt → Tieng Viet",
 }
@@ -271,6 +296,35 @@ VNI_EXAMPLES = {
 }
 
 
+# A line for the value in use, and its keys to try, for a setting whose values need one each.
+VALUE_HINTS = {
+    "BiAnLevel": {
+        "1": (N_("One way to type each word."), "kkg␣ → không    vvtj → việt"),
+        "2": (
+            N_(
+                "Adds one key for 151 common words, and Space twice for 24 more. A letter on its own"
+                " becomes a word: x = 5 gives xem = 5."
+            ),
+            "k␣ → không    y␣␣ → anh",
+        ),
+        "3": (N_("Adds 9 keys that give the last consonant and the tone at once."), "w = ng + sắc"),
+        "4": (
+            N_(
+                "Adds 300 phrases, each ended by a semicolon. In a terminal, commands such as ls; cd"
+                " change too."
+            ),
+            "on; → thế nào",
+        ),
+    },
+}
+
+
+def value_hint(key, value):
+    """The hint and the keys to try of the value in use."""
+    hint, shown = VALUE_HINTS[key].get(value, ("", ""))
+    return with_example(_(hint) if hint else "", shown)
+
+
 def example(key, vni=False):
     return VNI_EXAMPLES[key] if vni and key in VNI_EXAMPLES else EXAMPLES.get(key, "")
 
@@ -284,6 +338,7 @@ def with_example(hint, shown):
 TYPING_EXAMPLES = {
     "Telex": "vieetj → việt",
     "VNI": "vie65t → việt",
+    "BiAn": "vvtj → việt",
     "VIQR": "vie^.t → việt",
     "Telex + VNI": "vieetj → việt",
     "Telex + VNI + VIQR": "vieetj → việt",
@@ -296,6 +351,44 @@ TYPING_GROUPS = [
     (N_("Fixing typos"), ["FixMisspellings", "FixTypos"]),
     (LEARNING_GROUP, ["LearnDiacritics"]),
 ]
+# The page of the BiAn typing method, as in fcitx5.
+BIAN_LEARN_GROUP = N_("Learn BiAn")
+BIAN_LEVEL_GROUP = N_("Level")
+BIAN_GROUPS = [
+    (BIAN_LEARN_GROUP, []),
+    (BIAN_LEVEL_GROUP, ["BiAnLevel"]),
+    (N_("Hint box"), ["BiAnHints", "BiAnHintShorter"]),
+    (N_("How it types"), ["BiAnMendTone", "BiAnWriteY"]),
+]
+BIAN_URL = "https://ngosen.github.io/bian/"
+BIAN_LESSONS = {"1": "bai-1", "2": "bai-5", "3": "bai-7", "4": "bai-8"}
+# Rows that open the BiAn site, as (title, hint, place on the page); without a place, the lesson
+# of the level in use.
+BIAN_LINKS = {
+    BIAN_LEARN_GROUP: [
+        (
+            N_("Learn from the start…"),
+            N_(
+                "New to BiAn? Learn level 1 first: 32 keys that change meaning, and the five tone"
+                " keys of Telex."
+            ),
+            "bat-dau",
+        ),
+        (
+            N_("Practise sentences…"),
+            N_("With BiAn on, choose “Dùng bộ gõ của máy” on that page."),
+            "luyen-cau",
+        ),
+        (N_("Look up how to type a word…"), "", "tra-ma"),
+    ],
+    BIAN_LEVEL_GROUP: [(N_("Lesson for this level…"), "", None)],
+}
+
+
+def bian_url(place, level):
+    return f"{BIAN_URL}#{place or BIAN_LESSONS.get(level, 'bai-1')}"
+
+
 # The Quick typing page, as in fcitx5: the macros first, then these groups.
 MACROS_GROUP = N_("Macros")
 TYPING_KEYS_GROUP = N_("Typing keys")
@@ -385,9 +478,10 @@ SEARCH_WORDS = {
 }
 # Choices nearly every setting has, so finding a setting by them would find them all.
 COMMON_CHOICES = ("Disabled", "None")
-# Settings that do nothing unless another one holds True; their rows go grey, as in fcitx5.
+# Settings that do nothing unless another one is on; their rows go grey, as in fcitx5.
 # A tuple names settings of which any one will do.
 DEPENDS = {
+    "BiAnHintShorter": "BiAnHints",
     "ChatShorthandInTerminals": "ChatShorthand",
     "PreferEnglish": "AutoNonVnRestore",
     "DropExtraKeys": "AutoNonVnRestore",
@@ -411,6 +505,8 @@ CHOICES = {
     "UiLanguage": UI_LANGUAGES,
     "W2U": POSITIONS,
     "BracketTransform": POSITIONS,
+    "BiAnLevel": BIAN_LEVELS,
+    "BiAnHints": BIAN_HINT_TIMES,
     "TimeFormat": TIME_FORMATS,
     "DateFormat": DATE_FORMATS,
     "ConvertKey": CONVERT_KEYS,
@@ -448,6 +544,10 @@ def controllers(key):
     """The settings key needs one of to do anything; none when it needs no other."""
     needed = DEPENDS.get(key, ())
     return (needed,) if isinstance(needed, str) else needed
+
+
+def is_on(value):
+    return value not in (None, "", "False", "Off")
 
 
 # A key with symbols, as `>=` for ≥ or `g.h` for GitHub, is replaced once typed at a word start, as

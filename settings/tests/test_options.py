@@ -42,6 +42,7 @@ class DependsTest(unittest.TestCase):
     def test_every_controller_is_shown(self):
         groups = (
             options.TYPING_GROUPS,
+            options.BIAN_GROUPS,
             options.QUICK_GROUPS,
             options.ADVANCED_GROUPS,
             options.CONVERT_GROUPS,

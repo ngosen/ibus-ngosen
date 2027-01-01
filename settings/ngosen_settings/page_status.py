@@ -54,6 +54,38 @@ def keymap_line(value_of):
     return _turn_on(value_of, ("EnableCustomKeymap",))
 
 
+def types_bian(value_of, own_methods):
+    """Whether anything types BiAn: the input method for all apps, or the one of an app."""
+    return value_of("InputMethod") == "BiAn" or "BiAn" in own_methods
+
+
+def bian_line(value_of, page):
+    """What the settings of another page do not do while BiAn types."""
+    if value_of("InputMethod") != "BiAn":
+        return ""
+    return {
+        "typing": _("Not in use with BiAn yet: fixing typos and learning."),
+        "quick": _("Not in use with BiAn yet: macros, typing keys, short typing."),
+        "advanced": _(
+            "Not in use with BiAn yet: Đoán dấu, Cứu dấu and Auto Restore. BiAn has its own list of"
+            " English words to keep."
+        ),
+    }[page]
+
+
+def bian_notes(value_of):
+    """The end of the BiAn page: what else it needs, and what it does not do yet."""
+    lock = ""
+    if value_of("LockWordModifier") == "Disabled":
+        lock = _("To get back the keys you typed, turn on “{}” on the Advanced page.").format(
+            options.on_off_label("Disabled")
+        )
+    missing = _(
+        "Not in use with BiAn yet: macros, short typing, Đoán dấu, Cứu dấu and fixing typos."
+    )
+    return "\n".join(line for line in (lock, missing) if line)
+
+
 def custom_without_keys_line():
     return _("Custom has no keys yet: turn on {} and add keys on its page.").format(
         _name("EnableCustomKeymap")

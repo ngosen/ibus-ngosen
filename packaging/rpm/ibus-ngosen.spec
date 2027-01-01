@@ -7,7 +7,7 @@ Name:           ibus-ngosen
 Version:        1.16.0
 Release:        1%{?dist}
 Summary:        Ngó Sen, a Vietnamese input method for IBus
-License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
+License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND CC-BY-SA-4.0 AND CC0-1.0
 URL:            https://github.com/ngosen/ibus-ngosen
 # Release tarballs carry the ngosen submodule, which GitHub's own archives leave out.
 Source0:        %{url}/releases/download/%{name}-%{version}-1/%{name}-%{version}.tar.gz
@@ -57,7 +57,7 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %ctest
 
 %files -f %{name}.lang
-%license LICENSE ngosen/LICENSES/CC-BY-SA-4.0.txt ngosen/LICENSES/ODC-By-1.0.txt
+%license LICENSE ngosen/LICENSES/CC-BY-SA-4.0.txt ngosen/DATA-CREDITS.md
 %{_libexecdir}/ibus-engine-ngosen
 %{_libexecdir}/ibus-setup-ngosen
 %{_bindir}/ibus-ngosen-check
@@ -75,6 +75,7 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %endif
 %{_datadir}/applications/ibus-setup-ngosen.desktop
 %{_datadir}/metainfo/io.github.ngosen.IBusNgoSen.metainfo.xml
+%{_datadir}/icons/hicolor/scalable/actions/ibus-ngosen-bian-symbolic.svg
 %{_datadir}/icons/hicolor/scalable/apps/ibus-ngosen.svg
 %{_datadir}/icons/hicolor/scalable/apps/io.github.ngosen.IBusNgoSen.svg
 %{_prefix}/lib/environment.d/60-ibus-ngosen.conf

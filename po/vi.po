@@ -2877,3 +2877,150 @@ msgstr "Cài đặt gõ cho từng app"
 #: settings/ngosen_settings/whats_new.py
 msgid "The Per app page sets how you type in each app, its input method and charset included. Changes take effect right away, and you can undo them."
 msgstr "Trang Theo từng app chỉnh cách gõ cho từng app, cả kiểu gõ và bảng mã. Thay đổi có hiệu lực ngay và bạn có thể bấm Hoàn tác."
+
+msgid "Open the BiAn page"
+msgstr "Mở trang Gõ BiAn"
+
+msgid "BiAn typing"
+msgstr "Gõ BiAn"
+
+msgid "Learn BiAn"
+msgstr "Học BiAn"
+
+msgid "Level"
+msgstr "Cấp độ"
+
+msgid "BiAn level"
+msgstr "Cấp độ BiAn"
+
+msgid "Show the keys that can follow"
+msgstr "Khi nào hiện khung gợi ý"
+
+msgid "Remind of the shorter way"
+msgstr "Nhắc cách ngắn hơn"
+
+msgid "Add the tone key a word lacks"
+msgstr "Chữa khi quên phím dấu"
+
+msgid "Write y for i in lý, mỹ, kỹ"
+msgstr "Viết y trong lý, mỹ, kỹ"
+
+msgid "A small box by the cursor. Never in password fields."
+msgstr "Khung nhỏ cạnh con trỏ, cho biết phím gõ tiếp. Không hiện ở ô mật khẩu."
+
+msgid "From level 2, after a word typed the long way, the box shows its shorter one."
+msgstr "Từ cấp 2: gõ một chữ theo cách dài thì khung hiện cách ngắn của chữ đó."
+
+msgid "A word left without the tone key it needs gets the tone it nearly always has."
+msgstr "Chữ bắt buộc có dấu mà quên phím dấu thì được thêm dấu hay gặp nhất."
+
+msgid "On: lis gives lý and liys gives lí. Off: the other way round."
+msgstr "Bật: lis ra lý, liys ra lí. Tắt thì ngược lại."
+
+msgid "1. Every word in full"
+msgstr "1. Gõ đủ"
+
+msgid "2. Short words"
+msgstr "2. Lối tắt"
+
+msgid "3. Combined keys"
+msgstr "3. Phím gộp"
+
+msgid "4. Phrases"
+msgstr "4. Cụm chữ"
+
+msgid "When you pause"
+msgstr "Khi ngập ngừng"
+
+msgid "Always"
+msgstr "Luôn hiện"
+
+msgid "Never"
+msgstr "Tắt"
+
+msgid "Hint box"
+msgstr "Khung gợi ý"
+
+msgid "How it types"
+msgstr "Cách gõ"
+
+msgid "One way to type each word."
+msgstr "Mỗi chữ một cách gõ."
+
+msgid "Adds one key for 151 common words, and Space twice for 24 more. A letter on its own becomes a word: x = 5 gives xem = 5."
+msgstr "Thêm 151 chữ hay gặp gõ một phím và 24 chữ gõ thêm hai lần phím cách. Một chữ cái đứng riêng cũng ra chữ: x = 5 thành xem = 5."
+
+msgid "Adds 9 keys that give the last consonant and the tone at once."
+msgstr "Thêm 9 phím gộp âm cuối và dấu."
+
+msgid "Adds 300 phrases, each ended by a semicolon. In a terminal, commands such as ls; cd change too."
+msgstr "Thêm 300 cụm chữ, kết bằng dấu chấm phẩy. Trong terminal, lệnh như ls; cd cũng bị đổi."
+
+msgid "Learn from the start…"
+msgstr "Học từ đầu…"
+
+msgid "New to BiAn? Learn level 1 first: 32 keys that change meaning, and the five tone keys of Telex."
+msgstr "Mới học thì học cấp 1 trước: 32 phím đổi nghĩa, 5 phím dấu giống Telex."
+
+msgid "Practise sentences…"
+msgstr "Luyện câu…"
+
+msgid "With BiAn on, choose “Dùng bộ gõ của máy” on that page."
+msgstr "Đang bật BiAn thì chọn “Dùng bộ gõ của máy” trên trang đó."
+
+msgid "Look up how to type a word…"
+msgstr "Tra cách gõ một chữ…"
+
+msgid "Lesson for this level…"
+msgstr "Bài học của cấp này…"
+
+msgid "Not in use with BiAn yet: macros, short typing, Đoán dấu, Cứu dấu and fixing typos."
+msgstr "Chưa chạy với BiAn: gõ tắt, Gõ ngắn, Đoán dấu, Cứu dấu và sửa lỗi gõ."
+
+msgid "Not in use with BiAn yet: fixing typos and learning."
+msgstr "Chưa chạy với BiAn: sửa lỗi gõ và học từ chữ bạn gõ."
+
+msgid "Not in use with BiAn yet: macros, typing keys, short typing."
+msgstr "Chưa chạy với BiAn: gõ tắt, phím gõ và Gõ ngắn."
+
+msgid "Not in use with BiAn yet: Đoán dấu, Cứu dấu and Auto Restore. BiAn has its own list of English words to keep."
+msgstr "Chưa chạy với BiAn: Đoán dấu, Cứu dấu và Tự khôi phục. BiAn có danh sách từ tiếng Anh giữ nguyên của riêng nó."
+
+msgid "To get back the keys you typed, turn on “{}” on the Advanced page."
+msgstr "Muốn lấy lại đúng phím vừa gõ, hãy bật “{}” ở trang Nâng cao."
+
+msgid "BiAn, a way to type with fewer keys"
+msgstr "BiAn, kiểu gõ ít phím hơn"
+
+msgid "About a third fewer keys than Telex, but the keys have to be learned. Choose BiAn as the input method: a BiAn page appears with its levels and a link to the lessons."
+msgstr "Gõ ít hơn Telex khoảng một phần ba số phím, nhưng phải học cách gõ mới. Chọn Kiểu gõ là BiAn thì có thêm trang Gõ BiAn để chọn cấp độ và mở bài học."
+
+msgid "Space"
+msgstr "cách"
+
+msgid "Space twice"
+msgstr "cách hai lần"
+
+msgid "First consonants on other keys (the rest keep their letter)"
+msgstr "Phụ âm đầu đổi phím (phím khác giữ nguyên chữ)"
+
+msgid "After {}, vowels"
+msgstr "Sau {}, nguyên âm ghép được"
+
+msgid "After {}, last consonants"
+msgstr "Sau {}, âm cuối ghép được"
+
+msgid "End the word"
+msgstr "Kết chữ"
+
+msgid "Or end the word now"
+msgstr "Hoặc kết chữ ngay"
+
+msgid "Phrases"
+msgstr "Cụm chữ"
+
+msgid "{} is no word: Backspace to fix it, or type on to keep the keys"
+msgstr "{} không ra chữ nào: Backspace để sửa, hoặc gõ tiếp để giữ nguyên phím"
+
+msgid "Not in use with BiAn yet."
+msgstr "Chưa chạy với BiAn."

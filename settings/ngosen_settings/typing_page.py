@@ -6,27 +6,42 @@ fixing typos, learning and a field to test them in."""
 
 from gi.repository import Adw, Gtk
 
-from . import learned, options
+from . import bian_page, learned, options
 from .i18n import N_, _
 from .learned_page import AskedWhenShown
 from .pages import preferences_group, show_status, status_row
 
 
 class TypingPage(AskedWhenShown):
-    """on_tip() runs when the tip is clicked, open_check() when the running line is, and
-    open_learned() when the row of learned words is."""
+    """on_tip() runs when the tip is clicked, open_check() when the running line is,
+    open_learned() when the row of learned words is, and open_bian() when the row under the input
+    method is."""
 
-    def __init__(self, rows, ask, tip=None, on_tip=None, open_check=None, open_learned=None):
+    def __init__(
+        self,
+        rows,
+        ask,
+        tip=None,
+        on_tip=None,
+        open_check=None,
+        open_learned=None,
+        open_bian=None,
+    ):
         self.open_learned = open_learned
         self.learned = learned.Learned(ask)
         self.corrections = learned.Corrections(ask)
         self.pending = None
         self.page = Adw.PreferencesPage(title=_("Typing"), icon_name="input-keyboard-symbolic")
         self._add_header(tip, on_tip, open_check)
+        self.bian_note = bian_page.NoteGroup()
+        self.page.add(self.bian_note.group)
+        self.bian_row = bian_page.typing_row(lambda: open_bian and open_bian())
         for title, names in options.TYPING_GROUPS:
             group = preferences_group(title)
             for key in names:
                 group.add(rows.build(key))
+                if key == "InputMethod":
+                    group.add(self.bian_row)
             if title == options.LEARNING_GROUP:
                 self._add_learned(group)
             self.page.add(group)

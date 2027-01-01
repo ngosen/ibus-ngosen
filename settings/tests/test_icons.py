@@ -32,6 +32,9 @@ ADWAITA_EVERYWHERE = {
 # Shipped inside libadwaita, not the icon theme.
 LIBADWAITA = {"adw-external-link-symbolic"}
 
+# Installed by this package.
+OURS = {"ibus-ngosen-bian-symbolic"}
+
 SOURCES = os.path.join(os.path.dirname(__file__), "..", "ngosen_settings")
 
 
@@ -43,7 +46,7 @@ class IconTest(unittest.TestCase):
                 with open(os.path.join(SOURCES, name), encoding="utf-8") as f:
                     used |= set(re.findall(r"""["']([a-z0-9-]+-symbolic)["']""", f.read()))
         self.assertTrue(used)
-        self.assertEqual(sorted(used - ADWAITA_EVERYWHERE - LIBADWAITA), [])
+        self.assertEqual(sorted(used - ADWAITA_EVERYWHERE - LIBADWAITA - OURS), [])
 
 
 if __name__ == "__main__":

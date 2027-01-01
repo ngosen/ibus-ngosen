@@ -26,7 +26,7 @@ namespace ngosen {
 
         // The two methods most people switch between, as in the fcitx5 edition; the rest stay in
         // the settings window.
-        const std::vector<std::string> MenuInputMethods = {"Telex", "VNI"};
+        const std::vector<std::string> MenuInputMethods = {"Telex", "VNI", "BiAn"};
 
         IBusProperty*                  newItem(const std::string& key, IBusPropType type, const char* label, bool checked = false, IBusPropList* items = nullptr) {
             return ibus_property_new(key.c_str(), type, ibus_text_new_from_string(label), nullptr, nullptr, TRUE, TRUE, checked ? PROP_STATE_CHECKED : PROP_STATE_UNCHECKED, items);

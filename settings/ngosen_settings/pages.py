@@ -131,6 +131,8 @@ class SettingRows:
     def _changed(self, key, value):
         if key == "InputMethod":
             self._show_example()
+        if key in options.VALUE_HINTS:
+            self._show_value_hint(key)
         if self.loading or value is None:
             return
         if value == OTHER_KEYS:
@@ -146,7 +148,7 @@ class SettingRows:
         def on(key):
             needed = options.controllers(key)
             return not needed or any(
-                self.store.values.get(other) == "True" and on(other) for other in needed
+                options.is_on(self.store.values.get(other)) and on(other) for other in needed
             )
 
         for key, row in self.rows.items():
@@ -177,6 +179,10 @@ class SettingRows:
             names = options.VNI_HINTS if vni and key in options.VNI_HINTS else options.HINTS
             show_hint(self.rows[key], key, _(names[key]) if key in names else "", vni)
 
+    def _show_value_hint(self, key):
+        row = self.rows[key]
+        row.set_subtitle(options.value_hint(key, self._choice(key, row)))
+
     def refresh(self):
         self.loading = True
         try:
@@ -198,6 +204,8 @@ class SettingRows:
                 row.set_model(Gtk.StringList.new([label for _value, label in pairs]))
                 row.set_selected([v for v, _label in pairs].index(value))
             self._show_example()
+            for key in options.VALUE_HINTS.keys() & self.rows.keys():
+                self._show_value_hint(key)
             self._apply_depends()
         finally:
             self.loading = False
@@ -229,6 +237,10 @@ def _offer_more(row, key):
     button.connect("clicked", show_all)
     row.more_button = button
     row.add_suffix(button)
+
+
+def open_url(widget, url):
+    Gtk.UriLauncher(uri=url).launch(widget.get_root(), None, None, None)
 
 
 def status_row():
