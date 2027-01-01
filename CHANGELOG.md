@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.16.0-1] — 01/01/2027
+
+Mỗi app có thể có kiểu gõ và bảng mã riêng, chỉnh ở trang **Theo từng app** hoặc mở thẳng từ menu **V**. Dùng lõi
+Ngó Sen `ngosen-1.23.5-1`. Tải gói ở
+[release ibus-ngosen-1.16.0-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.16.0-1).
+
 ### Thêm
 
 - Mỗi app có thể dùng kiểu gõ và bảng mã riêng. Cài bản IBus lần đầu trên máy đã có bản fcitx5 thì các lựa chọn này tự chuyển sang. Nếu đã dùng bản IBus, bấm **Sao lưu** ở bản fcitx5 rồi **Khôi phục** ở bản IBus. (#352)

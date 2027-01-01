@@ -19,7 +19,7 @@ namespace ngosen {
         const char* const Interface = "org.freedesktop.Notifications";
 
         // Names the release, so it changes with each feature release.
-        const char* const NoticeText = "Version 1.15: messages of several lines as macros, and your learned words one by one. "
+        const char* const NoticeText = "Version 1.16: each app can have its own input method and charset, on the new Per app page. "
                                        "See What's new for more.";
 
         struct Notice {

@@ -1265,8 +1265,8 @@ msgid "Capitals after a full stop and at the start of a line are two settings ag
 msgstr "Tự viết hoa đầu câu và Tự viết hoa đầu dòng nay là hai mục riêng. Nếu đã bật viết hoa tự động, cả hai vẫn bật. Chữ đầu giữ nguyên khi app báo đó là ô email."
 
 #: src/ngosen-ibus-announce.cpp
-msgid "Version 1.15: messages of several lines as macros, and your learned words one by one. See What's new for more."
-msgstr "Version 1.15: lưu mẫu tin nhắn nhiều dòng trong gõ tắt, xem và sửa từng chữ đã học. Xem thêm ở trang Có gì mới & mẹo."
+msgid "Version 1.16: each app can have its own input method and charset, on the new Per app page. See What's new for more."
+msgstr "Version 1.16: mỗi app có thể có kiểu gõ và bảng mã riêng, chỉnh ở trang Theo từng app. Xem thêm ở trang Có gì mới & mẹo."
 
 msgid "Macros with symbols"
 msgstr "Gõ tắt có ký hiệu"
