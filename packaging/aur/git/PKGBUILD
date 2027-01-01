@@ -9,7 +9,7 @@ pkgrel=1
 pkgdesc="Ngó Sen, a Vietnamese input method for IBus (development version)"
 arch=('x86_64')
 url="https://github.com/ngosen/ibus-ngosen"
-license=('GPL-3.0-or-later' 'LGPL-2.1-or-later' 'MIT' 'CC-BY-SA-4.0' 'ODC-By-1.0' 'CC0-1.0')
+license=('GPL-3.0-or-later' 'LGPL-2.1-or-later' 'MIT' 'CC-BY-SA-4.0' 'CC0-1.0')
 depends=('ibus' 'python' 'python-gobject' 'gtk4' 'libadwaita' 'hicolor-icon-theme'
          'glibc' 'gcc-libs' 'libxcb' 'wayland')
 makedepends=('git' 'cmake' 'ninja' 'rust')
@@ -50,7 +50,7 @@ package() {
     # bamboo-core, built into the engine, is the MIT part.
     install -Dm644 "ibus-ngosen/ngosen/bamboo-rs/vendor/bamboo-core/LICENSE" \
         "$pkgdir/usr/share/licenses/$pkgname/LICENSE.bamboo-core"
-    # The tables of Đoán dấu, counted in Wikipedia and FineWeb-2.
+    # The word lists and count tables, and the data they were counted in.
     install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "ibus-ngosen/ngosen/LICENSES/CC-BY-SA-4.0.txt" \
-        "ibus-ngosen/ngosen/LICENSES/ODC-By-1.0.txt"
+        "ibus-ngosen/ngosen/DATA-CREDITS.md"
 }
