@@ -551,6 +551,12 @@ namespace ngosen {
     std::string SettingsPaths::appSwitchesFile() const {
         return configDir + "/ngosen-app-switch.conf";
     }
+    std::string SettingsPaths::inputMethodAppsFile() const {
+        return configDir + "/ngosen-input-method-apps.conf";
+    }
+    std::string SettingsPaths::charsetAppsFile() const {
+        return configDir + "/ngosen-charset-apps.conf";
+    }
     std::string SettingsPaths::vimAppsFile() const {
         return configDir + "/ngosen-vim-apps.conf";
     }
@@ -767,6 +773,8 @@ namespace ngosen {
                 {paths.fcitxConfigDir + "/ngosen-custom-keymap.conf", paths.keymapFile()},
                 {paths.fcitxConfigDir + "/ngosen-app-rules.conf", paths.appModesFile()},
                 {paths.fcitxConfigDir + "/ngosen-app-switch.conf", paths.appSwitchesFile()},
+                {paths.fcitxConfigDir + "/ngosen-input-method-apps.conf", paths.inputMethodAppsFile()},
+                {paths.fcitxConfigDir + "/ngosen-charset-apps.conf", paths.charsetAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-vim-apps.conf", paths.vimAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-teencode-apps.conf", paths.teencodeAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-latex-apps.conf", paths.latexAppsFile()},

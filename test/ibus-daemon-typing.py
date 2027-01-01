@@ -500,6 +500,7 @@ class TrayPanel(IBus.PanelService):
     def __init__(self):
         super().__init__(connection=bus.get_connection(), object_path=IBus.PATH_PANEL)
         self.symbols = []
+        self.app_item = None
         self.notices = []
         self.tables = 0
 
@@ -512,6 +513,8 @@ class TrayPanel(IBus.PanelService):
     def do_update_property(self, prop):
         if prop.get_key() == "InputMode":
             self.symbols.append(prop.get_symbol().get_text())
+        if prop.get_key() == "AppSettings":
+            self.app_item = prop.get_visible()
 
     def do_update_auxiliary_text(self, text, visible):
         if visible and text.get_text():
@@ -1006,6 +1009,92 @@ if no_x:
     got = typed_before_app_change("k", lambda app: app.type("o "), True)
     check(got == "ko ", "portal, another app: keys from the earlier app start no macro", got)
 
+    # Each app may have an input method and a charset of its own.
+    editor, calculator = "org.gnome.TextEditor", "org.gnome.Calculator"
+
+    def write_own(name, *choices):
+        rows = [f"[Apps/{i}]\nApp={app}\nValue={own}\n" for i, (app, own) in enumerate(choices)]
+        write_file(
+            os.path.join(config_dir, f"ngosen-{name}-apps.conf"), "\n".join(["[Apps]"] + rows)
+        )
+
+    write_own("input-method", (editor, "VNI"))
+    write_own("charset", (calculator, '"TCVN3 (ABC)"'))
+    portal.focus(editor + ".desktop")
+    app = App("gnome-shell")
+    app.ic.set_capabilities(
+        IBus.Capabilite.FOCUS
+        | IBus.Capabilite.PREEDIT_TEXT
+        | IBus.Capabilite.SURROUNDING_TEXT
+        | IBus.Capabilite.PROPERTY
+    )
+    shown = {}
+    updated = []
+
+    def on_item(_ic, prop):
+        updated.append(prop.get_key())
+        shown[prop.get_key()] = (prop.get_label().get_text(), prop.get_symbol().get_text())
+
+    listen(app.ic, "update-property", on_item)
+    app.type("vie65t ")
+    portal.focus(calculator + ".desktop")
+    app.type("vieetj ")
+    check(app.text == "việt viÖt ", "own typing: each app types its own way", app.text)
+    check(
+        "TCVN3 (ABC) trong app này" in shown.get("OutputCharset", ("",))[0]
+        and shown.get("InputMode", ("", ""))[1] == "V•",
+        "own typing: the menu names the charset of the app",
+        shown,
+    )
+    updated.clear()
+    app.type("vieetj ")
+    check(updated == [], "own typing: the menu is not sent again at each key", updated)
+    app.text = ""
+    app.type("vie")
+    portal.focus(editor + ".desktop")
+    app.type("etj vie65t ")
+    check(app.text == "viÖt việt ", "own typing: a word ends the way it began", app.text)
+    check(
+        "VNI trong app này" in shown.get("InputMethod", ("",))[0]
+        and shown.get("OutputCharset") == ("Bảng mã", "")
+        and shown.get("InputMode", ("", ""))[1] == "V",
+        "own typing: the menu follows the app",
+        shown,
+    )
+    status, apps = ask_engine("OpenApps") or ("", "")
+    check(
+        status == "true" and apps.split("\n")[:2] == [editor, calculator],
+        "own typing: the open apps, the latest first",
+        (status, apps),
+    )
+    # A click where text goes is enough, with nothing typed.
+    app.ic.focus_out()
+    portal.focus("org.gnome.Maps.desktop")
+    app.ic.focus_in()
+    pump(200)
+    _status, apps = ask_engine("OpenApps") or ("", "")
+    check(apps.split("\n")[0] == "org.gnome.Maps", "own typing: an app only clicked in", apps)
+    portal.focus(editor + ".desktop")
+    # The name of this app ends in ".desktop" itself.
+    write_own("input-method", ("org.telegram.desktop", "VNI"))
+    portal.focus("org.telegram.desktop.desktop")
+    app.text = ""
+    app.type("vie65t ")
+    check(app.text == "việt ", "own typing: a name that ends in .desktop", app.text)
+    portal.focus(editor + ".desktop")
+    # The default menu key is a tone in VIQR.
+    write_own("input-method", (editor, "VIQR"))
+    app.text = ""
+    app.type("ma` ")
+    check(app.text == "mà ", "own typing: the menu leaves the app its VIQR tone", app.text)
+    app.close()
+    for name in ("input-method", "charset"):
+        write_own(name)
+    app = App("gnome-shell")
+    app.type("vieetj ")
+    check(app.text == "việt ", "own typing: off the list, the app follows the settings", app.text)
+    app.close()
+
     # The app is named with the underline too.
     set_setting("DirectTyping", "False")
     write_file(
@@ -1088,6 +1177,25 @@ if no_x:
     check(
         tray.symbols[-1:] == ["E"], "tray, GNOME: the menu shows the editor's English", tray.symbols
     )
+    check(
+        tray.app_item
+        and logs_after(
+            lambda: tray.property_activate("AppSettings", IBus.PropState.UNCHECKED) or pump(300),
+            "Open the settings of the app: org.gnome.TextEditor\n",
+        ),
+        "tray, GNOME: the menu opens the settings of the editor",
+        tray.app_item,
+    )
+    portal.focus("ibus-setup-ngosen.desktop")
+    check(
+        logs_after(
+            lambda: tray.property_activate("AppSettings", IBus.PropState.UNCHECKED) or pump(300),
+            "Open the settings of the app: \n",
+        ),
+        "tray, GNOME: a menu left over the settings window adds no app",
+        log_path,
+    )
+    portal.focus("org.gnome.TextEditor.desktop")
     tray.notices, tray.tables = [], 0
     tray.property_activate("InputMode", IBus.PropState.CHECKED)
     pump_until(lambda: app_switch_of("org.gnome.TextEditor") == "Vietnamese=True", 5000)
@@ -3676,8 +3784,10 @@ class PrimaryOwner:
             ("state", ctypes.c_int),
         ]
 
-    def __init__(self, text, parts=None):
-        """parts, if given, are sent one by one (ICCCM INCR), as an owner sends a large selection."""
+    def __init__(self, text, parts=None, focused=False):
+        """parts, if given, are sent one by one (ICCCM INCR), as an owner sends a large selection.
+        focused gives the owning window the keyboard focus, as the app being typed in has."""
+        self.focused = focused
         self.text = text.encode()
         self.parts = [part.encode() for part in parts] if parts else None
         self.asked = 0
@@ -3737,6 +3847,16 @@ class PrimaryOwner:
         primary, utf8 = 1, x.XInternAtom(d, b"UTF8_STRING", 0)
         incr = x.XInternAtom(d, b"INCR", 0)
         sending = None  # (requestor, property, parts left) while a transfer in parts runs
+        if self.focused:
+            x.XMapWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+            x.XSetInputFocus.argtypes = [
+                ctypes.c_void_p,
+                ctypes.c_ulong,
+                ctypes.c_int,
+                ctypes.c_ulong,
+            ]
+            x.XMapWindow(d, window)
+            x.XSetInputFocus(d, window, 2, 0)  # RevertToParent
         x.XSetSelectionOwner(d, primary, window, 0)
         x.XFlush(d)
         ready.set()
@@ -3780,6 +3900,46 @@ def press_convert(app):
     app.key(IBus.KEY_F6, IBus.ModifierType.CONTROL_MASK | IBus.ModifierType.SHIFT_MASK)
     pump(800)
 
+
+if not no_x:
+    set_setting("InputMethod", "Telex")
+    set_setting("DirectTyping", "True")
+    # Chrome on X11 reports no text; the selection its window owns tells which word the key went over.
+    app = App("gtk3-im:google-chrome", surrounding=False)
+    app.type("xin chao xyz")
+    click()
+    app.cursor, app.anchor = 8, 4
+    owner = PrimaryOwner("chao", focused=True)
+    pump(300)
+    app.type("f")
+    check(
+        owner.asked and app.text == "xin chào xyz",
+        "direct, X11 app without text, tone key over a selected word: retoned",
+        (owner.asked, app.text),
+    )
+    app.key(IBus.KEY_Tab)
+    pump(200)
+    check(
+        app.text == "xin f xyz",
+        "direct, X11 app without text, over a selected word: Tab puts the key back",
+        app.text,
+    )
+    app.close()
+    # A click after selecting means the word is no longer selected.
+    app = App("gtk3-im:google-chrome", surrounding=False)
+    app.type("xin chao")
+    owner = PrimaryOwner("chao", focused=True)
+    pump(300)
+    click()
+    app.type("f")
+    check(
+        owner.asked and app.text == "xin chaof",
+        "direct, X11 app without text, a click after selecting: the key stays",
+        (owner.asked, app.text),
+    )
+    app.close()
+    set_setting("DirectTyping", "False")
+    set_setting("InputMethod", "VNI")
 
 # As in fcitx5 the convert key changes the selected text in place with the convert options.
 set_setting("ConvertKey", "Control+Shift+F6")

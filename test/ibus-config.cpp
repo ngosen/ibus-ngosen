@@ -292,9 +292,9 @@ namespace {
     void testModeMenuKeys() {
         IBusSettings settings = defaultSettings();
         settings.showModeVim  = true;
-        check(opensModeMenu(settings, {}, IBUS_KEY_grave, 0), "` opens the menu");
-        check(!opensModeMenu(settings, {}, IBUS_KEY_grave, IBUS_RELEASE_MASK), "its release does not");
-        check(!opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "~ does not open the default menu");
+        check(opensModeMenu(settings, settings.options.inputMethod, {}, IBUS_KEY_grave, 0), "` opens the menu");
+        check(!opensModeMenu(settings, settings.options.inputMethod, {}, IBUS_KEY_grave, IBUS_RELEASE_MASK), "its release does not");
+        check(!opensModeMenu(settings, settings.options.inputMethod, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "~ does not open the default menu");
         check(menuKey(settings, IBUS_KEY_q, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_q, 0).mode == MenuMode::Preedit, "q picks underlined typing");
         check(menuKey(settings, IBUS_KEY_e, 0).mode == MenuMode::Off && menuKey(settings, IBUS_KEY_1, 0).mode == MenuMode::Sen, "e and 1 pick their modes");
         check(menuKey(settings, IBUS_KEY_q, IBUS_CONTROL_MASK).kind == MenuKey::Pass, "Ctrl+q picks nothing and goes to the app");
@@ -309,13 +309,16 @@ namespace {
         }
         check(menuKey(settings, IBUS_KEY_Escape, 0).kind == MenuKey::Close && menuKey(settings, IBUS_KEY_Return, 0).kind == MenuKey::PickCursor, "Esc closes, Enter picks");
         settings.modeMenuKeys = {"Shift+asciitilde"};
-        check(opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK) && !opensModeMenu(settings, {}, IBUS_KEY_grave, 0), "Shift+~ opens the menu instead of `");
+        check(opensModeMenu(settings, settings.options.inputMethod, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK) &&
+                  !opensModeMenu(settings, settings.options.inputMethod, {}, IBUS_KEY_grave, 0),
+              "Shift+~ opens the menu instead of `");
         check(menuKey(settings, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK).kind == MenuKey::TypeMenuKey, "Shift+~ again types ~");
         settings.options.inputMethod = "VIQR";
-        check(!opensModeMenu(settings, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "VIQR keeps ~ for its tone");
+        check(!opensModeMenu(settings, settings.options.inputMethod, {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "VIQR keeps ~ for its tone");
         settings.options.inputMethod = "Telex";
-        check(!opensModeMenu(settings, {{"~", "DauNga"}}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "a custom keymap keeps its keys");
-        check(opensModeMenu(settings, {{"s", "DauSac"}}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "other keymap keys leave the menu alone");
+        check(!opensModeMenu(settings, settings.options.inputMethod, {{"~", "DauNga"}}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "a custom keymap keeps its keys");
+        check(!opensModeMenu(settings, "VIQR", {}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "an app with VIQR of its own keeps ~ too");
+        check(opensModeMenu(settings, settings.options.inputMethod, {{"s", "DauSac"}}, IBUS_KEY_asciitilde, IBUS_SHIFT_MASK), "other keymap keys leave the menu alone");
         check(menuKey(settings, IBUS_KEY_r, 0).kind == MenuKey::Pass, "r picks nothing, since Default Typing is gone");
         check(menuKey(settings, IBUS_KEY_v, 0).kind == MenuKey::Pick && menuKey(settings, IBUS_KEY_v, 0).mode == MenuMode::Vim, "v switches Vim mode, as in fcitx5");
     }
@@ -412,6 +415,24 @@ namespace {
         g_object_ref_sink(combiningMenu);
         check(g_strcmp0(ibus_text_get_text(ibus_property_get_symbol(findItem(combiningMenu, InputModeItem))), "V") == 0, "combining Unicode has no dot");
         g_object_unref(combiningMenu);
+
+        const auto    textOf  = [](IBusText* text) { return std::string(ibus_text_get_text(text)); };
+        IBusPropList* ownMenu = newSettingsMenu(settings, false, {"Telex", "TCVN3 (ABC)"});
+        g_object_ref_sink(ownMenu);
+        check(textOf(ibus_property_get_label(findItem(ownMenu, "InputMethod"))).find("(Telex ") != std::string::npos &&
+                  textOf(ibus_property_get_label(findItem(ownMenu, "OutputCharset"))).find("(TCVN3 (ABC) ") != std::string::npos,
+              "the menu names what the app has of its own");
+        check(isChecked(ownMenu, "InputMethod/VNI") && isChecked(ownMenu, "OutputCharset/Unicode"), "the shared choices, which the menu changes, stay checked");
+        check(textOf(ibus_property_get_symbol(findItem(ownMenu, InputModeItem))) == "V•", "the dot follows the app's own charset");
+        g_object_unref(ownMenu);
+        IBusPropList* sameMenu = newSettingsMenu(settings, false, {"VNI", "Unicode"});
+        IBusPropList* plain    = newSettingsMenu(settings);
+        g_object_ref_sink(sameMenu);
+        g_object_ref_sink(plain);
+        check(textOf(ibus_property_get_label(findItem(sameMenu, "InputMethod"))) == textOf(ibus_property_get_label(findItem(plain, "InputMethod"))),
+              "an app with the shared method adds nothing to the menu");
+        g_object_unref(sameMenu);
+        g_object_unref(plain);
 
         std::string key;
         std::string value;
@@ -526,12 +547,18 @@ namespace {
             parseIni(std::string("InputMethod=VNI\nFreeMarking=False\nShowModeVim=False\nShowModeTeencode=True\nShowModeLatex=True\nLockWordModifier=Alt\n") + DroppedKeys));
         IBusPropList* tray = newSettingsMenu(old);
         g_object_ref_sink(tray);
-        check(topItems(tray) == std::vector<std::string>{InputModeItem, "InputMethod", "OutputCharset", "EnableMacro", SaveTypingLogItem, SettingsWindowItem},
-              "the tray menu has its six items in order");
+        check(topItems(tray) == std::vector<std::string>{InputModeItem, "InputMethod", "OutputCharset", "EnableMacro", SaveTypingLogItem, AppSettingsItem, SettingsWindowItem},
+              "the tray menu has its seven items in order");
         bool allShown = true;
         for (guint i = 0; IBusProperty* item = ibus_prop_list_get(tray, i); ++i)
-            allShown = allShown && ibus_property_get_visible(item);
-        check(allShown, "an item hidden by an older release shows again");
+            allShown = allShown && ibus_property_get_visible(item) == (std::string(ibus_property_get_key(item)) != AppSettingsItem);
+        check(allShown, "an item hidden by an older release shows again, and only the item for an app without a name is hidden");
+        IBusPropList* named = newSettingsMenu(old, false, {}, true);
+        g_object_ref_sink(named);
+        // GNOME Shell updates the item it has with the new one, so showing it must pass that way.
+        IBusProperty* item = findItem(tray, AppSettingsItem);
+        check(ibus_property_update(item, findItem(named, AppSettingsItem)) && ibus_property_get_visible(item), "the item for the app shows once the app has a name");
+        g_object_unref(named);
         g_object_unref(tray);
         std::string key;
         std::string value;
@@ -598,6 +625,8 @@ namespace {
         write(paths.fcitxDataDir + "/vietnamese.cm.dict", "người dùng\n");
         write(paths.fcitxConfigDir + "/ngosen-app-rules.conf", "firefox=5\ncode=0\n");
         write(paths.fcitxConfigDir + "/ngosen-app-switch.conf", FcitxSwitches);
+        write(paths.fcitxConfigDir + "/ngosen-input-method-apps.conf", "[Apps]\n[Apps/0]\nApp=kate\nValue=VNI\n\n");
+        write(paths.fcitxConfigDir + "/ngosen-charset-apps.conf", "[Apps]\n[Apps/0]\nApp=soffice\nValue=\"TCVN3 (ABC)\"\n\n");
         write(paths.fcitxConfigDir + "/ngosen-vim-apps.conf", "kitty\n");
         write(paths.fcitxConfigDir + "/ngosen-teencode-apps.conf", "discord\n");
         write(paths.fcitxConfigDir + "/ngosen-latex-apps.conf", "texstudio\n");
@@ -614,6 +643,8 @@ namespace {
         check(!fs::exists(paths.keymapFile()), "no keymap file without one to copy");
         check(read(paths.appModesFile()) == "firefox=5\ncode=0\n", "the modes picked for each app copied as they are");
         check(read(paths.appSwitchesFile()) == FcitxSwitches, "the language each app was switched to copied as it is");
+        check(read(paths.inputMethodAppsFile()) == "[Apps]\n[Apps/0]\nApp=kate\nValue=VNI\n\n", "the input method of each app copied as it is");
+        check(read(paths.charsetAppsFile()) == "[Apps]\n[Apps/0]\nApp=soffice\nValue=\"TCVN3 (ABC)\"\n\n", "the charset of each app copied as it is");
         check(read(paths.vimAppsFile()) == "kitty\n", "the apps with Vim mode copied as they are");
         check(read(paths.teencodeAppsFile()) == "discord\n", "the apps with teencode copied as they are");
         check(read(paths.latexAppsFile()) == "texstudio\n", "the apps with LaTeX symbols copied as they are");

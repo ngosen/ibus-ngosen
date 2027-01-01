@@ -9,6 +9,7 @@
 #include "ngosen-log.h"
 
 #include <gio/gio.h>
+#include <vector>
 
 namespace ngosen {
 
@@ -18,7 +19,7 @@ namespace ngosen {
         const char* const Interface = "org.freedesktop.Notifications";
 
         // Names the release, so it changes with each feature release.
-        const char* const NoticeText = "Version 1.15: messages of several lines as macros, and your learned words one by one. "
+        const char* const NoticeText = "Version 1.16: each app can have its own input method and charset, on the new Per app page. "
                                        "See What's new for more.";
 
         struct Notice {
@@ -81,15 +82,31 @@ namespace ngosen {
                                    G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, -1, nullptr, onSent, notice);
             return G_SOURCE_REMOVE;
         }
+
+        void openSettings(std::vector<std::string> arguments) {
+            arguments.insert(arguments.begin(), NGOSEN_SETUP_EXEC);
+            std::vector<gchar*> argv;
+            for (auto& argument : arguments)
+                argv.push_back(argument.data());
+            argv.push_back(nullptr);
+            GError* error = nullptr;
+            if (!g_spawn_async(nullptr, argv.data(), nullptr, G_SPAWN_DEFAULT, nullptr, nullptr, nullptr, &error)) {
+                NGOSEN_WARN(std::string("Cannot open the settings window: ") + error->message);
+                g_error_free(error);
+            }
+        }
     } // namespace
 
     void openSettingsPage(const std::string& page) {
-        gchar*  argv[] = {const_cast<gchar*>(NGOSEN_SETUP_EXEC), const_cast<gchar*>("--page"), const_cast<gchar*>(page.c_str()), nullptr}; //NOLINT
-        GError* error  = nullptr;
-        if (!g_spawn_async(nullptr, argv, nullptr, G_SPAWN_DEFAULT, nullptr, nullptr, nullptr, &error)) {
-            NGOSEN_WARN(std::string("Cannot open the settings window: ") + error->message);
-            g_error_free(error);
-        }
+        openSettings({"--page", page});
+    }
+
+    void openAppSettings(const std::string& app) {
+        openSettings({"--page", "per-app", "--app", app});
+    }
+
+    void openSettingsWindow() {
+        openSettings({});
     }
 
     void openWhatsNew() {

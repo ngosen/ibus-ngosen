@@ -15,7 +15,7 @@ OTHER_KEYS = "\0other"
 NAVIGATION = {"Tab", "ISO_Left_Tab", "Return", "KP_Enter", "Escape"}
 
 
-def _whole_value_factory():
+def whole_value_factory():
     """Shows the chosen value in full; libadwaita's label shrinks to "C…" beside a wrapped subtitle."""
     factory = Gtk.SignalListItemFactory()
     factory.connect("setup", lambda _f, item: item.set_child(Gtk.Label(xalign=1)))
@@ -53,7 +53,7 @@ class SettingRows:
             row = Adw.ComboRow()
             # The default factory still draws the popup list, with its check marks.
             row.set_list_factory(row.get_factory())
-            row.set_factory(_whole_value_factory())
+            row.set_factory(whole_value_factory())
             row.connect("notify::selected", lambda r, _p: self._changed(key, self._choice(key, r)))
         if key in options.ON_OFF:
             row.set_title(options.on_off_label(self.store.values.get(key, "")))

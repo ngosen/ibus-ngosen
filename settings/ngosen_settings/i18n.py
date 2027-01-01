@@ -25,6 +25,11 @@ def setup(localedir):
         _translation = gettext.translation(DOMAIN, localedir, languages=["vi"], fallback=True)
 
 
+def vietnamese():
+    """Whether the window shows Vietnamese."""
+    return type(_translation) is not gettext.NullTranslations
+
+
 def _(text):
     return _translation.gettext(text)
 

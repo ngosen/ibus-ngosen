@@ -109,6 +109,9 @@ namespace ngosen {
         // The status and the text that answer one question; "unknown" for one this engine does not know.
         std::pair<std::string, std::string> answerAsk(const std::string& command, const std::string& argument);
 
+        // An app typed or clicked in, for the settings window to offer. Kept in memory only.
+        void noteApp(const std::string& app);
+
         // Writes what Đoán dấu learned and waits for the disk, for the engine about to exit.
         void saveLearnedNow();
         // For the settings window. Đoán dấu's table is "off" (never opened), "loaded" or "missing", with
@@ -150,12 +153,14 @@ namespace ngosen {
         void          applyDiacriticsOptions();
         void          loadOwnWords();
         std::string   extrasBesideTable() const;
+        std::string   openApps() const;
 
         SettingsPaths paths_;
         IBusSettings  settings_;
         // The saved options, with macros allowed in English typing once one is set for it.
         Options                                 options_;
         std::vector<KeymapEntry>                keymap_;
+        std::vector<std::string>                recentApps_; // latest first
         uintptr_t                               dictionary_               = 0;
         uintptr_t                               macroTable_               = 0;
         uintptr_t                               englishMacroTable_        = 0;

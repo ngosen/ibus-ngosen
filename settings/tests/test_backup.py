@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from ngosen_settings import app_lists, backup, ini, keys, learned, my_words
+from ngosen_settings import app_lists, backup, ini, keys, learned, my_words, per_app
 from ngosen_settings.store import Engine, Store, read_text, write_text
 
 from .test_learned import FakeAsk
@@ -135,6 +135,9 @@ class UserFiles:
             paths.app_switches,
             paths.teencode_apps,
             paths.latex_apps,
+            paths.vim_apps,
+            paths.input_method_apps,
+            paths.charset_apps,
             paths.english,
             os.path.join(self.folder, "ngosen-emoji-words.conf"),
             os.path.join(self.folder, "ngosen-emoji-apps.conf"),
@@ -735,10 +738,37 @@ class BackupTest(UserFiles, unittest.TestCase):
         self.restore(fcitx5_backup())
         self.assertEqual(app_lists.parse_apps(read_text(self.paths.latex_apps)), ["texstudio"])
 
+    def test_vim_apps_and_own_typing_round_trip(self):
+        write_text(self.paths.vim_apps, app_lists.apps_text(["kitty"], per_app.VIM_APPS_HEADER))
+        write_text(self.paths.input_method_apps, per_app.choices_text({"kate": "VNI"}))
+        write_text(self.paths.charset_apps, per_app.choices_text({"kate": "TCVN3 (ABC)"}))
+        before = self.files()
+        target = os.path.join(self.home, "out.json")
+        backup.export(self.engine, self.paths, target)
+        exported = backup.load(target)
+        # As the fcitx5 edition lists them, so either edition restores the other's.
+        self.assertEqual(exported["vim_apps"], [{"App": "kitty"}])
+        self.assertEqual(exported["input_method_apps"], [{"App": "kate", "Value": "VNI"}])
+        self.assertEqual(exported["charset_apps"], [{"App": "kate", "Value": "TCVN3 (ABC)"}])
+        for path in (self.paths.vim_apps, self.paths.input_method_apps, self.paths.charset_apps):
+            write_text(path, "")
+        self.restore(exported)
+        for path in (self.paths.vim_apps, self.paths.input_method_apps, self.paths.charset_apps):
+            self.assertEqual(self.files()[path], before[path])
+
+    def test_a_backup_without_own_typing_keeps_it(self):
+        write_text(self.paths.input_method_apps, per_app.choices_text({"kate": "VNI"}))
+        self.restore(fcitx5_backup())
+        text = read_text(self.paths.input_method_apps)
+        self.assertEqual(per_app.choices(text), {"kate": "VNI"})
+
     def test_damaged_app_lists_are_refused(self):
         for name, items in (
             ("teencode_apps", [{"App": 1}]),
             ("latex_apps", [{"App": 1}]),
+            ("vim_apps", [{"App": 1}]),
+            ("input_method_apps", [{"App": "kate", "Value": 1}]),
+            ("charset_apps", "kate"),
         ):
             with self.subTest(name=name):
                 data = fcitx5_backup()
@@ -765,6 +795,9 @@ class BackupTest(UserFiles, unittest.TestCase):
                 "switches",
                 "teencode_apps",
                 "latex_apps",
+                "vim_apps",
+                "input_method_apps",
+                "charset_apps",
                 "dictionary",
                 "dictionary_added",
             ],

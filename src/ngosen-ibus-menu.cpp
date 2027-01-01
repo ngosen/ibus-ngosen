@@ -43,11 +43,20 @@ namespace ngosen {
             return newMarkedItem(toggle.key, _(toggle.label), toggle.isOn(settings));
         }
 
-        IBusProperty* newChoice(const std::string& key, const char* label, const std::vector<std::string>& names, const std::string& current) {
+        IBusProperty* newChoice(const std::string& key, const std::string& label, const std::vector<std::string>& names, const std::string& current) {
             IBusPropList* items = ibus_prop_list_new();
             for (const auto& name : names)
                 ibus_prop_list_append(items, newItem(key + '/' + name, PROP_TYPE_RADIO, name.c_str(), name == current));
-            return newItem(key, PROP_TYPE_MENU, label, false, items);
+            return newItem(key, PROP_TYPE_MENU, label.c_str(), false, items);
+        }
+
+        std::string withOwn(const char* label, const std::string& own, const std::string& shared) {
+            if (own.empty() || own == shared)
+                return label;
+            std::string note = _("{} in this app");
+            if (const size_t at = note.find("{}"); at != std::string::npos)
+                note.replace(at, 2, own);
+            return std::string(label) + " (" + note + ")";
         }
 
         bool contains(const std::vector<std::string>& list, const std::string& value) {
@@ -56,18 +65,23 @@ namespace ngosen {
 
     } // namespace
 
-    IBusPropList* newSettingsMenu(const IBusSettings& settings, bool english) {
+    IBusPropList* newSettingsMenu(const IBusSettings& settings, bool english, const TypingState::OwnTyping& own, bool appNamed) {
         IBusPropList* menu      = ibus_prop_list_new();
         IBusProperty* inputMode = newMarkedItem(InputModeItem, _("Vietnamese"), !english);
         // The top bar shows only text, so a dot stands for the fcitx5 edition's orange dot: text typed in an
         // old charset would come out garbled where Unicode is expected.
-        const bool legacy = settings.options.outputCharset != "Unicode" && settings.options.outputCharset != "Unicode tổ hợp";
+        const Options&     shared  = settings.options;
+        const std::string& charset = own.outputCharset.empty() ? shared.outputCharset : own.outputCharset;
+        const bool         legacy  = charset != "Unicode" && charset != "Unicode tổ hợp";
         ibus_property_set_symbol(inputMode, ibus_text_new_from_static_string(english ? "E" : legacy ? "V•" : "V"));
         ibus_prop_list_append(menu, inputMode);
-        ibus_prop_list_append(menu, newChoice("InputMethod", _("Input Method"), MenuInputMethods, settings.options.inputMethod));
-        ibus_prop_list_append(menu, newChoice("OutputCharset", _("Charset"), charsetNames(), settings.options.outputCharset));
+        ibus_prop_list_append(menu, newChoice("InputMethod", withOwn(_("Input Method"), own.inputMethod, shared.inputMethod), MenuInputMethods, shared.inputMethod));
+        ibus_prop_list_append(menu, newChoice("OutputCharset", withOwn(_("Charset"), own.outputCharset, shared.outputCharset), charsetNames(), shared.outputCharset));
         ibus_prop_list_append(menu, newToggle(Macro, settings));
         ibus_prop_list_append(menu, newItem(SaveTypingLogItem, PROP_TYPE_NORMAL, _("Save typing log")));
+        IBusProperty* appSettings = newItem(AppSettingsItem, PROP_TYPE_NORMAL, _("Settings for this app…"));
+        ibus_property_set_visible(appSettings, appNamed);
+        ibus_prop_list_append(menu, appSettings);
         ibus_prop_list_append(menu, newItem(SettingsWindowItem, PROP_TYPE_NORMAL, _("Settings")));
         return menu;
     }

@@ -17,6 +17,8 @@ namespace ngosen {
 
     // Whether an app is this edition's settings window, by its own id or the desktop file GNOME names it by.
     bool isSettingsWindow(std::string program);
+    // Whether the Per app page can list the app, by the name its settings are kept under.
+    bool canHaveOwnSettings(const std::string& app);
 
     // As fcitx5 finds and reads desktop files, so both editions name an app alike.
     std::vector<std::string>   desktopFiles(const std::string& appId);
