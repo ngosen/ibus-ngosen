@@ -218,9 +218,14 @@ class PerAppList:
             locked = _("Nothing to do while the app types no Vietnamese.")
         elif table == TEENCODE and self.store.values.get(options.TEENCODE_NEEDS) == "False":
             locked = _("Not needed while Auto Restore Invalid Words is off.")
+        elif table == TEENCODE and values.get(METHOD, self._shared_method()) == "BiAn":
+            locked = _("Not in use with BiAn yet.")
         elif table == LATEX and not self._types_unicode(values):
             locked = _("Works only with the Unicode charset.")
         return Switch(table, _(title), _(hint), table in values, locked)
+
+    def _shared_method(self):
+        return self.store.values.get("InputMethod")
 
     def offer(self):
         """The apps typed in since the engine started, this window left out."""

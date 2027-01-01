@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gtk
 
-from . import key_savings, learned, options
+from . import bian_page, key_savings, learned, options
 from .i18n import _
 from .pages import preferences_group
 
@@ -25,6 +25,8 @@ class QuickPage:
         self.savings_group.searchable = False
         self.savings_group.add(self.savings_row)
         self.page.add(self.savings_group)
+        self.bian_note = bian_page.NoteGroup()
+        self.page.add(self.bian_note.group)
         self.macros = add_macros(self.page)
         self.short_typing = None
         for title, keys in options.QUICK_GROUPS:

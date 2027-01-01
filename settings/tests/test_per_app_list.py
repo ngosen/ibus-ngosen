@@ -86,6 +86,14 @@ class PerAppListTest(unittest.TestCase):
         self.give("kate", CHARSET="Unicode")
         self.assertEqual(self.switch(LATEX).locked, "")
 
+    def test_teencode_is_locked_where_bian_types(self):
+        self.give("kate", METHOD="BiAn", VIM=True)
+        self.assertIn("BiAn", self.switch(TEENCODE).locked)
+        self.assertEqual(self.switch(VIM).locked, "")
+        self.values["InputMethod"] = "BiAn"
+        self.give("kate", METHOD="Telex")
+        self.assertEqual(self.switch(TEENCODE).locked, "")
+
     def test_custom_without_keys_says_so(self):
         self.give("kate", METHOD="Custom")
         self.assertIn("no keys yet", self.choice(METHOD).hint)

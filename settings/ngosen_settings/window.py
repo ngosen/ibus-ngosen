@@ -17,6 +17,7 @@ from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402,F401
 from . import (  # noqa: E402
     advanced,
     backup,
+    bian_page,
     brand,
     check_page,
     convert,
@@ -31,6 +32,7 @@ from . import (  # noqa: E402
     options,
     page_status,
     pages,
+    per_app,
     per_app_list,
     per_app_page,
     quick,
@@ -66,6 +68,7 @@ class Window(Adw.ApplicationWindow):
         self.toast = None
         self.check_tab = None
         self.check_badge = None
+        self.bian_listed = False
         sources = sources or check_page.GnomeSources()
         self.rows = pages.SettingRows(
             store, names, self.save, lambda: keys.gnome_chords(*sources.gnome_keys())
@@ -123,7 +126,9 @@ class Window(Adw.ApplicationWindow):
             self.show_tips,
             lambda: self.show_page("check"),
             lambda: self.show_page("learned"),
+            lambda: self.show_page("bian"),
         )
+        self.bian = bian_page.BianPage(store, self.rows)
         self.learned = learned_page.LearnedPage(
             ask, self.say, (self.choose_learned_export, self.choose_learned_import)
         )
@@ -150,6 +155,7 @@ class Window(Adw.ApplicationWindow):
         )
         self.named_pages = {
             "typing": self.typing.page,
+            "bian": self.bian.page,
             "quick": self.quick.page,
             "advanced": self.advanced.page,
             "per-app": self.per_app.page,
@@ -188,6 +194,7 @@ class Window(Adw.ApplicationWindow):
         self.search_pages = [
             self.typing.page,
             self.learned.page,
+            self.bian.page,
             self.quick.page,
             self.advanced.page,
             self.convert.page,
@@ -399,7 +406,29 @@ class Window(Adw.ApplicationWindow):
             return self.list_tabs.get_visible_child()
         return shown
 
+    def _show_bian(self):
+        """Lists the BiAn page while anything types BiAn, and says elsewhere what BiAn leaves out."""
+        value_of = self.store.values.get
+        own_methods = [app.get(per_app.METHOD) for app in self.per_app.list.found.values()]
+        used = page_status.types_bian(value_of, own_methods)
+        index = self.side_pages.index(self.bian.page)
+        self.sidebar.get_row_at_index(index).set_visible(used)
+        self.typing.bian_row.set_visible(value_of("InputMethod") == "BiAn")
+        self.bian.refresh()
+        for name, page in (
+            ("typing", self.typing),
+            ("quick", self.quick),
+            ("advanced", self.advanced),
+        ):
+            page.bian_note.show(page_status.bian_line(value_of, name))
+        if not used and self.shown_page() is self.bian.page:
+            self.stack.set_visible_child(self.typing.page)
+        self.bian_listed = used
+
     def _show_row(self, page, row):
+        # Its settings do nothing before BiAn is chosen.
+        if page is self.bian.page and not self.bian_listed:
+            page, row = self.typing.page, self.rows.rows["InputMethod"]
         self._open_page(page)
         search.focus_when_opened(row)
 
@@ -418,6 +447,8 @@ class Window(Adw.ApplicationWindow):
         elif name in OLD_PAGES:
             page, group = OLD_PAGES[name]
             self._show_row(self.named_pages[page], self.advanced.open_fold(group))
+        elif name == "bian" and not self.bian_listed:
+            self.open_setting("InputMethod")
         elif name in self.named_pages:
             self._open_page(self.named_pages[name])
 
@@ -496,6 +527,7 @@ class Window(Adw.ApplicationWindow):
         self.modes.refresh()
         self.modes.refresh_apps()
         self.convert.refresh()
+        self._show_bian()
         self._show_running()
         # An undo or a restore may change the charset the Check page notes.
         facts = getattr(self.check, "facts", None)
@@ -512,6 +544,7 @@ class Window(Adw.ApplicationWindow):
         self.teencode.refresh()
         self.per_app.refresh()
         self.modes.refresh_apps()
+        self._show_bian()
 
     def save(self, key, value):
         self._write(lambda: self.store.set(key, value), _(options.LABELS[key]))
@@ -527,6 +560,7 @@ class Window(Adw.ApplicationWindow):
             self.convert.refresh()
         self.dictionary.refresh_status()
         self.keymap.refresh_status()
+        self._show_bian()
         if key == "InputMethod":
             self._show_running()
             self.rows.show_method_hints()

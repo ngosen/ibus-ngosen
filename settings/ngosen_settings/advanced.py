@@ -5,7 +5,7 @@
 
 from gi.repository import Adw, Gtk
 
-from . import mode_page, options
+from . import bian_page, mode_page, options
 from .i18n import _
 from .pages import TeencodeGroup, preferences_group
 
@@ -29,6 +29,8 @@ class AdvancedPage:
             icon_name="preferences-other-symbolic",
             description=_(options.ADVANCED_LINE),
         )
+        self.bian_note = bian_page.NoteGroup()
+        self.page.add(self.bian_note.group)
         self.folds = {}
         self.links = {}
         self.modes = None

@@ -61,6 +61,11 @@ class FakeEngine:
             "ChatShorthand": "True",
             "ShortFinals": "False",
             "ShortOnsets": "False",
+            "BiAnLevel": "1",
+            "BiAnHints": "Pause",
+            "BiAnHintShorter": "True",
+            "BiAnMendTone": "True",
+            "BiAnWriteY": "False",
         }
 
 
@@ -320,6 +325,7 @@ class WindowTest(unittest.TestCase):
             self.sidebar_titles(),
             [
                 "Typing",
+                "BiAn typing",
                 "Quick typing",
                 "Advanced",
                 "Per app",
@@ -555,7 +561,7 @@ class WindowTest(unittest.TestCase):
 
     def test_the_keys_to_try_end_the_hint_on_a_line_of_their_own(self):
         rows = self.window.rows.rows
-        self.assertEqual(len(options.EXAMPLES), 16)
+        self.assertEqual(len(options.EXAMPLES), 17)
         for key, keys_to_try in options.EXAMPLES.items():
             with self.subTest(key):
                 self.assertEqual(rows[key].get_subtitle().split("\n")[-1], keys_to_try)

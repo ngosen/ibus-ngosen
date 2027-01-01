@@ -17,6 +17,16 @@ from .i18n import N_, _
 # Newest release first. A release with no entry gets no section.
 FEATURES = [
     {
+        "version": "1.17",
+        "title": N_("BiAn, a way to type with fewer keys"),
+        "how": N_(
+            "About a third fewer keys than Telex, but the keys have to be learned. Choose BiAn as the"
+            " input method: a BiAn page appears with its levels and a link to the lessons."
+        ),
+        "example": "vvtj → việt",
+        "target": ("setting", "InputMethod"),
+    },
+    {
         "version": "1.16",
         "title": N_("Typing settings for each app"),
         "how": N_(
