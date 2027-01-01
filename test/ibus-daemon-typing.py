@@ -622,6 +622,87 @@ def ask_engine(command, argument=""):
 
 
 # Đoán dấu and the chat abbreviations need their tables, which only this run of the test loads.
+if os.environ.get("NGOSEN_TEST_BIAN"):
+    # The box for learners goes to the app, as GNOME Shell takes it.
+    def bian_app(name, **options):
+        app = App(name, **options)
+        app.ic.set_capabilities(
+            IBus.Capabilite.FOCUS
+            | IBus.Capabilite.PREEDIT_TEXT
+            | IBus.Capabilite.SURROUNDING_TEXT
+            | IBus.Capabilite.LOOKUP_TABLE
+            | IBus.Capabilite.AUXILIARY_TEXT
+        )
+        app.box = ""
+        listen(
+            app.ic,
+            "update-auxiliary-text",
+            lambda _ic, text, visible: setattr(app, "box", text.get_text() if visible else ""),
+        )
+        app.ic.connect("hide-auxiliary-text", lambda _ic: setattr(app, "box", ""))
+        return app
+
+    # Underlined, the space after a word waits in the preedit for the next one.
+    def shown(app):
+        return app.text + app.preedit
+
+    set_setting("InputMethod", "BiAn")
+    for direct in ("True", "False"):
+        mode = "Sen" if direct == "True" else "preedit"
+        set_setting("DirectTyping", direct)
+        set_setting("BiAnHints", "Pause")
+        app = bian_app("bian-words-" + mode)
+        app.type("vvtj nam kkg ")
+        check(shown(app) == "việt nam không ", f"BiAn, {mode}: words", shown(app))
+        app.type("v")
+        pump_until(lambda: app.box, 5000)
+        box = app.box
+        check("Sau v, nguyên âm" in box, f"BiAn, {mode}: a pause shows the box", box)
+        check(
+            "[" in box and not any(c < " " and c != "\n" for c in box),
+            f"BiAn, {mode}: keys are marked with characters a panel can draw",
+            box,
+        )
+        app.type("vtj ")
+        check(
+            (app.box, shown(app)) == ("", "việt nam không việt "),
+            f"BiAn, {mode}: the box goes when the word ends",
+            (app.box, shown(app)),
+        )
+        app.close()
+
+        set_setting("BiAnHints", "Always")
+        app = bian_app("bian-box-" + mode)
+        app.type("kkg")
+        check(app.box != "", f"BiAn, {mode}: the box is always there", app.box)
+        app.key(IBus.KEY_Return)
+        pump(200)
+        check(
+            (app.box, app.text, app.passed[-1:]) == ("", "không\n", ["Return"]),
+            f"BiAn, {mode}: Enter ends the word once, reaches the app and hides the box",
+            (app.box, app.text, app.passed),
+        )
+        app.type("v")
+        check(app.box != "", f"BiAn, {mode}: the box comes back", app.box)
+        app.key(IBus.KEY_grave)
+        pump(200)
+        check("nguyên âm" not in app.box, f"BiAn, {mode}: the mode menu has its place", app.box)
+        app.key(IBus.KEY_Escape)
+        pump(200)
+        app.close()
+    set_setting("DirectTyping", "True")
+    app = bian_app("bian-password", purpose=IBus.InputPurpose.PASSWORD)
+    app.type("vvtj ")
+    check((app.text, app.box) == ("vvtj ", ""), "BiAn: a password stays as typed", app.text)
+    app.close()
+    set_setting("BiAnHints", "Off")
+    set_setting("BiAnLevel", "2")
+    app = bian_app("bian-level")
+    app.type("k y  ")
+    check((app.text, app.box) == ("không anh ", ""), "BiAn: level 2, no box", (app.text, app.box))
+    app.close()
+    finish()
+
 if os.environ.get("NGOSEN_TEST_GUESS"):
     # Fixing slipped keys leaves words typed without marks as they are.
     app = App("gedit")

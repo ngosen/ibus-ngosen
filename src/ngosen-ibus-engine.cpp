@@ -632,6 +632,7 @@ namespace {
         // The word ends before the menu, as in the fcitx5 edition.
         session.state->commitBuffer();
         session.state->resetAfterAppCommit(false);
+        session.state->hideBianBox();
         session.menuOpen   = true;
         session.menuCursor = 0;
         // As in fcitx5 the cursor starts on the mode the app types in.
@@ -915,6 +916,9 @@ namespace {
         }
         if (handleModeMenu(engine, *session, keyval, keycode, state))
             return TRUE;
+        // The box for learners is no list to pick from, and Enter takes it away.
+        if (isPlainEnter(keyval, state))
+            session->state->hideBianBox();
         // The word goes out before Enter, so the core has nothing to commit and lets Enter through
         // instead of holding it back and forwarding it, which GNOME 50.0-50.3 drop. With a status line
         // shown, Enter picks from the core's list instead, which needs the word.

@@ -463,7 +463,10 @@ namespace ngosen {
     }
 
     void IBusHost::setStatus(const std::string& text) {
+        // The core marks keys with STX and ETX to have them bold, which IBus cannot ask of a panel.
         status_ = text;
+        std::replace(status_.begin(), status_.end(), '\x02', '[');
+        std::replace(status_.begin(), status_.end(), '\x03', ']');
     }
 
     std::string IBusHost::translate(const char* text) const {

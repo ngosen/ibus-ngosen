@@ -140,6 +140,10 @@ namespace ngosen {
         const char* const LockWordKeyNames[] = {"Disabled", "Shift", "Ctrl", "Alt"};
         // fcitx5 stores the enum by its English label.
         const char* const ToggleScopeNames[] = {"All apps", "Each app"};
+        // In the order of BianHints, named as fcitx5 stores them.
+        const char* const BianHintNames[]  = {"Pause", "Always", "Off"};
+        constexpr int     LowestBianLevel  = 1;
+        constexpr int     HighestBianLevel = 4;
         // In the order of ConvertText's letter case, named as fcitx5 stores them.
         const char* const ConvertCaseNames[] = {"Keep", "UPPER CASE", "lower case", "Sentence case", "Title Case"};
 
@@ -161,6 +165,12 @@ namespace ngosen {
             void choice(const char* key, std::string& out, const std::vector<std::string>& allowed) const {
                 if (const auto* value = find(key); value != nullptr && contains(allowed, *value))
                     out = *value;
+            }
+            // One digit, as fcitx5 saves the small numbers this edition reads.
+            void digit(const char* key, int& out, int lowest, int highest) const {
+                const auto* value = find(key);
+                if (value != nullptr && value->size() == 1 && value->front() >= '0' + lowest && value->front() <= '0' + highest)
+                    out = value->front() - '0';
             }
             template <size_t N>
             void index(const char* key, int& out, const char* const (&names)[N]) const {
@@ -187,6 +197,8 @@ namespace ngosen {
     const std::vector<std::string>& inputMethodNames() {
         static const std::vector<std::string> names = [] {
             auto list = takeNames(GetInputMethodNames());
+            // Typed by the core itself, so the engine does not list it.
+            list.insert(std::find(list.begin(), list.end(), "VNI") + 1, "BiAn");
             list.emplace_back("Custom");
             return list;
         }();
@@ -385,6 +397,13 @@ namespace ngosen {
         read.boolean("DoubleHyphenToEmDash", o.doubleHyphenToEmDash);
         read.boolean("ShortFinals", o.shortFinals);
         read.boolean("ShortOnsets", o.shortOnsets);
+        read.digit("BiAnLevel", o.bianLevel, LowestBianLevel, HighestBianLevel);
+        int bianHints = static_cast<int>(o.bianHints);
+        read.index("BiAnHints", bianHints, BianHintNames);
+        o.bianHints = static_cast<BianHints>(bianHints);
+        read.boolean("BiAnHintShorter", o.bianHintShorter);
+        read.boolean("BiAnMendTone", o.bianMendTone);
+        read.boolean("BiAnWriteY", o.bianWriteY);
         read.text("TimeFormat", o.timeFormat);
         read.text("DateFormat", o.dateFormat);
         read.boolean("ChatShorthand", o.chatShorthand);
@@ -439,6 +458,11 @@ namespace ngosen {
         line("DoubleHyphenToEmDash", boolText(o.doubleHyphenToEmDash));
         line("ShortFinals", boolText(o.shortFinals));
         line("ShortOnsets", boolText(o.shortOnsets));
+        line("BiAnLevel", std::to_string(o.bianLevel));
+        line("BiAnHints", BianHintNames[static_cast<int>(o.bianHints)]);
+        line("BiAnHintShorter", boolText(o.bianHintShorter));
+        line("BiAnMendTone", boolText(o.bianMendTone));
+        line("BiAnWriteY", boolText(o.bianWriteY));
         line("TimeFormat", o.timeFormat);
         line("DateFormat", o.dateFormat);
         line("ChatShorthand", boolText(o.chatShorthand));
@@ -668,6 +692,7 @@ namespace ngosen {
                 "ConvertFrom",       "ConvertTo",           "ConvertCase",          "ConvertStripDiacritics", "ToggleScope", "ChatShorthand",     "ChatShorthandInTerminals",
                 "GuessDiacritics",   "GuessInTerminals",    "LearnDiacritics"};
             later.insert(later.end(), {"ShortFinals", "ShortOnsets", "FixMisspellings", "PreferEnglish", "DropExtraKeys"});
+            later.insert(later.end(), {"BiAnLevel", "BiAnHints", "BiAnHintShorter", "BiAnMendTone", "BiAnWriteY"});
             for (const auto& item : ShownItems)
                 later.push_back(item.first);
             std::string text;
