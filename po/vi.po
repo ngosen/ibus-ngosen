@@ -1326,9 +1326,6 @@ msgstr ""
 "Ngó Sen vừa bung một chữ viết tắt khi chat. Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ. "
 "Xem danh sách hoặc tắt ở trang Gõ nhanh."
 
-msgid "Teencode is off in {}."
-msgstr "Đã tắt teencode trong {}."
-
 #: src/ngosen-ibus-engine.cpp
 msgid "The selected text is the same in both charsets. Check the charsets on the Convert page."
 msgstr "Chữ bôi đen giống nhau ở cả hai bảng mã. Xem lại bảng mã ở trang Chuyển mã."
@@ -1482,8 +1479,8 @@ msgid "One switch for every app"
 msgstr "Một phím chuyển cho mọi app"
 
 #: settings/ngosen_settings/whats_new.py
-msgid "The switch key now changes all apps at once, as in UniKey. Apps set to OFF stay in English; the switch key there opens the ` menu to pick Sen or Preedit. For the old behavior, choose Each app under Switch Applies To on the Advanced page."
-msgstr "Phím chuyển nay đổi mọi app cùng lúc như UniKey. App đặt Tắt vẫn gõ tiếng Anh; bấm phím chuyển tại đó mở menu ` để chọn Gõ Sen hoặc Gạch chân. Muốn dùng như trước, chọn “Từng app” ở “Phím chuyển áp dụng cho” trên trang Nâng cao."
+msgid "The switch key now changes all apps at once, as in UniKey. Apps set to OFF stay in English; the switch key there opens the ` menu to pick Sen or Preedit. For the old behavior, choose Each app under Switch Applies To on the Per app page."
+msgstr "Phím chuyển nay đổi mọi app cùng lúc như UniKey. App đặt Tắt vẫn gõ tiếng Anh; bấm phím chuyển tại đó mở menu ` để chọn Gõ Sen hoặc Gạch chân. Muốn dùng như trước, chọn “Từng app” ở “Phím chuyển áp dụng cho” trên trang Theo từng app."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Drawn-out letters"
@@ -1508,10 +1505,6 @@ msgstr "Lệnh chuyển Anh/Việt cho phím tắt riêng"
 #: settings/ngosen_settings/whats_new.py
 msgid "Bind the ibus-ngosen-toggle command to a desktop shortcut to switch between English and Vietnamese, even when no text field has focus."
 msgstr "Gán lệnh ibus-ngosen-toggle cho một phím tắt của desktop để chuyển Anh/Việt, kể cả khi không có ô nhập nào đang focus."
-
-#: settings/ngosen_settings/system_check.py
-msgid "Most apps expect Unicode. With another charset, terminals and web pages can show stray tone marks or lose letters. Keep it only for an old document or app that needs it; otherwise choose Unicode under Advanced › Output Charset."
-msgstr "Hầu hết app cần Unicode. Với bảng mã khác, terminal và trang web có thể hiện dấu lạc hoặc mất chữ. Chỉ giữ bảng mã này cho văn bản hay app cũ cần nó; còn lại hãy chọn Unicode ở Nâng cao › Bảng mã."
 
 #: settings/ngosen_settings/system_check.py
 msgid "Output charset is {charset}, not Unicode"
@@ -1558,28 +1551,8 @@ msgid "Show teencode"
 msgstr "Hiển thị Teencode"
 
 #: settings/ngosen_settings/pages.py
-msgid "To use teencode, set a mode menu key and turn on “Show teencode” on the Advanced page."
-msgstr "Muốn dùng teencode thì đặt phím mở menu chế độ và bật “Hiển thị Teencode” ở trang Nâng cao."
-
-#: settings/ngosen_settings/pages.py
-msgid "Teencode keeps words like zậy, đag and nhữg instead of restoring the keys typed. In the app you are typing in, press {menu} then t to turn it on or off for that app."
-msgstr "Teencode giữ các chữ như zậy, đag, nhữg thay vì trả về phím đã gõ. Ở app đang gõ, bấm {menu} rồi t để bật hay tắt teencode cho riêng app đó."
-
-#: settings/ngosen_settings/pages.py
 msgid "Teencode"
 msgstr "Teencode"
-
-#: settings/ngosen_settings/pages.py settings/ngosen_settings/emoji.py
-msgid "Turn off"
-msgstr "Tắt"
-
-#: settings/ngosen_settings/pages.py settings/ngosen_settings/emoji.py
-msgid "Not on in any app."
-msgstr "Chưa bật ở app nào."
-
-#: settings/ngosen_settings/pages.py
-msgid "Turn teencode off in {}"
-msgstr "Tắt teencode trong {}"
 
 #: settings/ngosen_settings/options.py
 msgid "Switch Applies To"
@@ -1952,18 +1925,6 @@ msgstr "Hiển thị Ký hiệu LaTeX"
 msgid "LaTeX symbols"
 msgstr "Ký hiệu LaTeX"
 
-#: settings/ngosen_settings/options.py
-msgid "Not in the mode menu while Auto Restore Invalid Words is off."
-msgstr "Không có trong menu chế độ khi “Giữ nguyên từ không phải tiếng Việt” đang tắt."
-
-#: settings/ngosen_settings/mode_page.py
-msgid "On in {}"
-msgstr "Đang bật ở {}"
-
-#: settings/ngosen_settings/mode_page.py
-msgid "On in {} apps"
-msgstr "Đang bật ở {} app"
-
 #: settings/ngosen_settings/whats_new.py
 msgid "Ngó Sen for Windows"
 msgstr "Ngó Sen cho Windows"
@@ -1981,12 +1942,12 @@ msgid "Turn on LaTeX symbols for an app from the ` menu, then type a LaTeX comma
 msgstr "Bật Ký hiệu LaTeX cho app từ menu `, rồi gõ lệnh LaTeX và bấm Space, hoặc đặt lệnh giữa hai dấu $: \\alpha ra α, $\\leq$ ra ≤, \\mathcal{H} ra ℋ và \\tilde{G} ra G̃. Tính năng tắt sẵn để các app dùng viết mã LaTeX giữ nguyên chữ bạn gõ. Tính năng chạy trong các app cho Ngó Sen đọc chữ trong ô."
 
 #: settings/ngosen_settings/whats_new.py
-msgid "Modes in Advanced"
-msgstr "Chế độ trong Nâng cao"
+msgid "The key and extras of the ` menu"
+msgstr "Phím mở và các mục thêm của menu `"
 
 #: settings/ngosen_settings/whats_new.py
-msgid "Open Advanced in Settings to set the key that opens the ` menu and to choose the extras it lists after the typing modes. Each extra is turned on for an app on its own."
-msgstr "Mở trang Nâng cao trong cửa sổ cài đặt để đặt phím mở menu ` và chọn các mục bật thêm hiện trong menu, nằm sau các cách gõ. Mỗi mục được bật riêng cho từng app."
+msgid "Open Per app in Settings to set the key that opens the ` menu and to choose the extras it lists after the typing modes. Each extra is turned on for an app on its own."
+msgstr "Mở trang Theo từng app trong cửa sổ cài đặt để đặt phím mở menu ` và chọn các mục bật thêm hiện trong menu, nằm sau các cách gõ. Mỗi mục được bật riêng cho từng app."
 
 msgid "A dot after V for old charsets"
 msgstr "Chấm sau chữ V khi dùng bảng mã cũ"
@@ -2079,18 +2040,6 @@ msgid "sayings"
 msgstr "ca dao"
 
 #: settings/ngosen_settings/options.py
-msgid "Key t in the mode menu. Words like zậy, đag and nhữg keep their marks in the apps where it is on."
-msgstr "Phím t trong menu chế độ. App nào bật thì các chữ như zậy, đag, nhữg giữ nguyên dấu."
-
-#: settings/ngosen_settings/options.py
-msgid "Key v in the mode menu. For Vim and Vim plugins: commands after Esc go through as typed."
-msgstr "Phím v trong menu chế độ. Dành cho Vim và plugin Vim: lệnh gõ sau Esc giữ nguyên."
-
-#: settings/ngosen_settings/options.py
-msgid "Key l in the mode menu. A LaTeX command and Space give its symbol: \\alpha gives α."
-msgstr "Phím l trong menu chế độ. Gõ lệnh LaTeX rồi dấu cách ra ký hiệu: \\alpha ra α."
-
-#: settings/ngosen_settings/options.py
 msgid "Tap {key} to keep the word as typed"
 msgstr "Phím chốt chữ: nhấp {key}"
 
@@ -2101,10 +2050,6 @@ msgstr "Nâng cao"
 #: settings/ngosen_settings/options.py
 msgid "Fixing words"
 msgstr "Sửa chữ"
-
-#: settings/ngosen_settings/options.py
-msgid "Modes and the ` menu"
-msgstr "Chế độ và menu `"
 
 #: settings/ngosen_settings/options.py
 msgid "Dictionary and keymap"
@@ -2199,20 +2144,8 @@ msgid "Unicode tổ hợp sends tone marks apart from their letters, which termi
 msgstr "Unicode tổ hợp gửi dấu thanh tách khỏi chữ, nên terminal và nhiều app hiện sai. Cứu dấu chỉ chạy với Unicode."
 
 #: settings/ngosen_settings/options.py
-msgid "tôi khong biet becomes tôi không biết. Once a sentence has a word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday typing; do not expect much from whole sentences typed without marks. Never in password fields. With IBus a guessed word cannot be put back with Backspace or Ctrl: delete it and type it again."
-msgstr "tôi khong biet thành tôi không biết. Khi câu đã có chữ bạn gõ có dấu, chữ không dấu vốn đã là một chữ đúng thì giữ nguyên: tôi thay pin vẫn là thay. Chữ đầu câu giữ dấu như bạn gõ. Làm cho việc gõ hằng ngày; đừng trông nhiều vào cả câu gõ không dấu. Không đoán trong ô mật khẩu. Trên IBus, chữ đã đoán không trả lại được bằng Backspace hay Ctrl: xoá chữ đó rồi gõ lại."
-
-#: settings/ngosen_settings/options.py
-msgid "mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it and type it again."
-msgstr "mọi mguoifw ra mọi người. Khi tắt Đoán dấu, chữ bạn gõ không dấu, như mac, không bị thêm dấu. Trên IBus, chữ đã sửa không trả lại được bằng Backspace: xoá chữ đó rồi gõ lại."
-
-#: settings/ngosen_settings/options.py
 msgid "Words you type with marks are kept on this computer so guesses fit how you write. Never sent anywhere."
 msgstr "Chữ có dấu bạn gõ được lưu trên máy này để đoán hợp cách bạn viết. Không gửi đi đâu."
-
-#: settings/ngosen_settings/options.py
-msgid "This goes on while adding marks and fixing typos are off. Never in password fields."
-msgstr "Việc này vẫn chạy khi đang tắt Đoán dấu và Sửa lỗi trượt phím. Không học ô mật khẩu."
 
 #: settings/ngosen_settings/options.py
 msgid "Learn more"
@@ -2293,8 +2226,8 @@ msgid "Fixed top bar and ` menus"
 msgstr "Menu thanh trên cùng và menu ` cố định"
 
 #: settings/ngosen_settings/whats_new.py
-msgid "The top bar menu always shows the same items, as in the fcitx5 edition. The ` menu has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show on the Advanced page."
-msgstr "Menu trên thanh trên cùng luôn có cùng các mục như bản fcitx5. Trong menu `, các phím 1, q và e dùng để chọn chế độ gõ, còn t, v và l dành cho các mục bật thêm mà bạn chọn hiển thị ở trang Nâng cao."
+msgid "The top bar menu always shows the same items, as in the fcitx5 edition. The ` menu has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show on the Per app page."
+msgstr "Menu trên thanh trên cùng luôn có cùng các mục như bản fcitx5. Trong menu `, các phím 1, q và e dùng để chọn chế độ gõ, còn t, v và l dành cho các mục bật thêm mà bạn chọn hiển thị ở trang Theo từng app."
 
 #: settings/ngosen_settings/whats_new.py
 msgid "Backups from Windows"
@@ -2369,10 +2302,6 @@ msgid "Backspace right after the space gives back what you typed. Words you adde
 msgstr "Bấm Backspace ngay sau dấu cách để lấy lại chữ đã gõ. Chữ bạn tự thêm vào từ điển được giữ nguyên."
 
 #: settings/ngosen_settings/options.py
-msgid "Fixes a word whose keys slipped, keeping the marks you typed."
-msgstr "Sửa chữ gõ trượt phím, giữ đúng dấu bạn gõ."
-
-#: settings/ngosen_settings/options.py
 msgid "For chatting in a terminal app, in Gõ Sen."
 msgstr "Cho ai chat trong app terminal, ở kiểu Gõ Sen."
 
@@ -2389,8 +2318,8 @@ msgid "Opens a menu to pick Sen, underlined typing or Off for the app in use."
 msgstr "Mở menu để chọn Gõ Sen, gạch chân hay Tắt cho app đang dùng."
 
 #: settings/ngosen_settings/options.py
-msgid "Press it twice to type the key itself; while typing English it types as usual."
-msgstr "Bấm hai lần để gõ ra chính phím đó; lúc gõ tiếng Anh phím gõ như thường."
+msgid "Press it twice to type the key itself; while typing English it types as usual. OFF keeps the app in English even when other apps type Vietnamese."
+msgstr "Bấm hai lần để gõ ra chính phím đó; lúc gõ tiếng Anh phím gõ như thường. Chọn Tắt thì app đó luôn gõ tiếng Anh, kể cả khi các app khác gõ tiếng Việt."
 
 #: settings/ngosen_settings/options.py
 msgid "Tap the key alone to keep the word as shown, with no restore or macro."
@@ -2885,3 +2814,59 @@ msgstr "Cài đặt gõ cho từng app"
 #: settings/ngosen_settings/whats_new.py
 msgid "The Per app page sets how you type in each app, its input method and charset included. Changes take effect right away, and you can undo them."
 msgstr "Trang Theo từng app chỉnh cách gõ cho từng app, cả kiểu gõ và bảng mã. Thay đổi có hiệu lực ngay và bạn có thể bấm Hoàn tác."
+
+#: settings/ngosen_settings/options.py
+msgid "Not in the menu while {} is off."
+msgstr "Không hiện trong menu khi “{}” đang tắt."
+
+#: settings/ngosen_settings/options.py
+msgid "Mode and charset"
+msgstr "Chế độ và bảng mã"
+
+#: settings/ngosen_settings/options.py
+msgid "Keys"
+msgstr "Phím"
+
+#: settings/ngosen_settings/options.py
+msgid "Also shown in the mode menu"
+msgstr "Hiện thêm trong menu chế độ gõ"
+
+#: settings/ngosen_settings/options.py
+msgid "Turns nothing on by itself. Open the menu in an app to turn one on there."
+msgstr "Chỉ thêm mục vào menu, chưa bật cho app nào. Mở menu trong app để bật cho app đó."
+
+#: settings/ngosen_settings/options.py
+msgid "Key t in the menu. Keeps words like zậy, đag and nhữg."
+msgstr "Phím t trong menu. Giữ chữ như zậy, đag, nhữg."
+
+#: settings/ngosen_settings/options.py
+msgid "Key v in the menu. Commands after Esc go through as typed."
+msgstr "Phím v trong menu. Lệnh sau Esc giữ nguyên như gõ."
+
+#: settings/ngosen_settings/options.py
+msgid "Key l in the menu. \\alpha gives α."
+msgstr "Phím l trong menu. \\alpha ra α."
+
+#: settings/ngosen_settings/options.py
+msgid "Fixes a word whose keys slipped, keeping the marks you typed. Backspace right after a fixed word puts it back as typed."
+msgstr "Sửa chữ gõ trượt phím, giữ đúng dấu bạn gõ. Bấm Backspace ngay sau chữ bị sửa thì trả lại chữ như đã gõ."
+
+#: settings/ngosen_settings/options.py
+msgid "Most apps expect Unicode. With another charset, terminals and web pages can show stray tone marks or lose letters. Keep it only for an old document or app that needs it; otherwise choose Unicode under Advanced › Mode and charset."
+msgstr "Hầu hết app cần Unicode. Với bảng mã khác, terminal và trang web có thể hiện dấu lạc hoặc mất chữ. Chỉ giữ bảng mã này cho văn bản hay app cũ cần nó; còn lại hãy chọn Unicode ở Nâng cao › Chế độ và bảng mã."
+
+#: settings/ngosen_settings/options.py
+msgid "tôi khong biet becomes tôi không biết. Once a sentence has a word you typed with marks, a plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a sentence keeps the marks you typed. Made for everyday typing; do not expect much from whole sentences typed without marks. A word can change again as the next ones come; Backspace right after a word puts it back as typed. Never in password fields."
+msgstr "tôi khong biet thành tôi không biết. Khi câu đã có chữ bạn gõ có dấu, chữ không dấu vốn đã là một chữ đúng thì giữ nguyên: tôi thay pin vẫn là thay. Chữ đầu câu giữ dấu như bạn gõ. Làm cho việc gõ hằng ngày; đừng trông nhiều vào cả câu gõ không dấu. Một chữ có thể đổi tiếp khi gõ các chữ sau; bấm Backspace ngay sau chữ thì trả lại chữ như đã gõ. Không đoán trong ô mật khẩu."
+
+#: settings/ngosen_settings/options.py
+msgid "mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as mac, is given none."
+msgstr "mọi mguoifw ra mọi người. Khi tắt Đoán dấu, chữ bạn gõ không dấu, như mac, không bị thêm dấu."
+
+#: settings/ngosen_settings/options.py
+msgid "This goes on while adding marks and fixing typos are off. A word you put back twice, with Backspace, is then typed as it was. Never in password fields."
+msgstr "Việc này vẫn chạy khi đang tắt Đoán dấu và Sửa lỗi trượt phím. Chữ bạn trả về hai lần bằng Backspace thì từ đó giữ nguyên như đã gõ. Không học ô mật khẩu."
+
+#: settings/ngosen_settings/options.py
+msgid "To keep one as typed, turn off Expand for it in the macro list."
+msgstr "Chữ nào không muốn bung thì tắt Bung ở chữ đó trong bảng gõ tắt."

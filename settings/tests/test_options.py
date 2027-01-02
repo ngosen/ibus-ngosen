@@ -47,7 +47,7 @@ class DependsTest(unittest.TestCase):
             options.CONVERT_GROUPS,
         )
         shown = {key for pages in groups for _title, keys in pages for key in keys}
-        shown |= set(options.CHAT_SHORTHAND_SWITCHES)
+        shown |= {*options.CHAT_SHORTHAND_SWITCHES, *options.MACRO_SWITCHES}
         for key in options.DEPENDS:
             for other in options.controllers(key):
                 self.assertIn(other, shown, key)

@@ -266,35 +266,35 @@ class WindowTest(unittest.TestCase):
         rows["ShowModeLatex"].set_active(True)
         rows["ShowModeLatex"].set_active(False)
         self.assertEqual(self.settings()["ShowModeLatex"], "False")
-        page = self.window.advanced.page
-        for key in ("ModeMenuKey", *options.MODE_SWITCHES):
-            self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
-
-    def test_a_switch_row_names_the_apps_it_is_on_in(self):
-        latex = os.path.join(self.folder, "ngosen-latex-apps.conf")
-        write_text(latex, "texstudio\n")
-        write_text(os.path.join(self.folder, "ngosen-teencode-apps.conf"), "a\nb\nc\nd\n")
-        self.window._refresh_apps()
-        rows = self.window.modes.switch_rows
-        self.assertTrue(rows["ShowModeLatex"].get_subtitle().endswith("\nOn in texstudio"))
-        self.assertTrue(rows["ShowModeTeencode"].get_subtitle().endswith("\nOn in 4 apps"))
-        self.assertTrue(rows["ShowModeVim"].get_subtitle().endswith("\nNot on in any app."))
 
     def test_teencode_left_out_of_the_menu_says_why(self):
-        note = self.window.modes.teencode_note
+        row = self.window.rows.rows["ShowModeTeencode"]
         # FakeEngine leaves Auto Restore off, so teencode is left out.
-        self.assertTrue(note.get_visible())
-        note.button.emit("clicked")
-        self.assertIs(self.window.visible_page(), self.window.advanced.page)
-        self.assertTrue(self.window.advanced.folds[options.FIXING_GROUP].get_expanded())
-        self.settle(lambda: self.window.get_focus() is not None)
-        focus = self.window.get_focus()
-        self.assertTrue(
-            focus.is_ancestor(self.window.rows.rows["AutoNonVnRestore"])
-            or focus is self.window.rows.rows["AutoNonVnRestore"]
-        )
+        self.assertIn("Not in the menu while Auto Restore", row.get_subtitle())
         self.window.save("AutoNonVnRestore", "True")
-        self.assertFalse(note.get_visible())
+        self.assertIn("Key t", row.get_subtitle())
+        self.window.undo()
+        self.assertIn("Not in the menu while Auto Restore", row.get_subtitle())
+
+    def test_search_finds_the_menu_settings_but_no_app_of_the_user(self):
+        write_text(os.path.join(self.folder, "ngosen-vim-apps.conf"), "kitty\n")
+        self.window.per_app.refresh()
+        self.assertIn("kitty", self.window.per_app.app_rows)
+        found = window.search.find(self.window.search_pages, "Vim")
+        self.assertEqual(
+            [(row, page) for _title, row, page in found],
+            [(self.window.rows.rows["ShowModeVim"], self.window.per_app.page)],
+        )
+        self.assertEqual(window.search.find(self.window.search_pages, "kitty"), [])
+
+    def test_the_menu_settings_follow_the_apps_as_in_fcitx5(self):
+        rows, page = self.window.rows.rows, self.window.per_app.page
+        for title, keys in options.PER_APP_GROUPS:
+            for key in keys:
+                group = rows[key].get_ancestor(Adw.PreferencesGroup)
+                self.assertEqual(group.get_title(), title, key)
+                self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
+        self.assertIn("Turns nothing on", group.get_description())
 
     def settle(self, done, seconds=5):
         """Runs the main loop until done() holds, as a group slides open only then."""
@@ -338,7 +338,7 @@ class WindowTest(unittest.TestCase):
             self.assertFalse(fold.get_expanded(), title)
             for key in keys:
                 self.assertIs(rows[key].get_ancestor(Adw.ExpanderRow), fold, key)
-        self.assertEqual(advanced.folds[options.MODE_GROUP].get_subtitle(), "6 settings")
+        self.assertEqual(advanced.folds[options.MODE_GROUP].get_subtitle(), "2 settings")
         self.assertEqual(advanced.folds[options.LISTS_GROUP].get_subtitle(), "2 settings")
         # Đoán dấu leads Fixing words, as in fcitx5.
         self.assertEqual(options.ADVANCED_GROUPS[0][1][0], "GuessDiacritics")
@@ -346,13 +346,11 @@ class WindowTest(unittest.TestCase):
         # The Cứu chữ switch stays where a user who turned it off can turn it back on.
         fixing = advanced.folds[options.FIXING_GROUP]
         self.assertIs(rows["RetypeAfterSwitch"].get_ancestor(Adw.ExpanderRow), fixing)
-        # Teencode per app sits with the mode menu that turns it on.
-        self.assertTrue(self.window.teencode.box.is_ancestor(advanced.folds[options.MODE_GROUP]))
 
     def test_no_folded_group_hides_a_single_setting(self):
         rows, folds = self.window.rows.rows, self.window.advanced.folds
         self.assertNotIn("1 setting", [fold.get_subtitle() for fold in folds.values()])
-        for key in ("OutputCharset", "DoubleHyphenToEmDash", "UiLanguage"):
+        for key in ("DoubleHyphenToEmDash", "UiLanguage"):
             self.assertIsNone(rows[key].get_ancestor(Adw.ExpanderRow), key)
             self.assertEqual(rows[key].get_ancestor(Adw.PreferencesGroup).get_title(), "Other")
 
@@ -394,38 +392,25 @@ class WindowTest(unittest.TestCase):
         self.assertIs(win.visible_page(), win.quick.page)
         self.assertEqual(self.selected_sidebar_title(), "Quick typing")
         self.assertEqual(window.PAGE_ALIASES, {"macros": "quick"})
-        # The Modes page is now a folded group of Advanced, opened for whoever asks for it.
-        win.show_page("typing")
-        win.show_page("modes")
-        self.assertIs(win.visible_page(), win.advanced.page)
-        folds = win.advanced.folds
-        self.assertTrue(folds[options.MODE_GROUP].get_expanded())
-        self.assertFalse(folds[options.FIXING_GROUP].get_expanded())
-        self.assertEqual(window.OLD_PAGES, {"modes": ("advanced", options.MODE_GROUP)})
 
     def test_every_old_page_name_opens_its_new_place(self):
         """Engine notifications, older links and --page still name the pages that went."""
         win, rows = self.window, self.window.rows.rows
-        folds = win.advanced.folds
-        # name: (page shown, sidebar entry, row with the focus or None, group opened or None)
+        # name: (page shown, sidebar entry, row with the focus or None)
         places = {
-            "guessing": (win.typing.page, "Typing", rows["LearnDiacritics"], None),
-            "macros": (win.quick.page, "Quick typing", None, None),
-            "modes": (win.advanced.page, "Advanced", None, options.MODE_GROUP),
-            "per-app": (win.per_app.page, "Per app", None, None),
-            "dictionary": (win.dictionary.page, "Advanced", None, None),
-            "keymap": (win.keymap.page, "Advanced", None, None),
+            "guessing": (win.typing.page, "Typing", rows["LearnDiacritics"]),
+            "macros": (win.quick.page, "Quick typing", None),
+            "modes": (win.per_app.page, "Per app", rows["ModeMenuKey"]),
+            "per-app": (win.per_app.page, "Per app", None),
+            "dictionary": (win.dictionary.page, "Advanced", None),
+            "keymap": (win.keymap.page, "Advanced", None),
         }
-        for name, (page, entry, row, group) in places.items():
+        for name, (page, entry, row) in places.items():
             with self.subTest(name):
                 win.show_page("whats-new")
                 win.show_page(name)
                 self.assertIs(win.visible_page(), page)
                 self.assertEqual(self.selected_sidebar_title(), entry)
-                if group is not None:
-                    self.assertEqual(
-                        [t for t, fold in folds.items() if fold.get_expanded()], [group]
-                    )
                 if row is not None:
                     self.settle(lambda row=row: win.get_focus() is row)
                     self.assertIs(win.get_focus(), row)
@@ -533,6 +518,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(
             sorted(options.MORE),
             [
+                "ChatShorthand",
                 "ChatShorthandInTerminals",
                 "FixTypos",
                 "GuessDiacritics",
@@ -580,7 +566,8 @@ class WindowTest(unittest.TestCase):
         )
         self.assertEqual(
             rows["FixTypos"].get_subtitle(),
-            "Fixes a word whose keys slipped, keeping the marks you typed.\nxem phmi → xem phim",
+            "Fixes a word whose keys slipped, keeping the marks you typed. Backspace right after a"
+            " fixed word puts it back as typed.\nxem phmi → xem phim",
         )
 
     def test_dictionary_and_keymap_say_when_they_are_not_in_use(self):
@@ -787,28 +774,6 @@ class WindowTest(unittest.TestCase):
         typing = [label.get_label() for label in labels(self.window.typing.page)]
         self.assertNotIn("In the fcitx5 edition", typing)
 
-    def test_hints_name_the_page_the_mode_menu_is_on(self):
-        self.assertIn("Advanced page", window.pages.teencode_hint("", "True"))
-
-    def test_teencode_off_in_an_app_and_undo(self):
-        path = os.path.join(self.folder, "ngosen-teencode-apps.conf")
-        write_text(path, "# Apps where Ngó Sen keeps teencode, one per line\ndiscord\n")
-        group = self.window.teencode
-        self.window._refresh_apps()
-        self.assertEqual(group.apps.get_row_at_index(0).get_title(), "discord")
-        self.assertIn("` then t", group.hint.get_label())
-        status = self.window.rows.rows["ShowModeTeencode"].get_ancestor(Adw.ActionRow)
-        self.assertIn("discord", " ".join(label.get_label() for label in labels(status)))
-        group.on_off("discord")
-        self.assertNotIn("discord", read_text(path))
-        # The status line under Show teencode, in the same group, follows the list.
-        self.assertNotIn("discord", " ".join(label.get_label() for label in labels(status)))
-        self.assertEqual(group.apps.get_row_at_index(0).get_title(), "Not on in any app.")
-        self.assertIsNotNone(self.window.toast)
-        self.window.undo()
-        self.assertIn("discord", read_text(path))
-        self.assertEqual(group.apps.get_row_at_index(0).get_title(), "discord")
-
     def test_settings_that_need_a_switch_grey_out(self):
         rows = self.window.rows.rows
         rows["GuessDiacritics"].set_active(False)
@@ -823,6 +788,8 @@ class WindowTest(unittest.TestCase):
         # Undo puts the switch back, and what needs it with it.
         self.window.undo()
         self.assertTrue(rows["ChatShorthandInTerminals"].get_sensitive())
+        rows["EnableMacro"].set_active(False)
+        self.assertFalse(rows["TimeFormat"].get_sensitive())
 
     def test_macros_in_english_and_guessing_in_terminals_are_hidden(self):
         # As in fcitx5: the engine still reads them, and a value saved earlier stays.
@@ -1870,7 +1837,7 @@ class WindowTest(unittest.TestCase):
             self.assertNotIn(key, self.window.rows.rows, key)
 
     def test_the_mode_group_shows_the_menu_key_and_the_switches(self):
-        rows, page = self.window.rows.rows, self.window.advanced.page
+        rows, page = self.window.rows.rows, self.window.per_app.page
         for key in ("ModeMenuKey", "ShowModeTeencode", "ShowModeVim", "ShowModeLatex"):
             self.assertIs(rows[key].get_ancestor(Adw.PreferencesPage), page, key)
         rows["ShowModeVim"].set_active(True)

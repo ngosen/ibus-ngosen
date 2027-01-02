@@ -5,9 +5,9 @@
 
 from gi.repository import Adw, GLib, Gtk
 
-from . import per_app_list, search
+from . import options, per_app_list, search
 from .i18n import _
-from .pages import whole_value_factory
+from .pages import preferences_group, whole_value_factory
 
 ICON = "view-list-symbolic"
 
@@ -140,14 +140,15 @@ class AppRow(Adw.ExpanderRow):
 
 
 class PerAppPage:
-    """show_message(text, undo) shows a toast with Undo when undo is given; on_change() runs after
-    a change, for the pages that list the same apps; open_check() shows the Check my machine page.
+    """The apps with something of their own, then the keys that change an app from the keyboard.
+
+    show_message(text, undo) shows a toast with Undo when undo is given; open_check() shows the
+    Check my machine page.
     """
 
-    def __init__(self, apps, show_message, on_change, open_check):
+    def __init__(self, apps, rows, show_message, open_check):
         self.list = apps
         self.show_message = show_message
-        self.on_change = on_change
         self.open_check = open_check
         self.dialog = None
         # What "Add app…" lists while open, and its rows by app key.
@@ -159,12 +160,22 @@ class PerAppPage:
         self.add_button = Gtk.Button(label=_("Add app…"), valign=Gtk.Align.CENTER)
         self.add_button.connect("clicked", lambda _b: self.show_offer())
         self.group.set_header_suffix(self.add_button)
+        # App names are the user's own entries, not settings to find.
+        self.group.searchable = False
         self.apps_box = _boxed_list()
         self.empty = Adw.ActionRow(use_markup=False, css_classes=["dim-label"], activatable=False)
         self.empty.set_title_lines(0)
         self.apps_box.append(self.empty)
         self.group.add(self.apps_box)
         self.page.add(self.group)
+        for title, keys in options.PER_APP_GROUPS:
+            group = preferences_group(
+                title, _(options.MENU_LINE) if title == options.MENU_GROUP else None
+            )
+            for key in keys:
+                group.add(rows.build(key))
+            self.page.add(group)
+        self.teencode = rows.rows["ShowModeTeencode"]
         self.page.connect("map", lambda _page: self._mapped())
         self.refresh()
 
@@ -188,6 +199,7 @@ class PerAppPage:
         self._show()
 
     def _show(self):
+        self._say_teencode_left_out()
         older = self.list.older
         self.group.set_description(
             per_app_list.older_text() if older else per_app_list.description()
@@ -204,6 +216,13 @@ class PerAppPage:
                 # The empty text is the first row, shown or not.
                 self.apps_box.insert(widget, place + 1)
             widget.update_from(row)
+
+    def _say_teencode_left_out(self):
+        needed = options.TEENCODE_NEEDS
+        hint = _(options.HINTS["ShowModeTeencode"])
+        if self.list.store.values.get(needed) != "True":
+            hint = _(options.TEENCODE_LEFT_OUT).format(_(options.LABELS[needed]))
+        self.teencode.set_subtitle(hint)
 
     def _drop(self, listed):
         root = self.page.get_root()
@@ -313,7 +332,6 @@ class PerAppPage:
         """Runs a change of self.list, then shows and tells what came of it."""
         message, undo = getattr(self.list, action)(*args)
         self._show()
-        self.on_change()
         self.show_message(message, self._undo(undo) if undo else None)
 
     def forget_language(self, key):
@@ -327,7 +345,6 @@ class PerAppPage:
         def take_back():
             message = undo()
             self._show()
-            self.on_change()
             if message:
                 self.show_message(message, None)
 

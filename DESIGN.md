@@ -56,7 +56,7 @@ Vietnamese names are never cut.
 - A long hint shows its first sentences, with a "Tìm hiểu thêm" button that shows the rest in place.
 - Nâng cao, as the fcitx5 edition's Advanced page: groups start folded with their number of
   settings, and search opens the group it finds. Khác, last and not folded, holds what would be
-  groups of one: Bảng mã, Hai gạch nối thành gạch dài and Ngôn ngữ giao diện. Rows in "Từ điển và sơ đồ phím"
+  groups of one: Hai gạch nối thành gạch dài and Ngôn ngữ giao diện. Rows in "Từ điển và sơ đồ phím"
   open the Từ điển & sơ đồ phím tabs, with a back button in the header. Those tabs
   start with a "Chưa có tác dụng" line naming what to turn on while they are not in use.
 - Gõ nhanh, as the fcitx5 edition's Quick typing page: a line with about how many fewer keys the
@@ -73,7 +73,8 @@ Vietnamese names are never cut.
   files, that opens to its mode, input method, charset, switches and what the switch key remembered. The
   window writes the files itself and the engine reads them again, so it works with no engine running. "Thêm
   app…" asks the engine which apps were typed in, in memory only; an older engine, one that does not
-  run and a missing GNOME portal each say what to do. The keys that open the menu stay on Nâng cao.
+  run and a missing GNOME portal each say what to do. Below the apps: the key that opens the menu, what the switch
+  key applies to, and the extras the menu also shows.
 - Có gì mới & mẹo: the newest version, the tips, then the earlier versions folded in one row.
 - Kiểm tra máy: the setup steps, each with a fix where the window can do it, and the report to send or copy,
   as rows so the page fits a narrow window. Only a fix gets the accent colour.

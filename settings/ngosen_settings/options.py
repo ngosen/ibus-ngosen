@@ -41,7 +41,7 @@ CHARSET_KEYS = ("OutputCharset", "ConvertFrom", "ConvertTo")
 MODE_SWITCHES = ("ShowModeTeencode", "ShowModeVim", "ShowModeLatex")
 # The engine leaves teencode out of the mode menu while this is off.
 TEENCODE_NEEDS = "AutoNonVnRestore"
-TEENCODE_LEFT_OUT = N_("Not in the mode menu while Auto Restore Invalid Words is off.")
+TEENCODE_LEFT_OUT = N_("Not in the menu while {} is off.")
 
 
 # Named in their own language, as in fcitx5.
@@ -123,15 +123,9 @@ HINTS = {
     ),
     "ModeMenuKey": N_("Opens a menu to pick Sen, underlined typing or Off for the app in use."),
     "UiLanguage": N_("The top bar menu changes at once, this window the next time it opens."),
-    "ShowModeTeencode": N_(
-        "Key t in the mode menu. Words like zậy, đag and nhữg keep their marks in the apps where it is on."
-    ),
-    "ShowModeVim": N_(
-        "Key v in the mode menu. For Vim and Vim plugins: commands after Esc go through as typed."
-    ),
-    "ShowModeLatex": N_(
-        "Key l in the mode menu. A LaTeX command and Space give its symbol: \\alpha gives α."
-    ),
+    "ShowModeTeencode": N_("Key t in the menu. Keeps words like zậy, đag and nhữg."),
+    "ShowModeVim": N_("Key v in the menu. Commands after Esc go through as typed."),
+    "ShowModeLatex": N_("Key l in the menu. \\alpha gives α."),
     "OutputCharset": N_(
         "Keep Unicode unless an old document or app needs another one, such as TCVN3 (ABC)."
     ),
@@ -179,7 +173,10 @@ HINTS = {
     "FixMisspellings": N_(
         "Backspace right after the space gives back what you typed. Words you added to the dictionary stay."
     ),
-    "FixTypos": N_("Fixes a word whose keys slipped, keeping the marks you typed."),
+    "FixTypos": N_(
+        "Fixes a word whose keys slipped, keeping the marks you typed. Backspace right after a fixed"
+        " word puts it back as typed."
+    ),
     "LearnDiacritics": N_(
         "Words you type with marks are kept on this computer so guesses fit how you write. Never"
         " sent anywhere."
@@ -187,24 +184,24 @@ HINTS = {
 }
 
 # The rest of a hint, shown in place on asking, so the line under a setting stays short, as in
-# fcitx5. Unlike fcitx5, IBus reports the text around the cursor too late for the core to undo a
-# guess or a fix, so Backspace and Ctrl do not put such a word back here.
+# fcitx5. Unlike in fcitx5, Ctrl puts no guess or fix back here; Backspace does.
 MORE = {
     "GuessDiacritics": N_(
         "tôi khong biet becomes tôi không biết. Once a sentence has a word you typed with marks, a"
         " plain word that is a word as it is stays so: tôi thay pin keeps thay. The first word of a"
         " sentence keeps the marks you typed. Made for everyday typing; do not expect much from"
-        " whole sentences typed without marks. Never in password fields. With IBus a guessed word"
-        " cannot be put back with Backspace or Ctrl: delete it and type it again."
+        " whole sentences typed without marks. A word can change again as the next ones come;"
+        " Backspace right after a word puts it back as typed. Never in password fields."
     ),
     "FixTypos": N_(
         "mọi mguoifw becomes mọi người. With Đoán dấu off, a word you typed without marks, such as"
-        " mac, is given none. With IBus a fixed word cannot be put back with Backspace: delete it"
-        " and type it again."
+        " mac, is given none."
     ),
     "LearnDiacritics": N_(
-        "This goes on while adding marks and fixing typos are off. Never in password fields."
+        "This goes on while adding marks and fixing typos are off. A word you put back twice, with"
+        " Backspace, is then typed as it was. Never in password fields."
     ),
+    "ChatShorthand": N_("To keep one as typed, turn off Expand for it in the macro list."),
     "ChatShorthandInTerminals": N_(
         "Commands get them too. Two keys swapped or one too many are fixed when sure."
     ),
@@ -215,7 +212,8 @@ MORE = {
         "Where a word may be English on purpose, Enter retypes and Tab or Esc keeps it."
     ),
     "ModeMenuKey": N_(
-        "Press it twice to type the key itself; while typing English it types as usual."
+        "Press it twice to type the key itself; while typing English it types as usual. OFF keeps"
+        " the app in English even when other apps type Vietnamese."
     ),
     "OutputCharset": N_(
         "Unicode tổ hợp sends tone marks apart from their letters, which terminals and many apps"
@@ -310,7 +308,7 @@ QUICK_GROUPS = [
 ]
 # The Advanced page, as in fcitx5: groups start folded, except Other.
 FIXING_GROUP = N_("Fixing words")
-MODE_GROUP = N_("Modes and the ` menu")
+MODE_GROUP = N_("Mode and charset")
 LISTS_GROUP = N_("Dictionary and keymap")
 # Settings that would each be a group of one, below the folded groups.
 OTHER_GROUP = N_("Other")
@@ -331,17 +329,18 @@ ADVANCED_GROUPS = [
     ),
     (
         MODE_GROUP,
-        [
-            "DirectTyping",
-            "ModeMenuKey",
-            "ToggleScope",
-            "ShowModeTeencode",
-            "ShowModeVim",
-            "ShowModeLatex",
-        ],
+        ["DirectTyping", "OutputCharset"],
     ),
     (LISTS_GROUP, []),
-    (OTHER_GROUP, ["OutputCharset", "DoubleHyphenToEmDash", "UiLanguage"]),
+    (OTHER_GROUP, ["DoubleHyphenToEmDash", "UiLanguage"]),
+]
+# Below the apps on the Per app page, as in fcitx5.
+KEYS_GROUP = N_("Keys")
+MENU_GROUP = N_("Also shown in the mode menu")
+MENU_LINE = N_("Turns nothing on by itself. Open the menu in an app to turn one on there.")
+PER_APP_GROUPS = [
+    (KEYS_GROUP, ["ModeMenuKey", "ToggleScope"]),
+    (MENU_GROUP, list(MODE_SWITCHES)),
 ]
 ADVANCED_LINE = N_("Settings you seldom need. Search finds every one of them.")
 # Rows that open a page of their own, as (page name, button, hint): the lists need the room.
@@ -391,6 +390,8 @@ DEPENDS = {
     "ChatShorthandInTerminals": "ChatShorthand",
     "PreferEnglish": "AutoNonVnRestore",
     "DropExtraKeys": "AutoNonVnRestore",
+    "TimeFormat": "EnableMacro",
+    "DateFormat": "EnableMacro",
 }
 # The mode of apps not set on their own, shown as the fcitx5 edition shows its Mode: (saved value, label, hint).
 TYPING_MODES = [
