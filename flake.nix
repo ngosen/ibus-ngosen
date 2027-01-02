@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # GitHub's archives leave the submodule out. misc/update-nix-core.sh keeps this at its commit.
     ngosen = {
-      url = "github:ngosen/ngosen/4db16bae858bc674fe54fabb9f7f3b0b2541033b";
+      url = "github:ngosen/ngosen/fac09988588ee6da96fa22dc26d68eb558ad11ec";
       flake = false;
     };
   };

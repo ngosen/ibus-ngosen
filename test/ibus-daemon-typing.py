@@ -630,8 +630,8 @@ if os.environ.get("NGOSEN_TEST_GUESS"):
     app.key(IBus.KEY_BackSpace)
     pump(200)
     check(
-        app.text == "toi di hoc xem phim",
-        "fixing: Backspace after the space takes only the space",
+        app.text == "toi di hoc xem phmi",
+        "fixing: Backspace after the space gives back what was typed",
         app.text,
     )
     app.close()
@@ -641,12 +641,18 @@ if os.environ.get("NGOSEN_TEST_GUESS"):
     app = App("gedit")
     app.type("toi di hoc ")
     check(app.text == "toi đi học ", "guess: marks after the first word", app.text)
-    # The core counts IBus's text reports as late, so it takes nothing back that it cannot check.
     app.key(IBus.KEY_BackSpace)
     pump(200)
     check(
-        app.text == "toi đi học", "guess: Backspace after the space takes only the space", app.text
+        app.text == "toi đi hoc",
+        "guess: Backspace after the space gives back what was typed",
+        app.text,
     )
+    app.close()
+
+    app = App("gedit")
+    app.type("nguoif wddi ")
+    check(app.text == "người đi ", "fixing: a tone key typed after the space", app.text)
     app.close()
 
     app = App("gedit")

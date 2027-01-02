@@ -17,6 +17,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - **Gõ Sen** trong ô viết trên trang web như Facebook, mở bằng Chrome: bỏ dấu không còn nháy chữ liên tục, chỉ còn có thể nháy ở một hai lần đầu trong ô. (ngosen/ngosen#1798)
 - Terminal, khi bật **Cả trong terminal, kèm sửa phím gõ nhầm**: tên tệp có chữ tắt ở cuối như `foo.ko` nay giữ nguyên, trước đây ra `foo.không`. (ngosen/ngosen#1806)
 - Terminal, khi bật **Cả trong terminal, kèm sửa phím gõ nhầm**: kiểu gõ VNI nay cũng sửa được hai chữ cái gõ đảo chỗ ở chữ có dấu, như `kha1ch hnag2` ra `khách hàng`. (ngosen/ngosen#1808)
+- Khi bật **Đoán dấu** hoặc **Sửa lỗi gõ**: Ngó Sen vừa đổi một chữ, bấm Backspace ngay sau đó là lấy lại chữ đã gõ. (ngosen/ngosen#1830)
+- Khi bật **Đoán dấu** hoặc **Sửa lỗi gõ**: bấm phím dấu trễ sau dấu cách nay được đưa về đúng chữ, như `nguoif wddi` ra `người đi`. (ngosen/ngosen#1830)
+- **Gõ Sen** trong Firefox và trong vài ô của Chrome: bỏ dấu không còn nháy chữ, và gõ nhanh không còn mất dấu như `tieengs` ra `tiêngs`. (ngosen/ngosen#1822, ngosen/ngosen#1827, ngosen/ngosen#1828)
+- **Gõ Sen** trong Konsole và kitty: bỏ dấu không còn nháy chữ. (ngosen/ngosen#1823)
 
 ## [1.16.0-1] — 01/01/2027
 
