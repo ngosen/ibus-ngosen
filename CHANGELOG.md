@@ -19,6 +19,7 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 - Terminal, khi bật **Cả trong terminal, kèm sửa phím gõ nhầm**: kiểu gõ VNI nay cũng sửa được hai chữ cái gõ đảo chỗ ở chữ có dấu, như `kha1ch hnag2` ra `khách hàng`. (ngosen/ngosen#1808)
 - Khi bật **Đoán dấu** hoặc **Sửa lỗi gõ**: Ngó Sen vừa đổi một chữ, bấm Backspace ngay sau đó là lấy lại chữ đã gõ. (ngosen/ngosen#1830)
 - Khi bật **Đoán dấu** hoặc **Sửa lỗi gõ**: bấm phím dấu trễ sau dấu cách nay được đưa về đúng chữ, như `nguoif wddi` ra `người đi`. (ngosen/ngosen#1830)
+- Hai cách sửa trên chạy cả khi gõ nhanh trong Firefox và trong LibreOffice Writer; ở chế độ gạch chân của Writer, Backspace sau dấu cách không còn để thừa dấu cách. (ngosen/ngosen#1833)
 - **Gõ Sen** trong Firefox và trong vài ô của Chrome: bỏ dấu không còn nháy chữ, và gõ nhanh không còn mất dấu như `tieengs` ra `tiêngs`. (ngosen/ngosen#1822, ngosen/ngosen#1827, ngosen/ngosen#1828)
 - **Gõ Sen** trong Konsole và kitty: bỏ dấu không còn nháy chữ. (ngosen/ngosen#1823)
 
