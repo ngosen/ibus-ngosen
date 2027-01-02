@@ -8,9 +8,13 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Menu `` ` `` trong terminal có mục **Tắt tiếng Việt trong nvim**, theo tên chương trình đang gõ; dấu nhắc lệnh và chương trình khác vẫn gõ tiếng Việt. Muốn bật lại, bấm phím chuyển Anh/Việt ở chương trình đó. (#364)
+
 ### Sửa
 
-- **Gõ Sen** trong ô viết trên trang web như Facebook, mở bằng Chrome: bỏ dấu không còn nháy chữ liên tục, chỉ còn có thể nháy ở lần đầu trong ô. (ngosen/ngosen#1798)
+- **Gõ Sen** trong ô viết trên trang web như Facebook, mở bằng Chrome: bỏ dấu không còn nháy chữ liên tục, chỉ còn có thể nháy ở một hai lần đầu trong ô. (ngosen/ngosen#1798)
 - Terminal, khi bật **Cả trong terminal, kèm sửa phím gõ nhầm**: tên tệp có chữ tắt ở cuối như `foo.ko` nay giữ nguyên, trước đây ra `foo.không`. (ngosen/ngosen#1806)
 - Terminal, khi bật **Cả trong terminal, kèm sửa phím gõ nhầm**: kiểu gõ VNI nay cũng sửa được hai chữ cái gõ đảo chỗ ở chữ có dấu, như `kha1ch hnag2` ra `khách hàng`. (ngosen/ngosen#1808)
 

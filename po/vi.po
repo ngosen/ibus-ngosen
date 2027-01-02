@@ -1280,6 +1280,14 @@ msgstr "Học chữ chạy riêng"
 msgid "With Đoán dấu and Fix mistyped words both off, Ngó Sen keeps the words you type with marks on this computer and leaves everything as typed. This helps it add marks and fix typos more accurately when you turn those settings on. The “Learn from what you type” switch is on the Typing page."
 msgstr "Khi tắt cả Đoán dấu lẫn Sửa lỗi trượt phím, Ngó Sen vẫn lưu chữ có dấu bạn gõ trên máy này và giữ nguyên mọi chữ như bạn gõ. Nhờ vậy, Ngó Sen đoán dấu và sửa chữ gõ sai chính xác hơn khi bạn bật lại hai mục đó. Công tắc “Học từ chữ bạn gõ” nằm ở trang Gõ chữ."
 
+#: src/ngosen-ibus-mode-menu.cpp
+msgid "Turn off Vietnamese in {}"
+msgstr "Tắt tiếng Việt trong {}"
+
+#: src/ngosen-ibus-mode-menu.cpp
+msgid "Type Vietnamese in {} again"
+msgstr "Gõ lại tiếng Việt trong {}"
+
 #: src/ngosen-ibus-engine.cpp
 msgid "Vim mode: on"
 msgstr "Vim mode: bật"

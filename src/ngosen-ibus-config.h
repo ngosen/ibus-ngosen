@@ -105,6 +105,7 @@ namespace ngosen {
         std::string          vimAppsFile() const;
         std::string          teencodeAppsFile() const;
         std::string          latexAppsFile() const;
+        std::string          englishProgramsFile() const;
         std::string          webTerminalAppsFile() const;
         // Marks the import as done, so deleting ngosen.conf brings back the defaults.
         std::string importedMark() const;
