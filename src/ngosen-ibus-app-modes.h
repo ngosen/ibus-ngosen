@@ -123,6 +123,11 @@ namespace ngosen {
     std::unordered_set<std::string> readWebTerminalApps(const std::string& path);
     bool                            writeWebTerminalApps(const std::string& path, const std::unordered_set<std::string>& apps, const FileWriter& write = writeFileAtomically);
 
+    // Terminal programs that get the keys as typed, by the name of their file, which the core matches exactly.
+    constexpr const char* EnglishProgramsHeader = "# Terminal programs that get the keys as typed, one per line";
+    std::set<std::string> readEnglishPrograms(const std::string& path);
+    bool                  writeEnglishPrograms(const std::string& path, const std::set<std::string>& programs, const FileWriter& write = writeFileAtomically);
+
     // Apps picked in the mode menu for a switch kept per app, such as Vim mode.
     class AppList {
       public:

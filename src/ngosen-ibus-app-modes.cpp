@@ -286,17 +286,27 @@ namespace ngosen {
         return text;
     }
 
-    std::unordered_set<std::string> readWebTerminalApps(const std::string& path) {
-        std::unordered_set<std::string> apps;
-        std::string                     text;
+    std::set<std::string> readEnglishPrograms(const std::string& path) {
+        std::set<std::string> programs;
+        std::string           text;
         if (!readFile(path, text))
-            return apps;
+            return programs;
         std::istringstream lines(text);
         for (std::string line; std::getline(lines, line);) {
             if (!line.empty() && line[0] != '#')
-                apps.insert(line);
+                programs.insert(line);
         }
-        return apps;
+        return programs;
+    }
+
+    bool writeEnglishPrograms(const std::string& path, const std::set<std::string>& programs, const FileWriter& write) {
+        return write(path, appListText(EnglishProgramsHeader, programs));
+    }
+
+    std::unordered_set<std::string> readWebTerminalApps(const std::string& path) {
+        // Names kept as they are, like those of programs.
+        const auto names = readEnglishPrograms(path);
+        return {names.begin(), names.end()};
     }
 
     bool writeWebTerminalApps(const std::string& path, const std::unordered_set<std::string>& apps, const FileWriter& write) {

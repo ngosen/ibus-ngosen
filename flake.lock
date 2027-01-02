@@ -3,17 +3,17 @@
     "ngosen": {
       "flake": false,
       "locked": {
-        "lastModified": 1798701403,
-        "narHash": "sha256-LVfCjQZJjyqqjtSFhXrAs6MYG6AjmCdCMF1sPB8k8Vg=",
+        "lastModified": 1798885736,
+        "narHash": "sha256-fH/qO3Odu9P720z9ADjMaK4/D30r0v41AIDPF1mXjv8=",
         "owner": "ngosen",
         "repo": "ngosen",
-        "rev": "0279be1fecf088cf27e6e1ae6e7260b104beb2b3",
+        "rev": "d228801c8ad1a28f5560bc7600260141c75d9824",
         "type": "github"
       },
       "original": {
         "owner": "ngosen",
         "repo": "ngosen",
-        "rev": "0279be1fecf088cf27e6e1ae6e7260b104beb2b3",
+        "rev": "d228801c8ad1a28f5560bc7600260141c75d9824",
         "type": "github"
       }
     },

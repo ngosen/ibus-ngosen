@@ -283,6 +283,7 @@ namespace ngosen {
         loadMacros();
         dictionary_ = openDictionary();
         loadWebTerminalApps(readWebTerminalApps(paths_.webTerminalAppsFile()));
+        setEnglishPrograms(readEnglishPrograms(paths_.englishProgramsFile()));
     }
 
     void IBusResources::loadMacros() {
@@ -300,6 +301,17 @@ namespace ngosen {
         options_                  = settings_.options;
         if (std::any_of(macros.begin(), macros.end(), [](const MacroEntry& macro) { return macro.scope == MacroScope::English; }))
             options_.enableMacroInOffMode = true;
+    }
+
+    void IBusResources::switchProgram(const std::string& program, bool english) {
+        auto programs = englishPrograms();
+        if (english)
+            programs.insert(program);
+        else
+            programs.erase(program);
+        if (!writeEnglishPrograms(paths_.englishProgramsFile(), programs))
+            NGOSEN_WARN("Cannot save the terminal programs kept in English");
+        setEnglishPrograms(std::move(programs));
     }
 
     // Deleting the file makes Ngó Sen learn these apps again.
