@@ -43,13 +43,11 @@ from .learned import Asker  # noqa: E402
 from .store import Engine, Store, read_text  # noqa: E402
 
 APP_ID = "io.github.ngosen.IBusNgoSen"
-# Pages that became a group of another, for --page and for links from older versions.
-OLD_PAGES = {"modes": ("advanced", options.MODE_GROUP)}
 # Pages that became part of another; the engine still opens the macros by this name.
 PAGE_ALIASES = {"macros": "quick"}
 # Pages that went, opened at the setting their name stands for now. The engine's notice about
 # learning opens "guessing".
-OLD_SETTINGS = {"guessing": "LearnDiacritics"}
+OLD_SETTINGS = {"guessing": "LearnDiacritics", "modes": "ModeMenuKey"}
 # A file dialog the user closed; older GTK has no CANCELLED.
 CLOSED_DIALOG = [
     getattr(Gtk.DialogError, name)
@@ -412,9 +410,6 @@ class Window(Adw.ApplicationWindow):
         name = PAGE_ALIASES.get(name, name)
         if name in OLD_SETTINGS:
             self.open_setting(OLD_SETTINGS[name])
-        elif name in OLD_PAGES:
-            page, group = OLD_PAGES[name]
-            self._show_row(self.named_pages[page], self.advanced.open_fold(group))
         elif name in self.named_pages:
             self._open_page(self.named_pages[name])
 

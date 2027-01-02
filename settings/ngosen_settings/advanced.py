@@ -66,9 +66,3 @@ class AdvancedPage:
         row.group_only = True
         self.links[name] = row
         return row
-
-    def open_fold(self, title):
-        """Opens one group, the others closed, as when coming from the old page."""
-        for name, fold in self.folds.items():
-            fold.set_expanded(name == title)
-        return self.folds[title]

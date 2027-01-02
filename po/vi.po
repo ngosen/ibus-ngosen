@@ -1554,14 +1554,6 @@ msgstr "Hiển thị Teencode"
 msgid "Teencode"
 msgstr "Teencode"
 
-#: settings/ngosen_settings/pages.py settings/ngosen_settings/emoji.py
-msgid "Turn off"
-msgstr "Tắt"
-
-#: settings/ngosen_settings/pages.py settings/ngosen_settings/emoji.py
-msgid "Not on in any app."
-msgstr "Chưa bật ở app nào."
-
 #: settings/ngosen_settings/options.py
 msgid "Switch Applies To"
 msgstr "Phím chuyển áp dụng cho"

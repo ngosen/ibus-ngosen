@@ -392,38 +392,25 @@ class WindowTest(unittest.TestCase):
         self.assertIs(win.visible_page(), win.quick.page)
         self.assertEqual(self.selected_sidebar_title(), "Quick typing")
         self.assertEqual(window.PAGE_ALIASES, {"macros": "quick"})
-        # The Modes page is now a folded group of Advanced, opened for whoever asks for it.
-        win.show_page("typing")
-        win.show_page("modes")
-        self.assertIs(win.visible_page(), win.advanced.page)
-        folds = win.advanced.folds
-        self.assertTrue(folds[options.MODE_GROUP].get_expanded())
-        self.assertFalse(folds[options.FIXING_GROUP].get_expanded())
-        self.assertEqual(window.OLD_PAGES, {"modes": ("advanced", options.MODE_GROUP)})
 
     def test_every_old_page_name_opens_its_new_place(self):
         """Engine notifications, older links and --page still name the pages that went."""
         win, rows = self.window, self.window.rows.rows
-        folds = win.advanced.folds
-        # name: (page shown, sidebar entry, row with the focus or None, group opened or None)
+        # name: (page shown, sidebar entry, row with the focus or None)
         places = {
-            "guessing": (win.typing.page, "Typing", rows["LearnDiacritics"], None),
-            "macros": (win.quick.page, "Quick typing", None, None),
-            "modes": (win.advanced.page, "Advanced", None, options.MODE_GROUP),
-            "per-app": (win.per_app.page, "Per app", None, None),
-            "dictionary": (win.dictionary.page, "Advanced", None, None),
-            "keymap": (win.keymap.page, "Advanced", None, None),
+            "guessing": (win.typing.page, "Typing", rows["LearnDiacritics"]),
+            "macros": (win.quick.page, "Quick typing", None),
+            "modes": (win.per_app.page, "Per app", rows["ModeMenuKey"]),
+            "per-app": (win.per_app.page, "Per app", None),
+            "dictionary": (win.dictionary.page, "Advanced", None),
+            "keymap": (win.keymap.page, "Advanced", None),
         }
-        for name, (page, entry, row, group) in places.items():
+        for name, (page, entry, row) in places.items():
             with self.subTest(name):
                 win.show_page("whats-new")
                 win.show_page(name)
                 self.assertIs(win.visible_page(), page)
                 self.assertEqual(self.selected_sidebar_title(), entry)
-                if group is not None:
-                    self.assertEqual(
-                        [t for t, fold in folds.items() if fold.get_expanded()], [group]
-                    )
                 if row is not None:
                     self.settle(lambda row=row: win.get_focus() is row)
                     self.assertIs(win.get_focus(), row)
