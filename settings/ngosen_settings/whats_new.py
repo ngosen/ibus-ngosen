@@ -187,7 +187,7 @@ FEATURES = [
         "how": N_(
             "The top bar menu always shows the same items, as in the fcitx5 edition. The ` menu"
             " has fixed keys: 1, q and e for the typing modes, then t, v and l for the extras you show"
-            " on the Advanced page."
+            " on the Per app page."
         ),
         "example": "",
         "target": ("setting", "ShowModeTeencode"),
@@ -262,9 +262,9 @@ FEATURES = [
     },
     {
         "version": "1.10",
-        "title": N_("Modes in Advanced"),
+        "title": N_("The key and extras of the ` menu"),
         "how": N_(
-            "Open Advanced in Settings to set the key that opens the ` menu and to choose the extras it"
+            "Open Per app in Settings to set the key that opens the ` menu and to choose the extras it"
             " lists after the typing modes. Each extra is turned on for an app on its own."
         ),
         "example": "",
@@ -416,7 +416,7 @@ FEATURES = [
         "how": N_(
             "The switch key now changes all apps at once, as in UniKey. Apps set to OFF stay in "
             "English; the switch key there opens the ` menu to pick Sen or Preedit. For the old "
-            "behavior, choose Each app under Switch Applies To on the Advanced page."
+            "behavior, choose Each app under Switch Applies To on the Per app page."
         ),
         "example": "",
         "target": ("setting", "ToggleScope"),

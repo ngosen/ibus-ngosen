@@ -5,9 +5,9 @@
 
 from gi.repository import Adw, Gtk
 
-from . import mode_page, options
+from . import options
 from .i18n import _
-from .pages import TeencodeGroup, preferences_group
+from .pages import preferences_group
 
 
 class _Fold:
@@ -21,9 +21,9 @@ class _Fold:
 
 
 class AdvancedPage:
-    """open_page(name) shows a page opened from a row here; open_setting(key) shows a setting."""
+    """open_page(name) shows a page opened from a row here."""
 
-    def __init__(self, store, rows, open_page, open_setting, teencode_off):
+    def __init__(self, rows, open_page):
         self.page = Adw.PreferencesPage(
             title=_("Advanced"),
             icon_name="preferences-other-symbolic",
@@ -31,8 +31,6 @@ class AdvancedPage:
         )
         self.folds = {}
         self.links = {}
-        self.modes = None
-        self.teencode = None
         for title, keys in options.ADVANCED_GROUPS:
             if title == options.OTHER_GROUP:
                 group = preferences_group(title)
@@ -50,18 +48,13 @@ class AdvancedPage:
             fold.folds = True
             self.folds[title] = fold
             holder = _Fold(fold)
-            if title == options.MODE_GROUP:
-                self.modes = mode_page.ModeRows(store, rows, open_setting, holder)
-                self.teencode = TeencodeGroup(store, teencode_off, holder)
-            else:
-                for key in keys:
-                    holder.add(rows.build(key))
+            for key in keys:
+                holder.add(rows.build(key))
             for name, label, hint in links:
                 holder.add(self._link(name, label, hint, open_page))
             group = Adw.PreferencesGroup()
             group.add(fold)
             self.page.add(group)
-        self.page.connect("map", lambda _page: self.modes.refresh_apps())
 
     def _link(self, name, label, hint, open_page):
         row = Adw.ActionRow(

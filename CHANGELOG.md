@@ -12,6 +12,10 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 - Menu `` ` `` trong terminal có mục **Tắt tiếng Việt trong nvim**, theo tên chương trình đang gõ; dấu nhắc lệnh và chương trình khác vẫn gõ tiếng Việt. Muốn bật lại, bấm phím chuyển Anh/Việt ở chương trình đó. (#364)
 
+### Thay đổi
+
+- Cửa sổ cài đặt: phím mở menu `` ` ``, **Phím chuyển áp dụng cho** và ba công tắc **Hiển thị Teencode**, **Hiển thị Vim mode**, **Hiển thị Ký hiệu LaTeX** nay nằm cuối trang **Theo từng app**, như bản fcitx5. Cài đặt của bạn giữ nguyên. (#365)
+
 ### Sửa
 
 - **Gõ Sen** trong ô viết trên trang web như Facebook, mở bằng Chrome: bỏ dấu không còn nháy chữ liên tục, chỉ còn có thể nháy ở một hai lần đầu trong ô. (ngosen/ngosen#1798)
