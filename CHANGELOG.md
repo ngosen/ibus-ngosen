@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+## [1.16.1-1] — 02/01/2027
+
+Ngó Sen vừa sửa hay đoán dấu một chữ, bấm Backspace là lấy lại chữ đã gõ; bỏ dấu không còn nháy chữ trong Firefox,
+Konsole và kitty. Dùng lõi Ngó Sen `ngosen-1.23.7-1`. Tải gói ở
+[release ibus-ngosen-1.16.1-1](https://github.com/ngosen/ibus-ngosen/releases/tag/ibus-ngosen-1.16.1-1).
+
 ### Thêm
 
 - Menu `` ` `` trong terminal có mục **Tắt tiếng Việt trong nvim**, theo tên chương trình đang gõ; dấu nhắc lệnh và chương trình khác vẫn gõ tiếng Việt. Muốn bật lại, bấm phím chuyển Anh/Việt ở chương trình đó. (#364)

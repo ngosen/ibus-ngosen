@@ -1,3 +1,15 @@
+ibus-ngosen (1.16.1-1) unstable; urgency=medium
+
+  * The ` menu in a terminal turns Vietnamese off for one program.
+  * The mode menu settings sit on the Per app page, as in fcitx5.
+  * Backspace right after a guessed or fixed word gives back what was
+    typed.
+  * A tone key pressed after the space goes to the word it belongs to.
+  * No more flicker in Firefox, Konsole, kitty and Facebook in Chrome.
+  * Core ngosen-1.23.7-1.
+
+ -- Nguyen Phi <nguyenphidt@gmail.com>  Sat, 02 Jan 2027 18:00:00 +0700
+
 ibus-ngosen (1.16.0-1) unstable; urgency=medium
 
   * Each app can have its own input method and charset.
