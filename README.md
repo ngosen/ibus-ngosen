@@ -53,6 +53,7 @@ Cửa sổ cài đặt theo giao diện sáng/tối của máy, lưu thay đổi
 - **Cứu chữ:** quên bật tiếng Việt mà gõ `vieetj`? Chuyển sang tiếng Việt, Cứu chữ sẽ sửa thành `việt`; nhấn `Tab` hoặc `Esc` để lấy lại chữ gốc.
 - **Cứu dấu:** ở chế độ Gõ Sen, bấm chuột ngay sau một từ rồi gõ phím dấu thanh để thêm, đổi hoặc bỏ dấu. Trên app X11, có thể bôi đen chữ rồi gõ phím dấu.
 - **Vim mode riêng cho từng app:** bật/tắt nhanh trong menu `` ` `` (tiện cho nvim và các app dùng phím Vim).
+- **Tắt tiếng Việt cho một chương trình trong terminal:** trong `nvim`, gõ vài phím rồi bấm `` ` `` và chọn **Tắt tiếng Việt trong nvim (p)**. Từ đó `nvim` nhận phím đúng như bạn gõ, còn dấu nhắc lệnh và chương trình khác trong cùng cửa sổ vẫn gõ tiếng Việt. Muốn bật lại, ở `nvim` bấm phím chuyển Anh/Việt rồi chọn **Gõ lại tiếng Việt trong nvim**. Ngó Sen không nhận ra chương trình chạy qua SSH.
 - **Cài đặt gõ cho từng app:** trong trang **Theo từng app**, bạn chọn riêng chế độ gõ, kiểu gõ, bảng mã, Teencode, Vim mode và ký hiệu LaTeX cho mỗi app. Menu **V** trên thanh trên cùng ghi rõ khi app đang dùng có kiểu gõ hoặc bảng mã riêng, và có mục **Chỉnh riêng cho app này…** để mở thẳng phần của app đó.
 - **Lệnh và đường dẫn:** từ bắt đầu bằng `/` được giữ nguyên (`/cost`, `cd /usr/share`).
 - **Chuyển mã:** bôi đen chữ bảng mã cũ (TCVN3, VNI…) rồi bấm phím tắt để đổi sang Unicode hoặc bảng mã khác ngay tại chỗ (có thể đổi hoa/thường và bỏ dấu). Cấu hình và ô dán chuyển trực tiếp nằm ở trang **Chuyển mã**. Hoạt động trong app GTK và Firefox; LibreOffice thì chỉ trên X11.

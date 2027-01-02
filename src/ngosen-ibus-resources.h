@@ -109,6 +109,9 @@ namespace ngosen {
         // The status and the text that answer one question; "unknown" for one this engine does not know.
         std::pair<std::string, std::string> answerAsk(const std::string& command, const std::string& argument);
 
+        // Keeps a terminal program in English, or gives it Vietnamese again, and saves that.
+        void switchProgram(const std::string& program, bool english);
+
         // An app typed or clicked in, for the settings window to offer. Kept in memory only.
         void noteApp(const std::string& app);
 

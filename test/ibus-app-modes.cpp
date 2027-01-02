@@ -150,6 +150,13 @@ namespace {
         check(!failing.set("code", true) && !failing.has("code"), "a failed write changes nothing");
     }
 
+    void testEnglishPrograms(const fs::path& root) {
+        const std::string path = (root / "ngosen-english-programs.conf").string();
+        check(readEnglishPrograms(path).empty(), "no file, no program kept in English");
+        const std::set<std::string> programs{"nvim", "tool.desktop", "gnome-shell"};
+        check(writeEnglishPrograms(path, programs) && readEnglishPrograms(path) == programs, "program names come back as they were, unlike app names");
+    }
+
     void testChoiceFile(const fs::path& root) {
         const std::string  written = "[Apps]\n[Apps/0]\nApp=org.kde.kate.desktop\nValue=VNI\n\n[Apps/1]\nApp=soffice\nValue=\"TCVN3 (ABC)\"\n\n"
                                      "[Apps/2]\nApp=gnome-shell\nValue=VNI\n[Apps/3]\nApp=empty\n[Apps/5]\nApp=late\nValue=VNI\n";
@@ -194,6 +201,7 @@ int main() {
     testSwitchFormat();
     testSwitchFile(root);
     testVimFile(root);
+    testEnglishPrograms(root);
     testChoiceFile(root);
     testWebTerminalFile(root);
     fs::remove_all(root);

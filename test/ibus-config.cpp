@@ -267,6 +267,12 @@ namespace {
         settings.showModeLatex = false;
         check(!hasMode(settings, M::Latex) && menuKey(settings, IBUS_KEY_l, 0).kind == MenuKey::Pass, "the LaTeX item can be hidden");
         check(menuKey(settings, IBUS_KEY_l, 0, {false, false, true}).mode == M::Latex, "l still turns LaTeX symbols off in an app that has them on");
+        MenuSwitches inEditor;
+        inEditor.program = EngineResources::ProgramTyped{"nvim", false};
+        check(labelOf(modeMenuItems(settings, inEditor), M::Program) == "Turn off Vietnamese in nvim", "the program item names the terminal program");
+        check(menuKey(settings, IBUS_KEY_p, 0, inEditor).mode == M::Program && menuKey(settings, IBUS_KEY_p, 0).kind == MenuKey::Pass, "p picks it, only where a program is known");
+        inEditor.program->english = true;
+        check(labelOf(modeMenuItems(settings, inEditor), M::Program) == "Type Vietnamese in nvim again", "and gives a program kept in English Vietnamese again");
         IBusLookupTable* table = newModeMenuTable(modeMenuItems(settings), 0);
         check(std::string(ibus_text_get_text(ibus_lookup_table_get_label(table, 2))) == "e.", "each item shows its key");
         g_object_unref(g_object_ref_sink(table));
@@ -630,6 +636,7 @@ namespace {
         write(paths.fcitxConfigDir + "/ngosen-vim-apps.conf", "kitty\n");
         write(paths.fcitxConfigDir + "/ngosen-teencode-apps.conf", "discord\n");
         write(paths.fcitxConfigDir + "/ngosen-latex-apps.conf", "texstudio\n");
+        write(paths.fcitxConfigDir + "/ngosen-english-programs.conf", "nvim\n");
         write(paths.fcitxConfigDir + "/ngosen-web-terminal-apps.conf", "orca\n");
         write(paths.fcitxConfigDir + "/ngosen-emoji-off-apps.conf", "kate\n");
         check(prepareSettings(paths), "import succeeds");
@@ -648,6 +655,7 @@ namespace {
         check(read(paths.vimAppsFile()) == "kitty\n", "the apps with Vim mode copied as they are");
         check(read(paths.teencodeAppsFile()) == "discord\n", "the apps with teencode copied as they are");
         check(read(paths.latexAppsFile()) == "texstudio\n", "the apps with LaTeX symbols copied as they are");
+        check(read(paths.englishProgramsFile()) == "nvim\n", "the terminal programs kept in English copied as they are");
         check(read(paths.webTerminalAppsFile()) == "orca\n", "the apps with an xterm.js terminal copied as they are");
         // fcitx5 no longer reads its list of apps with emoji turned off, so neither does this edition.
         check(!fs::exists(paths.configDir + "/ngosen-emoji-off-apps.conf"), "the old list of apps without emoji not copied");
