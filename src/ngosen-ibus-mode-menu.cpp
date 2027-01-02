@@ -48,9 +48,17 @@ namespace ngosen {
                 case IBUS_KEY_e:
                 case IBUS_KEY_t:
                 case IBUS_KEY_v:
-                case IBUS_KEY_l: return true;
+                case IBUS_KEY_l:
+                case IBUS_KEY_p: return true;
                 default: return false;
             }
+        }
+
+        std::string programLabel(const EngineResources::ProgramTyped& program) {
+            std::string label = program.english ? _("Type Vietnamese in {} again") : _("Turn off Vietnamese in {}");
+            if (const size_t at = label.find("{}"); at != std::string::npos)
+                label.replace(at, 2, program.name);
+            return label;
         }
 
         // The menu key when it is one key without modifiers, which is the only kind a press can type.
@@ -77,6 +85,8 @@ namespace ngosen {
             items.push_back({MenuMode::Vim, on.vim ? _("Vim mode: on") : _("Vim mode: off"), IBUS_KEY_v});
         if (settings.showModeLatex || on.latex)
             items.push_back({MenuMode::Latex, on.latex ? _("LaTeX symbols: on") : _("LaTeX symbols: off"), IBUS_KEY_l});
+        if (on.program)
+            items.push_back({MenuMode::Program, programLabel(*on.program), IBUS_KEY_p});
         return items;
     }
 

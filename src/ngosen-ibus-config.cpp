@@ -566,6 +566,10 @@ namespace ngosen {
     std::string SettingsPaths::latexAppsFile() const {
         return configDir + "/ngosen-latex-apps.conf";
     }
+    std::string SettingsPaths::englishProgramsFile() const {
+        return configDir + "/ngosen-english-programs.conf";
+    }
+
     std::string SettingsPaths::webTerminalAppsFile() const {
         return configDir + "/ngosen-web-terminal-apps.conf";
     }
@@ -778,6 +782,7 @@ namespace ngosen {
                 {paths.fcitxConfigDir + "/ngosen-vim-apps.conf", paths.vimAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-teencode-apps.conf", paths.teencodeAppsFile()},
                 {paths.fcitxConfigDir + "/ngosen-latex-apps.conf", paths.latexAppsFile()},
+                {paths.fcitxConfigDir + "/ngosen-english-programs.conf", paths.englishProgramsFile()},
                 {paths.fcitxConfigDir + "/ngosen-web-terminal-apps.conf", paths.webTerminalAppsFile()},
             };
             for (const auto& [from, to] : copies) {

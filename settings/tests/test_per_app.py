@@ -153,16 +153,3 @@ class PerAppTest(unittest.TestCase):
         with self.assertRaises(OSError):
             per_app.remove(self.folder, per_app.TEENCODE, "code")
         self.assertTrue(os.path.isdir(path))
-
-
-class StoreListTest(unittest.TestCase):
-    def test_turning_an_app_off_never_writes_an_unreadable_list(self):
-        folder = tempfile.mkdtemp()
-        engine = type(
-            "E", (), {"settings": lambda s: {}, "dictionary_paths": lambda s: ("/none", "/none")}
-        )()
-        data = store.Store(engine, folder)
-        os.mkdir(data.teencode_apps_file)
-        with self.assertRaises(OSError):
-            data.teencode_off_in("code")
-        self.assertTrue(os.path.isdir(data.teencode_apps_file))

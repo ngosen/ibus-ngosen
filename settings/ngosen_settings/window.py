@@ -43,13 +43,11 @@ from .learned import Asker  # noqa: E402
 from .store import Engine, Store, read_text  # noqa: E402
 
 APP_ID = "io.github.ngosen.IBusNgoSen"
-# Pages that became a group of another, for --page and for links from older versions.
-OLD_PAGES = {"modes": ("advanced", options.MODE_GROUP)}
 # Pages that became part of another; the engine still opens the macros by this name.
 PAGE_ALIASES = {"macros": "quick"}
 # Pages that went, opened at the setting their name stands for now. The engine's notice about
 # learning opens "guessing".
-OLD_SETTINGS = {"guessing": "LearnDiacritics"}
+OLD_SETTINGS = {"guessing": "LearnDiacritics", "modes": "ModeMenuKey"}
 # A file dialog the user closed; older GTK has no CANCELLED.
 CLOSED_DIALOG = [
     getattr(Gtk.DialogError, name)
@@ -99,8 +97,8 @@ class Window(Adw.ApplicationWindow):
         self.keymap = pages.KeymapPage(store, self.rows, self.save_keymap)
         self.per_app = per_app_page.PerAppPage(
             per_app_list.PerAppList(store, names, ask),
+            self.rows,
             self.notify,
-            self._refresh_apps,
             lambda: self.show_page("check"),
         )
         self.check = check_page.CheckPage(
@@ -128,11 +126,7 @@ class Window(Adw.ApplicationWindow):
             ask, self.say, (self.choose_learned_export, self.choose_learned_import)
         )
         self.typing.page.connect("map", lambda _page: self._typing_shown())
-        self.advanced = advanced.AdvancedPage(
-            store, self.rows, self.show_page, self.open_setting, self.teencode_off
-        )
-        self.modes = self.advanced.modes
-        self.teencode = self.advanced.teencode
+        self.advanced = advanced.AdvancedPage(self.rows, self.show_page)
         self.convert = convert.ConvertPage(self.rows, self.convert_text, self.swap_charsets)
         self.whats_new = whats_new.WhatsNewPage(
             self.open_setting,
@@ -190,6 +184,7 @@ class Window(Adw.ApplicationWindow):
             self.learned.page,
             self.quick.page,
             self.advanced.page,
+            self.per_app.page,
             self.convert.page,
             self.dictionary.page,
             self.keymap.page,
@@ -277,7 +272,7 @@ class Window(Adw.ApplicationWindow):
             return
         for title, row, page in search.find(self.search_pages, text):
             self._add_result(title, page.get_title()).found = (row, page)
-        # Per app lists the user's apps, so it has no setting to be found by.
+        # The apps it lists are the user's own entries, so the page is found by its name.
         title = self.per_app.page.get_title()
         if all(word in search.fold(title) for word in search.fold(text).split()):
             self._add_result(title, "").page = self.per_app.page
@@ -415,9 +410,6 @@ class Window(Adw.ApplicationWindow):
         name = PAGE_ALIASES.get(name, name)
         if name in OLD_SETTINGS:
             self.open_setting(OLD_SETTINGS[name])
-        elif name in OLD_PAGES:
-            page, group = OLD_PAGES[name]
-            self._show_row(self.named_pages[page], self.advanced.open_fold(group))
         elif name in self.named_pages:
             self._open_page(self.named_pages[name])
 
@@ -491,10 +483,7 @@ class Window(Adw.ApplicationWindow):
         self.templates.refresh()
         self.dictionary.refresh()
         self.keymap.refresh()
-        self.teencode.refresh()
         self.per_app.refresh()
-        self.modes.refresh()
-        self.modes.refresh_apps()
         self.convert.refresh()
         self._show_running()
         # An undo or a restore may change the charset the Check page notes.
@@ -503,24 +492,15 @@ class Window(Adw.ApplicationWindow):
             self.check.run()
 
     def _came_back(self):
-        self._refresh_apps()
         # The user may have come back from the app to add.
         self.per_app.look()
-
-    def _refresh_apps(self):
-        self.store.reload_app_lists()
-        self.teencode.refresh()
-        self.per_app.refresh()
-        self.modes.refresh_apps()
 
     def save(self, key, value):
         self._write(lambda: self.store.set(key, value), _(options.LABELS[key]))
         self.quick.show_savings()
         # A switch leaves the mode menu while the settings it needs are off.
-        self.modes.refresh()
-        # The hint shows these settings.
-        if key in ("ModeMenuKey", "ShowModeTeencode"):
-            self.teencode.refresh()
+        if key == options.TEENCODE_NEEDS:
+            self.per_app.refresh()
         if key in ("DirectTyping", "OutputCharset"):
             self.check.run()
         if key in convert.SETTING_KEYS:
@@ -655,20 +635,6 @@ class Window(Adw.ApplicationWindow):
         saved = self._write(lambda: self.store.set_keymap(entries), _("Keymap"))
         self.keymap.refresh()
         return saved
-
-    def teencode_off(self, app):
-        try:
-            changed = self.store.teencode_off_in(app)
-        except OSError as error:
-            self._show(Adw.Toast(title=_("Cannot save: {}").format(error.strerror), timeout=0))
-            changed = False
-        self.teencode.refresh()
-        self.modes.refresh_apps()
-        if not changed:
-            return
-        toast = Adw.Toast(title=_("Teencode is off in {}.").format(app), button_label=_("_Undo"))
-        toast.connect("button-clicked", lambda _t: self.undo())
-        self._show(toast)
 
     def say(self, text):
         self._show(Adw.Toast(title=text))

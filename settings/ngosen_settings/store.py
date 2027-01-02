@@ -7,7 +7,7 @@ import os
 import subprocess
 import tempfile
 
-from . import app_lists, ini
+from . import ini
 
 MACRO_LIST = "Macro"
 KEYMAP_LIST = "CustomKeymap"
@@ -147,7 +147,6 @@ class Store:
         self.keymap_file = os.path.join(self.folder, "ngosen-custom-keymap.conf")
         self.keymap = ini.read_list(ini.parse(read_text(self.keymap_file) or "")[1], KEYMAP_LIST)
         self.teencode_apps_file = os.path.join(self.folder, "ngosen-teencode-apps.conf")
-        self.teencode_apps = app_lists.parse_apps(read_text(self.teencode_apps_file))
         self.latex_apps_file = os.path.join(self.folder, "ngosen-latex-apps.conf")
         self._undo = None
 
@@ -217,38 +216,6 @@ class Store:
         self._undo = (self.keymap_file, before, "keymap", list(self.keymap))
         self.keymap = list(keymap)
         return True
-
-    def teencode_off_in(self, app):
-        """Restores the keys of teencode words in app again, starting from the file the engine may
-        have changed since."""
-        return self._drop_app("teencode_apps", app_lists.TEENCODE_APPS_HEADER, app)
-
-    def _drop_app(self, field, header, app):
-        path = getattr(self, field + "_file")
-        app = app_lists.app_name(app)
-        current = app_lists.parse_apps(read_text(path))
-        apps = [a for a in current if a != app]
-        if apps == current:
-            setattr(self, field, current)
-            return False
-        write_text(path, app_lists.apps_text(apps, header))
-        place = current.index(app)
-
-        # Puts the app back where it was, keeping apps the engine added since.
-        def undo():
-            now = app_lists.parse_apps(read_text(path))
-            if app not in now:
-                now[place:place] = [app]
-                write_text(path, app_lists.apps_text(now, header))
-            setattr(self, field, now)
-
-        self._undo = undo
-        setattr(self, field, apps)
-        return True
-
-    def reload_app_lists(self):
-        """The apps the engine switched from its menu while the window was open."""
-        self.teencode_apps = app_lists.parse_apps(read_text(self.teencode_apps_file))
 
     def can_undo(self):
         return self._undo is not None

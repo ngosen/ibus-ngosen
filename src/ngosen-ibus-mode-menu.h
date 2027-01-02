@@ -9,6 +9,7 @@
 #include "ngosen-ibus-config.h"
 
 #include <glib.h>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -17,14 +18,15 @@ typedef struct _IBusLookupTable IBusLookupTable;
 namespace ngosen {
 
     // The modes the menu offers, kept for the app in use. Vim, Teencode and Latex are no modes but switch Vim
-    // mode, teencode and LaTeX symbols for the app, as in fcitx5.
+    // mode, teencode and LaTeX symbols for the app, and Program Vietnamese for one terminal program, as in fcitx5.
     enum class MenuMode {
         Sen,
         Preedit,
         Off,
         Vim,
         Teencode,
-        Latex
+        Latex,
+        Program
     };
 
     struct MenuItem {
@@ -40,6 +42,8 @@ namespace ngosen {
         bool vim      = false;
         bool teencode = false;
         bool latex    = false;
+        // The terminal program the menu can switch; no item while it is not known.
+        std::optional<EngineResources::ProgramTyped> program = std::nullopt;
     };
 
     // As in fcitx5, the typing modes, then the switches the settings show and those the app has on, each

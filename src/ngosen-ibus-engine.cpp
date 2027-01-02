@@ -285,10 +285,12 @@ namespace {
         // The app the last key went to. GNOME Shell relays every app through one context, so the app
         // can change with no focus change.
         std::string app;
-        guint       menuCursor = 0;
-        guint       menuTimer  = 0;
-        guint       clickTimer = 0;
-        guint       resetTimer = 0;
+        // The terminal program the menu last opened for, when that was sure.
+        std::optional<ngosen::EngineResources::ProgramTyped> menuProgram;
+        guint                                                menuCursor = 0;
+        guint                                                menuTimer  = 0;
+        guint                                                clickTimer = 0;
+        guint                                                resetTimer = 0;
         // The last key press or the opening of the menu, whichever came later.
         gint64 menuQuietSince = 0;
         // Clicks seen up to the opening of the menu; a click queued before it must not close it.
@@ -458,6 +460,20 @@ namespace {
             session.state->offerRetype();
     }
 
+    // As for an app set to Off: the menu that opens can give the terminal program Vietnamese again.
+    bool explainEnglishProgram(IBusEngine* engine, Session& session, bool menuWasOpen) {
+        if (menuWasOpen)
+            return session.menuProgram && session.menuProgram->english;
+        if (session.host->inFakeContext() || !session.state->typesInEnglishProgram())
+            return false;
+        const auto program = session.state->programTyped();
+        if (!program || !program->english)
+            return false;
+        NGOSEN_INFO("Toggle key in a terminal program kept in English");
+        openModeMenu(engine, session);
+        return true;
+    }
+
     void toggleLanguage(IBusEngine* engine, Session& session, bool offerRetype = true) {
         const bool        menuWasOpen = session.menuOpen;
         const std::string app         = currentApp(*session.host);
@@ -472,6 +488,8 @@ namespace {
                 openModeMenu(engine, session);
             return;
         }
+        if (explainEnglishProgram(engine, session, menuWasOpen))
+            return;
         // Read again: the portal or a restore may have changed the app's language since the last key.
         const bool vietnamese = toggleEachApp() ? typingMode(*session.host) == ngosen::Mode::Off : englishOn;
         if (toggleEachApp() && !app.empty() && !appSwitches().set(app, vietnamese))
@@ -570,7 +588,7 @@ namespace {
     }
 
     ngosen::MenuSwitches switchesHere(const Session& session) {
-        return {vimModeHere(session), teencodeHere(session), latexHere(session)};
+        return {vimModeHere(session), teencodeHere(session), latexHere(session), session.menuProgram};
     }
 
     std::vector<ngosen::MenuItem> menuItems(const Session& session) {
@@ -628,7 +646,16 @@ namespace {
         session.clickTimer = g_timeout_add(MenuClickDelayMs, closeClickedMenu, engine);
     }
 
+    // Nothing for a name that would not come back the same from its file.
+    std::optional<ngosen::EngineResources::ProgramTyped> programHere(Session& session) {
+        auto program = session.state->programTyped();
+        if (program && (program->name.empty() || program->name[0] == '#' || program->name.find('\n') != std::string::npos))
+            program.reset();
+        return program;
+    }
+
     void openModeMenu(IBusEngine* engine, Session& session) {
+        session.menuProgram = programHere(session);
         // The word ends before the menu, as in the fcitx5 edition.
         session.state->commitBuffer();
         session.state->resetAfterAppCommit(false);
@@ -732,7 +759,26 @@ namespace {
         session.showsNotice = true;
     }
 
+    void switchProgram(IBusEngine* engine, Session& session, const std::string& label) {
+        closeModeMenu(engine, session);
+        const auto program = session.menuProgram;
+        if (!program)
+            return;
+        if (program->english)
+            session.state->takeVietnameseAgain(program->name);
+        else
+            session.state->keepInEnglish(program->name);
+        resources().switchProgram(program->name, !program->english);
+        NGOSEN_INFO("Mode menu: " + label);
+        session.host->showNotice(label);
+        session.showsNotice = true;
+    }
+
     void pickMode(IBusEngine* engine, Session& session, const ngosen::MenuItem& item) {
+        if (item.mode == ngosen::MenuMode::Program) {
+            switchProgram(engine, session, item.label);
+            return;
+        }
         if (item.mode == ngosen::MenuMode::Vim) {
             switchVimMode(engine, session);
             return;
@@ -821,6 +867,12 @@ namespace {
         return true;
     }
 
+    // A terminal program kept in English gets the menu key too, unless it is a shortcut, which types nothing.
+    bool typesIntoProgram(const Session& session, guint state) {
+        constexpr guint modifiers = IBUS_SHIFT_MASK | IBUS_CONTROL_MASK | IBUS_MOD1_MASK | IBUS_MOD4_MASK | IBUS_SUPER_MASK;
+        return (state & modifiers) == 0 && session.state->typesInEnglishProgram();
+    }
+
     // True when the app must not see this key.
     bool handleModeMenu(IBusEngine* engine, Session& session, guint keyval, guint keycode, guint state) {
         if ((state & IBUS_RELEASE_MASK) != 0) {
@@ -848,7 +900,7 @@ namespace {
             // In English the key types as usual, as in the fcitx5 edition.
             const std::string& method = session.state->inputMethod();
             const auto         keymap = method == "Custom" ? resources().customKeymap() : std::vector<ngosen::KeymapEntry>{};
-            if (typesEnglish() || !ngosen::opensModeMenu(resources().settings(), method, keymap, keyval, state))
+            if (typesEnglish() || !ngosen::opensModeMenu(resources().settings(), method, keymap, keyval, state) || typesIntoProgram(session, state))
                 return false;
             openModeMenu(engine, session);
         }
