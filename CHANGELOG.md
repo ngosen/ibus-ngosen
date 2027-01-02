@@ -8,6 +8,12 @@ tag `ibus-ngosen-<version>` và ghi tag lõi Ngó Sen đang dùng.
 
 ## [Chưa phát hành]
 
+### Sửa
+
+- **Gõ Sen** trong ô viết trên trang web như Facebook, mở bằng Chrome: bỏ dấu không còn nháy chữ liên tục, chỉ còn có thể nháy ở lần đầu trong ô. (ngosen/ngosen#1798)
+- Terminal, khi bật **Cả trong terminal, kèm sửa phím gõ nhầm**: tên tệp có chữ tắt ở cuối như `foo.ko` nay giữ nguyên, trước đây ra `foo.không`. (ngosen/ngosen#1806)
+- Terminal, khi bật **Cả trong terminal, kèm sửa phím gõ nhầm**: kiểu gõ VNI nay cũng sửa được hai chữ cái gõ đảo chỗ ở chữ có dấu, như `kha1ch hnag2` ra `khách hàng`. (ngosen/ngosen#1808)
+
 ## [1.16.0-1] — 01/01/2027
 
 Mỗi app có thể có kiểu gõ và bảng mã riêng, chỉnh ở trang **Theo từng app** hoặc mở thẳng từ menu **V**. Dùng lõi
