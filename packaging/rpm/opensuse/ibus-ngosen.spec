@@ -4,7 +4,7 @@
 %bcond_without shell_extension
 
 Name:           ibus-ngosen
-Version:        1.16.0
+Version:        1.16.1
 Release:        1
 Summary:        Ngó Sen, a Vietnamese input method for IBus
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT AND CC-BY-SA-4.0 AND ODC-By-1.0 AND CC0-1.0
@@ -87,6 +87,14 @@ each app. A tap of Ctrl+Shift switches between English and Vietnamese.
 %config(noreplace) %{_sysconfdir}/profile.d/ibus-ngosen.sh
 
 %changelog
+* Sat Jan 02 2027 Nguyen Phi <nguyenphidt@gmail.com> - 1.16.1-1
+- The ` menu in a terminal turns Vietnamese off for one program.
+- The mode menu settings sit on the Per app page, as in fcitx5.
+- Backspace right after a guessed or fixed word gives back what was typed.
+- A tone key pressed after the space goes to the word it belongs to.
+- No more flicker in Firefox, Konsole, kitty and Facebook in Chrome.
+- Core ngosen-1.23.7-1.
+
 * Fri Jan 01 2027 Nguyen Phi <nguyenphidt@gmail.com> - 1.16.0-1
 - Each app can have its own input method and charset.
 - The Per app page adds apps, sets each one up at once and can undo it.
